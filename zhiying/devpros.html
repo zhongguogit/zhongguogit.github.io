@@ -98,8 +98,15 @@ footer a{color:var(--gold2)}
   <div class="card">
     <h2><span class="n">3</span>真人在线指导</h2>
     <div class="one"><div class="ic">🎧</div>
-      <p>直播之外，学员可以在群里直接问。老师真人回复，不排队等机器人；卡住了就开语音，一步步带着做。</p></div>
-    <button class="btn ghost" id="copy">复制老师 QQ 群号：1062576662</button>
+      <p>直播之外可以预约一对一：把问题写下来生成预约信息发给老师，约好时间开语音，真人一步步带着做。</p></div>
+    <div style="margin-top:12px;border-top:1px dashed #e8e2d2;padding-top:12px">
+      <div style="font-size:13px;color:#444;margin-bottom:8px">留下联系方式，预约一对一在线指导</div>
+      <div class="q"><input id="yn" maxlength="12" placeholder="怎么称呼你" style="max-width:38%">
+        <input id="yc" maxlength="24" placeholder="微信 / 电话"></div>
+      <div class="q"><input id="yq" maxlength="60" placeholder="想问什么，比如：照片怎么让人物说话">
+        <button id="ygo">生成</button></div>
+      <p class="tip" id="ynote" style="text-align:left">生成一段预约信息，复制发给老师即可。</p>
+    </div>
   </div>
 
   <div class="card">
@@ -110,8 +117,8 @@ footer a{color:var(--gold2)}
     <div class="qa" id="qa"></div>
   </div>
 
-  <button class="btn gold" id="join">进群预约今晚直播</button>
-  <p class="tip">进群后报「智影 AI」，老师会优先安排答疑。</p>
+  <button class="btn gold" id="join">预约今晚直播（生成预约信息）</button>
+  <p class="tip">点一下生成预约文字，复制发给老师即可；不需要加群。</p>
 </main>
 
 <footer><a href="../zhiying/">← 返回智影 AI</a> · <a href="../">平行中国主站</a><br>
@@ -133,12 +140,17 @@ footer a{color:var(--gold2)}
     if(!v)return;
     var a=ls();a.push({t:v,d:Date.now()});save(a);el.value='';render();
   };
-  document.getElementById('copy').onclick=function(){
-    var t='1062576662';
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);alert('群号已复制：'+t)}
-    else prompt('复制群号：',t);
-  };
-  document.getElementById('join').onclick=function(){alert('群号：1062576662\n打开 QQ 搜索加入，报「智影 AI」优先答疑')};
+  function makeAppt(){
+    var n=document.getElementById('yn').value.trim()||'学员';
+    var c=document.getElementById('yc').value.trim();
+    var q=document.getElementById('yq').value.trim()||'想学 AI 实战';
+    var t='【智影 AI · 开发大神 预约】\n称呼：'+n+(c?('\n联系：'+c):'')+'\n想学：'+q+'\n—— 请老师安排直播/一对一指导';
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){alert('预约信息已复制，发给老师即可')},function(){prompt('复制这段发给老师：',t)});
+    }else prompt('复制这段发给老师：',t);
+  }
+  document.getElementById('ygo').onclick=makeAppt;
+  document.getElementById('join').onclick=makeAppt;
   render();
 })();
 </script>

@@ -882,7 +882,7 @@ updateState();
 #zy_box .hd span{flex:1}
 #zy_box .hd button{border:1px solid #e2d6bd;background:#fff;border-radius:7px;padding:3px 8px;font-size:12px;color:#6b5423}
 #zy_box iframe{width:100%;border:0;display:block;background:#fff}
-#zy_movie{height:400px}#zy_stall{height:540px}#zy_order{height:470px}
+#zy_movie{height:360px}#zy_stall{height:540px}#zy_order{height:470px}
 </style>
 
 <div id="zy_intro">
@@ -930,7 +930,7 @@ updateState();
     if(!f.src)f.src=f.getAttribute('data-src');
   };
   window.zyOpen=function(k){
-    panel.classList.add('on');zyLoad(k);
+    panel.classList.add('on');zyLoad('movie');zyLoad('stall');zyLoad('order');
     var id={movie:'sec_movie',stall:'sec_stall',order:'sec_order'}[k];
     var el=document.getElementById(id);
     setTimeout(function(){el.scrollIntoView({block:'center'})},60);

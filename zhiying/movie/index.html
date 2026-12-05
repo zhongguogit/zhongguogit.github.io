@@ -181,8 +181,24 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;fon
   function playMovie(m){
     stopAd();
     playing=m;pendingPlay=m;
-    if(!isVip()){startAd(m);return}
     reallyPlay(m);
+    if(!isVip())showAdStrip();
+  }
+  function showAdStrip(){
+    try{
+      adbox.style.display='block';
+      adbox.style.background='#fffdf6';
+      adbox.style.border='1px solid #f0dca8';
+      adbox.style.borderRadius='10px';
+      adbox.style.padding='6px 10px';
+      adbox.style.fontSize='12px';
+      adbox.style.color='#7a5a12';
+      $('adtext').textContent='广告：片头广告位招租，想插播联系客服（会员可去掉）。';
+      adcount.textContent='';
+      if(skip){skip.style.display='inline-block';skip.textContent='我是会员，去掉广告'}
+      clearTimeout(window.__adHide);
+      window.__adHide=setTimeout(function(){adbox.style.display='none'},8000);
+    }catch(e){}
   }
   function startAd(m){
     stage.style.display='none';

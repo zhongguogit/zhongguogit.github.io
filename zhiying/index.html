@@ -887,7 +887,15 @@ updateState();
       <button onclick="zyClose()">收到右边</button></div>
     <section id="sec_movie">
       <div class="hd"><span>🎬 一、电影正在播放</span></div>
-      <iframe id="zy_movie" data-src="movie/?v=8" allow="autoplay; fullscreen" loading="eager"></iframe>
+      <video id="zy_movie" muted autoplay loop playsinline preload="auto"
+        style="width:100%;height:340px;background:#000;display:block;object-fit:contain"></video>
+      <div style="display:flex;gap:6px;padding:6px 8px;background:#fffdf6;flex-wrap:wrap">
+        <button class="zy_ch" data-u="https://media.w3.org/2010/05/sintel/trailer.mp4">换片 1</button>
+        <button class="zy_ch" data-u="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4">换片 2</button>
+        <button class="zy_ch" data-u="https://vjs.zencdn.net/v/oceans.mp4">换片 3</button>
+        <button class="zy_ch" data-u="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4">换片 4</button>
+        <button id="zy_snd" style="margin-left:auto">🔊 开声音</button>
+      </div>
     </section>
     <section id="sec_stall">
       <div class="hd"><span>🛒 二、手机摆摊卖东西</span></div>
@@ -910,7 +918,7 @@ updateState();
 (function(){
   var box=document.getElementById('zy_box'),panel=document.getElementById('zy_panel'),dock=document.getElementById('zy_dock');
   function load(k){
-    var map={movie:'zy_movie',stall:'zy_stall',order:'zy_order'};
+    var map={stall:'zy_stall',order:'zy_order'};
     var f=document.getElementById(map[k]);if(!f)return;
     if(!f.src)f.src=f.getAttribute('data-src');
   }
@@ -928,6 +936,29 @@ updateState();
     else{box.insertBefore(o,m.nextSibling);b.textContent='放回下面'}
     o.scrollIntoView({block:'center'});
   };
+  /* ===== 电影：直接播放，多片源自动兜底 ===== */
+  var SRC=['https://media.w3.org/2010/05/sintel/trailer.mp4',
+    'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4',
+    'https://vjs.zencdn.net/v/oceans.mp4',
+    'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'];
+  var vid=document.getElementById('zy_movie'),si=0,tries=0;
+  function tryPlay(){
+    if(!vid)return;
+    vid.src=SRC[si%SRC.length];vid.muted=true;
+    var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});
+  }
+  if(vid){
+    vid.addEventListener('error',function(){tries++;si++;if(tries<SRC.length)tryPlay()});
+    vid.addEventListener('stalled',function(){setTimeout(tryPlay,1500)});
+    document.querySelectorAll('.zy_ch').forEach(function(b){
+      b.style.cssText='border:1px solid #e2d6bd;background:#fff;border-radius:7px;padding:3px 8px;font-size:12px;color:#6b5423';
+      b.onclick=function(){var u=b.getAttribute('data-u');si=SRC.indexOf(u);tries=0;vid.src=u;vid.muted=true;vid.play().catch(function(){})};
+    });
+    var sb=document.getElementById('zy_snd');
+    if(sb){sb.style.cssText='border:0;background:#c8102e;color:#fff;border-radius:7px;padding:3px 9px;font-size:12px';
+      sb.onclick=function(){vid.muted=!vid.muted;sb.textContent=vid.muted?'🔊 开声音':'🔇 静音';vid.play().catch(function(){})}}
+    tryPlay();
+  }
   /* 一进来就出现在中间；过 12 秒自动收到右边 */
   setTimeout(function(){zyOpen('movie')},400);
   setTimeout(function(){zyClose()},12400);

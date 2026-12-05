@@ -1759,6 +1759,19 @@ function settleMarriages(){
   const q=new URLSearchParams(location.search);
   const v=q.get('verify'),ad=q.get('ad'),ref=q.get('ref');
   drawMarkers();renderID();
+  // 一进来立即定位到你附近（推广深链进来时跳过，直接看广告）
+  if(!ad&&!v){
+    toast('📍 正在找你在哪里…');
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(p=>{
+        const la=p.coords.latitude,ln=p.coords.longitude;
+        map.setView([la,ln],14);
+        if(window._mePin)map.removeLayer(window._mePin);
+        window._mePin=L.circleMarker([la,ln],{radius:10,color:'#fff',weight:3,fillColor:'#3b82f6',fillOpacity:.9}).addTo(map).bindPopup('📍 你在这里').openPopup();
+        toast('✅ 找到你了，这是你附近');
+      },()=>toast('⚠️ 没拿到定位权限，点右上角「📍 我的位置」重试'),{enableHighAccuracy:true,timeout:8000});
+    }else toast('⚠️ 你的设备不支持定位');
+  }
   settleMarriages();setInterval(settleMarriages,15000);
   if(v){goto('id');$('verifyNo').value=v.toUpperCase();setTimeout(verify,300)}
   if(ad){sessionStorage.setItem('pc_ref',ref||'');goto('ads');setTimeout(()=>{const el=$('ad-'+ad);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},600);

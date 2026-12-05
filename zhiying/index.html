@@ -169,15 +169,40 @@
     background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:17px;font-weight:800;
     text-decoration:none;box-shadow:0 8px 22px rgba(37,99,235,.28);letter-spacing:.5px}
   .hero-entry small{display:block;font-size:12px;font-weight:500;opacity:.9;margin-top:4px}
+
+  /* ===== 平行中国 · 帝国背书条 ===== */
+  body{display:flex;flex-direction:column}
+  .empire-strip{flex:none;height:34px;background:#0b0a08;color:#e8c87a;display:flex;align-items:center;
+    gap:10px;padding:0 14px;font-size:11px;letter-spacing:1.6px;overflow-x:auto;white-space:nowrap;
+    border-bottom:1px solid rgba(232,200,122,.22);font-family:system-ui,-apple-system,"PingFang SC",sans-serif}
+  .empire-strip::-webkit-scrollbar{display:none}
+  .empire-strip .em{width:14px;height:14px;border-radius:50%;flex:none;
+    background:conic-gradient(from 0deg,#f4dfa8,#b8934a,#f4dfa8);box-shadow:0 0 10px rgba(232,200,122,.6)}
+  .empire-strip b{font-weight:700;letter-spacing:2.6px}
+  .empire-strip .sep{width:1px;height:12px;background:rgba(232,200,122,.28);flex:none}
+  .empire-strip a{color:#a9a291;letter-spacing:1.2px;text-decoration:none}
+  .empire-strip a:hover{color:#f4dfa8}
+  .empire-strip .tag{margin-left:auto;flex:none;border:1px solid rgba(232,200,122,.4);border-radius:2px;
+    padding:2px 7px;font-size:10px;color:#e8c87a;letter-spacing:1.6px}
+  .app{height:auto;flex:1;min-height:0}
+  .avatar{background:linear-gradient(135deg,#f4dfa8,#b8934a)!important;color:#0a0906!important;
+    box-shadow:0 0 0 2px rgba(232,200,122,.22),0 4px 14px rgba(232,200,122,.28)}
+  .brand small{color:#8a6a3a!important}
 </style>
 </head>
 <body>
+<div class="empire-strip">
+  <span class="em"></span><b>PARALLEL CHINA · 平行中国</b>
+  <span class="sep"></span>
+  <a href="../">主站</a><a href="../pc2/">手机摆摊</a><a href="../movie/">电影院</a><a href="../creator/">创作者中心</a>
+  <span class="tag">官方出品</span>
+</div>
 <div class="app">
 
   <!-- 左侧栏 -->
   <aside id="sidebar">
     <div class="top">
-      <div class="brand">智影<small>分身工厂 AI 助手</small></div>
+      <div class="brand">智影<small>平行中国 · 官方 AI 工作室</small></div>
       <button class="dots" id="btnDots" aria-label="更多">⋯</button>
       <div class="menu" id="dotsMenu">
         <button data-act="new">新建对话</button>
@@ -215,7 +240,7 @@
         <div class="avatar">影</div>
         <div style="min-width:0">
           <h1>智影</h1>
-          <div class="st"><span class="dot"></span>在线 · 会聊天，也能出图</div>
+          <div class="st"><span class="dot"></span>在线 · 会聊天，也能出图 · 平行中国护航</div>
         </div>
       </div>
       <button class="chan" id="btnAi">通道 · 公共</button>

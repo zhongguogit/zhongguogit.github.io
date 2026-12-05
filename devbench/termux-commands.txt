@@ -33,6 +33,8 @@ for p in ("t2i2.py","t2i2_fast.py"):
 PY
 python3 -m py_compile t2i2.py t2i2_fast.py && echo 语法OK
 
+mkdir -p /sdcard/Download/vidwork_20261205 && cp -r ~/vidwork/. /sdcard/Download/vidwork_20261205/ && echo done && du -sh /sdcard/Download/vidwork_20261205 && ls /sdcard/Download/vidwork_20261205/
+
 ==== 手机离线换脸视频 · 交接总表（2026-11-29 定版） 已定版 ====
 termux-wake-lock
 bash ~/vidwork/run_swap.sh

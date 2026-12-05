@@ -29,6 +29,17 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;fon
 .item b{font-size:14px}
 .tag{font-size:11px;border-radius:20px;padding:1px 8px;margin-left:6px;border:1px solid var(--line);color:var(--muted)}
 .tag.ok{color:#166534;border-color:#9fd9b3;background:#eaf7ef}
+.filmshelf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+button.filmcard{width:100%;padding:0;margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  background:#fff;text-align:left;color:var(--ink);font-weight:400;line-height:1.35;cursor:pointer;
+  transition:transform .15s,box-shadow .15s}
+button.filmcard:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.12)}
+button.filmcard.on{outline:2px solid var(--red);outline-offset:-2px}
+button.filmcard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#111}
+button.filmcard .cap{display:block;padding:6px 7px 7px}
+button.filmcard .cap b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.filmcard .cap span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+@media(max-width:430px){.filmshelf{grid-template-columns:repeat(2,1fr)}}
 .tag.wait{color:#8a5a00;border-color:#e8d3a8;background:#fdf6e7}
 .tag.no{color:#9b1c1c;border-color:#f3c6c6;background:#fdf0f0}
 .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
@@ -81,15 +92,15 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;fon
   </div>
 
   <div class="card">
-    <h2>📺 随便看看（示例片源）</h2>
-    <p class="hint" style="margin-top:0">点哪个就播哪个，随时换台，不用排队。</p>
-    <div class="row" style="flex-wrap:wrap">
-      <button class="mini" data-quick="https://player.alicdn.com/video/aliyunmedia.mp4|阿里云示例片">阿里云示例</button>
-      <button class="mini" data-quick="https://media.w3.org/2010/05/sintel/trailer.mp4|Sintel 预告">Sintel 预告</button>
-      <button class="mini" data-quick="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4|大雄兔（开源动画）">大雄兔</button>
-      <button class="mini" data-quick="https://vjs.zencdn.net/v/oceans.mp4|海洋风光">海洋风光</button>
+    <h2>🎬 本周放映 · 开源电影精选</h2>
+    <p class="hint" style="margin-top:0">点海报直接放；一进来也会自动开第一场。片源内置在本站，不卡、不侵权。</p>
+    <div class="filmshelf">
+      <button class="filmcard" data-quick="films/sintel.mp4|Sintel 辛特尔"><img src="films/sintel.jpg" alt="Sintel 辛特尔" loading="lazy"><span class="cap"><b>Sintel</b><span>52 秒 · 奇幻</span></span></button>
+      <button class="filmcard" data-quick="films/bunny.mp4|大雄兔"><img src="films/bunny.jpg" alt="大雄兔" loading="lazy"><span class="cap"><b>大雄兔</b><span>33 秒 · 欢乐</span></span></button>
+      <button class="filmcard" data-quick="films/caminandes.mp4|羊驼奇遇记"><img src="films/caminandes.jpg" alt="羊驼奇遇记" loading="lazy"><span class="cap"><b>羊驼奇遇记</b><span>2 分 26 秒 · 搞笑</span></span></button>
+      <button class="filmcard" data-quick="films/elephantsdream.mp4|大象之梦"><img src="films/elephantsdream.jpg" alt="大象之梦" loading="lazy"><span class="cap"><b>大象之梦</b><span>75 秒 · 科幻</span></span></button>
     </div>
-    <p class="hint">这些是公开可用的示例片源，用来演示“一点就播、随时换台”。</p>
+    <p class="hint">片源来自 Blender 基金会开源电影（CC BY），可放心观看；点播放器右下角喇叭开声音。</p>
   </div>
 
   <div class="card" id="c_queue">
@@ -378,6 +389,8 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;fon
 
   document.querySelectorAll('[data-quick]').forEach(function(b){
     b.onclick=function(){
+      document.querySelectorAll('.filmcard').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
       var a=b.getAttribute('data-quick').split('|');
       var m={id:'quick-'+Date.now(),n:a[1]||'示例片',u:a[0],dur:1,status:'ok',t:Date.now()};
       playMovie(m);
@@ -389,8 +402,10 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;fon
   (function(){
     var b=document.querySelector('[data-quick]');if(!b)return;
     var a=b.getAttribute('data-quick').split('|');
+    try{v.muted=true}catch(e){}
     playMovie({id:'auto',n:a[1]||'示例片',u:a[0],dur:1,status:'ok',t:Date.now()});
     try{v.muted=true;v.play()}catch(e){}
+    b.classList.add('on');
     nowinfo.textContent='正在放：'+(a[1]||'');
   })();
   renderShops();

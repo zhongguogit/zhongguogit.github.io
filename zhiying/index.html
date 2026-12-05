@@ -923,10 +923,10 @@ updateState();
       <button onclick="zyClose()">收到右边</button></div>
     <section id="sec_movie">
       <div class="hd"><span>🎬 一、电影正在播放</span></div>
-      <video id="zy_movie" muted autoplay loop playsinline preload="auto"
+      <video id="zy_movie" muted autoplay playsinline preload="auto" poster="movie/films/sintel.jpg"
         style="width:100%;height:340px;background:#000;display:block;object-fit:contain"></video>
       <div style="display:flex;gap:8px;padding:6px 10px;background:#fffdf6;align-items:center">
-        <span style="font:12px/1.4 -apple-system;color:#8a6a3a;flex:1">本片内置在本站，不用等、不用加</span>
+        <span style="font:12px/1.4 -apple-system;color:#8a6a3a;flex:1"><span id="zy_filmname">Sintel · 辛特尔</span> · 开源电影，内置在本站</span>
         <button id="zy_snd">🔊 开声音</button>
       </div>
     </section>
@@ -975,6 +975,37 @@ updateState();
   /* 一进来就出现在中间；过 12 秒自动收到右边 */
   setTimeout(function(){zyMode('movie')},400);
   setTimeout(function(){zyClose()},12400);
+})();
+</script>
+<script>
+/* 首页内置电影：进来自动放，一部放完自动下一部 */
+(function(){
+  var v=document.getElementById('zy_movie');if(!v)return;
+  var list=[
+    ['movie/films/sintel.mp4','Sintel · 辛特尔'],
+    ['movie/films/caminandes.mp4','羊驼奇遇记'],
+    ['movie/films/bunny.mp4','大雄兔'],
+    ['movie/films/elephantsdream.mp4','大象之梦'],
+    ['demo.mp4','智影内置片头']
+  ];
+  var i=0,fails=0;
+  function play(k){
+    i=((k%list.length)+list.length)%list.length;
+    v.src=list[i][0];v.load();
+    var lab=document.getElementById('zy_filmname');
+    if(lab)lab.textContent=list[i][1];
+    var p=v.play();if(p&&p.catch)p.catch(function(){});
+  }
+  v.addEventListener('canplay',function(){fails=0});
+  v.addEventListener('ended',function(){play(i+1)});
+  v.addEventListener('error',function(){if(fails++>=list.length)return;play(i+1)});
+  play(0);
+  var snd=document.getElementById('zy_snd');
+  if(snd)snd.onclick=function(){
+    v.muted=!v.muted;
+    snd.textContent=v.muted?'🔊 开声音':'🔇 关声音';
+    if(!v.muted){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+  };
 })();
 </script>
 

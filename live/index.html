@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>直播卖货</title>
+<style>
+:root{--ink:#1a1a1a;--muted:#6b7280;--line:#e7e1d5;--bg:#faf7ef;--red:#c8102e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:linear-gradient(135deg,#8a1c1c,#c8102e);color:#fff;padding:18px 16px;position:relative}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+header a{position:absolute;right:14px;top:20px;color:#fff;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:4px 10px}
+main{max-width:560px;margin:14px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+button{display:block;width:100%;padding:12px;margin-top:10px;border:0;border-radius:10px;background:var(--red);color:#fff;font-size:15px}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+#camwrap{display:none;margin-top:10px;border-radius:12px;overflow:hidden;background:#000}
+video{width:100%;display:block;max-height:60vh;background:#000}
+.live{display:inline-block;background:#c8102e;color:#fff;font-size:11px;border-radius:20px;padding:2px 8px;margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>直播卖货</h1>
+  <p>打开摄像头就开播</p>
+  <a href="../zhiying/">← 回上级</a>
+</header>
+<main>
+  <div class="card">
+    <h2>先填一下</h2>
+    <label>直播间叫什么</label><input id="nm" maxlength="16" placeholder="例如：老王修手机直播">
+    <label>怎么联系你</label><input id="tel" maxlength="20" inputmode="tel" placeholder="电话或微信">
+    <button id="start">开摄像头开播</button>
+    <button class="ghost" id="stop" style="display:none">关掉摄像头</button>
+    <p class="hint">摄像头只在你手机上显示，不会传到网上；把下面的链接发给别人就能来看。</p>
+  </div>
+
+  <div class="card">
+    <div id="camwrap"><video id="v" autoplay muted playsinline></video></div>
+    <p class="hint" id="state">还没开始。</p>
+    <button class="ghost" id="share">复制“来看我直播”链接</button>
+  </div>
+
+  <div class="card" id="viewer" style="display:none">
+    <h2>🔴 有人请你去看他的直播</h2>
+    <div id="vtext" class="hint"></div>
+    <button id="call" class="ghost">给他打电话</button>
+  </div>
+</main>
+<script>
+(function(){
+  function $(id){return document.getElementById(id)}
+  var stream=null;
+  function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+
+  $('start').onclick=function(){
+    var nm=$('nm').value.trim();
+    if(!nm){alert('先写直播间叫什么');return}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('这台手机/浏览器不支持打开摄像头');return}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true}).then(function(s){
+      stream=s;$('v').srcObject=s;$('camwrap').style.display='block';
+      $('start').style.display='none';$('stop').style.display='block';
+      $('state').innerHTML='<span class="live">● 直播中</span>摄像头已打开，把链接发出去吧。';
+    }).catch(function(e){
+      $('state').textContent='摄像头打不开：请允许摄像头权限，或用系统浏览器打开。';
+    });
+  };
+  $('stop').onclick=function(){
+    if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+    $('v').srcObject=null;$('camwrap').style.display='none';
+    $('start').style.display='block';$('stop').style.display='none';
+    $('state').textContent='已经关掉了。';
+  };
+  $('share').onclick=function(){
+    var nm=$('nm').value.trim()||'我的直播',tel=$('tel').value.trim();
+    var base=location.origin+location.pathname;
+    var link=base+'?live='+encodeURIComponent(nm)+(tel?('&tel='+encodeURIComponent(tel)):'');
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(function(){alert('复制好了，发到群里');});
+    }else prompt('复制这条链接发出去：',link);
+  };
+
+  var q=new URLSearchParams(location.search),lv=q.get('live');
+  if(lv){
+    $('viewer').style.display='block';
+    $('vtext').innerHTML='<b>'+esc(lv)+'</b> 正在直播卖货。';
+    var tel=q.get('tel')||'';
+    if(tel)$('call').onclick=function(){location.href='tel:'+tel};
+    else $('call').style.display='none';
+  }
+})();
+</script>
+</body>
+</html>

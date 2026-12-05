@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手机摆摊 · 举牌 · 附近碰面</title>
+<style>
+:root{--red:#c8102e;--ink:#1a1a1a;--muted:#6b7280;--line:#e5e0d5;--bg:#faf7ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:linear-gradient(135deg,#8a1c1c,#c8102e);color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{max-width:560px;margin:14px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:16px}
+#loc{border:1px solid #9fd9b3;background:#eaf7ef;color:#166534;border-radius:10px;padding:10px;font-size:14px}
+#loc.bad{border-color:#f3c6c6;background:#fdf0f0;color:#9b1c1c}
+#loc small{display:block;color:#4b5563;margin-top:2px}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--red);color:#fff;font-size:16px;font-weight:700;margin-top:10px}
+button.ghost{background:#fff;color:var(--red);border:1px solid var(--red)}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff}
+textarea{min-height:60px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.sign{border:1px dashed #d4a72c;border-radius:10px;padding:9px;margin-bottom:8px;background:#fffdf6}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 7px;margin-left:4px}
+.lbl{background:#fff;border:1px solid #d4a72c;border-radius:6px;padding:2px 6px;font-size:10px;color:#7a4b00;line-height:1.3;max-width:130px;white-space:normal;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.lbl.mini{padding:0 5px;font-size:10px;max-width:none}
+.lbl b{font-weight:700}
+.lbl .tx{color:#8a6a3a;font-size:10px}
+.lbl.me{background:#2563eb;border-color:#fff;color:#fff}
+.leaflet-tooltip.lbl{border:1px solid #d4a72c;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.leaflet-tooltip.lbl.me{background:#2563eb;border-color:#fff;color:#fff}
+.leaflet-tooltip.lbl::before{border-top-color:#d4a72c}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding:6px 0 24px}
+.chat{position:relative;height:160px;overflow:hidden;border:1px dashed #e0d6bd;border-radius:10px;background:#fffdf7}
+.bub{position:absolute;max-width:72%;background:#fff;border:1px solid #e5dcc6;border-radius:12px;padding:4px 9px;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.07);animation:rise 6s ease-out forwards}
+.bub b{color:#8a5a00;font-weight:600;margin-right:4px}
+.bub.me{background:#e8f0ff;border-color:#bcd0f5}
+@keyframes rise{0%{transform:translateY(24px);opacity:0}12%{opacity:1}78%{opacity:1}100%{transform:translateY(-80px);opacity:0}}
+a{color:#8a5a00}
+</style>
+</head>
+<body>
+<header>
+  <h1>手机摆摊</h1>
+  <p>不用租店面，手机上就能卖东西</p>
+</header>
+<main>
+  <div class="card" id="hibox" style="display:none">
+    <h2>👋 有人跟你打招呼</h2>
+    <div id="hiinfo" class="hint"></div>
+    <button id="hiplay">听他说</button>
+    <button class="ghost" id="hiback">也跟他打个招呼</button>
+  </div>
+
+  <div class="card" id="meetbox" style="display:none">
+    <h2>🫱 有人想跟你碰面</h2>
+    <div id="meetinfo" class="hint">正在算你们隔多远…</div>
+    <button id="mnav">带我去那儿</button>
+    <button class="ghost" id="msend">把我的位置发给他</button>
+  </div>
+
+  <div class="card">
+    <h2>📍 我在哪</h2>
+    <div id="loc">正在找你在哪…</div>
+    <button class="ghost" id="reloc">再找一次我的位置</button>
+    <button class="ghost" id="shareme">把我的位置发给别人</button>
+    <details style="margin-top:8px">
+      <summary class="hint">找不到我？自己填位置</summary>
+      <div class="row" style="margin-top:6px">
+        <input id="mlat" inputmode="decimal" placeholder="北边多少度，如 30.741">
+        <input id="mlng" inputmode="decimal" placeholder="东边多少度，如 120.111">
+      </div>
+      <button class="ghost" id="mset">就当我在这儿</button>
+    </details>
+  </div>
+
+  <div class="card" id="c_map">
+    <h2>🗺️ 看地图</h2>
+    <button class="ghost" id="mopen">点这里看地图</button>
+    <div id="mapbox" style="display:none;margin-top:10px">
+      <div id="lmap" style="height:240px;border-radius:10px;background:#e8e3d5"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="ghost" id="lay1">看街道</button>
+        <button class="ghost" id="lay2">换一张</button>
+        <button class="ghost" id="lay3">看卫星</button>
+      </div>
+    </div>
+    <p class="hint" id="mnote">地图要用了才下载，不用不花钱也不卡。</p>
+  </div>
+
+  <div class="card" id="c_sign">
+    <h2>🪧 举个牌子卖东西</h2>
+    <label>牌子上写什么</label>
+    <input id="st" maxlength="24" placeholder="例如：修手机，立等可取">
+    <label>还想写点啥（可以不写）</label>
+    <textarea id="sx" maxlength="120" placeholder="电话、地址、便宜多少……"></textarea>
+    <button id="go">把牌子立起来（30 分钟后自动消失）</button>
+    <p class="hint">牌子会立在你现在站的地方。先找到你的位置才能立。</p>
+  </div>
+
+  <div class="card" id="c_stall">
+    <h2>🛒 我的摊</h2>
+    <label>你的摊叫什么</label>
+    <input id="sn" maxlength="20" placeholder="例如：老王修手机">
+    <label>你卖什么</label>
+    <input id="sd" maxlength="40" placeholder="例如：换屏 80 元起，马上能取">
+    <label>多少钱（可以不写）</label>
+    <input id="sp" maxlength="10" inputmode="decimal" placeholder="例如：80">
+    <label>怎么联系你（电话或微信）</label>
+    <input id="sc" maxlength="20" placeholder="例如：13800000000">
+    <button id="spost">摆出来（24 小时内有效）</button>
+    <p class="hint">摊子先存在你手机里。点下面的「发给别人看」，发到群里，别人打开就能看到你的摊和离他多远。</p>
+    <div id="slist"><p class="hint">还没有摊位。</p></div>
+  </div>
+
+  <div class="card" id="c_chat">
+    <h2>💬 摊前说话</h2>
+    <div class="chat" id="chat"></div>
+    <div class="row" style="margin-top:8px">
+      <input id="cin" maxlength="40" placeholder="说一句，比如：老板在吗？">
+      <button id="csend" style="width:auto;margin:0;padding:10px 14px">说</button>
+    </div>
+    <p class="hint">按住别人的话（约半秒），就能回他一句。现在泡泡只在你手机上，两个手机互聊要联网。</p>
+  </div>
+
+  <div class="card">
+    <h2>我立的牌子</h2>
+    <div id="list"><p class="hint">还没有牌子。</p></div>
+  </div>
+
+  <div class="foot"><a href="../zhiying/">← 返回上一页</a></div>
+</main>
+<script>
+(function(){
+  var DBKEY='pc_db_v3',SIGN_MIN=30,myPos=null,timer=null;
+  function $(id){return document.getElementById(id)}
+  function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+  function loadDB(){var d={};try{d=JSON.parse(localStorage.getItem(DBKEY)||'{}')}catch(e){}d.signs=d.signs||[];return d}
+  function saveDB(d){try{localStorage.setItem(DBKEY,JSON.stringify(d))}catch(e){}}
+  function owner(){
+    var me=localStorage.getItem('pc_me');if(me)return me;
+    var g=localStorage.getItem('pc_guest');
+    if(!g){g='游客'+Math.random().toString(36).slice(2,6).toUpperCase();try{localStorage.setItem('pc_guest',g)}catch(e){}}
+    return g;
+  }
+  function wgs2gcj(lat,lng){
+    if(lng<72.004||lng>137.8347||lat<0.8293||lat>55.8271)return {lat:lat,lng:lng};
+    var a=6378245.0,ee=0.00669342162296594323;
+    function tLat(x,y){var r=-100+2*x+3*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3;r+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return r}
+    function tLng(x,y){var r=300+x+2*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3;r+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return r}
+    var dLat=tLat(lng-105,lat-35),dLng=tLng(lng-105,lat-35);
+    var rad=lat/180*Math.PI,sin=Math.sin(rad),magic=1-ee*sin*sin,sm=Math.sqrt(magic);
+    dLat=(dLat*180)/((a*(1-ee))/(magic*sm)*Math.PI);
+    dLng=(dLng*180)/(a/sm*Math.cos(rad)*Math.PI);
+    return {lat:lat+dLat,lng:lng+dLng};
+  }
+  /* ===== 地图：Leaflet + Leaflet.ChineseTmsProviders（按需加载） ===== */
+  var lmap=null,lyr=null,mePin=null,signLayer=null;
+  function loadJs(urls){
+    return new Promise(function(res,rej){
+      var i=0;
+      (function next(){
+        if(i>=urls.length)return rej(new Error('cdn'));
+        var sc=document.createElement('script');
+        sc.src=urls[i++];sc.async=true;
+        sc.onload=function(){res()};
+        sc.onerror=function(){next()};
+        document.head.appendChild(sc);
+      })();
+    });
+  }
+  function loadCss(urls){
+    var i=0;(function next(){
+      if(i>=urls.length)return;
+      var l=document.createElement('link');
+      l.rel='stylesheet';l.href=urls[i++];
+      l.onerror=next;document.head.appendChild(l);
+    })();
+  }
+  var LEAFLET_JS=['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.js'];
+  var LEAFLET_CSS=['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.css'];
+  var CN_JS=['china-providers.js'];
+  function mapLayer(t){
+    if(lyr&&lmap)lmap.removeLayer(lyr);
+    if(t==='tencent')lyr=L.tileLayer.chinaProvider('Tencent.Normal.Map',{maxZoom:18});
+    else if(t==='sat')lyr=L.tileLayer.chinaProvider('GaoDe.Satellite.Map',{maxZoom:18});
+    else lyr=L.tileLayer.chinaProvider('GaoDe.Normal.Map',{maxZoom:18});
+    lyr.addTo(lmap);
+  }
+  function mapSync(){
+    if(!lmap)return;
+    if(!signLayer)signLayer=L.layerGroup().addTo(lmap);else signLayer.clearLayers();
+    try{
+      var list=active().sort(function(a,b){return b.t-a.t});
+      list.forEach(function(s,i){
+        var big=(i===0);
+        var mk=L.circleMarker([s.lat,s.lng],{radius:big?7:5,color:'#d4a72c',weight:2,fillColor:'#f59e0b',fillOpacity:.95});
+        if(big){
+          var lbl='<b>🪧'+esc(String(s.title).slice(0,8))+'</b>';
+          if(s.text)lbl+='<br><span class="tx">'+esc(String(s.text).slice(0,16))+'</span>';
+          mk.bindTooltip(lbl,{permanent:true,direction:'top',offset:[0,-7],className:'lbl sg',opacity:1});
+        }
+        mk.addTo(signLayer);
+      });
+    }catch(e){}
+    if(myPos){
+      if(!mePin){
+        mePin=L.circleMarker([myPos.lat,myPos.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1})
+          .bindTooltip('我',{permanent:true,direction:'top',offset:[0,-9],className:'lbl me mini'})
+          .addTo(lmap);
+      }else mePin.setLatLng([myPos.lat,myPos.lng]);
+    }
+  }
+  function openMap(){
+    var note=$('mnote');note.textContent='正在打开地图…';
+    loadCss(LEAFLET_CSS);
+    loadJs(LEAFLET_JS).then(function(){return loadJs(CN_JS)}).then(function(){
+      $('mapbox').style.display='block';
+      var c=myPos||{lat:34.2,lng:108.9};
+      lmap=L.map('lmap').setView([c.lat,c.lng],myPos?13:5);
+      mapLayer('gaode');
+      mapSync();
+      setTimeout(function(){lmap.invalidateSize()},200);
+      note.textContent='可以拖动、可以放大。想看卫星图点下面“看卫星”。';
+    }).catch(function(){note.textContent='地图没打开（网不好）。上面的找位置、举牌照样能用。'});
+  }
+  if($('mopen')){
+    $('mopen').onclick=openMap;
+    $('lay1').onclick=function(){if(lmap){mapLayer('gaode');$('mnote').textContent='这是街道图'}};
+    $('lay2').onclick=function(){if(lmap){mapLayer('tencent');$('mnote').textContent='这是另一张街道图'}};
+    $('lay3').onclick=function(){if(lmap){mapLayer('sat');$('mnote').textContent='这是卫星图'}};
+  }
+
+  /* ===== 打招呼：链接传话 + 语音朗读 ===== */
+  var hi=null;
+  function hiLink(name,text){
+    return location.origin+location.pathname+'?hi='+encodeURIComponent(name||'朋友')+'&t='+encodeURIComponent(text||'');
+  }
+  function speakHi(){
+    if(!hi)return;
+    try{
+      if(!window.speechSynthesis)return alert('这台手机不支持语音朗读，看文字吧');
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance((hi.name||'朋友')+'跟你打招呼：'+(hi.text||'在吗？'));
+      u.lang='zh-CN';u.rate=0.95;
+      speechSynthesis.speak(u);
+    }catch(e){alert('语音没能播放，看文字吧')}
+  }
+  function parseHi(){
+    var q=new URLSearchParams(location.search);
+    var n=q.get('hi'),t=q.get('t');
+    if(n===null&&t===null)return;
+    hi={name:n||'朋友',text:t||''};
+    var box=$('hibox');if(!box)return;
+    box.style.display='block';
+    $('hiinfo').innerHTML='<b>'+esc(hi.name)+'</b> 说：'+(hi.text?esc(hi.text):'（只跟你打了个招呼）');
+    try{if(navigator.vibrate)navigator.vibrate([120,80,120])}catch(e){}
+    $('hiplay').onclick=speakHi;
+    $('hiback').onclick=function(){
+      var txt=prompt('回他一句（他会用语音听到）：','我在的，你说');
+      if(txt===null)return;
+      copyTxt(hiLink(owner(),txt)).then(function(){alert('已复制回话链接，发给对方打开，他就能听到')});
+    };
+  }
+
+  /* ===== 摊前说话：不断冒泡 ===== */
+  var CHATKEY='pc_chat_v1',chatTimer=null;
+  var CHAT_LINES=['老板在吗？','这个多少钱？','能便宜点不？','能送到村口吗？','还有货吗？','我就在旁边，马上到','能微信付吗？','留个电话呗'];
+  function loadChat(){var a=[];try{a=JSON.parse(localStorage.getItem(CHATKEY)||'[]')}catch(e){}return Array.isArray(a)?a:[]}
+  function saveChat(a){try{localStorage.setItem(CHATKEY,JSON.stringify(a.slice(-20)))}catch(e){}}
+  function bubble(name,txt,mine){
+    var box=$('chat');if(!box)return;
+    var d=document.createElement('div');
+    d.className='bub'+(mine?' me':'');
+    d.style.left=(4+Math.random()*52)+'%';
+    d.style.bottom=(6+Math.random()*48)+'%';
+    d.innerHTML='<b>'+esc(name)+'</b>'+esc(txt);
+    var hold=null;
+    d.addEventListener('pointerdown',function(){
+      hold=setTimeout(function(){replyTo(name)},450);
+    });
+    ['pointerup','pointerleave','pointercancel','pointermove'].forEach(function(ev){
+      d.addEventListener(ev,function(){if(hold){clearTimeout(hold);hold=null}});
+    });
+    box.appendChild(d);
+    setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},6200);
+  }
+  function chatTick(){
+    var a=loadChat();
+    if(a.length&&Math.random()<0.6){
+      var m=a[Math.floor(Math.random()*a.length)];
+      bubble(m.n||'我',m.t,true);return;
+    }
+    var st=loadStalls(),nm='路人';
+    if(st.length)nm=st[Math.floor(Math.random()*st.length)].n;
+    bubble(nm,CHAT_LINES[Math.floor(Math.random()*CHAT_LINES.length)],false);
+  }
+  function replyTo(name){
+    var el=$('cin');if(!el)return;
+    el.value='回 '+name+'：';
+    el.focus();
+    try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+  }
+  function sendChat(){
+    var el=$('cin'),q=el?el.value.trim():'';
+    if(!q)return;
+    var a=loadChat();a.push({n:localStorage.getItem('pc_guest')||'我',t:q});saveChat(a);
+    bubble('我',q,true);
+    el.value='';
+  }
+
+  /* ===== 网上摆摊：本地摊位 + 链接分享 ===== */
+  var SK='pc_stalls_v1';
+  function loadStalls(){var a=[];try{a=JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){}return Array.isArray(a)?a:[]}
+  function saveStalls(a){try{localStorage.setItem(SK,JSON.stringify(a))}catch(e){}}
+  function stallLink(s){
+    var o={n:s.n,d:s.d,p:s.p,c:s.c,lat:s.lat,lng:s.lng,t:s.t};
+    return location.origin+location.pathname+'?stall='+encodeURIComponent(JSON.stringify(o));
+  }
+  function fmtDist(s){
+    if(!myPos||!s.lat)return '';
+    var d=dist(myPos,s);
+    return d<1000?('距你 '+Math.round(d)+' 米'):('距你 '+(d/1000).toFixed(1)+' 公里');
+  }
+  function renderStalls(){
+    var box=$('slist');if(!box)return;
+    var a=loadStalls().filter(function(s){return s.t>Date.now()-24*3600*1000}).sort(function(x,y){return y.t-x.t});
+    saveStalls(a);
+    if(!a.length){box.innerHTML='<p class="hint">还没有摊位。</p>';return}
+    box.innerHTML=a.slice(0,20).map(function(s){
+      var dis=fmtDist(s),tel=/^[0-9+\-]{5,}$/.test(s.c||'')?('<a href="tel:'+s.c+'">📞 打电话</a>'):'';
+      return '<div class="sign"><b>🛒 '+esc(s.n)+'</b>'+(s.p?('<span class="tag">¥'+esc(s.p)+'</span>'):'')+
+        (s.d?'<br><small>'+esc(s.d)+'</small>':'')+
+        '<br><small style="color:#6b7280">'+(dis?dis+' · ':'')+'联系方式：'+esc(s.c||'未填')+'</small>'+
+        '<br><a href="javascript:;" class="hi" data-i="'+esc(s.id)+'">👋 打招呼</a> '+
+        '<a href="javascript:;" class="sl" data-i="'+esc(s.id)+'">🔗 复制摊位链接</a> '+
+        '<a href="javascript:;" class="sx" data-i="'+esc(s.id)+'">🗑 撤摊</a></div>';
+    }).join('');
+  }
+  function postStall(){
+    var n=$('sn').value.trim(),d=$('sd').value.trim(),pr=$('sp').value.trim(),c=$('sc').value.trim();
+    if(!n){alert('先写摊名');return}
+    if(!d){alert('写一句卖什么');return}
+    if(!c){alert('留个联系方式，不然别人找不到你');return}
+    var a=loadStalls();
+    a.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,5),n:n,d:d,p:pr,c:c,lat:myPos?myPos.lat:null,lng:myPos?myPos.lng:null,t:Date.now()});
+    saveStalls(a);
+    $('sn').value='';$('sd').value='';$('sp').value='';$('sc').value='';
+    renderStalls();
+    alert('🛒 出摊成功！点「复制摊位链接」发到群里，别人就能看到');
+  }
+  function parseStall(){
+    var q=new URLSearchParams(location.search),v=q.get('stall');if(!v)return;
+    var o;try{o=JSON.parse(decodeURIComponent(v))}catch(e){return}
+    if(!o||!o.n)return;
+    var a=loadStalls();
+    var dup=a.some(function(s){return s.n===o.n&&Math.abs((s.t||0)-(o.t||0))<60000});
+    if(!dup){a.push({id:'x'+Date.now(),n:String(o.n).slice(0,20),d:String(o.d||'').slice(0,40),p:String(o.p||'').slice(0,10),c:String(o.c||'').slice(0,20),lat:o.lat||null,lng:o.lng||null,t:o.t||Date.now()});saveStalls(a)}
+    renderStalls();
+  }
+
+  /* ===== 碰面：用链接交换位置，无需服务器 ===== */
+  var meet=null;
+  function dist(a,b){var R=6371000,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lng-a.lng)*r;
+    var h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)*Math.sin(dLo/2);
+    return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
+  function dir(a,b){var r=Math.PI/180,f1=a.lat*r,f2=b.lat*r,dl=(b.lng-a.lng)*r;
+    var y=Math.sin(dl)*Math.cos(f2),x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+    var d=(Math.atan2(y,x)*180/Math.PI+360)%360,N=['正北','东北','正东','东南','正南','西南','正西','西北'];
+    return N[Math.round(d/45)%8]}
+  function meetLink(lat,lng,name,title){
+    var base=location.origin+location.pathname;
+    return base+'?meet='+lat.toFixed(5)+','+lng.toFixed(5)+'&n='+encodeURIComponent(name||'朋友')+(title?('&s='+encodeURIComponent(title)):'');
+  }
+  function copyTxt(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+    return new Promise(function(res){try{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);res()}catch(e){prompt('复制这条链接发给他：',t);res()}});
+  }
+  function showMeet(){
+    var box=$('meetbox'),info=$('meetinfo');
+    if(!meet||!box)return;
+    box.style.display='block';
+    if(!myPos){info.innerHTML='对方想在这里碰面：<br><b>'+meet.name+'</b>'+(meet.title?(' · 🪧'+esc(meet.title)):'')+'<br>等你定位后显示距离和方向。';return}
+    var d=dist(myPos,meet),dirs=dir(myPos,meet);
+    var walk=Math.max(1,Math.round(d/1.2/60));
+    info.innerHTML='<b>'+esc(meet.name)+'</b> 想和你碰面'+(meet.title?(' · 🪧'+esc(meet.title)):'')+
+      '<br>距离约 <b>'+(d<1000?Math.round(d)+' 米':(d/1000).toFixed(1)+' 公里')+'</b>，在你<b>'+dirs+'</b>方向'+
+      '<br>步行约 '+walk+' 分钟';
+  }
+  function parseMeet(){
+    var q=new URLSearchParams(location.search),v=q.get('meet');if(!v)return;
+    var p=v.split(',');if(p.length<2)return;
+    var la=parseFloat(p[0]),ln=parseFloat(p[1]);
+    if(!isFinite(la)||!isFinite(ln))return;
+    meet={lat:la,lng:ln,name:q.get('n')||'朋友',title:q.get('s')||''};
+    showMeet();
+    if($('mnav'))$('mnav').onclick=function(){
+      location.href='https://uri.amap.com/marker?position='+meet.lng+','+meet.lat+'&name='+encodeURIComponent('碰面点')+'&coordinate=gaode&callnative=1';
+    };
+    if($('msend'))$('msend').onclick=function(){
+      if(!myPos){alert('还没找到你在哪：点允许定位，或自己填位置');return}
+      copyTxt(meetLink(myPos.lat,myPos.lng,owner(),'')).then(function(){alert('已复制你的位置链接，发给对方打开即可')});
+    };
+  }
+
+  function showPos(cached){
+    var el=$('loc');el.className='';
+    el.innerHTML='✅ 找到你了'+(myPos.acc?'（精度约 '+myPos.acc+' 米）':'')+
+      '<small>位置：'+myPos.lat.toFixed(5)+', '+myPos.lng.toFixed(5)+(cached?' · 上次位置，正在校准':'')+'</small>';
+  }
+  function setPos(lat,lng,acc,cached){
+    myPos={lat:lat,lng:lng,acc:acc||0,t:Date.now()};
+    try{localStorage.setItem('pc_lastpos',JSON.stringify({lat:lat,lng:lng,acc:myPos.acc,t:myPos.t}))}catch(e){}
+    if(lmap){lmap.setView([lat,lng],Math.max(lmap.getZoom(),13));mapSync()}
+    if(meet)showMeet();
+    showPos(!!cached);
+  }
+  function getPosOnce(opt){
+    return new Promise(function(res){
+      if(!navigator.geolocation)return res(null);
+      navigator.geolocation.getCurrentPosition(
+        function(p){res({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0)})},
+        function(){res(null)},opt);
+    });
+  }
+  function locate(){
+    var el=$('loc');el.className='';el.textContent='正在找你在哪…';
+    getPosOnce({enableHighAccuracy:false,timeout:5000,maximumAge:600000}).then(function(p){
+      return p||getPosOnce({enableHighAccuracy:true,timeout:7000,maximumAge:60000});
+    }).then(function(p){
+      if(!p){
+        el.className='bad';
+        el.innerHTML='⚠️ 没找到你在哪<small>点“允许”后，再点「再找一次我的位置」；还不行就自己填位置</small>';
+        return;
+      }
+      var g=wgs2gcj(p.lat,p.lng);
+      setPos(g.lat,g.lng,p.acc,false);
+    });
+  }
+  function active(){return loadDB().signs.filter(function(s){return s.until>Date.now()})}
+  function render(){
+    var d=loadDB(),now=Date.now(),alive=[],changed=false;
+    d.signs.forEach(function(s){if(s.until>now)alive.push(s);else changed=true});
+    if(changed){d.signs=alive;saveDB(d)}
+    alive.sort(function(a,b){return b.t-a.t});
+    var box=$('list');
+    if(!alive.length){box.innerHTML='<p class="hint">还没有牌子。</p>';return}
+    box.innerHTML=alive.slice(0,20).map(function(s){
+      var left=Math.max(0,s.until-now),m=Math.floor(left/60000),sec=Math.floor(left%60000/1000);
+      return '<div class="sign"><b>🪧 '+esc(s.title)+'</b><span class="tag">剩 '+m+'分'+sec+'秒</span>'+
+        (s.text?'<br><small>'+esc(s.text)+'</small>':'')+
+        '<br><small style="color:#6b7280">举牌人：'+esc(s.owner)+'</small>'+
+        '<br><a href="javascript:;" class="meet" data-lat="'+s.lat+'" data-lng="'+s.lng+'" data-t="'+esc(s.title)+'" data-o="'+esc(s.owner)+'">🫱 约他碰面（复制链接）</a></div>';
+    }).join('');
+  }
+  function raise(){
+    var title=$('st').value.trim(),text=$('sx').value.trim();
+    if(!title){alert('先写牌子上写什么');return}
+    if(!myPos){alert('先找到你的位置：点允许定位，或者自己填位置');return}
+    var d=loadDB(),now=Date.now();
+    d.signs.push({id:now+'-'+Math.random().toString(36).slice(2,6),owner:owner(),title:title,text:text,lat:myPos.lat,lng:myPos.lng,t:now,until:now+SIGN_MIN*60000});
+    saveDB(d);
+    $('st').value='';$('sx').value='';
+    render();
+    mapSync();
+    alert('🪧 举牌成功！30 分钟后自动消失');
+  }
+  $('list').addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a.meet'):null;if(!a)return;
+    e.preventDefault();
+    var la=parseFloat(a.getAttribute('data-lat')),ln=parseFloat(a.getAttribute('data-lng'));
+    copyTxt(meetLink(la,ln,a.getAttribute('data-o')||'朋友',a.getAttribute('data-t')||''))
+      .then(function(){alert('已复制碰面链接，发给对方：他打开就能看到你们的距离和方向')});
+  });
+  $('reloc').onclick=locate;
+  $('spost').onclick=postStall;
+  $('csend').onclick=sendChat;
+  $('cin').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat()});
+  chatTimer=setInterval(chatTick,2600);
+  setTimeout(chatTick,600);
+  $('slist').addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    var a=t.closest('a.sl'),b=t.closest('a.sx');
+    if(a){
+      var id=a.getAttribute('data-i');
+      var s=loadStalls().filter(function(x){return x.id===id})[0];
+      if(s)copyTxt(stallLink(s)).then(function(){alert('已复制摊位链接，发到群里或发给朋友即可')});
+    }else if(b){
+      var id2=b.getAttribute('data-i');
+      saveStalls(loadStalls().filter(function(x){return x.id!==id2}));
+      renderStalls();
+    }
+  });
+  $('shareme').onclick=function(){
+    if(!myPos){alert('还没找到你在哪：点允许定位，或自己填位置');return}
+    copyTxt(meetLink(myPos.lat,myPos.lng,owner(),'')).then(function(){alert('已复制你的位置链接，发给朋友：他打开就能看到和你的距离、方向')});
+  };
+  $('mset').onclick=function(){
+    var a=parseFloat($('mlat').value),b=parseFloat($('mlng').value);
+    if(!(a>=-90&&a<=90&&b>=-180&&b<=180)){alert('位置填得不对，检查一下数字');return}
+    setPos(a,b,0,false);
+  };
+  $('go').onclick=raise;
+  try{
+    var c=JSON.parse(localStorage.getItem('pc_lastpos')||'null');
+    if(c&&c.lat&&c.lng&&Date.now()-c.t<7*864e5)setPos(c.lat,c.lng,c.acc||0,true);
+  }catch(e){}
+  parseHi();
+  parseMeet();
+  parseStall();
+  renderStalls();
+  locate();
+  render();
+  timer=setInterval(function(){render();mapSync()},10000);
+})();
+</script>
+<script>(function(){var c={};try{c=JSON.parse(localStorage.getItem("site_cfg_v1")||"{}")}catch(e){}
+var m={sign:"c_sign",map:"c_map",stall:"c_stall",chat:"c_chat",meet:"meetbox"};
+Object.keys(m).forEach(function(k){if(c[k]===false){var el=document.getElementById(m[k]);if(el)el.style.display="none"}});})();</script>
+</body>
+</html>

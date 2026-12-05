@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>整站管理</title>
+<style>
+:root{--ink:#1a1a1a;--muted:#6b7280;--line:#e5e0d5;--bg:#faf7ef;--red:#c8102e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:linear-gradient(135deg,#8a1c1c,#c8102e);color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{max-width:560px;margin:14px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.num{font-size:22px;font-weight:700;color:var(--red)}
+.lab{font-size:12px;color:var(--muted)}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
+.sw:last-child{border:0}
+.sw span{font-size:14px}
+.tog{position:relative;width:52px;height:30px;flex:0 0 auto}
+.tog input{opacity:0;width:100%;height:100%;margin:0;position:relative;z-index:2}
+.tog i{position:absolute;inset:0;background:#d6d0c4;border-radius:20px;transition:.2s}
+.tog i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog input:checked+i{background:#2e9e5b}
+.tog input:checked+i:after{left:25px}
+a.btn,button{display:block;width:100%;padding:12px;margin:8px 0 0;border:0;border-radius:10px;background:var(--red);color:#fff;font-size:15px;text-align:center;text-decoration:none}
+a.ghost,button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.danger{background:#fff2f2!important;color:#b91c1c!important;border-color:#f0c9c9!important}
+input[type=password]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+#lock .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;width:100%;max-width:340px}
+</style>
+</head>
+<body>
+<div id="lock">
+  <div class="box">
+    <h2>🔒 整站管理</h2>
+    <p class="hint">输入管理密码（默认 1234）</p>
+    <input type="password" id="pw" inputmode="numeric" placeholder="密码">
+    <button id="enter">进去</button>
+    <p class="hint" id="pwerr"></p>
+  </div>
+</div>
+<header>
+  <h1>整站管理</h1>
+  <p>一眼看清全站，开关想开就开、想关就关</p>
+</header>
+<main>
+  <div class="card">
+    <h2>📊 现在有多少东西</h2>
+    <div class="grid">
+      <div><div class="num" id="n_stall">0</div><div class="lab">摊位</div></div>
+      <div><div class="num" id="n_sign">0</div><div class="lab">牌子</div></div>
+      <div><div class="num" id="n_order">0</div><div class="lab">订单</div></div>
+      <div><div class="num" id="n_hi">0</div><div class="lab">打招呼</div></div>
+      <div><div class="num" id="n_movie">0</div><div class="lab">排队影片</div></div>
+      <div><div class="num" id="n_vip">-</div><div class="lab">会员</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🛒 手机摆摊页</h2>
+    <div class="sw"><span>举牌子（30 分钟）</span><label class="tog"><input type="checkbox" data-k="sign"><i></i></label></div>
+    <div class="sw"><span>看地图</span><label class="tog"><input type="checkbox" data-k="map"><i></i></label></div>
+    <div class="sw"><span>我的摊</span><label class="tog"><input type="checkbox" data-k="stall"><i></i></label></div>
+    <div class="sw"><span>摊前说话（泡泡）</span><label class="tog"><input type="checkbox" data-k="chat"><i></i></label></div>
+    <div class="sw"><span>碰面</span><label class="tog"><input type="checkbox" data-k="meet"><i></i></label></div>
+  </div>
+
+  <div class="card">
+    <h2>🎬 看电影页</h2>
+    <div class="sw"><span>放映队列（排队审核）</span><label class="tog"><input type="checkbox" data-k="queue"><i></i></label></div>
+    <div class="sw"><span>片头广告 / 会员</span><label class="tog"><input type="checkbox" data-k="ad"><i></i></label></div>
+    <div class="sw"><span>我的摊订单看板</span><label class="tog"><input type="checkbox" data-k="shop"><i></i></label></div>
+  </div>
+
+  <div class="card">
+    <h2>🔗 直接打开</h2>
+    <a class="btn ghost" href="../">首页</a>
+    <a class="btn ghost" href="../pc2/?v=16">手机摆摊</a>
+    <a class="btn ghost" href="../movie/">看电影</a>
+  </div>
+
+  <div class="card">
+    <h2>🧹 数据</h2>
+    <button class="ghost danger" id="clear">清空本机全部数据（摊位/牌子/订单/队列）</button>
+    <p class="hint">只清这台手机里的数据，不会影响别人。</p>
+  </div>
+  <p class="hint" style="text-align:center;padding-bottom:20px">开关只对这台手机生效。</p>
+</main>
+<script>
+(function(){
+  var CK='site_cfg_v1',KEYS=['sign','map','stall','chat','meet','queue','ad','shop'];
+  function $(id){return document.getElementById(id)}
+  function ls(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
+  function cfg(){var c=ls(CK,{});KEYS.forEach(function(k){if(typeof c[k]!=='boolean')c[k]=true});return c}
+  function saveCfg(c){try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}}
+
+  /* 密码 */
+  var PASS=localStorage.getItem('admin_pass')||'1234';
+  if(localStorage.getItem('admin_ok')==='1')$('lock').style.display='none';
+  $('enter').onclick=function(){
+    if($('pw').value===PASS){localStorage.setItem('admin_ok','1');$('lock').style.display='none'}
+    else $('pwerr').textContent='密码不对';
+  };
+  $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('enter').click()});
+
+  /* 开关 */
+  function renderSw(){
+    var c=cfg();
+    document.querySelectorAll('input[data-k]').forEach(function(el){
+      el.checked=c[el.getAttribute('data-k')]!==false;
+      el.onchange=function(){var cc=cfg();cc[this.getAttribute('data-k')]=this.checked;saveCfg(cc)};
+    });
+  }
+
+  /* 数据 */
+  function renderData(){
+    var st=ls('pc_stalls_v1',[]),db=ls('pc_db_v3',{}),mv=ls('pc_movies_v2',[]),
+        od=ls('pc_orders_v1',[]),hi=ls('pc_hellos_v1',[]);
+    $('n_stall').textContent=Array.isArray(st)?st.length:0;
+    $('n_sign').textContent=(db&&db.signs)?db.signs.filter(function(s){return s.until>Date.now()}).length:0;
+    $('n_order').textContent=Array.isArray(od)?od.length:0;
+    $('n_hi').textContent=Array.isArray(hi)?hi.length:0;
+    $('n_movie').textContent=Array.isArray(mv)?mv.filter(function(m){return m.status!=='done'}).length:0;
+    $('n_vip').textContent=localStorage.getItem('pc_vip_v1')==='1'?'是':'否';
+  }
+
+  $('clear').onclick=function(){
+    if(!confirm('确定清空这台手机上的摊位、牌子、订单、打招呼、排队影片？'))return;
+    ['pc_stalls_v1','pc_db_v3','pc_orders_v1','pc_hellos_v1','pc_movies_v2','pc_chat_v1','pc_lastpos'].forEach(function(k){localStorage.removeItem(k)});
+    renderData();
+    alert('清空了');
+  };
+
+  renderSw();renderData();
+  setInterval(renderData,3000);
+})();
+</script>
+</body>
+</html>

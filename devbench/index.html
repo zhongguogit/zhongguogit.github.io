@@ -117,7 +117,7 @@ body{font-size:18px}
 </head>
 <body>
 <header class="top"><div class="topin">
-<div class="brand"><h1>分身工厂 · 对话资料作战台</h1><p>对话资料首页｜当前副本 <span id="revision">r4.0</span>｜本地工具与科研审计</p><div class="quick-row"><a class="btn primary quick-cmd" href="#files">命令总表</a><button class="btn quick-cmd" id="quickCopyCmd">复制全部命令</button></div><button class="btn primary memo-bigbtn" id="openMemoReader">备忘录 · 大字阅读（点这里）</button></div>
+<div class="brand"><h1>分身工厂 · 对话资料作战台</h1><p>对话资料首页｜当前副本 <span id="revision">r5.0</span>｜本地工具与科研审计</p><div class="quick-row"><a class="btn primary quick-cmd" href="#files">命令总表</a><button class="btn quick-cmd" id="quickCopyCmd">复制全部命令</button></div><button class="btn primary memo-bigbtn" id="openMemoReader">备忘录 · 大字阅读（点这里）</button></div>
 <div class="actions">
 <button class="btn primary" id="exportHtml">导出完整副本</button>
 <button class="btn" id="importTopBtn">导入副本（HTML/JSON）</button>
@@ -682,10 +682,30 @@ for i in $(seq 1 40); do sleep 5; c=$(curl -s -m 3 -o /dev/null -w "%{http_code}
 <div class="good" style="margin:8px 0 0"><b>备份文件在哪里？</b><br>文件会下载到手机的「下载」文件夹（内部存储 / Download /）。打开「文件管理」→「下载」即可看到，文件名形如 <code>fenshen_devbench_data_r2_20261123_085300.json</code>。换手机或清缓存后，用「导入数据 JSON」选这个文件就能恢复。</div>
 <p class="note" style="padding:12px 0 0">建议：每次让助手修改前先导出完整副本；修改完成后也保留一份。恢复母版会清空本机对话资料、新增规则和记录。</p>
 </section>
+<section class="panel" id="handoff20261205">
+<h2>2026-12-05 今日交接 · 平行中国整站 <span class="tag ok">最新</span></h2>
+<p class="lead">整站接近完成。今天完成：智影首页三块浮层与三模式重排；内置电影自动播放；手机摆摊、电影院、创作者中心、整站管理；下单页底部新增聊天窗口，全站客服统一改为站内聊天并移除 QQ 群。</p>
+<div class="good"><b>本次还修了什么：</b>「复制全部命令」不再依赖缺失的 txt 文件，改为直接从页面收集全部命令（空内容自动跳过，复制后提示字数）；同时生成 <code>termux-commands.txt</code> 供下载。没有新增独立 .js 文件，聊天逻辑是 creator 页内联脚本。</div>
+<div class="grid2">
+  <div class="mini"><b>整站源码包</b><span>主站 + 智影 + 摆摊 + 电影院 + 创作者 + 管理页，解压即看。</span></div>
+  <div class="mini"><b>完整交接清单</b><span>功能怎么串起来、改哪会坏哪、出问题怎么修，都写在里面。</span></div>
+  <div class="mini"><b>作战台副本</b><span>本页最新 HTML 快照，换手机/换对话框直接打开。</span></div>
+  <div class="mini"><b>数据备份 JSON</b><span>对话资料、配置、记录、订单；用「导入数据 JSON」恢复。</span></div>
+</div>
+<div class="form-actions">
+  <a class="btn primary" href="../dl/downloads/handoff_20261205.md" download>下载交接清单 (.md)</a>
+  <a class="btn" href="../dl/downloads/handoff_20261205.txt" download>下载交接清单 (.txt)</a>
+  <a class="btn" href="../dl/downloads/pingxing-zhongguo-site-20261205.zip" download>下载整站包 (.zip)</a>
+  <a class="btn" href="../dl/downloads/fenshen_devbench_r5.html" download>下载作战台副本 (.html)</a>
+  <a class="btn" href="../dl/downloads/fenshen_devbench_data_r5.json" download>下载数据备份 (.json)</a>
+  <a class="btn" href="../dl/downloads/termux-commands-20261205.txt" download>下载命令总表 (.txt)</a>
+</div>
+<p class="note" style="padding:10px 0 0">也可以用上面的「导出完整 HTML 副本 / 导出数据 JSON」即时生成；下载页 <code>/dl/</code> 顶部「开发成果与交接清单」里同样保留一份。改前先备份，改后按交接清单的 7 步自检。</p>
+</section>
 <div class="footer">分身工厂科研作战台｜无外部前端依赖｜本地模型可离线推理｜完整 HTML 副本包含对话资料、科研、谱系、课程与审计数据</div>
 </main></div>
 <div class="toast" id="toast">已复制</div>
-<script id="embedded-state" type="application/json">{"meta":{"revision":3,"updatedAt":1795737600000,"schemaVersion":4},"config":{"size":"384","threshold":"0.45","refImage":"/sdcard/DCIM/AI/参考图.png","prompt":"RAW photo, head and shoulders portrait, full head visible, young adult chinese woman, brown eyes, black hair, elegant hanfu, jewelry, hair ornament, long hair, natural skin with subtle realistic texture, soft even lighting, 85mm lens, photorealistic","negative":"lowres, worst quality, blurry, bad anatomy, extra fingers, watermark, text, anime, cartoon, illustration, painting, 3d render, doll, plastic skin, blue eyes, masculine, man, beard"},"model":{"baseUrl":"http://127.0.0.1:8080","modelName":"local-gguf","timeoutMs":120000,"maxTokens":1024,"mode":"auto","serverPath":"/data/data/com.termux/files/home/llama.cpp/build/bin/llama-server","modelPath":"/data/data/com.termux/files/home/models/research.gguf"},"conversations":[],"orders":[],"customRules":[],"notes":[{"time":1795678725012,"text":"建立科研分身第一版：本地模型、科研审计、受控智能体谱系与课程；原出图流程继续保留。"},{"time":1795678728772,"text":"导出完整科研 HTML 副本 r2，包含对话资料、课题、智能体谱系、课程、学员与审计。"},{"time":1795737600000,"text":"r3（2026-12-03）：总命令表升级为五合一，新增 Wan 文生视频五步定版命令与 E·智影接单；定稿结论——视频花屏根因为提示词过于复杂+分辨率过高（1.3B Q4 量化上限），非 bug；解码只认 d2.py 滑窗，decode_full.py 废弃；采样要服务器、解码必须杀服务器；256×256 为甜点。"}],"topics":[],"hypotheses":[],"evidence":[],"experiments":[],"reviews":[],"agents":[{"id":"root-scientist","parentId":"","topicId":"","name":"科研总分身","goal":"研究 AI 智能体的科学方法、评测与可复现性","systemPrompt":"以可证伪性、证据和复现为核心开展研究。","inputSchema":"课题、假设、已确认证据","outputSchema":"研究草案、反方评审、子智能体规格","evaluation":"证据准确、反例充分、步骤可复现","evaluationResult":null,"generation":0,"depth":0,"taskBudget":3,"tasksUsed":0,"status":"approved","approvedBy":"系统母版","approvedAt":0,"createdAt":1795678725012}],"courses":[],"learners":[],"runs":[]}</script>
+<script id="embedded-state" type="application/json">{"meta":{"revision":5,"updatedAt":1796478000000,"schemaVersion":4},"config":{"size":"384","threshold":"0.45","refImage":"/sdcard/DCIM/AI/参考图.png","prompt":"RAW photo, head and shoulders portrait, full head visible, young adult chinese woman, brown eyes, black hair, elegant hanfu, jewelry, hair ornament, long hair, natural skin with subtle realistic texture, soft even lighting, 85mm lens, photorealistic","negative":"lowres, worst quality, blurry, bad anatomy, extra fingers, watermark, text, anime, cartoon, illustration, painting, 3d render, doll, plastic skin, blue eyes, masculine, man, beard"},"model":{"baseUrl":"http://127.0.0.1:8080","modelName":"local-gguf","timeoutMs":120000,"maxTokens":1024,"mode":"auto","serverPath":"/data/data/com.termux/files/home/llama.cpp/build/bin/llama-server","modelPath":"/data/data/com.termux/files/home/models/research.gguf"},"conversations":[],"orders":[],"customRules":[],"notes":[{"time":1795678725012,"text":"建立科研分身第一版：本地模型、科研审计、受控智能体谱系与课程；原出图流程继续保留。"},{"time":1795678728772,"text":"导出完整科研 HTML 副本 r2，包含对话资料、课题、智能体谱系、课程、学员与审计。"},{"time":1795737600000,"text":"r3（2026-12-03）：总命令表升级为五合一，新增 Wan 文生视频五步定版命令与 E·智影接单；定稿结论——视频花屏根因为提示词过于复杂+分辨率过高（1.3B Q4 量化上限），非 bug；解码只认 d2.py 滑窗，decode_full.py 废弃；采样要服务器、解码必须杀服务器；256×256 为甜点。"},{"time":1796478000000,"text":"r5（2026-12-05）：平行中国整站完成——智影首页三块浮层（电影/摆摊/下单制作）与三模式重排、内置 demo.mp4 自动播放、手机摆摊（定位/举牌30分钟/摊位/碰面/冒泡）、电影院（排队/5秒片头广告/会员跳过）、创作者中心（投稿/审核/70:30分成）、整站管理（密码1234）；下单页底部新增聊天窗口，全站客服统一改为站内聊天并移除 QQ 群。本页修复「复制全部命令」空剪贴板，新增命令总表 txt 与今日交接下载区。"}],"topics":[],"hypotheses":[],"evidence":[],"experiments":[],"reviews":[],"agents":[{"id":"root-scientist","parentId":"","topicId":"","name":"科研总分身","goal":"研究 AI 智能体的科学方法、评测与可复现性","systemPrompt":"以可证伪性、证据和复现为核心开展研究。","inputSchema":"课题、假设、已确认证据","outputSchema":"研究草案、反方评审、子智能体规格","evaluation":"证据准确、反例充分、步骤可复现","evaluationResult":null,"generation":0,"depth":0,"taskBudget":3,"tasksUsed":0,"status":"approved","approvedBy":"系统母版","approvedAt":0,"createdAt":1795678725012}],"courses":[],"learners":[],"runs":[]}</script>
 <script>
 (function(){
 'use strict';
@@ -734,7 +754,8 @@ const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function sh(s){return String(s??'').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\$/g,'\\$').replace(/`/g,'\\`');}
 function toast(text){const t=$('toast');t.textContent=text;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),1600);}
-async function copyText(text){if(!text){toast('没有可复制内容');return;}try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}toast('已复制');}catch(e){toast('复制失败，请长按代码复制');}}
+function legacyCopy(text){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.top='-1000px';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy');}finally{ta.remove();}if(!ok)throw new Error('execCommand copy failed');}
+async function copyText(text){if(!text||!text.trim()){toast('没有可复制内容');return;}const len=text.length;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('已复制 '+len+' 字');return;}}catch(e){}try{legacyCopy(text);toast('已复制 '+len+' 字');}catch(e){toast('复制失败，请长按代码复制');}}
 function saveState(){state.meta.updatedAt=Date.now();state.runs=state.runs.slice(-60);try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){toast('本地存储失败：请导出 JSON 备份并清理空间');}$('revision').textContent='r'+state.meta.revision;}
 const commands={
  checkServer:()=>`echo "server=$(pgrep -f main.py|wc -l)"`,
@@ -841,7 +862,25 @@ const ORDER_STAGES=['洽谈中','已收定金','制作中','已交付','已完�
 function renderOrders(){const f=$('orderFilter').value;const list=state.orders.filter(o=>!f||o.status===f).slice().sort((a,b)=>b.createdAt-a.createdAt);const n=s=>state.orders.filter(o=>o.status===s).length;$('orderStats').textContent='共 '+state.orders.length+' 单｜洽谈中 '+n('洽谈中')+'｜制作中 '+n('制作中');$('orderList').innerHTML=list.length?list.map(o=>`<div class="record"><h4>${esc(o.customer)} <span class="tag">${esc(o.kind)}</span></h4><p>${esc(o.spec)||'（未填要求）'}</p><small>报价：${esc(o.price)||'未填'}｜交期：${esc(o.deadline)||'未填'}｜建档：${new Date(o.createdAt).toLocaleString()}</small><div class="record-actions"><select data-order-status="${o.id}" style="width:auto;min-width:130px">${ORDER_STAGES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn danger linkbtn" data-order-delete="${o.id}">删除</button></div></div>`).join(''):'<div class="empty">还没有订单。接单后先在这里建档。</div>';}
 function addOrderFromForm(){const customer=$('orderCustomer').value.trim();if(!customer){toast('先填客户别名');return;}const kind=$('orderKind').value;state.orders.push({id:uid('order'),customer,kind,spec:$('orderSpec').value.trim(),price:$('orderPrice').value.trim(),deadline:$('orderDeadline').value.trim(),status:'洽谈中',createdAt:Date.now(),updatedAt:Date.now()});['orderCustomer','orderSpec','orderPrice','orderDeadline'].forEach(id=>$(id).value='');commit('新增订单：'+customer+'（'+kind+'）');toast('订单已建档');}
 function commit(message){if(message)state.notes.push({time:Date.now(),text:message});saveState();renderAll();maybeAutoBackup();}
-async function loadCmdText(){try{const r=await fetch('termux-commands.txt',{cache:'no-store'});if(r.ok){const t=(await r.text()).replace(/^\uFEFF/,'');if(t.trim())return t;}}catch(e){}const out=[];[...document.querySelectorAll('section.panel')].forEach(sec=>{const h=sec.querySelector('h2');const blocks=[...sec.querySelectorAll('pre code')].map(c=>c.textContent.trim()).filter(Boolean);if(!blocks.length)return;out.push('==== '+((h?h.textContent:'')||'').trim()+' ====');blocks.forEach(b=>out.push(b));});if(!out.length)throw new Error('页面没有可导出的命令');return out.join('\n\n');}
+function collectCmdText(){
+  const out=[],seen=new Set();
+  document.querySelectorAll('pre').forEach(pre=>{
+    const code=pre.querySelector('code');
+    const t=(code?code.textContent:pre.textContent||'').trim();
+    if(!t||seen.has(t))return;
+    seen.add(t);
+    const sec=pre.closest('section.panel');
+    const h=sec?(sec.querySelector('h2')||sec.querySelector('h3')):null;
+    out.push((h?'==== '+h.textContent.trim()+' ====\n':'')+t);
+  });
+  return out.join('\n\n');
+}
+async function loadCmdText(){
+  try{const r=await fetch('termux-commands.txt',{cache:'no-store'});if(r.ok){const t=(await r.text()).replace(/^\uFEFF/,'');if(t.trim())return t;}}catch(e){}
+  const t=collectCmdText();
+  if(!t.trim())throw new Error('页面没有可导出的命令');
+  return t;
+}
 function setModelStatus(kind,title,detail){$('modelStatus').className='tag '+kind;$('modelStatus').textContent=title;$('modelStatusText').textContent=detail;}
 function saveModelConfig(notify=true){state.model.baseUrl=$('modelBaseUrl').value.trim();state.model.modelName=$('modelName').value.trim()||'local-gguf';state.model.timeoutMs=number($('modelTimeout').value,120000);state.model.maxTokens=number($('modelMaxTokens').value,1024);state.model.mode=$('modelMode').value==='manual'?'manual':'auto';state.model.serverPath=$('modelServerPath').value.trim();state.model.modelPath=$('modelPath').value.trim();saveState();renderCommands();if(notify)toast('本地大脑配置已保存');}
 function modelUrl(path){const u=new URL(state.model.baseUrl);if(u.protocol!=='http:'||!['127.0.0.1','localhost','[::1]'].includes(u.hostname))throw new Error('只允许 http://127.0.0.1、localhost 或 [::1] 回环地址');return u.origin+path;}
@@ -910,15 +949,15 @@ $('addRule').onclick=()=>{const keys=$('ruleKeys').value.split(',').map(x=>x.tri
 $('addNote').onclick=()=>{const text=$('noteInput').value.trim();if(!text){toast('先填写记录');return;}addLog(text);$('noteInput').value='';toast('记录已保存');};
 $('addOrder').onclick=addOrderFromForm;$('orderFilter').onchange=renderOrders;
 $('downloadCmdTxt').onclick=async()=>{try{const t=await loadCmdText();const fn='termux-commands-'+stamp()+'.txt';download('\uFEFF'+t,fn,'text/plain;charset=utf-8');toast('已存到「下载」文件夹：'+fn);}catch(e){toast('读取失败：'+(e.message||'请刷新页面后重试'));}};
-$('copyCmdTxt').onclick=async()=>{try{await copyText(await loadCmdText());}catch(e){toast('读取失败：'+(e.message||'请刷新页面后重试'));}};
-$('quickCopyCmd').onclick=async()=>{try{await copyText(await loadCmdText());}catch(e){toast('读取失败：'+(e.message||'请刷新页面后重试'));}};
+$('copyCmdTxt').onclick=()=>{const t=collectCmdText();if(!t.trim()){toast('没有找到命令，请刷新页面');return;}copyText(t);};
+$('quickCopyCmd').onclick=()=>{const t=collectCmdText();if(!t.trim()){toast('没有找到命令，请刷新页面');return;}copyText(t);};
 $('orderList').addEventListener('change',e=>{const sel=e.target.closest('[data-order-status]');if(!sel)return;const o=state.orders.find(x=>x.id===sel.dataset.orderStatus);if(!o)return;o.status=sel.value;o.updatedAt=Date.now();commit('订单状态更新：'+o.customer+' → '+o.status);});
 $('orderList').addEventListener('click',e=>{const del=e.target.closest('[data-order-delete]');if(!del)return;const o=state.orders.find(x=>x.id===del.dataset.orderDelete);if(!o||!confirm('确定删除「'+o.customer+'」的订单？'))return;state.orders=state.orders.filter(x=>x.id!==o.id);commit('删除订单：'+o.customer);});
 $('exportHtml').onclick=exportFull;$('exportHtmlBottom').onclick=exportFull;
 $('exportJson').onclick=()=>download(JSON.stringify(state,null,2),'fenshen_devbench_data_r'+state.meta.revision+'.json','application/json');
 $('autoBackupToggle').onclick=()=>{autoBackup=!autoBackup;localStorage.setItem(AUTOBACKUP_KEY,autoBackup?'1':'0');if(autoBackup)maybeAutoBackup();renderBackupStatus();toast(autoBackup?'已开启自动备份：每次保存都会下载 JSON 到「下载」文件夹':'已关闭自动备份');};
 $('importJsonBtn').onclick=()=>$('importJson').click();$('importJson').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=normalize(JSON.parse(await file.text()));state=imported;activeTopicId='';pendingHandler=null;pendingRunId='';selectedConversationIds.clear();conversationCleanupOnly=false;resetConversationEditor();saveState();fillForms();renderAll();setModelStatus('wait','未测试','数据已导入，临时连接状态已清除。');toast('完整数据已导入');}catch(err){toast('JSON 无法读取');}e.target.value='';};
-$('copyHandoff').onclick=async()=>{const lines=['【交接单 · 分身工厂 · 作战台 · r3.1（2026-11-29 定版）】','','① 线上地址：https://37m6qmxnjdy0zml1kcf.traesite.cn','   公开工具页；数据只存在你自己浏览器的 localStorage，不上传。','','② 源码：/workspace/fenshen_devbench_r3.html（单文件）','   部署时同目录要带 termux-commands.txt（「下载命令总表」用）。','','③ 换脸定版（手机 ~/vidwork）：','   主脚本 swap_uniface.py = uniface_256 + 5 张参考平均 + 嘴部原帧回贴 55%','   一键：bash ~/vidwork/run_swap.sh → out/成品_HHMM.mp4（抽帧→换脸→合帧）','   单帧：python ~/vidwork/swap_uniface.py <参考目录> <帧目录> <输出目录>','   回退：cp ~/vidwork/swap_uniface.py.bak ~/vidwork/swap_uniface.py（run_swap.sh 同理）','','④ 备份到 U 盘：','   tar czf /sdcard/Download/vidwork_成果_$(date +%m%d).tar.gz --exclude=\'vidwork/models\' -C ~ vidwork','   然后 文件管理 → Download → 拷进 U 盘。','','⑤ 换手机/清缓存恢复：把最新 fenshen_devbench*.html 用浏览器打开，或用「导入副本」。','','⚠️ 每次改完数据重新导出覆盖旧备份；一个 html = 页面 + 全部数据。'];await copyText(lines.join('\n'));};
+$('copyHandoff').onclick=async()=>{const lines=['【交接单 · 分身工厂作战台 · r5（2026-12-05）】','','① 线上地址：https://zhongguogit.github.io/','   主站 /zhiying/ 智影入口；/zhiying/pc2/ 手机摆摊；/zhiying/movie/ 电影院；/zhiying/creator/ 创作者中心（底部聊天窗口）；/zhiying/siteadmin/ 整站管理（密码 1234）。','','② 源码与部署：GitHub 仓库 zhongguogit/zhongguogit.github.io（main）。','   本地源：/workspace/site（页面）、/workspace/build（主站与智影）；部署镜像：/tmp/ghp。','','③ 今天完成：智影首页三块浮层（电影/摆摊/下单制作）+ 三模式重排；内置 demo.mp4 自动播放；手机摆摊定位/举牌30分钟/摊位/碰面/冒泡；电影院排队+5秒片头广告+会员跳过；创作者投稿审核+70/30分成；下单页底部聊天窗口，全站客服改站内聊天，移除QQ群；整站管理密码1234。','','④ 数据：全部 localStorage，无后端。pc_stalls_v1、pc_lastpos、pc_works_v1、pc_ads_v1、pc_creator_chat_v1、pc_movies_v2、pc_vip_v1、pc_orders_v1、pc_hellos_v1、site_cfg_v1。跨人交互靠链接参数 ?meet= ?hi= ?stall= ?order= ?say=。','','⑤ 修改后自检 7 步：主站导航 → 智影浮层三块 → 电影自动播 → pc2 定位举牌 → movie 播放/排队 → creator 投稿+底部聊天 → siteadmin 开关。','','⑥ 坏了先修这里：手机缓存加 ?fresh=时间戳；iframe 改 ?v=；控制台看红字；localStorage 清对应 key；发布后 GitHub Pages 约 1 分钟；raw.githubusercontent.com 先确认已推送。','','⑦ 备份：本页底部「导出完整 HTML 副本」「导出数据 JSON」；下载页 /dl/ 也有今日副本与 json。','','⑧ 暗号：智影大神 → 花瓶。','','⚠️ 改前先导出副本；一个 html = 页面 + 全部数据。'];await copyText(lines.join('\n'));};
 $('copySD15Handoff').onclick=async()=>{const el=$('sd15handoff');await copyText(el?el.innerText:'（未找到交接总表）');};
 $('importTopBtn').onclick=()=>$('importTopFile').click();
 $('importTopFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const text=await file.text();let jsonText='';if(text.includes('<script id="embedded-state"')||text.includes('embedded-state')){const m=text.match(/<script[^>]*id="embedded-state"[^>]*>([\s\S]*?)<\/script>/);if(m)jsonText=m[1].replace(/\\u003c/g,'<');}if(!jsonText){try{JSON.parse(text);jsonText=text;}catch{toast('文件无法识别：不是有效的 HTML 副本或 JSON');e.target.value='';return;}}const imported=normalize(JSON.parse(jsonText));if(!confirm('确定用这个文件替换当前全部数据？当前数据会被覆盖。')){e.target.value='';return;}state=imported;activeTopicId='';pendingHandler=null;pendingRunId='';selectedConversationIds.clear();conversationCleanupOnly=false;resetConversationEditor();saveState();fillForms();renderAll();setModelStatus('wait','未测试','数据已从文件导入，临时连接状态已清除。');toast('导入成功：'+(file.name||'文件'));}catch(err){console.error(err);toast('导入失败：'+(err.message||'文件内容无法解析'));}e.target.value='';};

@@ -1,0 +1,200 @@
+﻿==== SD1.5 手机出图 · 交接总表（2026-11-27） 最新 复制给新号（对话框死了贴这个） ====
+cd ~/vidwork
+head -3 t2i2.py
+grep -nE '"steps"|"cfg"' t2i2.py t2i2_fast.py
+
+cat > ~/vidwork/p_real.txt
+（粘贴你的正面提示词）
+（回车）
+CTRL + D    # 结束输入，屏幕不显示你粘的字
+
+# 确认字数（只看字节数，不泄密）
+wc -c ~/vidwork/p_real.txt
+
+# 慢版（听话，steps 6 / cfg 1.5，约 7 分钟/张）
+~/comfyui/venv/bin/python -u ~/vidwork/t2i2.py "$(cat ~/vidwork/p_real.txt)" 384 384
+
+# 快版（草稿，steps 4 / cfg 1.0，约 5 分钟/张）
+~/comfyui/venv/bin/python -u ~/vidwork/t2i2_fast.py "$(cat ~/vidwork/p_real.txt)" 384 384
+
+# 取图拷相册
+cp "$(ls -t ~/comfyui/ComfyUI/output/t2i2_*.png | head -1)" /sdcard/DCIM/AI/ && echo ok
+
+cd ~/vidwork
+cp -n t2i2.py t2i2.py.bak_time 2>/dev/null
+python3 - <<'PY'
+import os
+for p in ("t2i2.py","t2i2_fast.py"):
+    try: s=open(p).read()
+    except FileNotFoundError: continue
+    if s.split("\n")[0].strip()!="import time":
+        open(p,"w").write("import time\n"+s); print("已修:",p)
+    else: print("本来就对:",p)
+PY
+python3 -m py_compile t2i2.py t2i2_fast.py && echo 语法OK
+
+==== 手机离线换脸视频 · 交接总表（2026-11-29 定版） 已定版 ====
+termux-wake-lock
+bash ~/vidwork/run_swap.sh
+ls -lh ~/storage/shared/video/out/
+
+cd ~/storage/shared/video
+~/comfyui/venv/bin/python ~/vidwork/swap_uniface.py in/faces frames swapout_v2
+ffmpeg -y -framerate 1 -i swapout_v2/%03d.png -i src/jiu.mp4 \
+  -map 0:v -map 1:a -c:v libx264 -crf 20 -pix_fmt yuv420p -shortest \
+  out/换脸_v2.mp4
+
+mkdir -p ~/vidwork/f18
+cp ~/storage/shared/video/frames/018.png ~/vidwork/f18/
+~/comfyui/venv/bin/python ~/vidwork/swap_uniface.py \
+  ~/storage/shared/video/in/faces ~/vidwork/f18 ~/vidwork/f18_out
+
+MOUTH_KEEP=0.3 ~/comfyui/venv/bin/python ~/vidwork/swap_uniface.py in/faces frames out1
+SRC_AVG=0      ~/comfyui/venv/bin/python ~/vidwork/swap_uniface.py in/faces frames out2
+
+cp ~/vidwork/run_swap.sh.bak ~/vidwork/run_swap.sh
+cp ~/vidwork/swap_uniface.py.bak ~/vidwork/swap_uniface.py
+
+==== Wan 2.1 文生视频 · 无黑线定版（2026-12-02） 已验证 5.6G内存·纯CPU ====
+# 终端A：启动服务器（别关）
+bash ~/vidwork/start.sh
+curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8188/   # 看到 200 即就绪
+
+# 终端B：采样。参数：prompt negative width height length steps
+~/comfyui/venv/bin/python -u ~/vidwork/wan_t2v.py "a woman walking" "" 256 256 9 20
+# 看到 OUTPUT: WAN_LAT_00001_.latent 即完成（~20分钟），latent 可反复解码复用
+
+pkill -f main.py                         # 杀服务器腾 ~4G 内存，不杀会 OOM
+cd ~/vidwork && ~/comfyui/venv/bin/python -u d2.py
+# 中文进度：0.可用内存 → 1.加载潜在 → 2.VAE加载完成 → 3.测量 1片/2片
+#        → 4.窗口 0/2 1/2 2/2 → 5.最终帧 (1,3,9,256,256) → DONE_OK
+# 产出：~/vidwork/frames/s000.png ~ s008.png
+
+cd ~/vidwork && ~/comfyui/venv/bin/python -u make_mp4.py
+# 产出：~/storage/pictures/wan.mp4，看到「已扫描进相册 DONE_OK」即完成
+
+mkdir -p ~/vidwork/shots
+cp 分镜1.mp4 ~/vidwork/shots/01.mp4      # 命名 01 02 03... 按顺序
+cp 分镜2.mp4 ~/vidwork/shots/02.mp4
+cd ~/vidwork && ~/comfyui/venv/bin/python -u concat.py
+# 自动统一 256×256/24fps → 按序拼接 → drama.mp4 进相册，打印总时长
+
+cd ~/vidwork
+curl -sL https://dpaste.org/cwFD0/raw -o d2.py        # 解码  md5=51204d41b2d872b982f09e3c213d76c8
+curl -sL https://dpaste.org/U6WGr/raw -o make_mp4.py  # 合成  md5=13bc6d6fd6c898bff6581bf2ff9d0005
+curl -sL https://dpaste.org/EhvDi/raw -o concat.py    # 拼接  md5=46e0ee88b06a0501555fc575238c1488
+curl -sL https://dpaste.org/MaDNc/raw -o check.sh     # 自检  md5=386defe9182dd5e1c0c5b1bed044ca32
+md5sum d2.py make_mp4.py concat.py check.sh
+
+==== 🔗 关联链路 · 智能体 ↔ 下单页 ↔ 后端 ↔ 手机 已跑通 ====
+[客户] 打开 zhongguogit.github.io/zy/
+   │  选图片/视频、填提示词、输激活码或直接付
+   ▼
+[下单] POST https://37narhmsesgpa26p6gu.traesite.cn/api/orders
+   │  后端生成订单号 ZYxxxxxx（此后永不变化），状态 = waiting
+   ▼
+[队列] 后端按先来后到排队（手机串行，一次一单）
+   ▲
+   │  POST /api/claim（带 X-Token）→ 状态转 processing
+[手机] Termux 跑 zy_agent.py，每 5 秒轮一次
+   │  ① 图片：ensure_server() 起 ComfyUI → t2i2.py 出图
+   │  ② 视频：start.sh 起服务器 → wan_t2v.py 采样 → pkill main.py → d2.py 解码 → make_mp4.py 合成
+   ▼
+[回传] POST /api/tasks/{订单号}/result（base64 + ext）→ 状态转 done
+   │  失败则 POST /api/tasks/{订单号}/fail
+   ▼
+[客户] 页面每 8 秒轮询订单状态，成品直接显示 / 可下载
+       换设备也能用「查订单」输入订单号查（GET /api/orders/{id}）
+
+curl -s https://37narhmsesgpa26p6gu.traesite.cn/api/health
+
+curl -s -X POST https://37narhmsesgpa26p6gu.traesite.cn/api/orders \
+  -H 'Content-Type: application/json' -d '{"prompt":"测试","kind":"image"}'
+
+python3 ~/vidwork/zy_agent.py --base https://37narhmsesgpa26p6gu.traesite.cn \
+  --token $ADMIN_TOKEN --mock --once
+
+==== 📋 五合一总命令表（定版 2026-12-03） 最新 ====
+cd ~/vidwork && curl -sL https://dpaste.org/MaDNc/raw -o check.sh && bash check.sh
+free -m          # available 需 ≥1500 才能解码
+
+cat > ~/vidwork/p_real.txt          # 粘提示词，回车，CTRL+D 结束
+~/comfyui/venv/bin/python -u ~/vidwork/t2i2.py "$(cat ~/vidwork/p_real.txt)" 384 384
+cp "$(ls -t ~/comfyui/ComfyUI/output/t2i2_*.png | head -1)" /sdcard/DCIM/AI/ && echo ok
+
+termux-wake-lock
+
+bash ~/vidwork/start.sh
+
+cd ~/vidwork && ~/comfyui/venv/bin/python -u wan_t2v.py \
+  "a blonde woman standing, cinematic" "blurry, low quality" 256 256 9 20
+# 成功标志：DONE x 分钟 + OUTPUT: .../WAN_LAT_0000N_.latent
+
+pkill -f main.py
+sleep 3
+free -m          # available ≥1500 再往下
+
+cd ~/vidwork && ~/comfyui/venv/bin/python -u d2.py      # 见到 DONE_OK，帧数 9
+~/comfyui/venv/bin/python -u make_mp4.py                 # 成片 ~/storage/pictures/wan.mp4
+
+termux-wake-lock
+# 素材：源视频放 ~/storage/shared/video/src/，参考照放 ~/storage/shared/video/in/faces/
+bash ~/vidwork/run_swap.sh
+ls -lh ~/storage/shared/video/out/      # 成品_时间.mp4
+
+mkdir -p ~/vidwork/shots
+cp 你的分镜.mp4 ~/vidwork/shots/01.mp4
+cd ~/vidwork && ~/comfyui/venv/bin/python -u concat.py
+
+pkill -f main.py
+termux-wake-lock
+python3 ~/vidwork/zy_agent.py --base https://37narhmsesgpa26p6gu.traesite.cn \
+  --token $ADMIN_TOKEN
+
+curl -sL https://zhongguogit.github.io/zy/agent.py -o ~/vidwork/zy_agent.py
+
+pkill -f main.py; pkill -f t2i2.py; pkill -f wan_t2v.py
+
+==== 本地大脑 · llama.cpp 兼容接口 ====
+curl -sS -m 8 "http://127.0.0.1:8080/v1/models"
+
+mkdir -p ~/vidwork; nohup "/data/data/com.termux/files/home/llama.cpp/build/bin/llama-server" --model "/data/data/com.termux/files/home/models/research.gguf" --host 127.0.0.1 --port 8080 > ~/vidwork/llama_server_log.txt 2>&1 &
+
+==== 每天出图：固定四步 ====
+echo "server=$(pgrep -f main.py|wc -l)"
+
+termux-wake-lock; cd ~/comfyui/ComfyUI && nohup env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 ~/comfyui/venv/bin/python main.py --cpu --listen 127.0.0.1 > ~/vidwork/server_log.txt 2>&1 &
+for i in $(seq 1 40); do sleep 5; c=$(curl -s -m 3 -o /dev/null -w "%{http_code}" http://127.0.0.1:8188/); [ "$c" = "200" ] && break; done; echo "server=$c"
+
+~/comfyui/venv/bin/python -u ~/vidwork/t2i2.py "RAW photo, head and shoulders portrait, full head visible, young adult chinese woman, brown eyes, black hair, elegant hanfu, jewelry, hair ornament, long hair, natural skin with subtle realistic texture, soft even lighting, 85mm lens, photorealistic" 384 384 "lowres, worst quality, blurry, bad anatomy, extra fingers, watermark, text, anime, cartoon, illustration, painting, 3d render, doll, plastic skin, blue eyes, masculine, man, beard"
+
+mkdir -p /sdcard/DCIM/AI; cp "$(ls -t ~/vidwork/out/t2i2_*.png | head -1)" /sdcard/DCIM/AI/ && echo ok
+
+==== 图片反推提示词 ====
+TH=0.45 ~/vidwork/tagger/venv/bin/python ~/vidwork/tagger/img2prompt.py "/sdcard/DCIM/AI/参考图.png"
+
+==== 图生图（脚本已建，效果待验收） ====
+mkdir -p ~/vidwork/in; cp /sdcard/DCIM/Camera/你的照片.jpg ~/vidwork/in/test.jpg
+
+~/comfyui/venv/bin/python ~/vidwork/t2i2img.py ~/vidwork/in/test.jpg "ancient chinese garden, hanfu, cinematic light, masterpiece" 0.5
+
+原图放  /sdcard/Download/orig.png
+用任意涂鸦 App 把要擦的物件（剑）涂成纯红色  /sdcard/Download/mark.png
+红检测阈值：R>120 且 R-G>40 且 R-B>40（玫红/紫红涂鸦也行）
+
+==== 接单工作台 · 海报 / 老照片修复 / 超短剧 ====
+~/comfyui/venv/bin/python -u ~/vidwork/t2i2.py "poster background, elegant chinese style, soft gradient, empty center space for title text, masterpiece" 448 448 "lowres, blurry, watermark, text, letters, chinese characters, logo, anime, cartoon, 3d render"
+
+~/comfyui/venv/bin/python -u ~/vidwork/itask.py get
+
+mkdir -p ~/vidwork/in; cp /sdcard/DCIM/Camera/老照片.jpg ~/vidwork/in/fix.jpg
+
+~/comfyui/venv/bin/python ~/vidwork/t2i2img.py ~/vidwork/in/fix.jpg "old photo restoration, sharp details, clean face, natural skin texture, high quality" 0.25
+
+pkg install -y ffmpeg
+
+printf "file '/sdcard/DCIM/AI/s01.png'\nduration 2\nfile '/sdcard/DCIM/AI/s02.png'\nduration 2\nfile '/sdcard/DCIM/AI/s02.png'\n" > ~/vidwork/in/list.txt
+
+ffmpeg -f concat -safe 0 -i ~/vidwork/in/list.txt -vf "scale=576:1024:force_original_aspect_ratio=increase,crop=576:1024" -r 15 -c:v libx264 -pix_fmt yuv420p ~/vidwork/out/drama01.mp4
+
+mkdir -p /sdcard/DCIM/AI; cp ~/vidwork/out/drama01.mp4 /sdcard/DCIM/AI/ && echo ok

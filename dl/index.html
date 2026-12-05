@@ -94,6 +94,21 @@ header p{color:var(--tx2);font-size:16px;margin-top:12px;max-width:620px;margin-
   font-size:13.5px;color:#92400e;line-height:1.85;margin:26px 0}
 .honest b{color:#78350f}
 
+/* 开发成果与交接 */
+.devbox{background:#0b0a08;color:#e8c87a;border:1px solid rgba(232,200,122,.28);border-radius:16px;
+  padding:0;margin:24px 0 0;overflow:hidden}
+.devbox summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:15px;list-style:none;
+  display:flex;gap:8px;align-items:center}
+.devbox summary::-webkit-details-marker{display:none}
+.devbox summary .dot{margin-left:auto;font-size:11.5px;color:#a9a291;font-weight:400;letter-spacing:.5px}
+.devbox .body{padding:0 20px 20px;border-top:1px solid rgba(232,200,122,.18)}
+.devbox p{color:#a9a291;font-size:13px;line-height:1.8;margin:12px 0}
+.devbox .files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.devbox .files a{display:inline-flex;align-items:center;gap:6px;background:#e8c87a;color:#0b0a08;
+  text-decoration:none;font-size:13px;font-weight:700;border-radius:9px;padding:9px 14px}
+.devbox .files a.ghost{background:transparent;color:#e8c87a;border:1px solid rgba(232,200,122,.45)}
+.devbox .warn{color:#f4dfa8;font-size:12.5px;margin-top:12px}
+
 footer{padding:30px 0;text-align:center;color:var(--tx3);font-size:13px;border-top:1px solid var(--line)}
 footer a{color:var(--tx2)}
 </style>
@@ -128,6 +143,22 @@ footer a{color:var(--tx2)}
 </header>
 
 <div class="wrap">
+  <details class="devbox" id="devhandoff">
+    <summary>🛠 开发成果与交接清单 <span class="dot">2026-12-05 · r5.0 · 点开</span></summary>
+    <div class="body">
+      <p>今天完成：下单页底部聊天窗口；全站客服改为站内聊天并移除 QQ 群；智影三块浮层与三模式重排；手机摆摊、电影院、创作者中心、整站管理；主站与智影内部链接修复。整站接近完成，改前先看交接清单，改后按 7 步自检。</p>
+      <div class="files">
+        <a href="/dl/downloads/handoff_20261205.md" download>交接清单 .md</a>
+        <a class="ghost" href="/dl/downloads/handoff_20261205.txt" download>交接清单 .txt</a>
+        <a class="ghost" href="/dl/downloads/pingxing-zhongguo-site-20261205.zip" download>整站源码 .zip</a>
+        <a class="ghost" href="/dl/downloads/fenshen_devbench_r5.html" download>作战台副本 .html</a>
+        <a class="ghost" href="/dl/downloads/fenshen_devbench_data_r5.json" download>数据备份 .json</a>
+        <a class="ghost" href="/dl/downloads/termux-commands-20261205.txt" download>命令总表 .txt</a>
+      </div>
+      <p class="warn">暗号：智影大神 → 花瓶。令牌与主人码不放在公开文件里，只口头交接。</p>
+    </div>
+  </details>
+
   <div class="grid" id="grid"></div>
 
     <div class="dl" id="preview">

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>平行中国 · 全球一村 — 你的分身在这里学习、赚钱、生活</title>
+<title>手机摆摊 · 全球一村 — 你的分身在这里学习、赚钱、生活</title>
 <meta name="build" content="2026-12-05-geoloc">
 <style>
 /* ===== 内嵌 Leaflet 1.9.4 (离线可用) ===== */
@@ -783,7 +783,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
 
 <header>
   <div class="logo">中</div>
-  <div><h1>平行中国</h1></div>
+  <div><h1>手机摆摊</h1></div>
   <div class="sub">全球一村 · 一人一身份<br>分身学习赚钱 · 世代相传</div>
 </header>
 
@@ -808,7 +808,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
     <div id="map"></div>
     <div class="mapbar">
       <button class="btn ghost small" onclick="map.setView([25,45],2)">🌍 全球一村</button>
-      <button class="btn ghost small" onclick="map.setView([34,109],4)">🇨🇳 平行中国</button>
+      <button class="btn ghost small" onclick="map.setView([34,109],4)">🇨🇳 手机摆摊</button>
       <button class="btn small" onclick="myGeo((a,b)=>{map.setView([a,b],12);toast('已定位到你身边')})">📍 我的位置</button>
     </div>
   </div>
@@ -1034,7 +1034,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
 </section>
 
 </main>
-<footer>平行中国 v4 · 单文件 · 无云无服务器 · 断网也能玩 · 部署 zhongguogit.github.io</footer>
+<footer>手机摆摊 v4 · 单文件 · 无云无服务器 · 断网也能玩 · 部署 zhongguogit.github.io</footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1057,7 +1057,7 @@ let myPhoto=null,pendingAdPoster=null;
 
 function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36).toUpperCase().padStart(7,'0')}
-const cardNo=n=>'PRC-2026-'+hash('∥'+n+'∥平行中国');
+const cardNo=n=>'PRC-2026-'+hash('∥'+n+'∥手机摆摊');
 const norm=s=>String(s||'').trim().toLowerCase();
 function haversine(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dla=r(c-a),dlo=r(d-b);const h=Math.sin(dla/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dlo/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h)))}
 
@@ -1173,7 +1173,7 @@ function genAvatar(name){
   x.fillStyle=`hsl(${hues[parseInt(h.slice(0,2),36)%5]},70%,45%)`;x.beginPath();x.arc(80,78,46,0,7);x.fill();
   x.fillStyle='#fff';x.font='900 64px serif';x.textAlign='center';x.fillText(name[0]||'中',80,100);
   x.strokeStyle='rgba(200,16,46,.8)';x.lineWidth=4;x.strokeRect(8,8,144,184);
-  x.font='10px serif';x.fillStyle='rgba(154,12,34,.6)';x.fillText('平行中国 · '+(parseInt(h,36)%8999+1000),80,178);
+  x.font='10px serif';x.fillStyle='rgba(154,12,34,.6)';x.fillText('手机摆摊 · '+(parseInt(h,36)%8999+1000),80,178);
   return c.toDataURL('image/jpeg',.9);
 }
 const LV=[[0,'启蒙'],[50,'小学'],[200,'中学'],[600,'学士'],[1500,'硕士'],[4000,'博士'],[10000,'博士后'],[25000,'全技能大师']];
@@ -1187,7 +1187,7 @@ function renderID(){
   $('regForm').style.display='none';$('cardArea').style.display='block';
   $('idCard').innerHTML=`
     <div class="holo"></div>
-    <div class="head"><div class="t">平行中国身份卡</div><div class="emblem">中</div></div>
+    <div class="head"><div class="t">手机摆摊身份卡</div><div class="emblem">中</div></div>
     <div class="body">
       <img class="photo" src="${c.avatar}">
       <div class="fields">
@@ -1199,7 +1199,7 @@ function renderID(){
       </div>
       <div class="qr" id="cardQR"></div>
     </div>
-    <div class="foot"><span>${c.dead?'灵魂守护中·资产已传承':'平行中国身份管理局·演示'}</span><span>扫码验真</span></div>
+    <div class="foot"><span>${c.dead?'灵魂守护中·资产已传承':'手机摆摊身份管理局·演示'}</span><span>扫码验真</span></div>
     <div class="micro">PARALLELCHINA·防伪·${c.card_no}·PARALLELCHINA·防伪·${c.card_no}</div>`;
   const q=$('cardQR');q.innerHTML='';
   new QRCode(q,{text:location.origin+location.pathname+'?verify='+c.card_no,width:88,height:88,colorDark:'#1a1a2e'});
@@ -1219,17 +1219,17 @@ async function fpCheck(){
 }
 function copyShare(){
   const c=DB.citizens[ME];if(!c)return;
-  navigator.clipboard.writeText(`🪪 我在「平行中国」办了终身身份卡！\n${c.name} · 卡号 ${c.card_no}（扫码验真防冒用）\n分身正在里面学习赚钱，死了资产还能传给继承人。\n免费办卡：${location.origin+location.pathname}`).then(()=>toast('文案已复制，去群里晒！'));
+  navigator.clipboard.writeText(`🪪 我在「手机摆摊」办了终身身份卡！\n${c.name} · 卡号 ${c.card_no}（扫码验真防冒用）\n分身正在里面学习赚钱，死了资产还能传给继承人。\n免费办卡：${location.origin+location.pathname}`).then(()=>toast('文案已复制，去群里晒！'));
 }
 /* ===== 存档：游戏本体 + 身份包（分身是一辈子的财富，凭证可随身带走） ===== */
 function dlGame(){
-  const finish=t=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/html;charset=utf-8'}));a.download='平行中国-可离线玩.html';a.click();toast('📤 游戏存档已下载——发给朋友存进手机，断网双击也能玩')};
+  const finish=t=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/html;charset=utf-8'}));a.download='手机摆摊-可离线玩.html';a.click();toast('📤 游戏存档已下载——发给朋友存进手机，断网双击也能玩')};
   if(location.protocol.startsWith('http'))fetch(location.href).then(r=>r.text()).then(finish).catch(()=>finish('<!DOCTYPE html>\n'+document.documentElement.outerHTML));
   else finish('<!DOCTYPE html>\n'+document.documentElement.outerHTML);
 }
 function dlBundle(){
   const c=DB.citizens[ME];if(!c)return toast('先办卡');
-  const bundle={ver:'平行中国身份包v1',name:c.name,card_no:c.card_no,city:c.city,created:c.created,heir:c.heir,partner:c.partner,dead:c.dead,skills:c.skills,xp:c.xp,warmth:c.warmth,study:c.study,soul:c.soul,motto:c.motto,recipe:c.recipe,fp:c.fp,avatar:c.avatar,exported:Date.now(),
+  const bundle={ver:'手机摆摊身份包v1',name:c.name,card_no:c.card_no,city:c.city,created:c.created,heir:c.heir,partner:c.partner,dead:c.dead,skills:c.skills,xp:c.xp,warmth:c.warmth,study:c.study,soul:c.soul,motto:c.motto,recipe:c.recipe,fp:c.fp,avatar:c.avatar,exported:Date.now(),
   note:'恢复条件：本文件 + 灵魂三问答案，缺一不可。文件被偷也无法冒充本体。'};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,1)],{type:'application/json'}));a.download='身份存档-'+c.name+'.json';a.click();
   inboxPush('💾 身份存档已导出','存进U盘或发到自己微信收藏。换手机/丢手机时用「用身份存档恢复」+灵魂三问即可满血复活。');
@@ -1328,7 +1328,7 @@ function renderStele(){
         <button class="btn ghost small" onclick="steleRespect('${nm}')">🕯️ 瞻仰致敬</button>
         <button class="btn ghost small" onclick="stelePoster('${nm}')">🖼️ 瞻仰海报（发全球）</button>
       </div>
-      <div class="foot" style="margin-top:6px"><span>平行中国功德碑文殿</span><span>永久供养·永不撤销</span></div>
+      <div class="foot" style="margin-top:6px"><span>手机摆摊功德碑文殿</span><span>永久供养·永不撤销</span></div>
     </div>`}).join('')||'<p class="hint">碑林虚位以待——第一位立碑者将永载史册，全球瞻仰。</p>');
   if(c.dead)toast('🕯️ 你已进入灵魂守护状态，碑文殿由你的分身世代看守');
 }
@@ -1396,7 +1396,7 @@ function stelePoster(name){
   g.fillText('🌍 全球瞻仰:'+(s.respects||0)+'人次 · 贡献:'+steleContribution(c),360,620);
   g.fillText(s.style||STELE_STYLES[0],360,668);
   g.fillStyle='#8b0000';g.font='bold 34px serif';
-  g.fillText('平行中国功德碑文殿',360,780);
+  g.fillText('手机摆摊功德碑文殿',360,780);
   g.font='26px serif';
   g.fillText('永久供养 · 永不撤销 · 地球村民共瞻',360,830);
   const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='功德碑-'+c.name+'.png';a.click();
@@ -1627,9 +1627,9 @@ function renderAds(){
       </div></div></div>`;
   }).join(''):'<div class="empty">还没有广告。热心人也可以先去"推广赚佣"赚别人的佣金</div>';
   const tpls=[
-    ['好物推荐型','「我在平行中国刷到【{{标题}}】，实拍给你看👇 已经帮 {{N}} 位朋友成交，佣金全捐学堂。想买的点评论区链接，坐标 {{坐标}}，全球包邮！」'],
-    ['本地探店型','「这家店在平行中国地图上我认领过，今天替老板吆喝一嗓子：{{标题}}！老粉走评论区链接下单，报我身份名打九折～」'],
-    ['助农帮扶型','「平行中国上这位农户的{{货}}滞销了，我分身跑过去看了，品质真不错。帮一把，评论区链接直达，成交我一分佣金不留全捐学堂！」']];
+    ['好物推荐型','「我在手机摆摊刷到【{{标题}}】，实拍给你看👇 已经帮 {{N}} 位朋友成交，佣金全捐学堂。想买的点评论区链接，坐标 {{坐标}}，全球包邮！」'],
+    ['本地探店型','「这家店在手机摆摊地图上我认领过，今天替老板吆喝一嗓子：{{标题}}！老粉走评论区链接下单，报我身份名打九折～」'],
+    ['助农帮扶型','「手机摆摊上这位农户的{{货}}滞销了，我分身跑过去看了，品质真不错。帮一把，评论区链接直达，成交我一分佣金不留全捐学堂！」']];
   $('tplBox').innerHTML=tpls.map((t,i)=>`<div class="item">${t[0]} <button class="btn ghost small" onclick="copyTpl(${i})">复制</button><br><small>${esc(t[1])}</small></div>`).join('');
   $('bankTag').textContent='平台累计:'+DB.bank;
   $('ledger').innerHTML=DB.ledger.length?DB.ledger.slice(-12).reverse().map(l=>`<div class="item"><span class="when">${new Date(l.t).toLocaleString('zh-CN')}</span>${esc(l.txt)}</div>`).join(''):'<div class="empty">暂无流水</div>';
@@ -1833,7 +1833,7 @@ async function drawTrioPoster(cv,c){
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fdf9f0');g.addColorStop(1,'#f0e6cf');
   x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='#c8102e';x.lineWidth=10;x.strokeRect(30,30,W-60,H-60);
-  x.fillStyle='#c8102e';x.font='900 64px serif';x.textAlign='center';x.fillText('平行中国',W/2,130);
+  x.fillStyle='#c8102e';x.font='900 64px serif';x.textAlign='center';x.fillText('手机摆摊',W/2,130);
   x.font='24px sans-serif';x.fillStyle='#8a8578';x.fillText('PARALLEL CHINA · 全球一村',W/2,168);
   x.beginPath();x.arc(W/2,340,122,0,7);x.strokeStyle='#d4a017';x.lineWidth=6;x.stroke();
   const img=new Image();const ok=await new Promise(r=>{img.onload=r;img.onerror=r;img.src=c.avatar});

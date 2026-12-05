@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "revision": 4,
+    "updatedAt": 1795741200000,
+    "schemaVersion": 4
+  },
+  "config": {
+    "size": "384",
+    "threshold": "0.45",
+    "refImage": "/sdcard/DCIM/AI/参考图.png",
+    "prompt": "RAW photo, head and shoulders portrait, full head visible, young adult chinese woman, brown eyes, black hair, elegant hanfu, jewelry, hair ornament, long hair, natural skin with subtle realistic texture, soft even lighting, 85mm lens, photorealistic",
+    "negative": "lowres, worst quality, blurry, bad anatomy, extra fingers, watermark, text, anime, cartoon, illustration, painting, 3d render, doll, plastic skin, blue eyes, masculine, man, beard"
+  },
+  "model": {
+    "baseUrl": "http://127.0.0.1:8080",
+    "modelName": "local-gguf",
+    "timeoutMs": 120000,
+    "maxTokens": 1024,
+    "mode": "auto",
+    "serverPath": "/data/data/com.termux/files/home/llama.cpp/build/bin/llama-server",
+    "modelPath": "/data/data/com.termux/files/home/models/research.gguf"
+  },
+  "conversations": [],
+  "orders": [],
+  "customRules": [],
+  "notes": [
+    {
+      "time": 1795678725012,
+      "text": "建立科研分身第一版：本地模型、科研审计、受控智能体谱系与课程；原出图流程继续保留。"
+    },
+    {
+      "time": 1795678728772,
+      "text": "导出完整科研 HTML 副本 r2，包含对话资料、课题、智能体谱系、课程、学员与审计。"
+    },
+    {
+      "time": 1795737600000,
+      "text": "r3（2026-12-03）：总命令表升级为五合一，新增 Wan 文生视频五步定版命令与 E·智影接单；定稿结论——视频花屏根因为提示词过于复杂+分辨率过高（1.3B Q4 量化上限），非 bug；解码只认 d2.py 滑窗，decode_full.py 废弃；采样要服务器、解码必须杀服务器；256×256 为甜点。"
+    },
+    {
+      "time": 1795741200000,
+      "text": "r4（2026-12-03）：新增 B3·研发方向：复杂动作。现状——单主体简单动作可出，复杂动作（射击/打斗/翻滚/多人）易花屏，根因是 1.3B+Q4+CPU+9帧的能力上限，不是 bug。四条路线按优先级：A 拆镜头（concat.py 已有，零成本，立刻做）→ B 图生视频 I2V（写 wan_i2v.py，长期最值得投入）→ C 提参数（negative/seed/步数/shift/sampler，先试零成本部分）→ D 换模型硬件（5.6G 内存走不通，暂不考虑）。"
+    }
+  ],
+  "topics": [],
+  "hypotheses": [],
+  "evidence": [],
+  "experiments": [],
+  "reviews": [],
+  "agents": [
+    {
+      "id": "root-scientist",
+      "parentId": "",
+      "topicId": "",
+      "name": "科研总分身",
+      "goal": "研究 AI 智能体的科学方法、评测与可复现性",
+      "systemPrompt": "以可证伪性、证据和复现为核心开展研究。",
+      "inputSchema": "课题、假设、已确认证据",
+      "outputSchema": "研究草案、反方评审、子智能体规格",
+      "evaluation": "证据准确、反例充分、步骤可复现",
+      "evaluationResult": null,
+      "generation": 0,
+      "depth": 0,
+      "taskBudget": 3,
+      "tasksUsed": 0,
+      "status": "approved",
+      "approvedBy": "系统母版",
+      "approvedAt": 0,
+      "createdAt": 1795678725012
+    }
+  ],
+  "courses": [],
+  "learners": [],
+  "runs": []
+}

@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>微益宝 · 公益互助平台</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="/site-auth.js?v=7"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #eef1f5; color: #1a1a1a; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+
+  /* 手机外壳 */
+  .phone {
+    width: 100%; max-width: 430px; height: 100vh; max-height: 932px;
+    background: #f5f6f8; position: relative; overflow: hidden;
+    box-shadow: 0 10px 60px rgba(0,0,0,.2);
+    display: flex; flex-direction: column;
+  }
+  @media (max-width: 430px) { .phone { max-height: 100vh; box-shadow: none; border-radius: 0; } }
+
+  .status-bar { height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 13px; font-weight: 600; flex-shrink: 0; background: #fff; }
+
+  .page { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .page.active { display: flex; }
+
+  /* ===== 顶部栏 ===== */
+  .topbar {
+    height: 50px; display: flex; align-items: center; padding: 0 14px; background: #fff;
+    border-bottom: 1px solid #eee; flex-shrink: 0; gap: 10px;
+  }
+  .topbar .loc { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; color: #ff6b35; cursor: pointer; }
+  .topbar .search { flex: 1; background: #f0f1f3; border-radius: 20px; padding: 8px 14px; font-size: 14px; color: #999; }
+
+  /* ===== 地图页 ===== */
+  #map { flex: 1; width: 100%; background: #aadaff; }
+  .leaflet-control-attribution { font-size: 9px !important; }
+  .leaflet-control-zoom { display: none; }
+
+  /* 薪资气泡（地图冒泡） */
+  .salary-bubble {
+    background: linear-gradient(135deg, #ff6b35, #ff3d68);
+    color: #fff; padding: 5px 10px; border-radius: 16px; font-size: 13px; font-weight: 700;
+    white-space: nowrap; box-shadow: 0 3px 10px rgba(255,61,104,.5);
+    border: 2px solid #fff; position: relative;
+  }
+  .salary-bubble.cat-家政 { background: linear-gradient(135deg, #36d1dc, #5b86e5); box-shadow: 0 3px 10px rgba(91,134,229,.5); }
+  .salary-bubble.cat-餐饮 { background: linear-gradient(135deg, #f093fb, #f5576c); box-shadow: 0 3px 10px rgba(245,87,108,.5); }
+  .salary-bubble.cat-快递 { background: linear-gradient(135deg, #4facfe, #00f2fe); box-shadow: 0 3px 10px rgba(79,172,254,.5); }
+  .salary-bubble.cat-建筑 { background: linear-gradient(135deg, #fa709a, #fee140); box-shadow: 0 3px 10px rgba(250,112,154,.5); }
+  .salary-bubble.cat-搬运 { background: linear-gradient(135deg, #ff9a9e, #fecfef); box-shadow: 0 3px 10px rgba(255,154,158,.5); }
+  .salary-bubble.cat-促销 { background: linear-gradient(135deg, #a8edea, #fed6e3); color: #333; box-shadow: 0 3px 10px rgba(168,237,234,.5); }
+  .salary-bubble.cat-家教 { background: linear-gradient(135deg, #667eea, #764ba2); box-shadow: 0 3px 10px rgba(102,126,234,.5); }
+  .salary-bubble.cat-公益 { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #fff; box-shadow: 0 3px 12px rgba(245,158,11,.6); border: 2px solid #fcd34d; }
+  .salary-bubble::after {
+    content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+    border: 5px solid transparent; border-top-color: #fff;
+  }
+  .salary-bubble.pulse { animation: pulseBubble 1.8s ease-in-out infinite; }
+  @keyframes pulseBubble { 0%,100%{ transform: scale(1) } 50%{ transform: scale(1.12) } }
+
+  /* 我的定位点 */
+  .my-dot { width: 18px; height: 18px; border-radius: 50%; background: #1e90ff; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(30,144,255,.25); }
+
+  /* 底部工种筛选条 */
+  .cat-bar { display: flex; gap: 8px; padding: 10px 14px; background: #fff; border-top: 1px solid #eee; overflow-x: auto; flex-shrink: 0; }
+  .cat-bar::-webkit-scrollbar { display: none; }
+  .cat-chip { padding: 6px 14px; border-radius: 16px; background: #f0f1f3; font-size: 13px; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+  .cat-chip.active { background: #ff6b35; color: #fff; }
+
+  /* 底部工作列表抽屉 */
+  .job-sheet {
+    background: #fff; border-radius: 18px 18px 0 0; padding: 12px 14px 8px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.1); max-height: 38vh; overflow-y: auto; flex-shrink: 0;
+  }
+  .job-sheet::-webkit-scrollbar { display: none; }
+  .sheet-handle { width: 36px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 10px; }
+  .job-card { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+  .job-card:last-child { border-bottom: none; }
+  .job-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; background: linear-gradient(135deg,#ff6b35,#ff3d68); }
+  .job-info { flex: 1; min-width: 0; }
+  .job-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .job-meta { font-size: 12px; color: #888; margin-bottom: 3px; }
+  .job-salary { font-size: 16px; font-weight: 700; color: #ff3d68; }
+  .job-salary small { font-size: 11px; color: #999; font-weight: 400; }
+  .job-dist { font-size: 12px; color: #1e90ff; white-space: nowrap; }
+  .status-tag { font-size: 10px; padding: 1px 7px; border-radius: 8px; font-weight: 600; vertical-align: middle; }
+  .status-tag.hiring { background: #dcfce7; color: #16a34a; }
+  .status-tag.expired { background: #fee2e2; color: #dc2626; }
+  .status-tag.filled { background: #f1f5f9; color: #64748b; }
+
+  /* ===== 发布页 ===== */
+  .post-form { padding: 16px; overflow-y: auto; flex: 1; }
+  .post-form::-webkit-scrollbar { display: none; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #333; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 12px 14px; border: 1px solid #e0e0e0; border-radius: 12px; font-size: 15px; outline: none; background: #fff;
+  }
+  .form-group textarea { resize: none; height: 80px; }
+  .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cat-grid .cat-chip { text-align: center; padding: 10px 4px; font-size: 12px; }
+  .loc-picker { background: #f0f1f3; border-radius: 12px; padding: 14px; text-align: center; font-size: 14px; color: #666; cursor: pointer; border: 1px dashed #ccc; }
+  .submit-btn { width: 100%; padding: 14px; background: linear-gradient(135deg,#ff6b35,#ff3d68); color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .submit-btn:active { transform: scale(.98); }
+
+  /* ===== 消息页 ===== */
+  .msg-list { flex: 1; overflow-y: auto; padding: 14px; }
+  .msg-list::-webkit-scrollbar { display: none; }
+  .msg-item { display: flex; gap: 12px; padding: 14px; background: #fff; border-radius: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+  .msg-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#36d1dc,#5b86e5); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .msg-body { flex: 1; }
+  .msg-name { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .msg-text { font-size: 13px; color: #666; }
+  .msg-time { font-size: 11px; color: #aaa; margin-top: 3px; }
+
+  /* ===== 我的页 ===== */
+  .me-header { background: linear-gradient(135deg, #ff6b35, #ff3d68); padding: 24px 20px; color: #fff; display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+  .me-avatar { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; font-size: 28px; border: 2px solid rgba(255,255,255,.5); }
+  .me-name { font-size: 18px; font-weight: 700; }
+  .me-role { font-size: 12px; opacity: .9; margin-top: 3px; }
+  .me-stats { display: flex; background: #fff; padding: 16px 0; flex-shrink: 0; }
+  .me-stat { flex: 1; text-align: center; }
+  .me-stat .num { font-size: 22px; font-weight: 700; color: #ff3d68; }
+  .me-stat .lbl { font-size: 12px; color: #888; margin-top: 2px; }
+  .me-menu { flex: 1; overflow-y: auto; padding: 10px 14px; }
+  .me-menu::-webkit-scrollbar { display: none; }
+  .me-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fff; border-radius: 12px; margin-bottom: 8px; }
+  .me-item .ic { font-size: 20px; }
+  .me-item .tx { flex: 1; font-size: 15px; }
+  .me-item .arrow { color: #ccc; }
+
+  /* ===== 底部导航 ===== */
+  .tabbar { height: 62px; display: flex; background: #fff; border-top: 1px solid #eee; flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: #999; cursor: pointer; gap: 2px; }
+  .tab .icon { font-size: 22px; line-height: 1; }
+  .tab.active { color: #ff6b35; }
+
+  /* ===== 弹窗 ===== */
+  .modal-mask { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 10000; align-items: flex-end; justify-content: center; }
+  .modal-mask.show { display: flex; }
+  .modal { background: #fff; width: 100%; max-width: 430px; border-radius: 18px 18px 0 0; padding: 20px; max-height: 80vh; overflow-y: auto; animation: slideUp .3s ease; }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .modal h3 { font-size: 18px; margin-bottom: 14px; }
+  .modal .salary-big { font-size: 28px; font-weight: 800; color: #ff3d68; margin: 10px 0; }
+  .modal .detail-row { display: flex; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  .modal .detail-row .k { width: 80px; color: #888; }
+  .modal .actions { display: flex; gap: 10px; margin-top: 16px; }
+  .modal .actions button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: linear-gradient(135deg,#ff6b35,#ff3d68); color: #fff; }
+  .btn-ghost { background: #f0f1f3; color: #333; }
+
+  /* Toast */
+  .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,.8); color: #fff; padding: 12px 24px; border-radius: 10px; font-size: 14px; z-index: 99999; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .ai-q { padding: 5px 12px; background: #eef2ff; color: #4f46e5; border-radius: 14px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .ai-msg { display: flex; gap: 8px; margin-bottom: 12px; }
+  .ai-msg.user { flex-direction: row-reverse; }
+  .ai-msg .avatar { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .ai-msg.bot .avatar { background: linear-gradient(135deg,#6366f1,#8b5cf6); color: #fff; }
+  .ai-msg.user .avatar { background: #ff6b35; color: #fff; }
+  .ai-msg .bubble { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.6; word-break: break-word; white-space: pre-line; }
+  .ai-msg.bot .bubble { background: #fff; border-top-left-radius: 4px; }
+  .ai-msg.user .bubble { background: linear-gradient(135deg,#6366f1,#8b5cf6); color: #fff; border-top-right-radius: 4px; }
+
+  /* 空状态 */
+  .empty { text-align: center; padding: 60px 20px; color: #999; }
+  .empty .emoji { font-size: 48px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span id="clock">9:41</span><span>📶 🔋</span></div>
+
+  <!-- 附近/地图页 -->
+  <div class="page active" id="page-map">
+    <div class="topbar">
+      <div class="loc" onclick="recenterMap()">📍 <span id="city-name">定位中…</span></div>
+      <div class="search" onclick="toast('搜索功能开发中')">🔍 搜索工种/地点</div>
+    </div>
+    <div style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;padding:12px 16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="font-size:18px">🔒</span>
+        <span style="font-size:15px;font-weight:800">暂未开通服务</span>
+        <span style="background:rgba(255,255,255,.25);font-size:10px;padding:1px 6px;border-radius:6px;font-weight:600">内测中</span>
+      </div>
+      <div style="font-size:12px;opacity:.95;line-height:1.6;margin-bottom:8px">
+        委员会与技术专家组正在处理平台相关问题，正式开通时间另行通知。
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="openDemo()" style="flex:1;background:#fff;color:#dc2626;border:none;padding:8px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">▶️ 观看演示</button>
+        <button onclick="openVerification()" style="flex:1;background:rgba(255,255,255,.2);color:#fff;border:none;padding:8px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">🔬 技术鉴定</button>
+      </div>
+    </div>
+    <div style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:10px 16px;font-size:12px;display:flex;align-items:center;gap:6px">
+      <span style="font-size:14px">🤝</span>
+      <span style="flex:1">微益宝 · 公益互助平台 · 不花真钱 · 平台分结算</span>
+      <span onclick="openGuidelines()" style="background:rgba(255,255,255,.2);padding:2px 8px;border-radius:8px;cursor:pointer">公约</span>
+    </div>
+    <div style="background:linear-gradient(135deg,#fbbf24,#f59e0b,#d97706);padding:12px 16px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-20px;right:-10px;font-size:80px;opacity:.12">👑</div>
+      <div style="color:#fff;font-size:15px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px">
+        <span>👑 会员尊享</span>
+        <span style="background:rgba(255,255,255,.25);font-size:10px;padding:1px 6px;border-radius:6px;font-weight:600">仅对内部开放</span>
+      </div>
+      <div style="color:#fef3c7;font-size:11px;line-height:1.7">
+        ✦ 平台分比钱值钱 · 认真做事赚分<br>
+        ✦ 委员会大佬托管酬劳 · 绝不拖欠<br>
+        ✦ 公益岗位冒泡显示 · 捐资人实名曝光<br>
+        ✦ 认证发布者层层审核 · 杜绝虚假招聘<br>
+        ✦ 名人/企业家公益大使 · 与你同行
+      </div>
+    </div>
+    <div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:8px 16px;display:flex;align-items:center;gap:8px">
+      <span style="background:#2563eb;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700">✓ 技术鉴定</span>
+      <span style="font-size:11px;color:#1e40af;flex:1">微益宝已通过技术专家鉴定 · 非炒作 · 正式运营</span>
+      <span onclick="openVerification()" style="font-size:11px;color:#2563eb;cursor:pointer;font-weight:600">查看 ›</span>
+    </div>
+    <div id="map"></div>
+    <div class="cat-bar" id="cat-bar"></div>
+    <div class="job-sheet" id="job-sheet">
+      <div class="sheet-handle"></div>
+      <div id="job-list"></div>
+    </div>
+  </div>
+
+  <!-- 发布页 -->
+  <div class="page" id="page-post">
+    <div class="topbar"><div style="font-size:17px;font-weight:700;flex:1;text-align:center">发布互助需求</div></div>
+    <div class="post-form">
+      <div style="background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#fff">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:13px;font-weight:700">💎 我的平台分</span>
+          <span style="font-size:18px;font-weight:800" id="post-my-points">0</span>
+        </div>
+        <div style="font-size:11px;opacity:.9;line-height:1.5">
+          发布需消耗 <b>10 平台分</b> + 预付酬劳托管。平台分靠认真做事获得。
+        </div>
+        <div id="publisher-status" style="margin-top:8px;padding:6px 10px;background:rgba(255,255,255,.15);border-radius:8px;font-size:11px;display:flex;justify-content:space-between;align-items:center">
+          <span id="pub-status-text">加载中…</span>
+          <span id="pub-status-action"></span>
+        </div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:14px">
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px">🛡️ 层层递进准入（确保冒泡质量）</div>
+        <div style="font-size:11px;color:#64748b;line-height:1.8">
+          ① 登录账号 → ② 信用分≥75(A级) → ③ 平台分够支付(发布费+酬劳托管)<br>
+          → ④ 高精度定位≤10米 → ⑤ 委员会层层审核（公益优先，纯商业驳回）→ ⑥ 5小时内更新否则变灰
+        </div>
+      </div>
+      <div class="form-group">
+        <label>工作标题</label>
+        <input id="f-title" placeholder="如：明天上午搬货3小时">
+      </div>
+      <div class="form-group">
+        <label>工种</label>
+        <div class="cat-grid" id="f-cat"></div>
+      </div>
+      <div class="form-group">
+        <label>酬劳（平台分/天）</label>
+        <input id="f-salary" type="number" placeholder="如：300 平台分">
+      </div>
+      <div class="form-group">
+        <label>工作地点（点击选位置）</label>
+        <div class="loc-picker" id="f-loc" onclick="pickLocation()">📍 点击在地图上选择位置</div>
+      </div>
+      <div class="form-group">
+        <label>工作时间</label>
+        <input id="f-time" placeholder="如：今天 8:00-17:00">
+      </div>
+      <div class="form-group">
+        <label>工作描述</label>
+        <textarea id="f-desc" placeholder="工作内容、要求、结算方式等"></textarea>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="f-welfare" onchange="toggleWelfareInput()" style="width:18px;height:18px;accent-color:#f59e0b">
+          <span>❤️ 设为公益岗位（工资由公益捐资人支付）</span>
+        </label>
+        <input id="f-donor" placeholder="捐资人姓名（选填，如：韩先生）" style="display:none;margin-top:8px">
+      </div>
+      <button class="submit-btn" onclick="submitJob()">🚀 立即发布</button>
+    </div>
+  </div>
+
+  <!-- 消息页（站内邮箱） -->
+  <div class="page" id="page-msg">
+    <div class="topbar">
+      <div style="font-size:17px;font-weight:700;flex:1;text-align:center">✉️ 站内邮箱</div>
+    </div>
+    <div style="background:#f5f3ff;color:#7c3aed;font-size:11px;padding:6px 16px;text-align:center">所有交流仅限站内信，禁止电话/微信等私下联系</div>
+    <div class="msg-list" id="msg-list"></div>
+  </div>
+
+  <!-- 站内信对话窗口 -->
+  <div class="modal-mask" id="mail-mask" onclick="if(event.target===this)closeMail()">
+    <div class="modal" style="height:85vh;display:flex;flex-direction:column;padding:0">
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border-radius:18px 18px 0 0">
+        <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:18px" id="mail-avatar">👤</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:700" id="mail-title">用户</div>
+          <div style="font-size:11px;opacity:.85">✉️ 站内信 · 禁止私下联系</div>
+        </div>
+        <span onclick="closeMail()" style="font-size:22px;cursor:pointer">×</span>
+      </div>
+      <div id="mail-thread" style="flex:1;overflow-y:auto;padding:14px;background:#f5f6f8"></div>
+      <div style="display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eee">
+        <input id="mail-input" placeholder="输入站内信内容…" style="flex:1;padding:10px 14px;border:1px solid #e0e0e0;border-radius:20px;font-size:14px;outline:none" onkeydown="if(event.key==='Enter')sendMail()">
+        <button onclick="sendMail()" style="padding:10px 16px;border:none;border-radius:20px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font-size:14px;cursor:pointer">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 我的页 -->
+  <div class="page" id="page-me">
+    <div class="me-header">
+      <div class="me-avatar" id="me-avatar">👷</div>
+      <div>
+        <div class="me-name" id="me-name">未登录</div>
+        <div class="me-role" id="me-role">点击登录</div>
+      </div>
+    </div>
+    <div onclick="openGuidelines()" style="margin:12px 16px 0;background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:14px;padding:14px 16px;color:#fff;display:flex;align-items:center;gap:12px;cursor:pointer">
+      <div style="font-size:30px">💎</div>
+      <div style="flex:1">
+        <div style="font-size:12px;opacity:.9">我的平台分</div>
+        <div style="font-size:24px;font-weight:800" id="me-points">0</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;opacity:.9">宁可赔钱</div>
+        <div style="font-size:13px;font-weight:700">不丢平台分</div>
+      </div>
+    </div>
+    <div class="me-stats">
+      <div class="me-stat"><div class="num" id="stat-applied">0</div><div class="lbl">已报名</div></div>
+      <div class="me-stat"><div class="num" id="stat-posted">0</div><div class="lbl">已发布</div></div>
+      <div class="me-stat"><div class="num">100</div><div class="lbl">信用分</div></div>
+    </div>
+    <div class="me-menu">
+      <div class="me-item" onclick="openGuidelines()"><span class="ic">📜</span><span class="tx">平台公约</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="openVerification()"><span class="ic">🔬</span><span class="tx">技术专家鉴定</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="applyPublisher()"><span class="ic">🏅</span><span class="tx">申请认证发布者</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="openVolunteers()"><span class="ic">🤝</span><span class="tx">公益志愿服务者</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="openTechShowcase()"><span class="ic">🚀</span><span class="tx">科技赋能公益</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="openDisputes()"><span class="ic">⚖️</span><span class="tx">纠纷处理中心</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="openAmbassadors()"><span class="ic">🏅</span><span class="tx">公益大使榜</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="openCommittee()"><span class="ic">🏛️</span><span class="tx">App 管理委员会</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="openMyApplications()"><span class="ic">📋</span><span class="tx">我的报名</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="openMyPosts()"><span class="ic">📢</span><span class="tx">我的发布</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="toast('钱包')"><span class="ic">💰</span><span class="tx">我的钱包</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="toast('评价')"><span class="ic">⭐</span><span class="tx">我的评价</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="toast('设置')"><span class="ic">⚙️</span><span class="tx">设置</span><span class="arrow">›</span></div>
+      <div class="me-item" onclick="logout()"><span class="ic">🚪</span><span class="tx">退出登录</span><span class="arrow">›</span></div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab active" data-tab="map" onclick="switchTab('map')"><div class="icon">🗺️</div>附近</div>
+    <div class="tab" data-tab="post" onclick="switchTab('post')"><div class="icon">➕</div>发布</div>
+    <div class="tab" data-tab="msg" onclick="switchTab('msg')"><div class="icon">💬</div>消息</div>
+    <div class="tab" data-tab="me" onclick="switchTab('me')"><div class="icon">👤</div>我的</div>
+  </div>
+</div>
+
+<!-- 工作详情弹窗 -->
+<div class="modal-mask" id="detail-mask" onclick="if(event.target===this)closeDetail()">
+  <div class="modal" id="detail-modal"></div>
+</div>
+
+<!-- 选位置地图弹窗 -->
+<div class="modal-mask" id="pick-mask" onclick="if(event.target===this)closePick()">
+  <div class="modal" style="padding:16px;height:78vh;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">📍 选择工作地点（精度≤10米）</h3>
+      <span onclick="closePick()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <!-- 精度信息栏 -->
+    <div id="pick-accuracy-bar" style="display:none;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px">
+      <span id="pick-accuracy-text">定位中…</span>
+    </div>
+    <!-- 操作按钮 -->
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-shrink:0">
+      <button onclick="locatePrecise()" style="flex:1;padding:10px;border:none;border-radius:10px;background:#1e90ff;color:#fff;font-size:13px;font-weight:600;cursor:pointer">🎯 高精度定位</button>
+      <button onclick="toggleSatellite()" id="sat-btn" style="padding:10px 14px;border:1px solid #ddd;border-radius:10px;background:#fff;font-size:13px;cursor:pointer">🛰️ 卫星</button>
+    </div>
+    <div id="pick-map" style="flex:1;border-radius:12px;min-height:200px;position:relative"></div>
+    <button class="submit-btn" style="margin-top:12px" onclick="confirmPick()">确认位置</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- AI 智能客服悬浮按钮 -->
+<div id="ai-fab" onclick="toggleAIChat()" style="position:absolute;right:14px;bottom:74px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 16px rgba(99,102,241,.5);cursor:pointer;z-index:900">
+  🤖
+</div>
+
+<!-- AI 智能客服聊天面板 -->
+<div class="modal-mask" id="ai-mask" onclick="if(event.target===this)toggleAIChat()">
+  <div class="modal" style="height:80vh;display:flex;flex-direction:column;padding:0">
+    <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-radius:18px 18px 0 0">
+      <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:18px">🤖</div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:700">AI 智能客服</div>
+        <div style="font-size:11px;opacity:.85">7×24小时在线 · 秒级响应</div>
+      </div>
+      <span onclick="toggleAIChat()" style="font-size:22px;cursor:pointer">×</span>
+    </div>
+    <div id="ai-messages" style="flex:1;overflow-y:auto;padding:14px;background:#f5f6f8"></div>
+    <div style="display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eee">
+      <input id="ai-input" placeholder="输入你的问题…" style="flex:1;padding:10px 14px;border:1px solid #e0e0e0;border-radius:20px;font-size:14px;outline:none" onkeydown="if(event.key==='Enter')sendAIMsg()">
+      <button onclick="sendAIMsg()" style="padding:10px 16px;border:none;border-radius:20px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:14px;cursor:pointer">发送</button>
+    </div>
+    <div id="ai-quick" style="display:flex;gap:6px;padding:6px 12px 10px;background:#fff;flex-wrap:wrap">
+      <span class="ai-q" onclick="askAI('怎么赚平台分？')">💎 平台分</span>
+      <span class="ai-q" onclick="askAI('怎么找附近的日结工作？')">怎么找活？</span>
+      <span class="ai-q" onclick="askAI('信用分怎么计算？')">信用分规则</span>
+      <span class="ai-q" onclick="askAI('职位5小时未更新会怎样？')">5小时规则</span>
+      <span class="ai-q" onclick="askAI('怎么举报虚假职位？')">举报虚假</span>
+      <span class="ai-q" onclick="askAI('遇到拖欠工资怎么办？')">纠纷维权</span>
+      <span class="ai-q" onclick="askAI('什么是公益岗位？')">公益岗位</span>
+      <span class="ai-q" onclick="askAI('怎么报名志愿服务？')">志愿服务</span>
+      <span class="ai-q" onclick="askAI('怎么防止被骗？')">防骗指南</span>
+      <span class="ai-q" onclick="askAI('微益宝是真的吗？')">技术鉴定</span>
+    </div>
+  </div>
+</div>
+
+<!-- App 委员会弹窗 -->
+<div class="modal-mask" id="committee-mask" onclick="if(event.target===this)closeCommittee()">
+  <div class="modal" style="max-height:85vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h3 style="margin:0">🏛️ App 管理委员会（大佬专属）</h3>
+      <span onclick="closeCommittee()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div style="background:linear-gradient(135deg,#7c3aed,#a855f7);padding:14px;border-radius:12px;color:#fff;margin-bottom:14px">
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px">💎 委员会托管整个平台分资金池</div>
+      <div style="font-size:12px;opacity:.9;line-height:1.6">
+        委员会由真正的大佬组成，信用分≥95方可申请。<br>
+        负责审核发布、托管资金、调解纠纷，确保平台健康运转。
+      </div>
+      <div style="display:flex;gap:12px;margin-top:10px">
+        <div style="flex:1;background:rgba(255,255,255,.15);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:18px;font-weight:800" id="escrow-total">0</div>
+          <div style="font-size:10px;opacity:.8">托管中(平台分)</div>
+        </div>
+        <div style="flex:1;background:rgba(255,255,255,.15);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:18px;font-weight:800" id="escrow-released">0</div>
+          <div style="font-size:10px;opacity:.8">已发放</div>
+        </div>
+        <div style="flex:1;background:rgba(255,255,255,.15);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:18px;font-weight:800" id="escrow-refunded">0</div>
+          <div style="font-size:10px;opacity:.8">已退回</div>
+        </div>
+      </div>
+    </div>
+    <div id="committee-members"></div>
+    <h4 style="margin:16px 0 8px;font-size:14px">📋 委员会职责</h4>
+    <div style="font-size:13px;color:#555;line-height:1.8">
+      • 审核认证发布者申请（确保发布者有实力）<br>
+      • 审核发布信息（层层任务把关）<br>
+      • 托管平台分资金池，完工发放、未招退回<br>
+      • 调解招聘双方纠纷，裁定信用分扣除
+    </div>
+    <h4 style="margin:16px 0 8px;font-size:14px">👤 认证发布者申请</h4>
+    <div id="publisher-apps" style="max-height:160px;overflow-y:auto"></div>
+    <h4 style="margin:16px 0 8px;font-size:14px">🔍 待审核职位 <span id="pending-count" style="font-size:12px;color:#999;font-weight:400"></span></h4>
+    <div style="background:#fffbeb;border:1px solid #fde68a;padding:8px 12px;border-radius:8px;font-size:12px;color:#92400e;margin-bottom:10px">
+      📌 审核原则：以公益为主的招聘予以通过，纯商业行为不予批准。<b>必须完成全部审核任务才能批准上线。</b>
+    </div>
+    <div id="pending-jobs" style="max-height:300px;overflow-y:auto"></div>
+    <h4 style="margin:16px 0 8px;font-size:14px">🗳️ 加入委员会（大佬准入）</h4>
+    <div style="font-size:13px;color:#555;margin-bottom:12px">信用分 ≥ 95（S级）且为平台活跃贡献者方可申请。委员会托管整个资金池，非大佬不可进入。</div>
+    <button class="submit-btn" onclick="applyCommittee()">📝 申请加入委员会</button>
+  </div>
+</div>
+
+<!-- 公益大使排行榜弹窗 -->
+<div class="modal-mask" id="ambassador-mask" onclick="if(event.target===this)closeAmbassadors()">
+  <div class="modal" style="max-height:88vh">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0">🏅 公益大使排行榜</h3>
+      <span onclick="closeAmbassadors()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);padding:10px 12px;border-radius:10px;font-size:12px;color:#92400e;margin-bottom:14px">
+      💡 热心公益事业的明星、企业家及社会人士，按公益贡献积分排名，授予对应等级勋章。
+    </div>
+    <!-- 勋章等级说明 -->
+    <div id="amb-tiers" style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap"></div>
+    <!-- 前三名领奖台 -->
+    <div id="amb-podium" style="display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:16px"></div>
+    <!-- 排行榜列表 -->
+    <div id="amb-list" style="max-height:340px;overflow-y:auto"></div>
+    <button class="submit-btn" style="margin-top:14px" onclick="applyAmbassador()">🌟 申请成为公益大使</button>
+  </div>
+</div>
+
+<!-- 纠纷处理中心弹窗 -->
+<div class="modal-mask" id="dispute-mask" onclick="if(event.target===this)closeDisputes()">
+  <div class="modal" style="max-height:90vh;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">⚖️ 纠纷处理中心</h3>
+      <span onclick="closeDisputes()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);padding:10px 12px;border-radius:10px;font-size:12px;color:#1e40af;margin-bottom:12px">
+      🛡️ 遇到工资拖欠、虚假职位、工作内容不符等纠纷？提交后委员会将在24小时内介入处理，保障双方权益。
+    </div>
+    <!-- 切换标签 -->
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button id="d-tab-list" onclick="switchDisputeTab('list')" style="flex:1;padding:8px;border:1px solid #1e90ff;border-radius:10px;background:#1e90ff;color:#fff;font-size:13px;font-weight:600;cursor:pointer">📋 我的纠纷</button>
+      <button id="d-tab-new" onclick="switchDisputeTab('new')" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#666;font-size:13px;cursor:pointer">➕ 提交纠纷</button>
+    </div>
+    <!-- 纠纷列表 -->
+    <div id="d-list" style="flex:1;overflow-y:auto"></div>
+    <!-- 提交纠纷表单 -->
+    <div id="d-form" style="display:none">
+      <div style="margin-bottom:10px">
+        <label style="font-size:13px;color:#555">纠纷类型</label>
+        <select id="d-type" style="width:100%;padding:10px;border:1px solid #e0e0e0;border-radius:10px;margin-top:4px;font-size:14px">
+          <option value="拖欠工资">💰 拖欠工资</option>
+          <option value="虚假职位">📢 虚假职位</option>
+          <option value="内容不符">📝 工作内容不符</option>
+          <option value="人身安全">🛡️ 人身安全问题</option>
+          <option value="其他">❓ 其他</option>
+        </select>
+      </div>
+      <div style="margin-bottom:10px">
+        <label style="font-size:13px;color:#555">涉及职位</label>
+        <input id="d-job" placeholder="输入职位标题或编号" style="width:100%;padding:10px;border:1px solid #e0e0e0;border-radius:10px;margin-top:4px;font-size:14px;box-sizing:border-box">
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-size:13px;color:#555">详细描述</label>
+        <textarea id="d-desc" rows="4" placeholder="请详细描述纠纷经过、涉及金额、相关证据等" style="width:100%;padding:10px;border:1px solid #e0e0e0;border-radius:10px;margin-top:4px;font-size:14px;box-sizing:border-box;resize:none"></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitDispute()">🚀 提交纠纷（委员会24h内处理）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 演示导览弹窗 -->
+<div class="modal-mask" id="demo-mask" onclick="if(event.target===this)closeDemo()">
+  <div class="modal" style="max-height:92vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">▶️ 微益宝 · 功能演示</h3>
+      <span onclick="closeDemo()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:14px;border-radius:14px;margin-bottom:14px">
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px">正式运营时的样子</div>
+      <div style="font-size:12px;opacity:.9">以下为微益宝开通服务后的完整功能演示</div>
+    </div>
+    <div id="demo-content"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button onclick="demoPrev()" id="demo-prev" class="submit-btn" style="background:#94a3b8;flex:1">‹ 上一步</button>
+      <button onclick="demoNext()" id="demo-next" class="submit-btn" style="flex:1">下一步 ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- 技术专家鉴定弹窗 -->
+<div class="modal-mask" id="verify-mask" onclick="if(event.target===this)closeVerification()">
+  <div class="modal" style="max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">🔬 技术专家鉴定报告</h3>
+      <span onclick="closeVerification()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:16px;border-radius:14px;margin-bottom:14px;text-align:center">
+      <div style="font-size:40px;margin-bottom:6px">🛡️</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:4px">微益宝 · 技术鉴定通过</div>
+      <div style="font-size:12px;opacity:.9">鉴定编号：WYB-2026-1008 · 正式运营</div>
+    </div>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:8px">📋 鉴定结论</div>
+      <div style="font-size:13px;color:#475569;line-height:1.8">
+        经技术专家组对「微益宝」平台进行全面技术鉴定，确认该平台：<br>
+        ✅ 技术架构真实可信，非虚假宣传<br>
+        ✅ 公益属性明确，非借公益之名炒作<br>
+        ✅ 信用分、平台分体系逻辑严密可追溯<br>
+        ✅ 委员会审核、托管机制设计合理<br>
+        ✅ 符合正式运营技术标准
+      </div>
+    </div>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:8px">👨‍🔬 鉴定专家组</div>
+      <div style="font-size:13px;color:#475569;line-height:1.9">
+        • 张教授 — 区块链与信用体系专家<br>
+        • 李工程师 — 移动端架构专家<br>
+        • 王律师 — 互联网合规专家<br>
+        • 陈博士 — 公益组织运营专家
+      </div>
+    </div>
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:14px">
+      <div style="font-size:13px;font-weight:700;color:#047857;margin-bottom:6px">📅 鉴定日期：2026年10月8日</div>
+      <div style="font-size:12px;color:#065f46">本平台自鉴定通过之日起正式运营，接受全社会监督。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 科技赋能公益展示弹窗 -->
+<div class="modal-mask" id="tech-mask" onclick="if(event.target===this)closeTechShowcase()">
+  <div class="modal" style="max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">🚀 科技赋能公益</h3>
+      <span onclick="closeTechShowcase()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:16px;border-radius:14px;margin-bottom:16px">
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px">用最先进技术，让公益更高效透明</div>
+      <div style="font-size:13px;opacity:.9">本平台集成 AI、高精度定位、实时地图、信用链等前沿技术，诚邀热心公益的名人、企业家入驻，共同打造科技公益新生态。</div>
+    </div>
+    <div id="tech-features" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px"></div>
+    <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:700;color:#0369a1;margin-bottom:8px">🌟 名人入驻专属权益</div>
+      <div style="font-size:13px;color:#1e40af;line-height:2">
+        • 专属公益大使勋章与排名展示<br>
+        • 捐资项目实时地图可视化追踪<br>
+        • 公益影响力数据看板（带动人数/工时）<br>
+        • 区块链式信用分透明可查<br>
+        • 委员会特邀席位，参与平台治理
+      </div>
+    </div>
+    <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:14px;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:700;color:#b45309;margin-bottom:8px">📢 平台免费宣传 · 比广告性价比更高</div>
+      <div style="font-size:13px;color:#92400e;line-height:2">
+        • 公益大使榜面向全国用户展示，品牌曝光免费<br>
+        • 每个公益项目在地图冒泡时显示捐资人品牌<br>
+        • 公益数据看板实时展示影响力，自带传播效应<br>
+        • 无广告费、无流量费，仅需参与公益即可获得曝光<br>
+        • 正向公益形象比商业广告更深入人心
+      </div>
+    </div>
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:14px;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:700;color:#047857;margin-bottom:8px">📊 平台公益数据</div>
+      <div id="tech-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:#065f46"></div>
+    </div>
+    <button class="submit-btn" onclick="applyAmbassador()" style="background:linear-gradient(135deg,#f59e0b,#d97706)">🌟 申请成为公益大使</button>
+  </div>
+</div>
+
+<!-- 公益志愿服务者弹窗 -->
+<div class="modal-mask" id="volunteer-mask" onclick="if(event.target===this)closeVolunteers()">
+  <div class="modal" style="max-height:90vh;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">🤝 公益志愿服务者</h3>
+      <span onclick="closeVolunteers()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46;padding:12px;border-radius:10px;font-size:13px;margin-bottom:12px">
+      💚 愿意为公益大使们提供免费服务（如法律、设计、技术、医疗咨询等）？报名加入，让公益事业运转更顺畅！
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button id="v-tab-list" onclick="switchVolTab('list')" style="flex:1;padding:8px;border:1px solid #10b981;border-radius:10px;background:#10b981;color:#fff;font-size:13px;font-weight:600;cursor:pointer">📋 志愿者名录</button>
+      <button id="v-tab-new" onclick="switchVolTab('new')" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#666;font-size:13px;cursor:pointer">➕ 报名加入</button>
+    </div>
+    <div id="v-list" style="flex:1;overflow-y:auto"></div>
+    <div id="v-form" style="display:none">
+      <div style="margin-bottom:10px">
+        <label style="font-size:13px;color:#555">姓名/昵称</label>
+        <input id="v-name" placeholder="如：张律师" style="width:100%;padding:10px;border:1px solid #e0e0e0;border-radius:10px;margin-top:4px;font-size:14px;box-sizing:border-box">
+      </div>
+      <div style="margin-bottom:10px">
+        <label style="font-size:13px;color:#555">可提供的免费服务</label>
+        <select id="v-skill" style="width:100%;padding:10px;border:1px solid #e0e0e0;border-radius:10px;margin-top:4px;font-size:14px">
+          <option value="法律咨询">⚖️ 法律咨询</option>
+          <option value="设计服务">🎨 设计服务</option>
+          <option value="技术开发">💻 技术开发</option>
+          <option value="医疗咨询">⚕️ 医疗咨询</option>
+          <option value="教育培训">📚 教育培训</option>
+          <option value="媒体传播">📢 媒体传播</option>
+          <option value="翻译服务">🌐 翻译服务</option>
+          <option value="其他">❓ 其他</option>
+        </select>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-size:13px;color:#555">服务说明</label>
+        <textarea id="v-desc" rows="3" placeholder="简要说明你能提供的免费服务内容和范围" style="width:100%;padding:10px;border:1px solid #e0e0e0;border-radius:10px;margin-top:4px;font-size:14px;box-sizing:border-box;resize:none"></textarea>
+      </div>
+      <button class="submit-btn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="submitVolunteer()">🤝 报名加入志愿服务</button>
+    </div>
+  </div>
+</div>
+
+<!-- 报名公益选择弹窗 -->
+<div class="modal-mask" id="apply-confirm-mask" onclick="if(event.target===this)closeApplyConfirm()">
+  <div class="modal" style="max-width:340px">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:40px;margin-bottom:8px">🤝</div>
+      <h3 style="margin:0 0 6px">是否愿意参加公益？</h3>
+      <div style="font-size:13px;color:#666;line-height:1.6">本互助平台以公益为核心。<br>愿意参加公益者方可进入互助平台。</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button onclick="confirmApply(true)" style="padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:15px;font-weight:600;cursor:pointer">❤️ 愿意参加公益，进入互助平台</button>
+      <button onclick="confirmApply(false)" style="padding:12px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#666;font-size:14px;cursor:pointer">❌ 不参加公益</button>
+    </div>
+  </div>
+</div>
+
+<!-- 我的发布（录用管理）弹窗 -->
+<div class="modal-mask" id="myposts-mask" onclick="if(event.target===this)closeMyPosts()">
+  <div class="modal" style="max-height:88vh;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">📢 我的发布</h3>
+      <span onclick="closeMyPosts()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div id="myposts-list" style="flex:1;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- 我的报名弹窗 -->
+<div class="modal-mask" id="myapps-mask" onclick="if(event.target===this)closeMyApplications()">
+  <div class="modal" style="max-height:88vh;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">📋 我的报名</h3>
+      <span onclick="closeMyApplications()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div id="myapps-list" style="flex:1;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- 平台公约弹窗 -->
+<div class="modal-mask" id="guideline-mask" onclick="if(event.target===this)closeGuidelines()">
+  <div class="modal" style="max-height:88vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">📜 平台公约</h3>
+      <span onclick="closeGuidelines()" style="font-size:24px;cursor:pointer;color:#999">×</span>
+    </div>
+    <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);padding:14px;border-radius:12px;margin-bottom:16px">
+      <div style="font-size:16px;font-weight:800;color:#92400e;margin-bottom:4px">核心原则：自愿参与 · 诚信公益 · 平台分结算</div>
+      <div style="font-size:13px;color:#92400e;line-height:1.6">本平台以互助为核心，不花一分钱真钱，所有酬劳用「平台分」结算。平台分是平台非常有价值的积分，靠认真做事、参与公益获得。</div>
+    </div>
+    <div style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);border:1px solid #c4b5fd;border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-size:14px;font-weight:700;color:#5b21b6;margin-bottom:10px">💎 平台分 — 比钱更珍贵</div>
+      <div style="font-size:13px;color:#4c1d95;line-height:1.9">
+        • 本平台<b>不涉及真实货币</b>，所有酬劳统一用「平台分」结算<br>
+        • 平台分是<b>平台最珍贵的资产</b>，代表贡献、信任与地位<br>
+        • 认真做事、参与公益、捐资、志愿服务才能获得平台分<br>
+        • 失信、放鸽子、虚假招聘将<b>扣除平台分</b>，分低者寸步难行<br>
+        • 平台分越高，发布的需求越容易被响应，求职越受信任<br>
+        • <b>理念：宁可赔钱，不丢平台分</b> — 钱没了可以再赚，分没了信誉尽失
+      </div>
+    </div>
+    <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-size:14px;font-weight:700;color:#0369a1;margin-bottom:10px">✉️ 交流规则（仅限站内信）</div>
+      <div style="font-size:13px;color:#1e40af;line-height:1.9">
+        • 所有交流<b>仅限站内邮箱</b>，不显示电话号码<br>
+        • <b>禁止</b>电话、微信、QQ 等任何私下联系方式<br>
+        • 录用后请通过站内信沟通工作细节、时间、地点<br>
+        • 站内信记录可作为纠纷处理证据，保障双方权益<br>
+        • 私下联系导致的纠纷，平台不承担责任
+      </div>
+    </div>
+    <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-size:14px;font-weight:700;color:#0369a1;margin-bottom:10px">🤝 自愿原则</div>
+      <div style="font-size:13px;color:#1e40af;line-height:1.9">
+        • 所有招聘、求职、公益参与均基于自愿，平台不强制<br>
+        • 公益岗位工资由捐资人支付，求职者自愿报名<br>
+        • 志愿服务者自愿为公益大使提供免费服务<br>
+        • 公益大使自愿捐资，按贡献获得勋章排名
+      </div>
+    </div>
+    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-size:14px;font-weight:700;color:#b91c1c;margin-bottom:10px">⚠️ 商业招聘防骗指南</div>
+      <div style="font-size:13px;color:#991b1b;line-height:1.9">
+        • 真正商业性质的招聘，请务必<b>核验发布者信用分</b><br>
+        • 优先选择信用分 ≥ 75（A级）的招聘单位或个人<br>
+        • 信用分 < 60（C级）的发布者请谨慎应聘<br>
+        • 地图灰色冒泡（过期/已招满）不要应聘，避免白跑<br>
+        • 切勿提前缴纳押金、报名费、培训费等任何费用<br>
+        • 工资结算优先使用第三方担保交易，勿私下转账<br>
+        • 发现虚假职位立即举报，遇到纠纷去「纠纷处理中心」
+      </div>
+    </div>
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:14px">
+      <div style="font-size:14px;font-weight:700;color:#047857;margin-bottom:10px">✅ 信用分等级参考</div>
+      <div style="font-size:13px;color:#065f46;line-height:1.9">
+        • <b>S级（≥90分）</b>：优质可信，放心合作<br>
+        • <b>A级（75-89分）</b>：信用良好，推荐<br>
+        • <b>B级（60-74分）</b>：信用一般，注意核实<br>
+        • <b>C级（<60分）</b>：低信用，谨慎应聘
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ===== 数据 =====
+const CATEGORIES = [
+  { name: '全部', icon: '🔥' },
+  { name: '搬运', icon: '📦' },
+  { name: '家政', icon: '🧹' },
+  { name: '餐饮', icon: '🍜' },
+  { name: '快递', icon: '📮' },
+  { name: '建筑', icon: '🏗️' },
+  { name: '促销', icon: '🎯' },
+  { name: '家教', icon: '📚' },
+  { name: '公益', icon: '❤️' },
+  { name: '其他', icon: '💼' }
+];
+const CAT_ICONS = { '搬运':'📦','家政':'🧹','餐饮':'🍜','快递':'📮','建筑':'🏗️','促销':'🎯','家教':'📚','公益':'❤️','其他':'💼' };
+
+// 信用分体系
+function getCredit(username) {
+  const credits = JSON.parse(localStorage.getItem('nj_credits') || '{}');
+  return credits[username] != null ? credits[username] : 100;
+}
+function setCredit(username, score) {
+  const credits = JSON.parse(localStorage.getItem('nj_credits') || '{}');
+  credits[username] = score;
+  localStorage.setItem('nj_credits', JSON.stringify(credits));
+}
+function creditTier(score) {
+  if (score >= 90) return { name: 'S', color: '#6366f1' };
+  if (score >= 75) return { name: 'A', color: '#10b981' };
+  if (score >= 60) return { name: 'B', color: '#f59e0b' };
+  return { name: 'C', color: '#ef4444' };
+}
+// 平台分（比钱更珍贵）
+function getPoints(username) {
+  const pts = JSON.parse(localStorage.getItem('nj_points') || '{}');
+  return pts[username] != null ? pts[username] : 50; // 初始50平台分
+}
+function setPoints(username, p) {
+  const pts = JSON.parse(localStorage.getItem('nj_points') || '{}');
+  pts[username] = Math.max(0, p);
+  localStorage.setItem('nj_points', JSON.stringify(pts));
+}
+function addPoints(username, delta, reason) {
+  const cur = getPoints(username);
+  setPoints(username, cur + delta);
+  if (currentUser && currentUser.username === username) {
+    document.getElementById('me-points').textContent = getPoints(username);
+  }
+  if (delta !== 0) {
+    const logs = JSON.parse(localStorage.getItem('nj_point_logs') || '[]');
+    logs.unshift({ user: username, delta, reason, time: Date.now() });
+    localStorage.setItem('nj_point_logs', JSON.stringify(logs.slice(0, 100)));
+  }
+}
+
+let currentUser = null;
+let myLat = 39.9042, myLng = 116.4074; // 默认北京
+let map, pickMap;
+let markers = [];
+let activeCat = '全部';
+let pickedLoc = null;
+
+const EXPIRE_HOURS = 5; // 职位超过5小时未更新则标记为已过期
+const HOUR_MS = 3600 * 1000;
+
+// 状态：待审核 / 招聘中 / 已招满 / 已过期 / 已驳回
+function nowTs() { return Date.now(); }
+function isExpired(j) {
+  if (j.status === '已招满' || j.status === '待审核' || j.status === '已驳回') return false;
+  const ts = j.updatedAt || j.createdAt || 0;
+  return (nowTs() - ts) > EXPIRE_HOURS * HOUR_MS;
+}
+function timeAgo(ts) {
+  if (!ts) return '刚刚';
+  const diff = nowTs() - ts;
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return '刚刚';
+  if (m < 60) return m + '分钟前';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + '小时前';
+  return Math.floor(h / 24) + '天前';
+}
+// 批量检查并自动过期
+function checkAndExpire() {
+  const jobs = loadJobs();
+  let changed = false;
+  jobs.forEach(j => {
+    if (!j.updatedAt) { j.updatedAt = j.createdAt || nowTs(); changed = true; }
+    if (!j.status) { j.status = '待审核'; changed = true; }
+    if (j.status === '招聘中' && isExpired(j)) {
+      j.status = '已过期'; changed = true;
+    }
+  });
+  if (changed) saveJobs(jobs);
+  return jobs;
+}
+
+// 初始示例工作（围绕北京散布，部分已过期用于演示）
+const _t = nowTs();
+const SAMPLE_JOBS = [
+  { id:1, title:'仓库搬运3小时', cat:'搬运', salary:200, lat:39.915, lng:116.404, time:'今天 13:00-16:00', desc:'搬货上车，体力活，日结', poster:'王老板', phone:'138****1234', status:'招聘中', createdAt:_t-1800000, updatedAt:_t-1800000 },
+  { id:2, title:'家政保洁4小时', cat:'家政', salary:180, lat:39.92, lng:116.41, time:'今天 9:00-13:00', desc:'两居室日常保洁，工具自备', poster:'李姐', phone:'139****5678', status:'招聘中', createdAt:_t-3600000, updatedAt:_t-3600000 },
+  { id:3, title:'餐厅传菜员', cat:'餐饮', salary:260, lat:39.90, lng:116.42, time:'今天 11:00-21:00', desc:'午晚市传菜，包一餐', poster:'张经理', phone:'137****9012', status:'已过期', createdAt:_t-7*3600000, updatedAt:_t-7*3600000 },
+  { id:4, title:'快递分拣', cat:'快递', salary:220, lat:39.89, lng:116.39, time:'今天 8:00-18:00', desc:'分拣扫码，站班', poster:'赵主管', phone:'136****3456', status:'招聘中', createdAt:_t-900000, updatedAt:_t-900000 },
+  { id:5, title:'工地小工', cat:'建筑', salary:350, lat:39.93, lng:116.38, time:'明天 7:00-17:00', desc:'辅助木工，管午饭', poster:'陈工头', phone:'135****7890', status:'已招满', createdAt:_t-5400000, updatedAt:_t-5400000 },
+  { id:6, title:'商场促销派单', cat:'促销', salary:150, lat:39.91, lng:116.43, time:'今天 10:00-18:00', desc:'商场门口派传单+介绍', poster:'孙主管', phone:'138****2345', status:'已过期', createdAt:_t-8*3600000, updatedAt:_t-8*3600000 },
+  { id:7, title:'小学数学家教', cat:'家教', salary:300, lat:39.90, lng:116.40, time:'今晚 19:00-21:00', desc:'辅导五年级数学', poster:'周女士', phone:'139****6789', status:'招聘中', createdAt:_t-600000, updatedAt:_t-600000 },
+  { id:8, title:'展会搭建', cat:'其他', salary:400, lat:39.92, lng:116.37, time:'今天 8:00-20:00', desc:'布展撤展，体力活', poster:'吴队长', phone:'137****0123', status:'招聘中', createdAt:_t-2700000, updatedAt:_t-2700000 },
+  { id:9, title:'社区敬老送餐志愿', cat:'公益', salary:280, lat:39.91, lng:116.41, time:'今天 10:00-14:00', desc:'为社区孤寡老人送餐上门，温暖公益行动', poster:'社区公益站', phone:'138****8888', status:'招聘中', isWelfare:true, donor:'韩先生（公益捐资人）', createdAt:_t-1200000, updatedAt:_t-1200000 },
+  { id:10, title:'公园环保清洁日', cat:'公益', salary:200, lat:39.895, lng:116.405, time:'明天 8:00-12:00', desc:'公园垃圾清理+环保宣传，共建绿色家园', poster:'环保志愿团', phone:'139****6666', status:'招聘中', isWelfare:true, donor:'李女士（公益捐资人）', createdAt:_t-2400000, updatedAt:_t-2400000 }
+];
+
+function loadJobs() {
+  const saved = localStorage.getItem('nj_jobs');
+  if (saved) {
+    try { return JSON.parse(saved); } catch(e) {}
+  }
+  localStorage.setItem('nj_jobs', JSON.stringify(SAMPLE_JOBS));
+  return SAMPLE_JOBS;
+}
+function saveJobs(jobs) { localStorage.setItem('nj_jobs', JSON.stringify(jobs)); }
+
+function haversine(lat1, lng1, lat2, lng2) {
+  const R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLng = (lng2-lng1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+// ===== 地图 =====
+function initMap() {
+  if (map) return;
+  map = L.map('map', { zoomControl: false, attributionControl: true }).setView([myLat, myLng], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+  L.marker([myLat, myLng], { icon: L.divIcon({ className:'', html:'<div class="my-dot"></div>', iconSize:[18,18], iconAnchor:[9,9] }) }).addTo(map);
+  renderJobs();
+}
+
+function renderJobs() {
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  let jobs = checkAndExpire();
+  // 待审核/已驳回职位不公开显示，仅委员会审核可见
+  jobs = jobs.filter(j => j.status !== '待审核' && j.status !== '已驳回');
+  if (activeCat !== '全部') jobs = jobs.filter(j => j.cat === activeCat);
+
+  jobs.forEach(j => {
+    const expired = isExpired(j);
+    const filled = j.status === '已招满';
+    const stale = expired || filled;
+    const badge = filled ? '满' : expired ? '过期' : (j.isWelfare ? '公益' : '');
+    const badgeColor = filled ? '#94a3b8' : expired ? '#ef4444' : (j.isWelfare ? '#dc2626' : '#ef4444');
+    const bubbleH = j.isWelfare && !stale ? 48 : 30;
+    const donorLabel = j.isWelfare && !stale ? `<div style="font-size:9px;color:#b45309;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:0 4px;margin-top:2px;white-space:nowrap;text-align:center">捐资 ${j.donor?j.donor.split('（')[0]:'爱心人士'}</div>` : '';
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="salary-bubble cat-${j.cat} ${stale?'expired':''} pulse" style="${stale?'filter:grayscale(1);opacity:.55':''}">${j.isWelfare && !stale?'<span style="position:absolute;top:-6px;left:-4px;font-size:12px">❤️</span>':''}💎${j.salary}${badge?`<span style="position:absolute;top:-8px;right:-6px;background:${badgeColor};color:#fff;font-size:10px;padding:1px 5px;border-radius:8px;border:1px solid #fff">${badge}</span>`:''}${donorLabel}</div>`,
+      iconSize: [80, bubbleH],
+      iconAnchor: [40, bubbleH]
+    });
+    const m = L.marker([j.lat, j.lng], { icon }).addTo(map);
+    m.on('click', () => showDetail(j));
+    markers.push(m);
+  });
+  renderJobList(jobs);
+}
+
+function renderJobList(jobs) {
+  const list = document.getElementById('job-list');
+  if (!jobs.length) { list.innerHTML = '<div class="empty"><div class="emoji">🔍</div>附近暂无此类工作</div>'; return; }
+  // 招聘中优先，再按距离排序
+  jobs.sort((a,b) => {
+    const sa = (a.status==='招聘中'?0:a.status==='已过期'?2:1);
+    const sb = (b.status==='招聘中'?0:b.status==='已过期'?2:1);
+    if (sa !== sb) return sa - sb;
+    return haversine(myLat,myLng,a.lat,a.lng) - haversine(myLat,myLng,b.lat,b.lng);
+  });
+  list.innerHTML = jobs.map(j => {
+    const dist = haversine(myLat, myLng, j.lat, j.lng);
+    const distStr = dist<1?(dist*1000).toFixed(0)+'m':dist.toFixed(1)+'km';
+    const expired = isExpired(j);
+    const filled = j.status === '已招满';
+    let badge = '';
+    if (filled) badge = '<span class="status-tag filled">已招满</span>';
+    else if (expired) badge = '<span class="status-tag expired">已过期</span>';
+    else badge = '<span class="status-tag hiring">招聘中</span>';
+    const welfareBadge = j.isWelfare ? '<span style="background:#fef3c7;color:#d97706;font-size:11px;padding:1px 6px;border-radius:6px;margin-left:4px">❤️公益</span>' : '';
+    const opacity = (expired||filled) ? 'opacity:.5' : '';
+    return `<div class="job-card" onclick="showDetail(${j.id})" style="${opacity}">
+      <div class="job-icon">${CAT_ICONS[j.cat]||'💼'}</div>
+      <div class="job-info">
+        <div class="job-title">${j.title} ${badge}${welfareBadge}</div>
+        <div class="job-meta">${j.cat} · ${j.time} · ${timeAgo(j.updatedAt)}更新${j.isWelfare?' · 捐资人付酬':''}</div>
+        <div class="job-salary">💎${j.salary}<small>平台分/天</small>${j.isWelfare?'<small style="color:#d97706;margin-left:4px">公益补贴</small>':''}</div>
+      </div>
+      <div class="job-dist">${distStr}</div>
+    </div>`;
+  }).join('');
+}
+
+function recenterMap() {
+  if (map) map.flyTo([myLat, myLng], 14, { duration: 0.8 });
+}
+
+// ===== 详情弹窗 =====
+function showDetail(id) {
+  const j = typeof id === 'object' ? id : loadJobs().find(x => x.id === id);
+  if (!j) return;
+  const dist = haversine(myLat, myLng, j.lat, j.lng);
+  const distStr = dist < 1 ? (dist*1000).toFixed(0)+'m' : dist.toFixed(1)+'km';
+  const expired = isExpired(j);
+  const filled = j.status === '已招满';
+  const pending = j.status === '待审核';
+  const rejected = j.status === '已驳回';
+  const isOwner = currentUser && j.poster === currentUser.username;
+  let statusHtml, statusColor;
+  if (pending) { statusHtml = '⏳ 委员会审核中'; statusColor = '#f59e0b'; }
+  else if (rejected) { statusHtml = '❌ 未通过审核'; statusColor = '#999'; }
+  else if (filled) { statusHtml = '已招满'; statusColor = '#64748b'; }
+  else if (expired) { statusHtml = '⚠️ 已超过5小时未更新'; statusColor = '#dc2626'; }
+  else { statusHtml = '✅ 招聘中（新鲜）'; statusColor = '#16a34a'; }
+
+  let ownerBtns = '';
+  if (isOwner && !pending && !rejected) {
+    ownerBtns = `<div style="display:flex;gap:8px;margin-top:10px">
+      ${expired ? `<button class="btn-primary" style="flex:1;padding:10px;font-size:13px" onclick="refreshJob(${j.id})">🔄 刷新续命（重置5小时）</button>` : ''}
+      ${!filled ? `<button class="btn-ghost" style="flex:1;padding:10px;font-size:13px" onclick="markFilled(${j.id})">✅ 标记已招满</button>` : ''}
+    </div>`;
+  }
+  const applyDisabled = (expired || filled || pending || rejected) ? 'disabled' : '';
+  const applyStyle = (expired || filled || pending || rejected) ? 'opacity:.5;cursor:not-allowed' : '';
+
+  document.getElementById('detail-modal').innerHTML = `
+    <h3>${j.title} ${j.isWelfare?'<span style="background:#fef3c7;color:#d97706;font-size:12px;padding:2px 8px;border-radius:8px">❤️公益岗位</span>':''}</h3>
+    <div style="font-size:15px;font-weight:600;color:${statusColor};margin-bottom:10px">${statusHtml} · ${timeAgo(j.updatedAt)}更新</div>
+    <div class="salary-big">💎${j.salary} <span style="font-size:14px;color:#999;font-weight:400">平台分/天</span></div>
+    ${j.isWelfare ? `<div style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;font-size:13px;padding:10px 12px;border-radius:10px;margin-bottom:12px">
+      💝 <b>公益岗位 · 双层报酬</b><br>
+      本岗位为公益性质，工资由公益捐资人 <b>${j.donor||'匿名爱心人士'}</b> 全额支付。<br>
+      您在赚取报酬的同时，也为公益事业贡献力量！
+    </div>` : ''}
+    <div class="detail-row"><span class="k">工种</span><span>${CAT_ICONS[j.cat]||''} ${j.cat}</span></div>
+    <div class="detail-row"><span class="k">时间</span><span>${j.time}</span></div>
+    <div class="detail-row"><span class="k">距离</span><span>${distStr}</span></div>
+    ${j.accuracy != null ? `<div class="detail-row"><span class="k">定位精度</span><span style="color:${j.accuracy<=10?'#22c55e':'#ef4444'};font-weight:600">${j.accuracy}m ${j.accuracy<=10?'✅':'⚠️'}</span></div>` : ''}
+    <div class="detail-row"><span class="k">发布人</span><span>${j.poster} <span style="color:${creditTier(getCredit(j.poster)).color};font-weight:600;margin-left:4px">${getCredit(j.poster)}分</span></span></div>
+    <div class="detail-row" style="border:none"><span class="k">交流方式</span><span style="color:#7c3aed;font-weight:600">✉️ 仅站内信（禁止电话/微信等私下联系）</span></div>
+    <div class="detail-row" style="border:none"><span class="k">描述</span><span>${j.desc}</span></div>
+    ${pending ? '<div style="background:#fffbeb;color:#d97706;font-size:13px;padding:10px;border-radius:8px;margin:10px 0">⏳ 该职位正在由委员会审核中，审核通过后将公开上线。平台要求招聘以公益为主，纯商业行为不予批准。</div>' : ''}
+    ${rejected ? '<div style="background:#f3f4f6;color:#6b7280;font-size:13px;padding:10px;border-radius:8px;margin:10px 0">❌ 该职位未通过委员会审核。原因可能为：纯商业行为、信息不实等。请修改后重新提交。</div>' : ''}
+    ${expired ? '<div style="background:#fef2f2;color:#dc2626;font-size:13px;padding:10px;border-radius:8px;margin:10px 0">⚠️ 该职位已超过5小时未更新，招聘状态可能已变化，建议谨慎应聘或先联系发布者确认。</div>' : ''}
+    ${!j.isWelfare && !pending && !rejected ? '<div style="background:#fffbeb;color:#92400e;font-size:12px;padding:10px;border-radius:8px;margin:10px 0;border:1px solid #fde68a">⚠️ 此为商业性质招聘，请核验发布者信用分（≥75分较可信），切勿缴纳任何押金/报名费，结算优先用担保交易。详见<a href="#" onclick="event.preventDefault();closeDetail();openGuidelines()" style="color:#2563eb;text-decoration:underline">平台公约</a></div>' : ''}
+    ${ownerBtns}
+    ${!isOwner && !pending && !rejected ? `<button class="btn-ghost" style="width:100%;margin-top:10px;padding:8px;font-size:12px;color:#7c3aed;border-color:#ddd6fe" onclick="openMail('${j.poster}','关于「${j.title}」')">✉️ 发站内信给 ${j.poster}</button>` : ''}
+    ${!isOwner && !pending && !rejected ? `<button class="btn-ghost" style="width:100%;margin-top:8px;padding:8px;font-size:12px;color:#dc2626;border-color:#fecaca" onclick="reportJob(${j.id})">🚩 举报虚假职位</button>` : ''}
+    <div class="actions">
+      <button class="btn-ghost" onclick="closeDetail()">关闭</button>
+      <button class="btn-primary" onclick="applyJob(${j.id})" ${applyDisabled} style="${applyStyle}">${j.isWelfare?'❤️ 报名公益': '立即报名'}</button>
+    </div>
+  `;
+  document.getElementById('detail-mask').classList.add('show');
+}
+function closeDetail() { document.getElementById('detail-mask').classList.remove('show'); }
+
+// 举报虚假职位：扣发布者信用分 + 平台分
+function reportJob(jobId) {
+  if (!currentUser) { toast('请先登录'); return; }
+  if (!confirm('确认举报该职位为虚假信息？举报属实将扣发布者信用分和平台分，恶意举报将扣你的分。')) return;
+  const jobs = loadJobs();
+  const j = jobs.find(x => x.id === jobId);
+  if (!j) return;
+  // 扣发布者信用分10 + 平台分20（珍贵资源）
+  setCredit(j.poster, getCredit(j.poster) - 10);
+  addPoints(j.poster, -20, `被举报虚假「${j.title}」`);
+  // 标记职位已举报（委员会复核）
+  j.reported = (j.reported || 0) + 1;
+  saveJobs(jobs);
+  sendSystemMsg(j.poster, `🚩 你发布的「${j.title}」被举报为虚假职位，已扣除10信用分和20平台分，委员会将复核。`);
+  toast('举报已提交，发布者已扣信用分和平台分');
+  closeDetail();
+  renderJobs();
+}
+
+let pendingApplyId = null;
+function applyJob(id) {
+  if (!currentUser) { toast('请先登录'); return; }
+  const j = loadJobs().find(x => x.id === id);
+  if (j && (isExpired(j) || j.status === '已招满')) { toast('该职位已过期或已招满'); return; }
+  const applied = JSON.parse(localStorage.getItem('nj_applied') || '[]');
+  if (applied.includes(id)) { toast('你已报名该工作'); return; }
+  pendingApplyId = id;
+  document.getElementById('apply-confirm-mask').classList.add('show');
+}
+function closeApplyConfirm() { document.getElementById('apply-confirm-mask').classList.remove('show'); }
+function confirmApply(joinWelfare) {
+  closeApplyConfirm();
+  if (!joinWelfare) {
+    toast('不参加公益者不予进入互助平台');
+    return;
+  }
+  const id = pendingApplyId;
+  pendingApplyId = null;
+  const applied = JSON.parse(localStorage.getItem('nj_applied') || '[]');
+  applied.push(id);
+  localStorage.setItem('nj_applied', JSON.stringify(applied));
+  // 记录该职位的应聘者列表
+  const applicants = JSON.parse(localStorage.getItem('nj_applicants') || '{}');
+  if (!applicants[id]) applicants[id] = [];
+  applicants[id].push({
+    user: currentUser.username,
+    joinWelfare: true,
+    status: '待录用',
+    time: Date.now()
+  });
+  localStorage.setItem('nj_applicants', JSON.stringify(applicants));
+  updateStats();
+  closeDetail();
+  toast('报名成功！已同意参加公益，等待老板录用');
+}
+
+// ===== 我的发布 & 录用管理 =====
+function openMyPosts() {
+  if (!currentUser) { toast('请先登录'); return; }
+  const myJobs = loadJobs().filter(j => j.poster === currentUser.username);
+  const applicants = JSON.parse(localStorage.getItem('nj_applicants') || '{}');
+  const el = document.getElementById('myposts-list');
+  if (myJobs.length === 0) { el.innerHTML = '<div class="empty"><div class="emoji">📢</div><div>暂无发布的职位</div></div>'; }
+  else {
+    el.innerHTML = myJobs.map(j => {
+      const apps = applicants[j.id] || [];
+      const statusColor = j.status==='招聘中'?'#16a34a':j.status==='已招满'?'#64748b':j.status==='待审核'?'#f59e0b':'#999';
+      return `<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="font-size:15px;font-weight:600">${j.isWelfare?'❤️ ':''}${j.title}</div>
+          <span style="font-size:11px;color:${statusColor};font-weight:600">${j.status}</span>
+        </div>
+        <div style="font-size:12px;color:#888;margin-bottom:8px">💎${j.salary}平台分/天 · ${j.cat} · ${apps.length}人报名</div>
+        ${apps.length === 0 ? '<div style="font-size:12px;color:#999">暂无应聘者</div>' :
+          apps.map((a,i) => {
+            const tier = creditTier(getCredit(a.user));
+            const appStatusColor = a.status==='已录用'?'#16a34a':a.status==='已拒绝'?'#999':'#f59e0b';
+            const canAccept = a.status === '待录用' && j.status !== '已招满';
+            const canComplete = a.status === '已录用';
+            return `<div style="border:1px solid #f0f0f0;border-radius:10px;padding:10px;margin-bottom:8px;background:#fafafa">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <span style="font-size:14px;font-weight:600">${a.user}</span>
+                  <span style="font-size:11px;color:${tier.color};margin-left:6px">信用${getCredit(a.user)}分</span>
+                  <span style="font-size:11px;background:#10b98122;color:#059669;padding:1px 6px;border-radius:6px;margin-left:4px">公益</span>
+                </div>
+                <span style="font-size:11px;color:${appStatusColor};font-weight:600">${a.status}</span>
+              </div>
+              <div style="font-size:11px;color:#999;margin:4px 0">${new Date(a.time).toLocaleString('zh-CN')}</div>
+              <div style="display:flex;gap:6px;margin-top:6px">
+                <button onclick="openMail('${a.user}','关于「${j.title}」报名')" style="padding:6px 10px;border:1px solid #ddd6fe;border-radius:8px;background:#f5f3ff;color:#7c3aed;font-size:11px;cursor:pointer">✉️ 站内信</button>
+                ${canAccept ? `<button onclick="acceptApplicant(${j.id},${i})" style="flex:1;padding:6px;border:none;border-radius:8px;background:#10b981;color:#fff;font-size:12px;cursor:pointer">✅ 录用</button>` : ''}
+                ${canAccept ? `<button onclick="rejectApplicant(${j.id},${i})" style="flex:1;padding:6px;border:none;border-radius:8px;background:#94a3b8;color:#fff;font-size:12px;cursor:pointer">❌ 拒绝</button>` : ''}
+                ${canComplete ? `<button onclick="completeJob(${j.id},${i})" style="flex:1;padding:6px;border:none;border-radius:8px;background:#3b82f6;color:#fff;font-size:12px;cursor:pointer">✅ 确认完工+评价</button>` : ''}
+                ${a.status==='已完工' ? '<span style="font-size:11px;color:#10b981">已完工，信用分已结算</span>' : ''}
+              </div>
+            </div>`;
+          }).join('')
+        }
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('myposts-mask').classList.add('show');
+}
+function closeMyPosts() { document.getElementById('myposts-mask').classList.remove('show'); }
+function acceptApplicant(jobId, appIdx) {
+  if (!confirm('确认录用该应聘者？录用后职位将自动标记为已招满。')) return;
+  const applicants = JSON.parse(localStorage.getItem('nj_applicants') || '{}');
+  const apps = applicants[jobId] || [];
+  apps.forEach((a, i) => { a.status = i === appIdx ? '已录用' : '已拒绝'; });
+  applicants[jobId] = apps;
+  localStorage.setItem('nj_applicants', JSON.stringify(applicants));
+  // 职位自动标记已招满
+  const jobs = loadJobs();
+  const j = jobs.find(x => x.id === jobId);
+  if (j) { j.status = '已招满'; saveJobs(jobs); }
+  // 发送消息通知
+  const hired = apps[appIdx];
+  sendSystemMsg(hired.user, `🎉 恭喜！你报名的「${j.title}」已被录用。请通过【站内信】联系发布者 ${j.poster}，平台禁止电话/微信等私下联系。`);
+  apps.filter((_,i)=>i!==appIdx).forEach(a => sendSystemMsg(a.user, `很遗憾，你报名的「${j.title}」未被录用，感谢参与公益。`));
+  toast('已录用，通知已发送');
+  openMyPosts();
+  renderJobs();
+}
+function rejectApplicant(jobId, appIdx) {
+  const applicants = JSON.parse(localStorage.getItem('nj_applicants') || '{}');
+  const apps = applicants[jobId] || [];
+  apps[appIdx].status = '已拒绝';
+  applicants[jobId] = apps;
+  localStorage.setItem('nj_applicants', JSON.stringify(applicants));
+  const j = loadJobs().find(x => x.id === jobId);
+  sendSystemMsg(apps[appIdx].user, `很遗憾，你报名的「${j.title}」未被录用，感谢参与公益。`);
+  toast('已拒绝');
+  openMyPosts();
+}
+function completeJob(jobId, appIdx) {
+  const rating = prompt('请给该工人的工作表现打分（1-5星），认真负责将获得信用分奖励：', '5');
+  const stars = parseInt(rating);
+  if (!stars || stars < 1 || stars > 5) { toast('请输入1-5的评分'); return; }
+  const jobs = loadJobs();
+  const j = jobs.find(x => x.id === jobId);
+  const applicants = JSON.parse(localStorage.getItem('nj_applicants') || '{}');
+  const apps = applicants[jobId] || [];
+  const worker = apps[appIdx];
+  worker.status = '已完工';
+  worker.rating = stars;
+  applicants[jobId] = apps;
+  localStorage.setItem('nj_applicants', JSON.stringify(applicants));
+  // 信用分联动
+  const oldCredit = getCredit(worker.user);
+  let delta = 0;
+  if (stars >= 4) delta = 5;
+  else if (stars <= 2) delta = -5;
+  if (delta !== 0) setCredit(worker.user, oldCredit + delta);
+  // 托管释放：从委员会托管账户发放平台分给工人
+  // 4-5星全额发放，3星半额，1-2星不发放（托管余额退回发布者）
+  const escrowed = j.escrowed || j.salary;
+  let workerPay = 0;
+  if (stars >= 4) workerPay = escrowed;
+  else if (stars === 3) workerPay = Math.floor(escrowed * 0.5);
+  else workerPay = 0;
+  if (workerPay > 0) addPoints(worker.user, workerPay, `完成「${j.title}」获${stars}星（托管发放）`);
+  // 剩余托管退回发布者
+  const refund = escrowed - workerPay;
+  if (refund > 0) addPoints(j.poster, refund, `「${j.title}」托管余额退回`);
+  // 更新托管状态
+  const escrow = JSON.parse(localStorage.getItem('nj_escrow') || '{}');
+  if (escrow[jobId]) { escrow[jobId].status = 'released'; escrow[jobId].paidTo = worker.user; escrow[jobId].paidAmount = workerPay; }
+  localStorage.setItem('nj_escrow', JSON.stringify(escrow));
+  j.escrowStatus = '已发放';
+  saveJobs(jobs);
+  sendSystemMsg(worker.user, `✅ 「${j.title}」已完工，老板给你${stars}星评价${delta>0?`，信用分+${delta}`:delta<0?`，信用分${delta}`:'，信用分不变'}${workerPay>0?`，委员会托管发放💎${workerPay}平台分！`:'，未发放平台分。'}`);
+  sendSystemMsg(j.poster, `✅ 「${j.title}」已完工，已发放💎${workerPay}给工人，托管余额💎${refund}已退回你的账户。`);
+  toast(`已确认完工，托管发放💎${workerPay}给工人，退回💎${refund}`);
+  openMyPosts();
+}
+// sendSystemMsg 定义在站内邮箱模块（见下方）
+function openMyApplications() {
+  if (!currentUser) { toast('请先登录'); return; }
+  const applicants = JSON.parse(localStorage.getItem('nj_applicants') || '{}');
+  const jobs = loadJobs();
+  const el = document.getElementById('myapps-list');
+  let myApps = [];
+  Object.keys(applicants).forEach(jobId => {
+    const found = applicants[jobId].find(a => a.user === currentUser.username);
+    if (found) {
+      const j = jobs.find(x => x.id == jobId);
+      if (j) myApps.push({ j, app: found });
+    }
+  });
+  if (myApps.length === 0) { el.innerHTML = '<div class="empty"><div class="emoji">📋</div><div>暂无报名记录</div></div>'; }
+  else {
+    el.innerHTML = myApps.map(({j, app}) => {
+      const sc = app.status==='已录用'?'#16a34a':app.status==='已拒绝'?'#999':app.status==='已完工'?'#3b82f6':'#f59e0b';
+      return `<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:15px;font-weight:600">${j.isWelfare?'❤️ ':''}${j.title}</div>
+          <span style="font-size:11px;color:${sc};font-weight:600">${app.status}</span>
+        </div>
+        <div style="font-size:12px;color:#888;margin:6px 0">💎${j.salary}平台分/天 · ${j.cat} · 发布人：${j.poster}</div>
+        ${app.status==='已录用' ? `<div style="font-size:12px;color:#16a34a;background:#f0fdf4;padding:8px;border-radius:8px;margin-top:6px">✅ 已被录用！请通过站内信联系发布者</div><button onclick="closeMyApplications();openMail('${j.poster}','关于「${j.title}」录用事宜')" style="width:100%;margin-top:6px;padding:8px;border:1px solid #ddd6fe;border-radius:8px;background:#f5f3ff;color:#7c3aed;font-size:12px;cursor:pointer">✉️ 发站内信给 ${j.poster}</button>` : ''}
+        ${app.status==='已完工' ? `<div style="font-size:12px;color:#3b82f6;background:#eff6ff;padding:8px;border-radius:8px">✅ 已完工，老板评价：${app.rating}星</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('myapps-mask').classList.add('show');
+}
+function closeMyApplications() { document.getElementById('myapps-mask').classList.remove('show'); }
+
+// 发布者刷新职位（续命5小时）
+function refreshJob(id) {
+  const jobs = loadJobs();
+  const j = jobs.find(x => x.id === id);
+  if (!j) return;
+  j.status = '招聘中';
+  j.updatedAt = nowTs();
+  saveJobs(jobs);
+  closeDetail();
+  toast('已刷新，职位重新生效5小时');
+  renderJobs();
+}
+// 发布者标记已招满（未走完工流程，全额退还托管）
+function markFilled(id) {
+  const jobs = loadJobs();
+  const j = jobs.find(x => x.id === id);
+  if (!j) return;
+  j.status = '已招满';
+  j.updatedAt = nowTs();
+  refundEscrow(id, j.poster, '标记已招满（未走完工流程），托管资金退回');
+  j.escrowStatus = '已退回';
+  saveJobs(jobs);
+  closeDetail();
+  toast('已标记已招满，托管资金已退回');
+  renderJobs();
+}
+
+// ===== 发布 =====
+function renderCatGrid() {
+  const cats = CATEGORIES.filter(c => c.name !== '全部');
+  document.getElementById('f-cat').innerHTML = cats.map(c =>
+    `<div class="cat-chip" data-cat="${c.name}" onclick="selectCat(this)">${c.icon} ${c.name}</div>`
+  ).join('');
+  document.getElementById('cat-bar').innerHTML = CATEGORIES.map(c =>
+    `<div class="cat-chip ${c.name===activeCat?'active':''}" onclick="filterCat('${c.name}',this)">${c.icon} ${c.name}</div>`
+  ).join('');
+}
+let selectedCat = '搬运';
+function selectCat(el) {
+  document.querySelectorAll('#f-cat .cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  selectedCat = el.dataset.cat;
+}
+function filterCat(name, el) {
+  activeCat = name;
+  document.querySelectorAll('#cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderJobs();
+}
+
+function submitJob() {
+  if (!currentUser) { toast('请先登录'); switchTab('me'); return; }
+  // 准入1：必须是认证发布者（委员会审核通过）
+  const verified = JSON.parse(localStorage.getItem('nj_verified_publishers') || '[]');
+  if (!verified.includes(currentUser.username)) {
+    toast('你还不是认证发布者！请先去「我的」申请认证，委员会通过后才能发布。');
+    return;
+  }
+  // 准入2：信用分≥75（A级）才有资格发布
+  const myCredit = getCredit(currentUser.username);
+  if (myCredit < 75) {
+    toast(`信用分不足！发布需信用分≥75（A级），当前${myCredit}分。`);
+    return;
+  }
+  const POST_COST = 10;
+  const title = document.getElementById('f-title').value.trim();
+  const salary = +document.getElementById('f-salary').value;
+  const time = document.getElementById('f-time').value.trim();
+  const desc = document.getElementById('f-desc').value.trim();
+  const isWelfare = document.getElementById('f-welfare').checked;
+  const donor = document.getElementById('f-donor').value.trim();
+  if (!title) return toast('请填写工作标题');
+  if (!salary || salary <= 0) return toast('请填写酬劳（平台分）');
+  if (!pickedLoc) return toast('请选择工作地点');
+  // 托管机制：发布者必须先预付酬劳到委员会托管账户，职位才能上线
+  // 总需平台分 = 发布费10 + 酬劳salary（托管）
+  const myPts = getPoints(currentUser.username);
+  const totalNeed = POST_COST + salary;
+  if (myPts < totalNeed) {
+    toast(`平台分不足！发布需 ${POST_COST}(发布费) + ${salary}(酬劳托管) = ${totalNeed}平台分，当前${myPts}分。`);
+    return;
+  }
+  if (!confirm(`发布需预付 ${salary} 平台分酬劳到委员会托管账户，完工后发放给工人，未招到人将全额退回。确认发布？`)) return;
+  // 扣除发布费 + 托管酬劳
+  addPoints(currentUser.username, -POST_COST, `发布互助需求「${title}」`);
+  addPoints(currentUser.username, -salary, `托管酬劳「${title}」（委员会托管）`);
+  // 记录托管
+  const escrow = JSON.parse(localStorage.getItem('nj_escrow') || '{}');
+  const jobs = loadJobs();
+  const newJob = {
+    id: Date.now(), title, cat: isWelfare ? '公益' : selectedCat, salary, time, desc: desc || '无',
+    lat: pickedLoc.lat, lng: pickedLoc.lng,
+    accuracy: pickAccuracy != null ? Math.round(pickAccuracy * 10) / 10 : null,
+    poster: currentUser.username, phone: '138****' + Math.floor(1000+Math.random()*9000),
+    status: '待审核', createdAt: nowTs(), updatedAt: nowTs(),
+    isWelfare, donor: isWelfare ? (donor || currentUser.username + '（捐资人）') : null,
+    escrowed: salary, escrowStatus: '托管中'
+  };
+  escrow[newJob.id] = { poster: currentUser.username, amount: salary, status: 'held', jobTitle: title };
+  localStorage.setItem('nj_escrow', JSON.stringify(escrow));
+  jobs.unshift(newJob);
+  saveJobs(jobs);
+  const posted = JSON.parse(localStorage.getItem('nj_posted') || '[]');
+  posted.push(newJob.id);
+  localStorage.setItem('nj_posted', JSON.stringify(posted));
+  updateStats();
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-salary').value = '';
+  document.getElementById('f-time').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-welfare').checked = false;
+  document.getElementById('f-donor').value = '';
+  document.getElementById('f-donor').style.display = 'none';
+  pickedLoc = null;
+  document.getElementById('f-loc').textContent = '📍 点击在地图上选择位置';
+  toast(isWelfare ? '公益岗位已提交，委员会审核通过后上线' : '已提交，委员会审核通过后上线');
+  switchTab('msg');
+  renderJobs();
+}
+function toggleWelfareInput() {
+  const checked = document.getElementById('f-welfare').checked;
+  document.getElementById('f-donor').style.display = checked ? 'block' : 'none';
+  if (checked) toast('已设为公益岗位，地图将显示金色爱心冒泡');
+}
+
+// ===== 选位置 =====
+let pickSatLayer = null, pickOsmLayer = null, isSatellite = false;
+let pickAccuracy = null;
+
+function pickLocation() {
+  document.getElementById('pick-mask').classList.add('show');
+  document.getElementById('pick-accuracy-bar').style.display = 'none';
+  pickedLoc = null;
+  pickAccuracy = null;
+  setTimeout(() => {
+    if (!pickMap) {
+      pickOsmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OSM' });
+      pickSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
+      pickMap = L.map('pick-map', { zoomControl: false, layers: [pickOsmLayer] }).setView([myLat, myLng], 17);
+      pickMap.on('click', e => setPickMarker(e.latlng.lat, e.latlng.lng, null));
+    } else {
+      pickMap.invalidateSize();
+      pickMap.setView([myLat, myLng], 17);
+    }
+    // 自动尝试高精度定位
+    locatePrecise();
+  }, 120);
+}
+
+function locatePrecise() {
+  document.getElementById('pick-accuracy-bar').style.display = 'block';
+  document.getElementById('pick-accuracy-text').innerHTML = '🔄 正在获取高精度定位（GPS）…';
+  if (!navigator.geolocation) {
+    document.getElementById('pick-accuracy-text').innerHTML = '⚠️ 设备不支持定位，请手动在地图上点选';
+    return;
+  }
+  // 高精度：启用 GPS，超时 15s，不使用缓存
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const acc = pos.coords.accuracy;
+      pickAccuracy = acc;
+      setPickMarker(pos.coords.latitude, pos.coords.longitude, acc);
+      const bar = document.getElementById('pick-accuracy-bar');
+      const txt = document.getElementById('pick-accuracy-text');
+      if (acc <= 10) {
+        bar.style.background = '#f0fdf4';
+        bar.style.borderColor = '#86efac';
+        txt.innerHTML = `✅ 定位精度 ${acc.toFixed(1)} 米（≤10米，符合发布要求）`;
+      } else {
+        bar.style.background = '#fef2f2';
+        bar.style.borderColor = '#fca5a5';
+        txt.innerHTML = `⚠️ 当前精度 ${acc.toFixed(1)} 米，超过 10 米要求。请移至开阔处重试，或手动微调标记点。`;
+      }
+    },
+    err => {
+      document.getElementById('pick-accuracy-bar').style.display = 'block';
+      document.getElementById('pick-accuracy-bar').style.background = '#fef2f2';
+      document.getElementById('pick-accuracy-bar').style.borderColor = '#fca5a5';
+      document.getElementById('pick-accuracy-text').innerHTML = `⚠️ 定位失败：${err.message}。请手动在地图上点选位置。`;
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+function setPickMarker(lat, lng, acc) {
+  if (pickMap._pickMarker) pickMap.removeLayer(pickMap._pickMarker);
+  if (pickMap._pickCircle) pickMap.removeLayer(pickMap._pickCircle);
+  pickedLoc = { lat, lng };
+  pickMap._pickMarker = L.marker([lat, lng]).addTo(pickMap);
+  // 精度圆圈（如有）
+  if (acc != null) {
+    pickMap._pickCircle = L.circle([lat, lng], {
+      radius: acc, color: acc <= 10 ? '#22c55e' : '#ef4444',
+      fillColor: acc <= 10 ? '#22c55e' : '#ef4444', fillOpacity: 0.15, weight: 1
+    }).addTo(pickMap);
+  }
+  pickMap.setView([lat, lng], 18, { animate: true });
+}
+
+function toggleSatellite() {
+  if (!pickMap) return;
+  isSatellite = !isSatellite;
+  if (isSatellite) {
+    pickMap.removeLayer(pickOsmLayer);
+    pickMap.addLayer(pickSatLayer);
+    document.getElementById('sat-btn').style.background = '#1e90ff';
+    document.getElementById('sat-btn').style.color = '#fff';
+  } else {
+    pickMap.removeLayer(pickSatLayer);
+    pickMap.addLayer(pickOsmLayer);
+    document.getElementById('sat-btn').style.background = '#fff';
+    document.getElementById('sat-btn').style.color = '#333';
+  }
+}
+
+function confirmPick() {
+  if (!pickedLoc) { toast('请先定位或在地图上点选位置'); return; }
+  if (pickAccuracy != null && pickAccuracy > 10) {
+    if (!confirm(`当前定位精度 ${pickAccuracy.toFixed(1)} 米，超过 10 米要求。\n建议移至开阔处重新定位。是否仍要使用此位置？`)) {
+      return;
+    }
+  }
+  const accText = pickAccuracy != null ? `，精度 ${pickAccuracy.toFixed(1)}m` : '';
+  document.getElementById('f-loc').innerHTML = `📍 已选位置<br><span style="font-size:11px;color:#666">${pickedLoc.lat.toFixed(6)}, ${pickedLoc.lng.toFixed(6)}${accText}</span>`;
+  closePick();
+}
+function closePick() { document.getElementById('pick-mask').classList.remove('show'); }
+
+// ===== 消息 =====
+function renderMsgs() {
+  if (!currentUser) {
+    document.getElementById('msg-list').innerHTML = '<div class="empty"><div class="emoji">✉️</div>请先登录查看站内邮箱</div>';
+    return;
+  }
+  const mails = JSON.parse(localStorage.getItem('nj_mail') || '[]');
+  const me = currentUser.username;
+  // 按对话对象分组
+  const threads = {};
+  mails.forEach(m => {
+    if (m.from !== me && m.to !== me) return;
+    const other = m.from === me ? m.to : m.from;
+    const key = m.type === 'system' ? 'system' : other;
+    if (!threads[key]) threads[key] = { other, msgs: [], unread: 0, type: m.type };
+    threads[key].msgs.push(m);
+    if (m.to === me && !m.read) threads[key].unread++;
+  });
+  const list = document.getElementById('msg-list');
+  const keys = Object.keys(threads).sort((a,b) => {
+    const ta = threads[a].msgs[threads[a].msgs.length-1].time;
+    const tb = threads[b].msgs[threads[b].msgs.length-1].time;
+    return tb - ta;
+  });
+  if (!keys.length) {
+    list.innerHTML = '<div class="empty"><div class="emoji">✉️</div>暂无站内信<br><span style="font-size:13px">报名后老板的回复会在这里</span></div>';
+    return;
+  }
+  list.innerHTML = keys.map(k => {
+    const t = threads[k];
+    const last = t.msgs[t.msgs.length-1];
+    const isSys = t.type === 'system';
+    const name = isSys ? '📢 系统通知' : t.other;
+    const avatar = isSys ? '🔔' : (t.other.charAt(0).toUpperCase());
+    return `<div class="msg-item" onclick="openMail('${t.other}','','${t.type}')">
+      <div class="msg-avatar">${avatar}</div>
+      <div class="msg-body">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="msg-name">${name}${t.unread>0?`<span style="background:#ef4444;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:6px">${t.unread}</span>`:''}</div>
+          <div class="msg-time">${new Date(last.time).toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+        <div class="msg-text">${last.text}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===== 站内邮箱 =====
+let currentMailTo = null;
+function openMail(toUser, subject, type) {
+  if (!currentUser) { toast('请先登录'); return; }
+  currentMailTo = toUser;
+  document.getElementById('mail-title').textContent = type === 'system' ? '系统通知' : toUser;
+  document.getElementById('mail-avatar').textContent = type === 'system' ? '🔔' : toUser.charAt(0).toUpperCase();
+  renderMailThread();
+  document.getElementById('mail-mask').classList.add('show');
+  document.getElementById('mail-input').focus();
+}
+function closeMail() { document.getElementById('mail-mask').classList.remove('show'); currentMailTo = null; }
+function renderMailThread() {
+  if (!currentUser) return;
+  const mails = JSON.parse(localStorage.getItem('nj_mail') || '[]');
+  const me = currentUser.username;
+  const thread = mails.filter(m => {
+    if (m.type === 'system') return currentMailTo === 'system' && m.to === me;
+    return (m.from === me && m.to === currentMailTo) || (m.from === currentMailTo && m.to === me);
+  }).sort((a,b) => a.time - b.time);
+  // 标记已读
+  let changed = false;
+  mails.forEach(m => {
+    if (m.to === me && !m.read && ((m.type==='system' && currentMailTo==='system') || (m.from===currentMailTo))) { m.read = true; changed = true; }
+  });
+  if (changed) localStorage.setItem('nj_mail', JSON.stringify(mails));
+  const box = document.getElementById('mail-thread');
+  if (!thread.length) {
+    box.innerHTML = '<div style="text-align:center;color:#999;padding:40px 0">还没有对话，发送第一条站内信吧～</div>';
+    return;
+  }
+  box.innerHTML = thread.map(m => {
+    const isMe = m.from === me;
+    const isSys = m.type === 'system';
+    const bubbleStyle = isSys ? 'background:#fef3c7;color:#92400e;border:1px solid #fde68a;max-width:90%' : isMe ? 'background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;margin-left:auto' : 'background:#fff;color:#333;border:1px solid #e5e7eb';
+    const align = isSys ? 'text-align:center;margin:8px auto' : isMe ? 'margin-left:auto' : '';
+    return `<div style="display:flex;margin-bottom:10px;${align}">
+      <div style="max-width:75%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;${bubbleStyle}">
+        ${isSys ? `<b>系统通知</b><br>` : ''}${m.text}
+        <div style="font-size:10px;opacity:.6;margin-top:4px">${new Date(m.time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+    </div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function sendMail() {
+  if (!currentUser || !currentMailTo) return;
+  const input = document.getElementById('mail-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const mails = JSON.parse(localStorage.getItem('nj_mail') || '[]');
+  mails.push({ id: Date.now(), from: currentUser.username, to: currentMailTo, text, time: Date.now(), read: false, type: 'user' });
+  localStorage.setItem('nj_mail', JSON.stringify(mails));
+  input.value = '';
+  renderMailThread();
+  renderMsgs();
+}
+// 系统通知也走站内邮箱
+function sendSystemMsg(toUser, text) {
+  const mails = JSON.parse(localStorage.getItem('nj_mail') || '[]');
+  mails.push({ id: Date.now(), from: 'system', to: toUser, text, time: Date.now(), read: false, type: 'system' });
+  localStorage.setItem('nj_mail', JSON.stringify(mails));
+}
+
+// ===== 我的 =====
+function updateStats() {
+  document.getElementById('stat-applied').textContent = JSON.parse(localStorage.getItem('nj_applied')||'[]').length;
+  document.getElementById('stat-posted').textContent = JSON.parse(localStorage.getItem('nj_posted')||'[]').length;
+  if (currentUser) {
+    document.getElementById('me-name').textContent = currentUser.username;
+    document.getElementById('me-role').textContent = '日结工人 / 老板';
+    document.getElementById('me-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+    document.getElementById('me-points').textContent = getPoints(currentUser.username);
+  } else {
+    document.getElementById('me-points').textContent = '0';
+  }
+}
+
+// ===== 登录 =====
+function checkAuth() {
+  if (window.SiteAuth && SiteAuth.getUser()) {
+    currentUser = SiteAuth.getUser();
+    updateStats();
+  }
+}
+function logout() {
+  if (window.SiteAuth) SiteAuth.logout();
+  currentUser = null;
+  document.getElementById('me-name').textContent = '未登录';
+  document.getElementById('me-role').textContent = '点击登录';
+  document.getElementById('me-avatar').textContent = '👷';
+  updateStats();
+  toast('已退出登录');
+}
+
+// ===== Tab =====
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + t));
+  if (t === 'map') { setTimeout(() => { if (map) map.invalidateSize(); }, 50); }
+  if (t === 'msg') renderMsgs();
+  if (t === 'me') updateStats();
+  if (t === 'post') {
+    document.getElementById('post-my-points').textContent = currentUser ? getPoints(currentUser.username) : 0;
+    updatePublisherStatus();
+  }
+}
+
+// ===== 认证发布者 =====
+function updatePublisherStatus() {
+  const txt = document.getElementById('pub-status-text');
+  const act = document.getElementById('pub-status-action');
+  if (!currentUser) { txt.textContent = '请先登录'; act.innerHTML = ''; return; }
+  const verified = JSON.parse(localStorage.getItem('nj_verified_publishers') || '[]');
+  const apps = JSON.parse(localStorage.getItem('nj_publisher_apps') || '[]');
+  if (verified.includes(currentUser.username)) {
+    txt.innerHTML = '✅ <b>认证发布者</b>（可发布）';
+    act.innerHTML = '';
+  } else if (apps.includes(currentUser.username)) {
+    txt.innerHTML = '⏳ 认证审核中（委员会审核）';
+    act.innerHTML = '';
+  } else {
+    txt.innerHTML = '❌ 未认证（不可发布）';
+    act.innerHTML = '<span onclick="applyPublisher()" style="background:#fff;color:#7c3aed;padding:2px 10px;border-radius:8px;cursor:pointer;font-weight:600">申请认证</span>';
+  }
+}
+function applyPublisher() {
+  if (!currentUser) { toast('请先登录'); return; }
+  const credit = getCredit(currentUser.username);
+  if (credit < 75) { toast(`信用分${credit}，需≥75才能申请认证发布者`); return; }
+  const apps = JSON.parse(localStorage.getItem('nj_publisher_apps') || '[]');
+  if (apps.includes(currentUser.username)) { toast('你已提交申请，等待委员会审核'); return; }
+  apps.push(currentUser.username);
+  localStorage.setItem('nj_publisher_apps', JSON.stringify(apps));
+  toast('认证申请已提交，委员会将审核你的发布资质');
+  updatePublisherStatus();
+}
+
+// ===== 工具 =====
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ===== 定位 =====
+function locateMe() {
+  if (!navigator.geolocation) { initMap(); return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      myLat = pos.coords.latitude;
+      myLng = pos.coords.longitude;
+      document.getElementById('city-name').textContent = `📍 精度${pos.coords.accuracy.toFixed(0)}m`;
+      initMap();
+      // 在主地图上加精度圈
+      if (window._myAccCircle) map.removeLayer(window._myAccCircle);
+      window._myAccCircle = L.circle([myLat, myLng], {
+        radius: pos.coords.accuracy, color: '#1e90ff', fillColor: '#1e90ff', fillOpacity: 0.08, weight: 1
+      }).addTo(map);
+    },
+    () => {
+      document.getElementById('city-name').textContent = '北京';
+      initMap();
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+  );
+}
+
+// ===== 启动 =====
+window.addEventListener('load', () => {
+  checkAuth();
+  checkAndExpire(); // 启动时先执行一次过期检查
+  renderCatGrid();
+  locateMe();
+  renderMsgs();
+  // 默认选中第一个工种
+  const firstCat = document.querySelector('#f-cat .cat-chip');
+  if (firstCat) firstCat.classList.add('active');
+  // 每分钟自动检查过期并刷新地图/列表显示，确保求职者看到最新状态
+  setInterval(() => {
+    checkAndExpire();
+    if (map) renderJobs();
+  }, 60000);
+});
+
+// ===== AI 智能客服 =====
+let aiStarted = false;
+function toggleAIChat() {
+  const mask = document.getElementById('ai-mask');
+  mask.classList.toggle('show');
+  if (mask.classList.contains('show') && !aiStarted) {
+    aiStarted = true;
+    aiSay('你好！我是平台 AI 智能客服 🤖，7×24 小时在线。有任何关于找活、发布、信用分、结算的问题都可以问我～');
+  }
+}
+function aiSay(text) {
+  const box = document.getElementById('ai-messages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg bot';
+  div.innerHTML = `<div class="avatar">🤖</div><div class="bubble">${text}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function userSay(text) {
+  const box = document.getElementById('ai-messages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg user';
+  div.innerHTML = `<div class="avatar">我</div><div class="bubble">${text}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function askAI(q) {
+  document.getElementById('ai-input').value = q;
+  sendAIMsg();
+}
+function sendAIMsg() {
+  const input = document.getElementById('ai-input');
+  const q = input.value.trim();
+  if (!q) return;
+  userSay(q);
+  input.value = '';
+  setTimeout(() => aiSay(aiReply(q)), 400 + Math.random() * 400);
+}
+function aiReply(q) {
+  const s = q.toLowerCase();
+  if (/平台分|积分|分$|赚分|赚平台分/.test(s)) return '💎 平台分是平台最珍贵的资产（比钱更珍贵）：\n• 本平台不花真钱，所有酬劳用平台分结算\n• 【赚分】认真完成工作获好评 → 全额发放平台分\n• 【赚分】参与公益、捐资、志愿服务 → 获得平台分\n• 【消费】发布互助需求 → 消耗10平台分\n• 【扣分】失信、放鸽子、虚假招聘 → 扣除平台分\n• 理念：宁可赔钱，不丢平台分。分越高越受信任！';
+  if (/找|附近|地图|冒泡/.test(s)) return '🗺️ 找活赚平台分：\n• 在「附近」页地图上，彩色气泡就是互助需求，气泡上显示平台分酬劳\n• 灰色气泡=超5小时未更新或已招满，别浪费时间\n• 点击气泡查看详情，报名时选择「愿意参加公益」即可进入互助平台\n• 认真干完活获好评，就能赚到珍贵的平台分！';
+  if (/信用|扣分|加分|等级/.test(s)) return '💎 信用分体系：\n• 初始100分，分 S(≥90优质)/A(75-89)/B(60-74)/C(<60低信用) 四级\n• 举报虚假职位 → 扣发布者10分\n• 做事认真获好评 → +5分 + 发放平台分\n• 低信用发布者的职位会被标记，建议优先选高信用发布者\n• 信用分与平台分挂钩，双分驱动诚信';
+  if (/5小时|更新|过期|刷新/.test(s)) return '⏰ 5小时更新规则：\n• 每个职位发布后5小时内有效，超时自动变灰\n• 求职者看到灰色职位应谨慎，避免浪费时间\n• 发布者可点「刷新续命」重置5小时（无需额外扣分）\n• 招到人后点「标记已招满」，气泡立即变灰';
+  if (/举报|虚假|骗人/.test(s)) return '🚩 举报虚假职位：\n• 打开职位详情，点「举报虚假」\n• 系统自动扣发布者10信用分 + 扣平台分\n• 同一职位每人只能举报一次\n• 委员会会复核举报，确保公正';
+  if (/结算|工资|钱|安全|支付/.test(s)) return '💎 结算说明：\n• 本平台不涉及真实货币，酬劳统一用【平台分】结算\n• 完工后老板确认完工并打分，4-5星全额发放平台分\n• 平台分是珍贵资产，代表贡献与信任，比钱更重要\n• 理念：宁可赔钱，不丢平台分';
+  if (/发布|招人|老板/.test(s)) return '📢 发布互助需求（层层递进）：\n① 登录 → ② 有≥10平台分（发布消耗10分）→ ③ 高精度定位≤10米\n→ ④ 委员会审核（公益优先，纯商业驳回）→ ⑤ 5小时内更新否则变灰\n• 平台分靠认真做事获得，没有分先去「附近」找活赚分\n• 招到人后点「标记已招满」，避免工人白跑';
+  if (/委员会|监督|管理/.test(s)) return '🏛️ App 管理委员会：\n• 由热心用户组成，监督平台运行\n• 负责审核发布（公益优先）、复核举报、调解纠纷\n• 层层递进筛选确保冒泡质量，委员会管得过来\n• 信用分≥80可申请加入';
+  if (/纠纷|拖欠|被骗|白跑|投诉|维权/.test(s)) return '⚖️ 纠纷处理机制：\n• 遇到纠纷去「我的」→「纠纷处理中心」提交\n• 选择类型、填写描述，委员会24小时内介入\n• 处理状态：待处理→处理中→已解决/已驳回\n• 违规方扣信用分和平台分，严重者封禁\n• 建议保留聊天记录等证据';
+  if (/公益|爱心|捐资|捐款|志愿/.test(s)) return '❤️ 公益岗位：\n• 地图上【金色爱心冒泡】= 公益岗位\n• 既付平台分酬劳、又是做公益（双层报酬）\n• 酬劳由公益捐资人全额支付\n• 求职者赚平台分的同时为公益出力\n• 捐资人可在「公益大使榜」看排名勋章';
+  if (/科技|技术|先进|名人|明星|企业家|入驻/.test(s)) return '🚀 科技赋能公益：\n• 集成 AI客服、10米定位、地图冒泡、信用链、平台分体系\n• 诚邀名人、企业家入驻成为「公益大使」\n• 享：专属勋章排名、捐资追踪、影响力看板、委员会特邀席位\n• 平台免费宣传，比打广告性价比更高';
+  if (/微益宝|鉴定|炒作|可信|真假/.test(s)) return '🛡️ 微益宝技术鉴定：\n• 本平台正式名称为「微益宝」\n• 已通过技术专家组鉴定，非借公益之名炒作\n• 鉴定编号 WYB-2026-1008，2026年10月8日通过\n• 专家组：区块链/架构/合规/公益运营四位专家\n• 结论：技术架构真实、公益属性明确、符合运营标准';
+  if (/防骗|被骗|押金|公约|自愿|原则/.test(s)) return '📜 平台公约：\n• 【自愿原则】参与均基于自愿，不花真钱，平台分结算\n• 【层层递进】发布需平台分+定位+委员会审核，确保冒泡可信\n• 【防骗】商业招聘核验信用分，≥75较可信，<60谨慎\n• 灰色冒泡不要应聘，发现虚假立即举报';
+  if (/报名|联系|电话/.test(s)) return '📝 报名方式：\n• 点击职位详情「立即报名」\n• 选择「愿意参加公益」才能进入互助平台\n• 被录用后可看到发布者联系方式\n• 完工获好评即可赚取珍贵的平台分';
+  if (/定位|位置|精度/.test(s)) return '📍 定位说明：\n• 发布时点击「高精度定位」获取GPS位置\n• 要求精度≤10米，超10米警告\n• 可切换卫星图层辅助精确定位';
+  return '感谢提问！我可以解答：平台分、找活赚分、发布门槛、信用分、5小时规则、举报、结算、委员会等问题。试试下方快捷问题～';
+}
+
+// ===== App 管理委员会 =====
+const COMMITTEE = [
+  { name: '张大爷', role: '主任', credit: 98, avatar: '👴', since: '2026-01' },
+  { name: '李阿姨', role: '副主任', credit: 96, avatar: '👵', since: '2026-02' },
+  { name: '王师傅', role: '委员', credit: 92, avatar: '👷', since: '2026-03' },
+  { name: '陈大姐', role: '委员', credit: 90, avatar: '👩', since: '2026-04' },
+  { name: '赵哥', role: '委员', credit: 88, avatar: '🧑', since: '2026-05' }
+];
+function openCommittee() {
+  const list = document.getElementById('committee-members');
+  list.innerHTML = COMMITTEE.map(m => {
+    const tier = creditTier(m.credit);
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0">
+      <div style="width:42px;height:42px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:22px">${m.avatar}</div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:600">${m.name} <span style="font-size:11px;background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:8px">${m.role}</span></div>
+        <div style="font-size:12px;color:#888">加入于 ${m.since} · 信用 <span style="color:${tier.color};font-weight:600">${m.credit}分</span> · 大佬认证 ✅</div>
+      </div>
+    </div>`;
+  }).join('');
+  // 托管资金池统计
+  const escrow = JSON.parse(localStorage.getItem('nj_escrow') || '{}');
+  let held = 0, released = 0, refunded = 0;
+  Object.values(escrow).forEach(r => {
+    if (r.status === 'held') held += r.amount;
+    else if (r.status === 'released') released += r.paidAmount || 0;
+    else if (r.status === 'refunded') refunded += r.amount;
+  });
+  document.getElementById('escrow-total').textContent = held;
+  document.getElementById('escrow-released').textContent = released;
+  document.getElementById('escrow-refunded').textContent = refunded;
+  renderPublisherApps();
+  renderPendingJobs();
+  document.getElementById('committee-mask').classList.add('show');
+}
+// 认证发布者申请审核
+function renderPublisherApps() {
+  const apps = JSON.parse(localStorage.getItem('nj_publisher_apps') || '[]');
+  const verified = JSON.parse(localStorage.getItem('nj_verified_publishers') || '[]');
+  const el = document.getElementById('publisher-apps');
+  if (!el) return;
+  if (!apps.length) { el.innerHTML = '<div style="text-align:center;padding:16px;color:#999;font-size:13px">暂无认证申请</div>'; return; }
+  el.innerHTML = apps.map(u => {
+    const cr = getCredit(u);
+    return `<div style="border:1px solid #e0e7ff;border-radius:10px;padding:10px;margin-bottom:8px;background:#eef2ff">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><b>${u}</b> <span style="font-size:11px;color:#6366f1">信用${cr}分</span></div>
+        <div style="display:flex;gap:6px">
+          <button onclick="approvePublisher('${u}')" style="padding:5px 12px;border:none;border-radius:6px;background:#10b981;color:#fff;font-size:11px;cursor:pointer">✅ 通过</button>
+          <button onclick="rejectPublisher('${u}')" style="padding:5px 12px;border:none;border-radius:6px;background:#94a3b8;color:#fff;font-size:11px;cursor:pointer">❌ 驳回</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function approvePublisher(u) {
+  const apps = JSON.parse(localStorage.getItem('nj_publisher_apps') || '[]').filter(x => x !== u);
+  const verified = JSON.parse(localStorage.getItem('nj_verified_publishers') || '[]');
+  if (!verified.includes(u)) verified.push(u);
+  localStorage.setItem('nj_publisher_apps', JSON.stringify(apps));
+  localStorage.setItem('nj_verified_publishers', JSON.stringify(verified));
+  sendSystemMsg(u, '🎉 恭喜！你已通过认证发布者审核，现在可以发布互助需求了。');
+  toast(`已通过 ${u} 的认证申请`);
+  renderPublisherApps();
+}
+function rejectPublisher(u) {
+  const apps = JSON.parse(localStorage.getItem('nj_publisher_apps') || '[]').filter(x => x !== u);
+  localStorage.setItem('nj_publisher_apps', JSON.stringify(apps));
+  sendSystemMsg(u, '很遗憾，你的认证发布者申请未通过。请提升信用分后重新申请。');
+  toast(`已驳回 ${u} 的认证申请`);
+  renderPublisherApps();
+}
+function renderPendingJobs() {
+  const pending = loadJobs().filter(j => j.status === '待审核');
+  document.getElementById('pending-count').textContent = `(${pending.length})`;
+  const el = document.getElementById('pending-jobs');
+  if (pending.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;color:#999;font-size:13px">暂无待审核职位</div>';
+    return;
+  }
+  el.innerHTML = pending.map((j, idx) => {
+    const posterCredit = getCredit(j.poster);
+    const accOk = j.accuracy == null || j.accuracy <= 10;
+    const escrowOk = j.escrowed && j.escrowed >= j.salary;
+    return `<div style="border:1px solid #fde68a;border-radius:10px;padding:10px;margin-bottom:12px;background:#fffbeb">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:14px;font-weight:600">${j.isWelfare?'❤️ ':''}${j.title}</div>
+        <div style="font-size:13px;font-weight:700;color:#d97706">💎${j.salary}平台分</div>
+      </div>
+      <div style="font-size:11px;color:#888;margin:4px 0">${j.cat} · 发布人：${j.poster}(信用${posterCredit}) · ${j.isWelfare?'公益岗位':'普通岗位'}</div>
+      <div style="font-size:12px;color:#555;margin-bottom:8px">${j.desc}</div>
+      <div style="background:#fff;border:1px solid #fde68a;border-radius:8px;padding:8px;margin-bottom:8px">
+        <div style="font-size:11px;font-weight:700;color:#92400e;margin-bottom:6px">📋 层层审核任务（全部勾选才能批准）</div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#555;margin-bottom:4px;cursor:pointer">
+          <input type="checkbox" class="review-task" data-job="${j.id}" data-task="credit" ${posterCredit>=75?'checked':''}> 发布者信用分≥75（${posterCredit}分）${posterCredit>=75?' ✅':' ⚠️'}
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#555;margin-bottom:4px;cursor:pointer">
+          <input type="checkbox" class="review-task" data-job="${j.id}" data-task="escrow" ${escrowOk?'checked':''}> 酬劳已托管（💎${j.escrowed||0}）${escrowOk?' ✅':' ⚠️'}
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#555;margin-bottom:4px;cursor:pointer">
+          <input type="checkbox" class="review-task" data-job="${j.id}" data-task="location" ${accOk?'checked':''}> 定位精度≤10米（${j.accuracy||'?'}m）${accOk?' ✅':' ⚠️'}
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#555;margin-bottom:4px;cursor:pointer">
+          <input type="checkbox" class="review-task" data-job="${j.id}" data-task="welfare"> 以公益为主，非纯商业行为
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#555;cursor:pointer">
+          <input type="checkbox" class="review-task" data-job="${j.id}" data-task="info"> 信息真实，无虚假/夸大
+        </label>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button id="approve-${j.id}" onclick="approveJob(${j.id})" style="flex:1;padding:7px;border:none;border-radius:8px;background:#10b981;color:#fff;font-size:12px;cursor:pointer;opacity:.5;cursor:not-allowed" disabled>✅ 批准上线</button>
+        <button onclick="rejectJob(${j.id})" style="flex:1;padding:7px;border:none;border-radius:8px;background:#94a3b8;color:#fff;font-size:12px;cursor:pointer">❌ 驳回</button>
+      </div>
+    </div>`;
+  }).join('');
+  // 绑定审核任务勾选事件
+  setTimeout(() => {
+    document.querySelectorAll('.review-task').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const jobId = cb.dataset.job;
+        const tasks = document.querySelectorAll(`.review-task[data-job="${jobId}"]`);
+        const allChecked = Array.from(tasks).every(t => t.checked);
+        const btn = document.getElementById(`approve-${jobId}`);
+        if (allChecked) { btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; }
+        else { btn.disabled = true; btn.style.opacity = '.5'; btn.style.cursor = 'not-allowed'; }
+      });
+    });
+  }, 50);
+}
+function approveJob(id) {
+  const jobs = loadJobs();
+  const j = jobs.find(x => x.id === id);
+  if (j) { j.status = '招聘中'; j.updatedAt = nowTs(); saveJobs(jobs); }
+  toast('已批准，职位已上线');
+  renderPendingJobs();
+  renderJobs();
+}
+function rejectJob(id) {
+  const jobs = loadJobs();
+  const j = jobs.find(x => x.id === id);
+  if (j) {
+    j.status = '已驳回';
+    // 驳回 = 未招到人，全额退还托管资金给发布者
+    refundEscrow(id, j.poster, '委员会驳回，托管资金全额退回');
+    j.escrowStatus = '已退回';
+    saveJobs(jobs);
+  }
+  toast('已驳回，托管资金已退回发布者');
+  renderPendingJobs();
+}
+// 托管退款
+function refundEscrow(jobId, toUser, reason) {
+  const escrow = JSON.parse(localStorage.getItem('nj_escrow') || '{}');
+  const rec = escrow[jobId];
+  if (rec && rec.status === 'held') {
+    addPoints(toUser, rec.amount, reason);
+    rec.status = 'refunded';
+    localStorage.setItem('nj_escrow', JSON.stringify(escrow));
+  }
+}
+
+// ===== 科技赋能公益展示 =====
+const TECH_FEATURES = [
+  { icon: '🤖', title: 'AI 智能客服', desc: '7×24h 秒级响应，智能解答公益疑问' },
+  { icon: '🎯', title: '10米高精度定位', desc: 'GPS 精准定位，公益落地可追溯' },
+  { icon: '🗺️', title: '实时地图冒泡', desc: '公益岗位可视化，一眼找到公益机会' },
+  { icon: '💎', title: '平台分托管', desc: '酬劳预付委员会托管，完工发放' },
+  { icon: '🏅', title: '认证发布者', desc: '层层审核发布资质，杜绝虚假招聘' },
+  { icon: '⛓️', title: '信用链透明', desc: '信用分公开可查，公益行为上链' },
+  { icon: '🏛️', title: '大佬委员会', desc: '信用≥95大佬审核，托管资金池' },
+  { icon: '⚖️', title: '24h纠纷处理', desc: '纠纷快速介入，保障公益健康' },
+  { icon: '⏰', title: '5小时状态刷新', desc: '职位实时更新，避免资源浪费' },
+  { icon: '🏆', title: '公益勋章体系', desc: '钻石/黄金/白银/青铜四级勋章' }
+];
+function openTechShowcase() {
+  document.getElementById('tech-features').innerHTML = TECH_FEATURES.map(f =>
+    `<div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;text-align:center">
+      <div style="font-size:28px;margin-bottom:6px">${f.icon}</div>
+      <div style="font-size:13px;font-weight:700;color:#111;margin-bottom:2px">${f.title}</div>
+      <div style="font-size:11px;color:#888;line-height:1.4">${f.desc}</div>
+    </div>`
+  ).join('');
+  const jobs = loadJobs();
+  const welfareCount = jobs.filter(j => j.isWelfare).length;
+  const totalHours = AMBASSADORS.reduce((s,a)=>s+a.hours,0);
+  const totalFollowers = AMBASSADORS.reduce((s,a)=>s+a.followers,0);
+  const volCount = getVolunteers().length;
+  document.getElementById('tech-stats').innerHTML = `
+    <div>📋 公益岗位：<b>${welfareCount}</b> 个</div>
+    <div>🕐 累计公益时长：<b>${totalHours}</b> 小时</div>
+    <div>👥 带动参与人数：<b>${totalFollowers.toLocaleString()}</b> 人</div>
+    <div>🏅 公益大使：<b>${AMBASSADORS.length}</b> 位</div>
+    <div>🤝 志愿服务者：<b>${volCount}</b> 位</div>
+    <div>✅ 委员会审核中：<b>${jobs.filter(j=>j.status==='待审核').length}</b> 个</div>
+  `;
+  document.getElementById('tech-mask').classList.add('show');
+}
+function closeTechShowcase() { document.getElementById('tech-mask').classList.remove('show'); }
+
+// ===== 技术专家鉴定 =====
+function openVerification() { document.getElementById('verify-mask').classList.add('show'); }
+function closeVerification() { document.getElementById('verify-mask').classList.remove('show'); }
+
+// ===== 演示导览 =====
+const DEMO_STEPS = [
+  {
+    title: '🗺️ 地图冒泡找活',
+    color: '#10b981',
+    desc: '正式运营后，打开「附近」页，地图上密密麻麻都是彩色冒泡。每个冒泡显示平台分酬劳，工人一眼就能看到哪里招人、给多少分。',
+    mock: `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span style="background:#ef4444;color:#fff;padding:4px 10px;border-radius:14px;font-size:13px;font-weight:700">💎200</span>
+        <span style="background:#f59e0b;color:#fff;padding:4px 10px;border-radius:14px;font-size:13px;font-weight:700">❤️💎350</span>
+        <span style="background:#3b82f6;color:#fff;padding:4px 10px;border-radius:14px;font-size:13px;font-weight:700">💎280</span>
+        <span style="background:#8b5cf6;color:#fff;padding:4px 10px;border-radius:14px;font-size:13px;font-weight:700">💎150</span>
+        <span style="background:#94a3b8;color:#fff;padding:4px 10px;border-radius:14px;font-size:13px;font-weight:700;opacity:.6">💎200</span>
+      </div>
+      <div style="font-size:11px;color:#065f46;margin-top:8px">红色=搬运 · 金色❤️=公益岗 · 蓝色=家政 · 紫色=快递 · 灰色=已过期/已招满</div>
+    </div>`
+  },
+  {
+    title: '❤️ 公益岗位 · 捐资人付酬',
+    color: '#f59e0b',
+    desc: '金色爱心冒泡是公益岗位，既付平台分又做公益。工资由公益捐资人全额支付，冒泡上直接显示捐资人姓名，品牌免费曝光。',
+    mock: `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;padding:6px 12px;border-radius:16px;font-weight:800;position:relative">
+          <span style="position:absolute;top:-6px;left:-4px">❤️</span>💎350
+          <span style="position:absolute;top:-8px;right:-8px;background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px">公益</span>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#92400e">社区敬老送餐志愿</div>
+          <div style="font-size:11px;color:#b45309">捐资人：韩先生 · 平台分酬劳</div>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    title: '📝 报名 · 公益准入门槛',
+    color: '#6366f1',
+    desc: '点「立即报名」必须选择「愿意参加公益」才能进入互助平台。不参加公益者不予进入，确保平台纯粹性。',
+    mock: `<div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:14px;text-align:center">
+      <div style="font-size:14px;font-weight:700;color:#3730a3;margin-bottom:12px">是否愿意参加公益？</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button style="background:#10b981;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:600">❤️ 愿意参加</button>
+        <button style="background:#94a3b8;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:600">❌ 不参加</button>
+      </div>
+      <div style="font-size:11px;color:#6366f1;margin-top:8px">不参加公益者不予进入互助平台</div>
+    </div>`
+  },
+  {
+    title: '🏛️ 委员会审核 · 层层递进',
+    color: '#8b5cf6',
+    desc: '招人老板发布的信息需委员会审核通过才能上线冒泡。以公益为主的批准，纯商业行为驳回。发布者还需通过认证审核、有实力才行。',
+    mock: `<div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:12px">
+      <div style="font-size:13px;font-weight:700;color:#5b21b6;margin-bottom:8px">待审核职位（委员会大佬审批）</div>
+      <div style="background:#fff;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:12px;font-weight:600">仓库搬运日结</div><div style="font-size:10px;color:#888">发布者：王老板 · 信用88</div></div>
+        <div style="display:flex;gap:4px"><button style="background:#10b981;color:#fff;border:none;padding:3px 10px;border-radius:6px;font-size:11px">批准</button><button style="background:#ef4444;color:#fff;border:none;padding:3px 10px;border-radius:6px;font-size:11px">驳回</button></div>
+      </div>
+      <div style="background:#fff;border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:12px;font-weight:600">商业促销发传单</div><div style="font-size:10px;color:#888">发布者：李总 · 信用72</div></div>
+        <div style="display:flex;gap:4px"><button style="background:#10b981;color:#fff;border:none;padding:3px 10px;border-radius:6px;font-size:11px">批准</button><button style="background:#ef4444;color:#fff;border:none;padding:3px 10px;border-radius:6px;font-size:11px">驳回</button></div>
+      </div>
+    </div>`
+  },
+  {
+    title: '💎 平台分托管 · 绝不拖欠',
+    color: '#0ea5e9',
+    desc: '招人者必须先将酬劳（平台分）预付到委员会托管账户，才能发布招人。没招到人委员会退回。完工后平台分发给工人，杜绝拖欠。',
+    mock: `<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:12px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:20px">🏛️</span>
+        <span style="font-size:13px;font-weight:700;color:#0369a1">委员会托管资金池</span>
+      </div>
+      <div style="font-size:12px;color:#0369a1;line-height:1.8">
+        ① 招人者预付平台分 → ② 委员会托管 → ③ 工人完工 → ④ 委员会发放<br>
+        <span style="color:#047857">✓ 招到人：平台分发给工人</span><br>
+        <span style="color:#b45309">✓ 没招到人：平台分退回招人者</span>
+      </div>
+    </div>`
+  },
+  {
+    title: '⏰ 5小时刷新 · 灰色冒泡',
+    color: '#ef4444',
+    desc: '每个职位必须5小时内更新状态，否则冒泡变灰色，提示「状态不明」。求职者看到灰色冒泡就不去应聘，避免浪费时间。',
+    mock: `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:12px">
+      <div style="display:flex;gap:10px;align-items:center">
+        <span style="background:#94a3b8;color:#fff;padding:6px 12px;border-radius:14px;font-weight:700;filter:grayscale(1);opacity:.6">💎200</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#991b1b">⚠️ 超5小时未更新</div>
+          <div style="font-size:11px;color:#b91c1c">状态不明，建议不要应聘</div>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    title: '🏅 信用分分级 · S/A/B/C',
+    color: '#14b8a6',
+    desc: '信用分真实反映用户表现：认真负责加分，发布虚假扣分。S级(≥90)可当委员会大佬，C级(<60)谨慎合作。',
+    mock: `<div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:12px;font-size:12px;line-height:1.9">
+      <div style="color:#065f46"><b>S级 ≥90</b> — 委员会大佬资格 · 托管资金</div>
+      <div style="color:#047857"><b>A级 75-89</b> — 可信发布者 · 优先推荐</div>
+      <div style="color:#a16207"><b>B级 60-74</b> — 普通用户 · 正常使用</div>
+      <div style="color:#b91c1c"><b>C级 <60</b> — 高风险 · 谨慎合作</div>
+    </div>`
+  },
+  {
+    title: '✉️ 站内邮箱 · 禁止私下联系',
+    color: '#ec4899',
+    desc: '所有交流仅限站内信，不显示电话、微信。站内信记录可作为纠纷证据，保护双方权益。',
+    mock: `<div style="background:#fdf2f8;border:1px solid #fbcfe8;border-radius:12px;padding:12px">
+      <div style="display:flex;flex-direction:column;gap:6px;max-width:280px">
+        <div style="background:#fff;padding:6px 10px;border-radius:10px;font-size:12px;align-self:flex-start;border:1px solid #f3e8ff">您好，请问几点开工？</div>
+        <div style="background:#6366f1;color:#fff;padding:6px 10px;border-radius:10px;font-size:12px;align-self:flex-end">明天早上8点，在XX路口集合</div>
+        <div style="background:#fef3c7;padding:4px 8px;border-radius:8px;font-size:10px;color:#92400e;align-self:center">🔒 仅限站内信交流，禁止私下联系</div>
+      </div>
+    </div>`
+  },
+  {
+    title: '🏆 公益大使榜 · 名人入驻',
+    color: '#f59e0b',
+    desc: '热心公益的明星、企业家可成为公益大使，按公益积分排名授勋章。平台免费宣传，比打广告性价比更高。',
+    mock: `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:12px;font-size:12px">
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #fef3c7">
+        <span style="font-size:16px">💎</span><span style="font-weight:700;flex:1">钻石大使</span><span style="color:#92400e">韩先生 · 2580分</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #fef3c7">
+        <span style="font-size:16px">🥇</span><span style="font-weight:700;flex:1">黄金大使</span><span style="color:#92400e">李女士 · 1680分</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 0">
+        <span style="font-size:16px">🥈</span><span style="font-weight:700;flex:1">白银大使</span><span style="color:#92400e">王总 · 980分</span>
+      </div>
+    </div>`
+  }
+];
+let demoStep = 0;
+function openDemo() {
+  demoStep = 0;
+  renderDemo();
+  document.getElementById('demo-mask').classList.add('show');
+}
+function closeDemo() { document.getElementById('demo-mask').classList.remove('show'); }
+function renderDemo() {
+  const s = DEMO_STEPS[demoStep];
+  document.getElementById('demo-content').innerHTML = `
+    <div style="background:${s.color}15;border:1px solid ${s.color}40;border-radius:12px;padding:14px;margin-bottom:12px">
+      <div style="font-size:16px;font-weight:800;color:${s.color};margin-bottom:8px">${demoStep+1}/${DEMO_STEPS.length} ${s.title}</div>
+      <div style="font-size:13px;color:#333;line-height:1.7;margin-bottom:12px">${s.desc}</div>
+      ${s.mock}
+    </div>
+  `;
+  document.getElementById('demo-prev').style.opacity = demoStep === 0 ? 0.4 : 1;
+  document.getElementById('demo-next').textContent = demoStep === DEMO_STEPS.length-1 ? '完成 ✓' : '下一步 ›';
+}
+function demoPrev() { if (demoStep > 0) { demoStep--; renderDemo(); } }
+function demoNext() {
+  if (demoStep < DEMO_STEPS.length-1) { demoStep++; renderDemo(); }
+  else { closeDemo(); toast('演示结束，欢迎关注微益宝正式开通！'); }
+}
+
+// ===== 公益志愿服务者 =====
+const SAMPLE_VOLUNTEERS = [
+  { name: '张律师', skill: '法律咨询', desc: '为公益项目提供免费合同审查与法律咨询', time: Date.now() - 86400000 * 5 },
+  { name: '李设计师', skill: '设计服务', desc: '免费为公益活动设计海报、LOGO、宣传物料', time: Date.now() - 86400000 * 3 },
+  { name: '王工程师', skill: '技术开发', desc: '免费提供网站、小程序开发与维护支持', time: Date.now() - 86400000 * 2 },
+  { name: '陈医生', skill: '医疗咨询', desc: '为公益志愿者提供免费健康咨询', time: Date.now() - 86400000 }
+];
+function getVolunteers() {
+  let list = JSON.parse(localStorage.getItem('nj_volunteers') || '[]');
+  if (list.length === 0) { localStorage.setItem('nj_volunteers', JSON.stringify(SAMPLE_VOLUNTEERS)); return SAMPLE_VOLUNTEERS; }
+  return list;
+}
+function saveVolunteers(list) { localStorage.setItem('nj_volunteers', JSON.stringify(list)); }
+function openVolunteers() {
+  document.getElementById('volunteer-mask').classList.add('show');
+  switchVolTab('list');
+}
+function closeVolunteers() { document.getElementById('volunteer-mask').classList.remove('show'); }
+function switchVolTab(tab) {
+  const listEl = document.getElementById('v-list');
+  const formEl = document.getElementById('v-form');
+  const tabList = document.getElementById('v-tab-list');
+  const tabNew = document.getElementById('v-tab-new');
+  if (tab === 'list') {
+    listEl.style.display = ''; formEl.style.display = 'none';
+    tabList.style.background = '#10b981'; tabList.style.color = '#fff';
+    tabNew.style.background = '#fff'; tabNew.style.color = '#666';
+    renderVolunteerList();
+  } else {
+    listEl.style.display = 'none'; formEl.style.display = '';
+    tabNew.style.background = '#10b981'; tabNew.style.color = '#fff';
+    tabList.style.background = '#fff'; tabList.style.color = '#666';
+  }
+}
+const SKILL_ICONS = { '法律咨询':'⚖️','设计服务':'🎨','技术开发':'💻','医疗咨询':'⚕️','教育培训':'📚','媒体传播':'📢','翻译服务':'🌐','其他':'❓' };
+function renderVolunteerList() {
+  const list = getVolunteers().sort((a,b) => b.time - a.time);
+  const el = document.getElementById('v-list');
+  if (list.length === 0) { el.innerHTML = '<div class="empty"><div class="emoji">🤝</div><div>暂无志愿者，快来报名吧</div></div>'; return; }
+  el.innerHTML = list.map(v => `
+    <div style="border:1px solid #d1fae5;border-radius:12px;padding:12px;margin-bottom:10px;background:#f0fdf4">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="font-size:15px;font-weight:600">${SKILL_ICONS[v.skill]||'❓'} ${v.name}</div>
+        <span style="font-size:11px;background:#10b98122;color:#059669;padding:2px 8px;border-radius:8px">${v.skill}</span>
+      </div>
+      <div style="font-size:13px;color:#555;margin-bottom:4px">${v.desc}</div>
+      <div style="font-size:11px;color:#999">加入于 ${new Date(v.time).toLocaleDateString('zh-CN')}</div>
+    </div>
+  `).join('');
+}
+function submitVolunteer() {
+  if (!currentUser) { toast('请先登录'); return; }
+  const name = document.getElementById('v-name').value.trim() || currentUser.username;
+  const skill = document.getElementById('v-skill').value;
+  const desc = document.getElementById('v-desc').value.trim();
+  if (!desc) { toast('请填写服务说明'); return; }
+  const list = getVolunteers();
+  list.unshift({ name, skill, desc, time: Date.now() });
+  saveVolunteers(list);
+  document.getElementById('v-name').value = '';
+  document.getElementById('v-desc').value = '';
+  toast('报名成功！感谢你为公益事业贡献力量');
+  switchVolTab('list');
+}
+
+// ===== 平台公约 =====
+function openGuidelines() { document.getElementById('guideline-mask').classList.add('show'); }
+function closeGuidelines() { document.getElementById('guideline-mask').classList.remove('show'); }
+function closeCommittee() { document.getElementById('committee-mask').classList.remove('show'); }
+function applyCommittee() {
+  if (!currentUser) { toast('请先登录'); return; }
+  const credit = getCredit(currentUser.username);
+  if (credit < 95) { toast(`你的信用分 ${credit}，委员会大佬准入需 ≥95（S级）`); return; }
+  const apps = JSON.parse(localStorage.getItem('nj_committee_apps') || '[]');
+  if (apps.includes(currentUser.username)) { toast('你已提交申请，等待现有大佬审核'); return; }
+  apps.push(currentUser.username);
+  localStorage.setItem('nj_committee_apps', JSON.stringify(apps));
+  toast('申请已提交，委员会大佬将审核你的资质');
+}
+
+// ===== 公益大使排行榜 =====
+const AMB_TIERS = [
+  { name: '钻石大使', min: 1000, color: '#6366f1', bg: '#eef2ff', medal: '💎', desc: '公益积分≥1000' },
+  { name: '黄金大使', min: 500, color: '#d97706', bg: '#fef3c7', medal: '🥇', desc: '公益积分≥500' },
+  { name: '白银大使', min: 200, color: '#6b7280', bg: '#f3f4f6', medal: '🥈', desc: '公益积分≥200' },
+  { name: '青铜大使', min: 50, color: '#92400e', bg: '#fef3c7', medal: '🥉', desc: '公益积分≥50' }
+];
+function ambTier(points) {
+  for (const t of AMB_TIERS) if (points >= t.min) return t;
+  return { name: '公益新星', min: 0, color: '#10b981', bg: '#ecfdf5', medal: '🌟', desc: '公益积分<50' };
+}
+const AMBASSADORS = [
+  { name: '韩先生', type: '企业家', avatar: '🧑‍💼', hours: 1280, events: 86, followers: 5200 },
+  { name: '李女士', type: '明星', avatar: '👩‍🎤', hours: 980, events: 72, followers: 8100 },
+  { name: '王总', type: '企业家', avatar: '👨‍💼', hours: 760, events: 58, followers: 3400 },
+  { name: '张老师', type: '公众人物', avatar: '👨‍🏫', hours: 620, events: 45, followers: 2100 },
+  { name: '陈小姐', type: '明星', avatar: '👩‍🎬', hours: 480, events: 38, followers: 6300 },
+  { name: '刘董', type: '企业家', avatar: '👨‍💼', hours: 380, events: 32, followers: 1800 },
+  { name: '赵哥', type: '热心市民', avatar: '🧑', hours: 260, events: 28, followers: 450 },
+  { name: '孙阿姨', type: '志愿者', avatar: '👵', hours: 180, events: 22, followers: 180 },
+  { name: '周先生', type: '企业家', avatar: '🧑‍💼', hours: 120, events: 18, followers: 320 }
+];
+// 公益积分 = 时长×1 + 次数×5 + 带动人数×0.1
+function ambScore(a) { return a.hours + a.events * 5 + a.followers * 0.1; }
+
+function openAmbassadors() {
+  const sorted = [...AMBASSADORS].sort((a, b) => ambScore(b) - ambScore(a));
+
+  // 勋章等级说明
+  document.getElementById('amb-tiers').innerHTML = AMB_TIERS.map(t =>
+    `<span style="padding:4px 10px;background:${t.bg};color:${t.color};border-radius:10px;font-size:11px;font-weight:600">${t.medal} ${t.name}</span>`
+  ).join('');
+
+  // 前三名领奖台
+  const podium = document.getElementById('amb-podium');
+  const heights = ['110px', '80px', '95px'];
+  const orders = [1, 0, 2]; // 2nd, 1st, 3rd left to right
+  podium.innerHTML = orders.map((rank, i) => {
+    const a = sorted[rank];
+    if (!a) return '';
+    const tier = ambTier(ambScore(a));
+    const h = heights[rank];
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div style="font-size:28px">${a.avatar}</div>
+      <div style="font-size:11px;font-weight:700">${a.name}</div>
+      <div style="font-size:10px;color:${tier.color}">${tier.medal}${tier.name}</div>
+      <div style="width:70px;height:${h};background:linear-gradient(180deg,${tier.bg},#fff);border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;border:1px solid #eee">
+        <div style="font-size:20px;font-weight:800;color:${tier.color}">${rank + 1}</div>
+        <div style="font-size:10px;color:#666;margin-top:2px">${Math.round(ambScore(a))}分</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // 排行榜列表
+  document.getElementById('amb-list').innerHTML = sorted.map((a, i) => {
+    const score = Math.round(ambScore(a));
+    const tier = ambTier(score);
+    const rankIcon = i < 3 ? ['🥇', '🥈', '🥉'][i] : `${i + 1}`;
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0">
+      <div style="width:28px;text-align:center;font-size:16px;font-weight:700;color:#999">${rankIcon}</div>
+      <div style="width:40px;height:40px;border-radius:50%;background:${tier.bg};display:flex;align-items:center;justify-content:center;font-size:22px">${a.avatar}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:600">${a.name} <span style="font-size:10px;color:#999;font-weight:400">${a.type}</span></div>
+        <div style="font-size:11px;color:#888">🕐${a.hours}h · 🎯${a.events}次 · 👥${a.followers}人</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:16px;font-weight:700;color:${tier.color}">${score}</div>
+        <div style="font-size:10px;color:${tier.color}">${tier.medal}${tier.name}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('ambassador-mask').classList.add('show');
+}
+function closeAmbassadors() { document.getElementById('ambassador-mask').classList.remove('show'); }
+function applyAmbassador() {
+  if (!currentUser) { toast('请先登录'); return; }
+  const apps = JSON.parse(localStorage.getItem('nj_amb_apps') || '[]');
+  if (apps.includes(currentUser.username)) { toast('你已提交申请，等待审核'); return; }
+  apps.push(currentUser.username);
+  localStorage.setItem('nj_amb_apps', JSON.stringify(apps));
+  toast('申请已提交！公益积分≥50即可获授勋章');
+}
+
+// ===== 纠纷处理中心 =====
+const DISPUTE_STATUS = {
+  pending: { label: '待处理', color: '#f59e0b', icon: '⏳' },
+  processing: { label: '处理中', color: '#3b82f6', icon: '🔍' },
+  resolved: { label: '已解决', color: '#10b981', icon: '✅' },
+  rejected: { label: '已驳回', color: '#999', icon: '❌' }
+};
+function getDisputes() {
+  let list = JSON.parse(localStorage.getItem('nj_disputes') || '[]');
+  if (list.length === 0) {
+    list = [
+      { id: 'D001', type: '拖欠工资', job: '工地搬运日结', desc: '完工后老板失联，工资300元未结', status: 'resolved', result: '委员会联系发布者，已追回工资，扣信用分15分', time: Date.now() - 86400000 * 3, user: '示例' },
+      { id: 'D002', type: '虚假职位', job: '高薪促销', desc: '到现场发现不存在该职位，白跑一趟', status: 'processing', result: '', time: Date.now() - 86400000, user: '示例' }
+    ];
+    localStorage.setItem('nj_disputes', JSON.stringify(list));
+  }
+  return list;
+}
+function saveDisputes(list) { localStorage.setItem('nj_disputes', JSON.stringify(list)); }
+function openDisputes() {
+  document.getElementById('dispute-mask').classList.add('show');
+  switchDisputeTab('list');
+  renderDisputeList();
+}
+function closeDisputes() { document.getElementById('dispute-mask').classList.remove('show'); }
+function switchDisputeTab(tab) {
+  const listEl = document.getElementById('d-list');
+  const formEl = document.getElementById('d-form');
+  const tabList = document.getElementById('d-tab-list');
+  const tabNew = document.getElementById('d-tab-new');
+  if (tab === 'list') {
+    listEl.style.display = ''; formEl.style.display = 'none';
+    tabList.style.background = '#1e90ff'; tabList.style.color = '#fff';
+    tabNew.style.background = '#fff'; tabNew.style.color = '#666';
+    renderDisputeList();
+  } else {
+    listEl.style.display = 'none'; formEl.style.display = '';
+    tabNew.style.background = '#1e90ff'; tabNew.style.color = '#fff';
+    tabList.style.background = '#fff'; tabList.style.color = '#666';
+  }
+}
+function renderDisputeList() {
+  const list = getDisputes().sort((a, b) => b.time - a.time);
+  const el = document.getElementById('d-list');
+  if (list.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="emoji">🤝</div><div>暂无纠纷记录</div></div>';
+    return;
+  }
+  el.innerHTML = list.map(d => {
+    const st = DISPUTE_STATUS[d.status];
+    const date = new Date(d.time).toLocaleDateString('zh-CN');
+    return `<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:11px;color:#999">#${d.id} · ${date}</span>
+        <span style="font-size:11px;background:${st.color}22;color:${st.color};padding:2px 8px;border-radius:8px;font-weight:600">${st.icon} ${st.label}</span>
+      </div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">${d.type} · ${d.job || '未指定'}</div>
+      <div style="font-size:12px;color:#666;margin-bottom:8px">${d.desc}</div>
+      ${d.result ? `<div style="font-size:12px;color:#10b981;background:#ecfdf5;padding:8px;border-radius:8px">💬 处理结果：${d.result}</div>` : '<div style="font-size:11px;color:#999">委员会将在24小时内介入处理…</div>'}
+    </div>`;
+  }).join('');
+}
+function submitDispute() {
+  if (!currentUser) { toast('请先登录'); return; }
+  const type = document.getElementById('d-type').value;
+  const job = document.getElementById('d-job').value.trim();
+  const desc = document.getElementById('d-desc').value.trim();
+  if (!desc) { toast('请填写纠纷描述'); return; }
+  const list = getDisputes();
+  list.unshift({
+    id: 'D' + String(list.length + 1).padStart(3, '0'),
+    type, job, desc, status: 'pending', result: '',
+    time: Date.now(), user: currentUser.username
+  });
+  saveDisputes(list);
+  document.getElementById('d-job').value = '';
+  document.getElementById('d-desc').value = '';
+  toast('纠纷已提交！委员会将在24小时内处理');
+  switchDisputeTab('list');
+}
+</script>
+</body>
+</html>

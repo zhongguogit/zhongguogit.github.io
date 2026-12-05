@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>智影灵感药铺 · 抓一副好图</title>
+<meta name="description" content="像抓中药一样抓提示词：九个抽屉，抓几味药，配一副好图。">
+<style>
+  :root{
+    --paper:#f4ecdc;
+    --ink:#2b211b;
+    --ink-2:#6b5b4a;
+    --wood-dark:#cdb892;
+    --seal:#b23a30;
+    --gold:#b98f3e;
+    --line:#d8c6a6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(circle at 18% 0%, #fbf6ea 0%, transparent 55%),
+      radial-gradient(circle at 92% 100%, #efe0c6 0%, transparent 50%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+    min-height:100vh;
+    padding:22px 16px 40px;
+  }
+  .plaque{
+    position:relative;
+    max-width:540px;
+    margin:0 auto 14px;
+    text-align:center;
+    padding:15px 18px 12px;
+    border-radius:6px;
+    border:2px solid #1c1511;
+    background:linear-gradient(#33271f,#1c1511);
+    color:#f3e6c9;
+    box-shadow:inset 0 0 0 3px #44352a, 0 8px 22px rgba(43,33,27,.28);
+  }
+  .plaque h1{
+    margin:0;
+    font-size:clamp(22px,6vw,30px);
+    letter-spacing:.18em;
+    font-weight:700;
+  }
+  .plaque p{
+    margin:7px 0 0;
+    font-size:11.5px;
+    letter-spacing:.32em;
+    color:#c9b08a;
+  }
+  .plaque .stamp{
+    position:absolute;
+    right:10px;
+    bottom:8px;
+    width:30px;
+    height:30px;
+    border:1.5px solid #d05a4c;
+    color:#e0786a;
+    border-radius:4px;
+    font-size:10px;
+    line-height:1.1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    transform:rotate(-7deg);
+    opacity:.85;
+  }
+  .presets{
+    max-width:540px;
+    margin:0 auto 18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .presets .lab{
+    font-size:12px;
+    color:var(--ink-2);
+    letter-spacing:.2em;
+    margin-right:2px;
+  }
+  .preset{
+    font-family:inherit;
+    font-size:12.5px;
+    padding:6px 13px;
+    border-radius:999px;
+    border:1px solid rgba(178,58,48,.5);
+    background:rgba(255,253,246,.7);
+    color:var(--seal);
+    cursor:pointer;
+    letter-spacing:.08em;
+    transition:.15s;
+  }
+  .preset:hover{background:var(--seal);color:#fff;border-color:var(--seal)}
+
+  .counter{
+    max-width:1050px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:minmax(0,1.25fr) minmax(0,.92fr);
+    gap:18px;
+    align-items:start;
+  }
+
+  .cabinet{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid var(--wood-dark);
+    background:linear-gradient(160deg,#efe1c7,#e2d0ad);
+    box-shadow:inset 0 1px 0 #fff8ec, 0 12px 26px rgba(80,60,35,.13);
+  }
+  .drawer{
+    position:relative;
+    appearance:none;
+    border:1px solid var(--wood-dark);
+    background:linear-gradient(180deg,#f7eddb,#e8d8ba);
+    border-radius:6px;
+    min-height:88px;
+    padding:14px 8px 10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    cursor:pointer;
+    font-family:inherit;
+    color:var(--ink);
+    box-shadow:0 2px 0 #c9b48f, 0 4px 9px rgba(90,70,40,.12);
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s;
+  }
+  .drawer:active{transform:translateY(1px)}
+  .drawer.open{
+    border-color:var(--seal);
+    box-shadow:0 0 0 2px rgba(178,58,48,.16), 0 2px 0 #c9b48f;
+  }
+  .drawer .knob{
+    width:28px;height:8px;border-radius:4px;
+    background:linear-gradient(#8a6a45,#6b4f31);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.35);
+    flex:none;
+  }
+  .dname{font-size:15px;font-weight:700;letter-spacing:.16em}
+  .dpick{
+    font-size:11px;color:var(--ink-2);line-height:1.2;
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .drawer.filled .dpick{color:var(--seal)}
+  .drawer .sealmark{
+    position:absolute;top:6px;right:6px;
+    width:17px;height:17px;
+    border:1px solid var(--seal);border-radius:3px;
+    color:var(--seal);font-size:9.5px;
+    display:none;align-items:center;justify-content:center;
+    transform:rotate(9deg);
+  }
+  .drawer.filled .sealmark{display:flex}
+
+  .herbs{
+    margin-top:12px;
+    padding:14px;
+    border-radius:10px;
+    border:1px dashed var(--line);
+    background:rgba(255,252,244,.72);
+  }
+  .herbs-head{
+    display:flex;justify-content:space-between;align-items:baseline;
+    gap:10px;margin-bottom:11px;
+    font-size:12px;color:var(--ink-2);letter-spacing:.06em;
+  }
+  .herbs-head b{font-size:15px;color:var(--ink);letter-spacing:.14em}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;min-height:34px}
+  .chip{
+    font-family:inherit;font-size:13px;
+    padding:7px 14px;border-radius:999px;
+    border:1px solid var(--wood-dark);
+    background:#fffdf7;color:var(--ink);
+    cursor:pointer;transition:.15s;
+  }
+  .chip:hover{border-color:var(--seal)}
+  .chip.on{
+    background:var(--seal);border-color:var(--seal);color:#fff;
+    box-shadow:0 3px 10px rgba(178,58,48,.25);
+  }
+  .chips .hint{font-size:12.5px;color:var(--ink-2);padding:6px 2px}
+
+  .slip{
+    position:sticky;top:20px;
+    padding:18px 18px 16px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:linear-gradient(#fffdf6,#fdf7e8);
+    box-shadow:0 14px 30px rgba(80,60,35,.14);
+    overflow:hidden;
+  }
+  .slip::before{
+    content:"";position:absolute;inset:8px;
+    border:1px solid rgba(178,58,48,.22);border-radius:6px;
+    pointer-events:none;
+  }
+  .slip-head{
+    position:relative;
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding-bottom:9px;margin-bottom:4px;
+    border-bottom:2px solid rgba(178,58,48,.5);
+  }
+  .slip-head .t{font-size:17px;letter-spacing:.24em;font-weight:700}
+  .slip-head .c{font-size:11.5px;color:var(--seal);letter-spacing:.1em}
+  .slip-body{min-height:74px;padding:4px 2px 2px}
+  .slip-body .empty{
+    margin:14px 0;text-align:center;
+    font-size:12.5px;color:#a99880;letter-spacing:.12em;
+  }
+  .line{
+    display:flex;justify-content:space-between;gap:12px;
+    padding:7px 0;border-bottom:1px dashed #e6d8bf;
+    font-size:13px;
+  }
+  .line .k{color:var(--ink-2);letter-spacing:.12em;white-space:nowrap}
+  .line .v{color:var(--ink);font-weight:700;text-align:right}
+
+  .slip-prompt{
+    margin-top:13px;padding:10px 12px;
+    background:#f7efdd;border-left:3px solid var(--gold);border-radius:4px;
+  }
+  .prompt-label{font-size:10.5px;letter-spacing:.28em;color:var(--gold);margin-bottom:6px}
+  #promptText{margin:0;font-size:13.5px;line-height:1.75;color:var(--ink);word-break:break-word}
+  #promptText.placeholder{color:#a99880}
+
+  .slip-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .btn{
+    font-family:inherit;font-size:13px;
+    padding:9px 15px;border-radius:6px;cursor:pointer;
+    border:1px solid var(--wood-dark);background:#fffdf7;color:var(--ink);
+    transition:.15s;letter-spacing:.06em;
+  }
+  .btn:hover{border-color:var(--seal);color:var(--seal)}
+  .btn.primary{
+    background:var(--seal);border-color:var(--seal);color:#fff;flex:1;
+  }
+  .btn.primary:hover{filter:brightness(1.06);color:#fff}
+  .order{
+    display:block;margin-top:10px;text-align:center;
+    padding:11px;border-radius:6px;
+    background:#2b211b;color:#f3e6c9;
+    text-decoration:none;font-size:13.5px;letter-spacing:.2em;
+    transition:.15s;
+  }
+  .order:hover{background:#3d2f26}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;
+    transform:translate(-50%,14px);
+    background:rgba(43,33,27,.94);color:#f3e6c9;
+    padding:10px 20px;border-radius:999px;
+    font-size:13px;letter-spacing:.1em;
+    opacity:0;pointer-events:none;transition:.22s;z-index:60;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  body.embed{padding:14px 12px 22px}
+  body.embed .plaque{margin-bottom:10px}
+
+  @media (max-width:760px){
+    body{padding:16px 12px 32px}
+    .counter{grid-template-columns:1fr;gap:14px}
+    .slip{position:static}
+    .drawer{min-height:80px}
+    .dname{font-size:14px}
+  }
+</style>
+</head>
+<body>
+
+<header class="plaque">
+  <h1>智影灵感药铺</h1>
+  <p>九个抽屉 · 抓几味药 · 配一副好图</p>
+  <div class="stamp">智影</div>
+</header>
+
+<div class="presets" id="presets">
+  <span class="lab">成方</span>
+  <button class="preset" data-preset="xia">侠女出征</button>
+  <button class="preset" data-preset="yue">月下相思</button>
+  <button class="preset" data-preset="cyber">赛博夜行</button>
+</div>
+
+<main class="counter">
+  <section>
+    <div class="cabinet" id="cabinet"></div>
+    <div class="herbs">
+      <div class="herbs-head">
+        <b id="activeName">人物</b>
+        <span id="activeHint">点药材，抓进处方笺</span>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="slip">
+      <div class="slip-head">
+        <span class="t">处方笺</span>
+        <span class="c" id="count">已抓 0 味</span>
+      </div>
+      <div class="slip-body" id="slipBody">
+        <p class="empty">药戥还是空的</p>
+      </div>
+      <div class="slip-prompt">
+        <div class="prompt-label">药 方</div>
+        <p id="promptText" class="placeholder">从药柜里抓几味药，方子就出来了。</p>
+      </div>
+      <div class="slip-actions">
+        <button class="btn primary" id="btnRandom">随机抓一副</button>
+        <button class="btn" id="btnCopy">复制药方</button>
+        <button class="btn" id="btnClear">倒掉</button>
+      </div>
+      <a class="order" href="https://zhongguogit.github.io/zy/" target="_blank" rel="noopener">按方下单 →</a>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DRAWERS = [
+    {id:"who", name:"人物", items:["古装女子","古装男子","侠客","将军","书生","仙女","白发老者","孩童","现代少女","情侣"]},
+    {id:"scene", name:"场景", items:["城墙之上","竹林深处","古镇街巷","桃花林","雪山之巅","大漠孤烟","江南水乡","月下庭院","热闹集市","悬崖边上"]},
+    {id:"light", name:"光影", items:["逆光","黄昏暖光","清冷月光","晨雾柔光","烛光摇曳","金色夕阳","霓虹夜色","丁达尔光束"]},
+    {id:"color", name:"色调", items:["电影青橙","水墨留白","国潮高饱和","复古胶片","暗黑冷调","暖色油画","赛博霓虹"]},
+    {id:"style", name:"画风", items:["国风插画","超写实摄影","赛博朋克","水墨画","油画质感","二次元","电影剧照","3D 渲染"]},
+    {id:"camera", name:"镜头", items:["面部特写","半身像","全身像","背影","俯拍","仰拍","广角大场景","浅景深"]},
+    {id:"mood", name:"情绪", items:["孤独","决绝","温柔","悲壮","神秘","欢喜","沧桑","燃"]},
+    {id:"detail", name:"细节", multi:true, items:["风吹衣袂","花瓣飘落","细雨","烽火狼烟","烟雾缭绕","星光点点","水面倒影","飞鸟掠过"]},
+    {id:"format", name:"画幅", items:["竖版 9:16","方图 1:1","横版 16:9"]}
+  ];
+
+  var PRESETS = {
+    xia:   {who:"侠客", scene:"城墙之上", light:"逆光", color:"电影青橙", style:"国风插画", camera:"全身像", mood:"决绝", detail:["风吹衣袂","花瓣飘落"], format:"竖版 9:16"},
+    yue:   {who:"古装女子", scene:"月下庭院", light:"清冷月光", color:"水墨留白", style:"国风插画", camera:"半身像", mood:"温柔", detail:["花瓣飘落"], format:"竖版 9:16"},
+    cyber: {who:"现代少女", scene:"热闹集市", light:"霓虹夜色", color:"赛博霓虹", style:"赛博朋克", camera:"广角大场景", mood:"神秘", detail:["细雨","水面倒影"], format:"横版 16:9"}
+  };
+
+  var state = {};
+  var active = "who";
+  var EMBED = (function(){
+    try { return new URLSearchParams(location.search).get("embed") === "1"; }
+    catch(e){ return false; }
+  })();
+
+  DRAWERS.forEach(function(d){
+    state[d.id] = d.multi ? [] : null;
+  });
+
+  var cabinet = document.getElementById("cabinet");
+  var chipsEl = document.getElementById("chips");
+  var activeName = document.getElementById("activeName");
+  var activeHint = document.getElementById("activeHint");
+  var slipBody = document.getElementById("slipBody");
+  var countEl = document.getElementById("count");
+  var promptText = document.getElementById("promptText");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function findDrawer(id){
+    for (var i=0;i<DRAWERS.length;i++){ if (DRAWERS[i].id===id) return DRAWERS[i]; }
+    return null;
+  }
+
+  function pickedText(d){
+    var v = state[d.id];
+    if (d.multi) return v.length ? v.join("、") : "";
+    return v || "";
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 1600);
+  }
+
+  function openDrawer(id){
+    active = id;
+    renderAll();
+  }
+
+  function pick(id, item){
+    var d = findDrawer(id);
+    if (!d) return;
+    if (d.multi){
+      var arr = state[id];
+      var i = arr.indexOf(item);
+      if (i > -1) arr.splice(i,1); else arr.push(item);
+    } else {
+      state[id] = (state[id] === item) ? null : item;
+    }
+    renderAll();
+  }
+
+  function renderCabinet(){
+    cabinet.innerHTML = "";
+    DRAWERS.forEach(function(d){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "drawer" + (active===d.id ? " open" : "") + (pickedText(d) ? " filled" : "");
+      b.setAttribute("data-id", d.id);
+      b.addEventListener("click", function(){ openDrawer(d.id); });
+
+      var knob = document.createElement("span");
+      knob.className = "knob";
+
+      var name = document.createElement("span");
+      name.className = "dname";
+      name.textContent = d.name;
+
+      var pick2 = document.createElement("span");
+      pick2.className = "dpick";
+      pick2.textContent = pickedText(d) || "＋";
+
+      var mark = document.createElement("span");
+      mark.className = "sealmark";
+      mark.textContent = "抓";
+
+      b.appendChild(knob);
+      b.appendChild(name);
+      b.appendChild(pick2);
+      b.appendChild(mark);
+      cabinet.appendChild(b);
+    });
+  }
+
+  function renderChips(){
+    var d = findDrawer(active);
+    chipsEl.innerHTML = "";
+    if (!d) return;
+    activeName.textContent = d.name;
+    activeHint.textContent = d.multi ? "这味可以多抓几样" : "点药材，抓进处方笺";
+    d.items.forEach(function(item){
+      var c = document.createElement("button");
+      c.type = "button";
+      var on = d.multi ? state[d.id].indexOf(item) > -1 : state[d.id] === item;
+      c.className = "chip" + (on ? " on" : "");
+      c.textContent = item;
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+      c.addEventListener("click", function(){ pick(d.id, item); });
+      chipsEl.appendChild(c);
+    });
+  }
+
+  function pickedCount(){
+    var n = 0;
+    DRAWERS.forEach(function(d){ if (pickedText(d)) n++; });
+    return n;
+  }
+
+  function renderSlip(){
+    slipBody.innerHTML = "";
+    var any = false;
+    DRAWERS.forEach(function(d){
+      var v = pickedText(d);
+      if (!v) return;
+      any = true;
+      var line = document.createElement("div");
+      line.className = "line";
+      var k = document.createElement("span");
+      k.className = "k";
+      k.textContent = d.name;
+      var val = document.createElement("span");
+      val.className = "v";
+      val.textContent = v;
+      line.appendChild(k);
+      line.appendChild(val);
+      slipBody.appendChild(line);
+    });
+    if (!any){
+      var p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "药戥还是空的";
+      slipBody.appendChild(p);
+    }
+    countEl.textContent = "已抓 " + pickedCount() + " 味";
+  }
+
+  function buildPrompt(){
+    var seg = [];
+    if (state.style) seg.push(state.style + "风格");
+    if (state.who) seg.push(state.who);
+    if (state.scene) seg.push(state.scene);
+    if (state.light) seg.push(state.light);
+    if (state.color) seg.push(state.color + "色调");
+    if (state.camera) seg.push(state.camera + "构图");
+    if (state.mood) seg.push("气氛" + state.mood);
+    if (state.detail.length) seg.push("细节：" + state.detail.join("、"));
+    if (state.format) seg.push(state.format);
+    return seg.length ? seg.join("，") + "。" : "";
+  }
+
+  function renderPrompt(){
+    var t = buildPrompt();
+    if (t){
+      promptText.textContent = t;
+      promptText.classList.remove("placeholder");
+    } else {
+      promptText.textContent = "从药柜里抓几味药，方子就出来了。";
+      promptText.classList.add("placeholder");
+    }
+  }
+
+  function renderAll(){
+    renderCabinet();
+    renderChips();
+    renderSlip();
+    renderPrompt();
+  }
+
+  function shuffle(a){
+    for (var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  function randomFill(){
+    DRAWERS.forEach(function(d){
+      if (d.multi){
+        var n = 1 + Math.floor(Math.random()*2);
+        state[d.id] = shuffle(d.items.slice()).slice(0,n);
+      } else {
+        state[d.id] = d.items[Math.floor(Math.random()*d.items.length)];
+      }
+    });
+    renderAll();
+    toast("抓了一副新方子");
+  }
+
+  function clearAll(){
+    DRAWERS.forEach(function(d){ state[d.id] = d.multi ? [] : null; });
+    renderAll();
+    toast("药戥已倒空");
+  }
+
+  function applyPreset(key){
+    var p = PRESETS[key];
+    if (!p) return;
+    DRAWERS.forEach(function(d){ state[d.id] = d.multi ? [] : null; });
+    Object.keys(p).forEach(function(k){
+      if (!(k in state)) return;
+      if (k === "detail") state.detail = p.detail.slice();
+      else state[k] = p[k];
+    });
+    active = "who";
+    renderAll();
+    toast("成方已抓好");
+  }
+
+  function copyPrompt(){
+    var t = buildPrompt();
+    if (!t){ toast("先抓几味药再复制"); return; }
+    function done(){ toast("药方已复制"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t, done); });
+    } else {
+      fallbackCopy(t, done);
+    }
+  }
+
+  function fallbackCopy(t, done){
+    var ta = document.createElement("textarea");
+    ta.value = t;
+    ta.setAttribute("readonly","");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ toast("复制失败，请长按药方手动复制"); }
+    document.body.removeChild(ta);
+  }
+
+  document.getElementById("btnRandom").addEventListener("click", randomFill);
+  document.getElementById("btnClear").addEventListener("click", clearAll);
+  document.getElementById("btnCopy").addEventListener("click", copyPrompt);
+
+  var presetWrap = document.getElementById("presets");
+  presetWrap.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-preset]") : null;
+    if (!btn) return;
+    applyPreset(btn.getAttribute("data-preset"));
+  });
+
+  if (EMBED){
+    document.body.classList.add("embed");
+    var orderLink = document.querySelector(".order");
+    if (orderLink){
+      orderLink.textContent = "填入下单页 →";
+      orderLink.removeAttribute("target");
+      orderLink.setAttribute("href", "#");
+      orderLink.addEventListener("click", function(e){
+        e.preventDefault();
+        var t = buildPrompt();
+        if (!t){ toast("先抓几味药再填入"); return; }
+        try {
+          window.parent.postMessage({type:"zy-pharmacy-fill", text:t}, "*");
+          toast("已填入下单页");
+        } catch(err){
+          toast("请点「复制药方」手动粘贴");
+        }
+      });
+    }
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

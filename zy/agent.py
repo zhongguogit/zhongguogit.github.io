@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+"""
+智影 · 手机端轮询出片（最小版）
+
+用法：
+  测试（沙箱里用假图假视频）：
+    python3 agent.py --mock --base http://127.0.0.1:8000 --token zhiying888
+
+  手机真实出片（Termux）：
+    termux-wake-lock
+    python3 agent.py --base https://你的后端地址 --token 你的ADMIN_TOKEN
+
+真实模式依赖（与作战手册一致）：
+  ~/vidwork/wan_t2v.py  ~/vidwork/d2.py  ~/vidwork/make_mp4.py  ~/vidwork/start.sh
+  ~/vidwork/t2i2.py
+"""
+import argparse
+import base64
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+import urllib.error
+import urllib.request
+
+HOME = os.path.expanduser("~")
+VIDWORK = os.path.join(HOME, "vidwork")
+COMFY_OUT = os.path.join(HOME, "comfyui", "ComfyUI", "output")
+PICTURES = os.path.join(HOME, "storage", "pictures")
+PY = os.path.join(HOME, "comfyui", "venv", "bin", "python")
+
+NEG = "lowres, worst quality, blurry, bad anatomy, watermark, text"
+ZP_TOKEN = os.environ.get("ZP_TOKEN", "")  # 智谱云引擎令牌（只在手机本地 export，不进仓库）
+
+
+def _pick_tmp():
+    """选一个真正可写的临时目录（Android/termux 没有 /tmp，直接写会报 Errno 2）"""
+    cands = [os.environ.get("TMPDIR"), tempfile.gettempdir(), VIDWORK, HOME, "."]
+    for d in cands:
+        if not d:
+            continue
+        try:
+            os.makedirs(d, exist_ok=True)
+            probe = os.path.join(d, ".zy_probe")
+            with open(probe, "w") as f:
+                f.write("x")
+            os.remove(probe)
+            return d
+        except Exception:
+            continue
+    return "."
+
+
+TMP = _pick_tmp()
+
+# 模板商店 v0：配方模板（提示词协议：【模板:键】客户内容）
+TEMPLATES = {
+    "koubo":  {"name": "口播讲解", "shots": 1,
+               "tpl": "一位{main}面对镜头自信讲解，口型清晰，眼神交流，柔和棚灯，中近景，简洁背景，专业口播视频"},
+    "sanjing": {"name": "三镜小剧", "shots": 3, "tpl": "{main}"},
+    "kongbu": {"name": "恐怖氛围", "shots": 1,
+               "tpl": "恐怖悬疑氛围：{main}，昏暗走廊，冷色调，烟雾弥漫，手持镜头轻微晃动，电影感"},
+}
+
+
+def http_json(url, payload=None, token=None, timeout=30):
+    data = None
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["X-Token"] = token
+    if payload is not None:
+        data = json.dumps(payload).encode()
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
+
+
+def run(cmd, cwd=None, check=True):
+    print("  $", " ".join(cmd), flush=True)
+    p = subprocess.run(cmd, cwd=cwd)
+    if check and p.returncode != 0:
+        raise RuntimeError("命令失败(%d): %s" % (p.returncode, " ".join(cmd)))
+    return p.returncode
+
+
+def newest(pattern_dir, prefix, exts):
+    try:
+        files = [
+            os.path.join(pattern_dir, f)
+            for f in os.listdir(pattern_dir)
+            if f.startswith(prefix) and f.lower().endswith(exts)
+        ]
+    except FileNotFoundError:
+        return None
+    if not files:
+        return None
+    return max(files, key=os.path.getmtime)
+
+
+def mock_image(order_id):
+    out = os.path.join(TMP, "zy_%s.png" % order_id)
+    run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x2f6feb:s=384x384",
+         "-frames:v", "1", "-update", "1", out])
+    return out, "png"
+
+
+def mock_video(order_id):
+    out = os.path.join(TMP, "zy_%s.mp4" % order_id)
+    run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x111827:s=256x256:d=3",
+         "-r", "12", "-pix_fmt", "yuv420p", out])
+    return out, "mp4"
+
+
+
+def ensure_server():
+    if wait_server(2):
+        return
+    start_sh = os.path.join(VIDWORK, "start.sh")
+    if not os.path.exists(start_sh):
+        raise RuntimeError("找不到 " + start_sh)
+    print("  启动 ComfyUI 服务器…", flush=True)
+    subprocess.Popen(["bash", start_sh], cwd=VIDWORK,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if not wait_server(240):
+        raise RuntimeError("ComfyUI 服务器未在 4 分钟内就绪")
+
+def real_image(order_id, prompt):
+    ensure_server()
+    script = os.path.join(VIDWORK, "t2i2.py")
+    if not os.path.exists(script):
+        raise RuntimeError("找不到 " + script)
+    run([PY, "-u", script, prompt, "384", "384"])
+    newest_png = newest(COMFY_OUT, "t2i2_", (".png",))
+    if not newest_png:
+        raise RuntimeError("没有找到新出的 t2i2_*.png")
+    try:
+        os.makedirs(PICTURES, exist_ok=True)
+        dst = os.path.join(PICTURES, "zy_%s.png" % order_id)
+        with open(newest_png, "rb") as f:
+            data = f.read()
+        with open(dst, "wb") as f:
+            f.write(data)
+        print("  已复制到", dst, flush=True)
+    except Exception as e:
+        print("  复制相册失败（不影响交付）:", e, flush=True)
+    return newest_png, "png"
+
+
+def wait_server(timeout=240):
+    url = "http://127.0.0.1:8188/"
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(url, timeout=3) as r:
+                if r.status == 200:
+                    return True
+        except Exception:
+            pass
+        time.sleep(5)
+    return False
+
+
+def real_video(order_id, prompt):
+    start_sh = os.path.join(VIDWORK, "start.sh")
+    if os.path.exists(start_sh):
+        print("  启动 ComfyUI 服务器…", flush=True)
+        subprocess.Popen(["bash", start_sh], cwd=VIDWORK,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if not wait_server():
+            raise RuntimeError("ComfyUI 服务器未在 4 分钟内就绪")
+
+    run([PY, "-u", os.path.join(VIDWORK, "wan_t2v.py"),
+         prompt, NEG, "256", "256", "9", "20"], cwd=VIDWORK)
+
+    run(["pkill", "-f", "main.py"], check=False)
+    time.sleep(3)
+    run([PY, "-u", os.path.join(VIDWORK, "d2.py")], cwd=VIDWORK)
+    run([PY, "-u", os.path.join(VIDWORK, "make_mp4.py")], cwd=VIDWORK)
+
+    src = os.path.join(PICTURES, "wan.mp4")
+    if not os.path.exists(src):
+        raise RuntimeError("没有找到 " + src)
+    dst = os.path.join(TMP, "zy_%s.mp4" % order_id)
+    with open(src, "rb") as f:
+        data = f.read()
+    with open(dst, "wb") as f:
+        f.write(data)
+    return dst, "mp4"
+
+
+def cloud_video(order_id, prompt):
+    """智谱云引擎（60秒/条，1792x1024）。失败返回 None，由本地车间兜底。"""
+    if not ZP_TOKEN:
+        return None
+    script = os.path.join(VIDWORK, "zhipu_t2v.py")
+    if not os.path.exists(script):
+        return None
+    outdir = os.path.join(VIDWORK, "cloud")
+    try:
+        env = dict(os.environ, ZP_TOKEN=ZP_TOKEN)
+        p = subprocess.run([sys.executable, "-u", script, prompt, outdir],
+                           capture_output=True, text=True, timeout=900, env=env)
+        done = [l for l in (p.stdout or "").splitlines() if l.startswith("[完成]")]
+        if not done:
+            print("  云引擎未出片:", (p.stdout or "")[-200:], (p.stderr or "")[-200:], flush=True)
+            return None
+        src = done[-1].split()[1]
+        dst = os.path.join(TMP, "zy_%s.mp4" % order_id)
+        with open(src, "rb") as f:
+            data = f.read()
+        with open(dst, "wb") as f:
+            f.write(data)
+        print("  云引擎出片:", src, flush=True)
+        return dst, "mp4"
+    except Exception as e:
+        print("  云引擎异常:", e, flush=True)
+        return None
+
+
+def cloud_image(order_id, prompt):
+    """智谱云引擎 cogview-3-flash（免费档，带水印）。失败返回 None，由本地车间兜底。"""
+    if not ZP_TOKEN:
+        return None
+    try:
+        body = json.dumps({"model": "cogview-3-flash", "prompt": prompt}).encode()
+        req = urllib.request.Request(
+            "https://open.bigmodel.cn/api/paas/v4/images/generations",
+            data=body,
+            headers={"Authorization": "Bearer " + ZP_TOKEN, "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = json.loads(r.read().decode())
+        url = (data.get("data") or [{}])[0].get("url")
+        if not url:
+            print("  云引擎未出图:", json.dumps(data, ensure_ascii=False)[:200], flush=True)
+            return None
+        out = os.path.join(TMP, "zy_%s.png" % order_id)
+        urllib.request.urlretrieve(url, out)
+        print("  云引擎出图:", out, flush=True)
+        return out, "png"
+    except Exception as e:
+        print("  云引擎异常:", e, flush=True)
+        return None
+
+
+def parse_template(prompt):
+    """提示词协议：【模板:koubo】客户内容 → (模板键, 客户内容)"""
+    if prompt.startswith("【模板:") and "】" in prompt:
+        key = prompt[4:].split("】", 1)[0].strip()
+        body = prompt.split("】", 1)[1].strip()
+        return key, body
+    return "", prompt
+
+
+def llm_split(story, n=3):
+    """Pollinations 拆剧情为 n 个单动作镜头；失败退化为标点切分。"""
+    try:
+        body = json.dumps({
+            "model": "openai",
+            "messages": [{"role": "user", "content":
+                          "把剧情拆成%d个镜头，每个镜头一句话、单一动作、保留人物外观词，只输出JSON数组: %s" % (n, story)}],
+        }).encode()
+        req = urllib.request.Request("https://text.pollinations.ai/openai",
+                                     data=body, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            text = json.loads(r.read().decode())["choices"][0]["message"]["content"]
+        m = re.search(r"\[.*\]", text, re.S)
+        items = json.loads(m.group(0))
+        shots = []
+        for it in items:
+            v = it if isinstance(it, str) else next(
+                (x for x in it.values() if isinstance(x, str)), "")
+            v = v.strip()
+            if v:
+                shots.append(v)
+        if len(shots) >= 2:
+            return shots[:n]
+    except Exception as e:
+        print("  拆镜失败(退化标点切分):", e, flush=True)
+    parts = [p.strip() for p in re.split("[，,。；;]", story) if p.strip()]
+    return parts[:n] if len(parts) >= 2 else [story]
+
+
+def concat_clips(clips, out):
+    lst = out + ".txt"
+    with open(lst, "w") as f:
+        for c in clips:
+            f.write("file '%s'\n" % c)
+    try:
+        run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
+    except Exception:
+        run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst,
+             "-c:v", "libx264", "-r", "24", "-pix_fmt", "yuv420p", out])
+
+
+def template_video(oid, key, body):
+    """模板流水线：单镜=配方增强；多镜=拆镜→逐镜云引擎→concat。"""
+    t = TEMPLATES.get(key)
+    if not t:
+        return None
+    try:
+        shots = llm_split(body, t["shots"]) if t["shots"] > 1 else \
+            [t["tpl"].format(main=body)]
+        print("  模板[%s] %d 镜:" % (t["name"], len(shots)), flush=True)
+        clips = []
+        for i, sp in enumerate(shots):
+            r = cloud_video("%s_s%d" % (oid, i), sp)
+            if r is None:
+                return None
+            clips.append(r[0])
+        if len(clips) == 1:
+            dst = clips[0]
+        else:
+            dst = os.path.join(TMP, "zy_%s.mp4" % oid)
+            concat_clips(clips, dst)
+        print("  模板成片:", dst, flush=True)
+        return dst, "mp4"
+    except Exception as e:
+        print("  模板异常:", e, flush=True)
+        return None
+
+
+def upload(base, token, order_id, file_path, ext):
+    with open(file_path, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode()
+    return http_json(
+        base + "/api/tasks/%s/result" % order_id,
+        {"base64": b64, "ext": ext},
+        token=token,
+        timeout=120,
+    )
+
+
+def process(base, token, task, mock):
+    oid = task["id"]
+    kind = task["kind"]
+    prompt = task["prompt"]
+    print("[%s] %s: %s" % (oid, kind, prompt[:60]), flush=True)
+    if mock:
+        path, ext = mock_image(oid) if kind == "image" else mock_video(oid)
+    elif kind == "video":
+        tkey, tbody = parse_template(prompt)
+        r = None
+        if tkey:
+            r = template_video(oid, tkey, tbody)
+            if r is None:
+                print("  模板流水线失败，落回普通视频", flush=True)
+                prompt = tbody or prompt
+        if r is None:
+            r = cloud_video(oid, prompt)
+        if r is None:
+            print("  云引擎不可用，落回本地车间", flush=True)
+            r = real_video(oid, prompt)
+        path, ext = r
+    else:
+        if prompt.startswith("【快图】"):
+            clean = prompt[len("【快图】"):].strip() or prompt
+            r = cloud_image(oid, clean)
+            if r is None:
+                raise RuntimeError("云出图失败，请重试")
+        else:
+            clean = prompt
+            if prompt.startswith("【原创】"):
+                clean = prompt[len("【原创】"):].strip() or prompt
+            r = real_image(oid, clean)
+            if r is None:
+                raise RuntimeError("本地出图失败（手机 ComfyUI 未就绪），请稍后重试")
+        path, ext = r
+    r = upload(base, token, oid, path, ext)
+    print("  回传完成 ->", r.get("order", {}).get("resultUrl"), flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default=os.environ.get("ZY_BASE", "http://127.0.0.1:8000"))
+    ap.add_argument("--token", default=os.environ.get("ZY_TOKEN", "zhiying888"))
+    ap.add_argument("--interval", type=int, default=5)
+    ap.add_argument("--mock", action="store_true", help="用 ffmpeg 假出图，验证链路")
+    ap.add_argument("--once", action="store_true", help="只处理一轮就退出")
+    args = ap.parse_args()
+    base = args.base.rstrip("/")
+
+    print("轮询", base, "mock=" + str(args.mock), flush=True)
+    print("ZP_TOKEN:", "已设置" if ZP_TOKEN else "❌未设置——云出图/云出片都会失败", flush=True)
+    while True:
+        try:
+            r = http_json(base + "/api/claim", {}, token=args.token)
+            task = r.get("task")
+            if task:
+                try:
+                    process(base, args.token, task, args.mock)
+                except Exception as e:
+                    print("  失败:", e, flush=True)
+                    try:
+                        http_json(base + "/api/tasks/%s/fail" % task["id"],
+                                  {"error": str(e)[:400]}, token=args.token)
+                    except Exception as e2:
+                        print("  回传失败状态也失败:", e2, flush=True)
+            else:
+                print(".", end="", flush=True)
+        except urllib.error.URLError as e:
+            print("\n连不上后端:", e, flush=True)
+        except Exception as e:
+            print("\n异常:", e, flush=True)
+        if args.once:
+            break
+        time.sleep(args.interval)
+
+
+if __name__ == "__main__":
+    main()

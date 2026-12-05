@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#b23a30">
+<meta name="description" content="智影 AI 手机 App：注册登录后出图、出片、看订单、赚佣金。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="智影">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>智影 AI</title>
+<style>
+  :root{
+    --paper:#f4ecdc; --ink:#2b211b; --ink2:#6b5b4a; --seal:#b23a30;
+    --gold:#b98f3e; --line:#d8c6a6; --card:#fffdf7;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:radial-gradient(circle at 15% 0%,#fbf6ea 0%,transparent 55%),var(--paper);
+    color:var(--ink);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+  .screen{min-height:100dvh}
+  [hidden]{display:none!important}
+
+  /* ---------- 登录 / 注册 ---------- */
+  #authScreen{display:flex;align-items:center;justify-content:center;padding:24px 18px}
+  .auth-wrap{width:100%;max-width:400px;text-align:center}
+  .logo{
+    width:76px;height:76px;margin:0 auto 14px;border-radius:20px;
+    background:linear-gradient(160deg,#33271f,#1c1511);border:2px solid var(--gold);
+    color:#f3e6c9;font-size:34px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 24px rgba(43,33,27,.25);
+  }
+  .auth-wrap h1{margin:0;font-size:25px;letter-spacing:.14em}
+  .slogan{margin:6px 0 20px;font-size:12.5px;color:var(--ink2);letter-spacing:.14em}
+  .seg{display:flex;background:#eadfc9;border-radius:11px;padding:4px;margin-bottom:16px}
+  .seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;font-size:14px;color:var(--ink2);cursor:pointer}
+  .seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 2px 6px rgba(80,60,35,.12)}
+  .field{text-align:left;margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:5px;letter-spacing:.08em}
+  .field input{
+    width:100%;border:1px solid var(--line);border-radius:11px;padding:12px 13px;
+    font:inherit;font-size:16px;background:var(--card);color:var(--ink);outline:none;
+  }
+  .field input:focus{border-color:var(--seal)}
+  .submit{
+    width:100%;border:0;border-radius:11px;background:var(--seal);color:#fff;
+    padding:13px;font-size:16px;font-weight:700;letter-spacing:.1em;cursor:pointer;margin-top:4px;
+  }
+  .submit:disabled{opacity:.6}
+  .msg{min-height:20px;font-size:12.5px;color:var(--seal);line-height:1.6;margin:10px 0 0}
+  .msg.ok{color:#15803d}
+  .linkbtn{border:0;background:none;color:var(--ink2);font-size:12.5px;text-decoration:underline;cursor:pointer;margin-top:6px}
+  .fine{font-size:11px;color:#9c8a72;line-height:1.6;margin-top:18px}
+
+  /* ---------- App 外壳 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background:rgba(251,246,234,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  }
+  .topbar .brand{font-size:16px;font-weight:700;letter-spacing:.14em}
+  .topbar .user{font-size:12px;color:var(--ink2);max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  main{padding:14px 14px calc(76px + env(safe-area-inset-bottom))}
+  .tab{animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .hello{font-size:13px;color:var(--ink2);margin:2px 0 10px}
+  .hello b{color:var(--ink);font-size:15px}
+  .hero{
+    background:linear-gradient(160deg,#33271f,#1c1511);color:#f3e6c9;border-radius:16px;
+    padding:16px;box-shadow:0 10px 24px rgba(43,33,27,.22);
+  }
+  .hero h2{margin:0 0 4px;font-size:18px;letter-spacing:.06em}
+  .hero p{margin:0;font-size:12px;color:#c9b08a;line-height:1.7}
+  .hero .row{display:flex;gap:8px;margin-top:13px}
+  .hero .row button{
+    flex:1;border:1px solid #6b5b4a;background:transparent;color:#f3e6c9;
+    border-radius:9px;padding:9px;font-size:13px;cursor:pointer;
+  }
+  .hero .row button.solid{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:700}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .stat b{display:block;font-size:16px;color:var(--seal)}
+  .stat span{font-size:10.5px;color:var(--ink2)}
+
+  h3.sec{font-size:13.5px;letter-spacing:.12em;margin:18px 0 8px;color:var(--ink2)}
+  .goods{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .good{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  .good b{display:block;font-size:14px}
+  .good span{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px}
+  .good em{display:block;font-style:normal;font-size:12.5px;color:var(--seal);font-weight:700;margin-top:6px}
+
+  .ordercard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+  .ordercard .t{font-size:12px;color:var(--ink2)}
+  .ordercard .id{font-size:14px;font-weight:700;margin:3px 0}
+  .ordercard .st{font-size:12.5px;color:var(--seal)}
+  .ordercard .st.done{color:#15803d}
+
+  /* 出图 tab */
+  .frame-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .frame-head span{font-size:12px;color:var(--ink2)}
+  .frame-head a{font-size:12px;color:var(--seal);text-decoration:none}
+  .frame-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;height:calc(100dvh - 210px);min-height:420px}
+  .frame-wrap iframe{width:100%;height:100%;border:0;display:block}
+
+  /* 推广 tab */
+  .promo-link{display:flex;gap:8px;margin:8px 0}
+  .promo-link input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:12px;background:var(--card)}
+  .promo-link button{flex:none;border:1px solid var(--line);border-radius:10px;background:#e9dcc4;color:var(--ink);font-weight:700;padding:0 14px;font-size:13px;cursor:pointer}
+  .promo-actions{display:flex;gap:8px}
+  .promo-actions .submit{margin-top:0;padding:11px;font-size:14px}
+  .promo-actions .ghost{flex:none;background:transparent;border:1px solid var(--seal);color:var(--seal);font-weight:700;border-radius:11px;padding:0 16px;font-size:14px;cursor:pointer}
+  .refrows{margin-top:10px}
+  .refrow{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:7px 0;border-bottom:1px dashed var(--line);color:var(--ink2)}
+  .refrow b{color:var(--ink)}
+  .note{font-size:11px;color:var(--ink2);line-height:1.75;margin-top:8px}
+
+  /* 我的 */
+  .account{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .account .av{width:56px;height:56px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(160deg,#33271f,#1c1511);border:2px solid var(--gold);color:#f3e6c9;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .account b{display:block;font-size:16px}
+  .account span{font-size:12px;color:var(--ink2)}
+  .menu{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+  .menu a,.menu button{
+    display:flex;align-items:center;justify-content:space-between;width:100%;
+    padding:13px 14px;border:0;border-bottom:1px solid var(--line);background:none;
+    font:inherit;font-size:14px;color:var(--ink);text-decoration:none;cursor:pointer;text-align:left;
+  }
+  .menu a:last-child,.menu button:last-child{border-bottom:0}
+  .menu .arrow{color:#a99880;font-size:13px}
+  .logout{width:100%;margin-top:14px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:11px;padding:12px;font:inherit;font-size:14px;cursor:pointer}
+
+  /* 底部导航 */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    background:rgba(251,246,234,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  }
+  .tabbar button{
+    flex:1;border:0;background:none;padding:7px 2px 5px;font-size:11px;color:#9c8a72;
+    display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;letter-spacing:.06em;
+  }
+  .tabbar button i{display:block;width:5px;height:5px;border-radius:50%;background:transparent}
+  .tabbar button.on{color:var(--seal);font-weight:700}
+  .tabbar button.on i{background:var(--seal)}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+    background:rgba(43,33,27,.94);color:#f3e6c9;padding:9px 18px;border-radius:999px;
+    font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- 登录 / 注册 -->
+<div class="screen" id="authScreen">
+  <div class="auth-wrap">
+    <div class="logo">智</div>
+    <h1>智影 AI</h1>
+    <p class="slogan">说一句中文，出图、出片</p>
+
+    <div class="seg">
+      <button type="button" id="segLogin" class="on">登录</button>
+      <button type="button" id="segReg">注册</button>
+    </div>
+
+    <div class="field" id="nickField" hidden>
+      <label>昵称</label>
+      <input id="nick" type="text" placeholder="怎么称呼你" autocomplete="nickname" maxlength="20">
+    </div>
+    <div class="field">
+      <label>邮箱</label>
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email">
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input id="password" type="password" placeholder="至少 6 位" autocomplete="current-password">
+    </div>
+
+    <button type="button" class="submit" id="authBtn">登录</button>
+    <p class="msg" id="authMsg"></p>
+    <button type="button" class="linkbtn" id="forgotBtn">忘记密码</button>
+    <p class="fine">注册后需点邮件里的确认链接才能登录。请勿生成违法或侵权内容。</p>
+  </div>
+</div>
+
+<!-- App -->
+<div class="screen" id="appScreen" hidden>
+  <header class="topbar">
+    <div class="brand">智影 AI</div>
+    <div class="user" id="topUser"></div>
+  </header>
+
+  <main>
+    <!-- 首页 -->
+    <section class="tab" id="tab-home">
+      <p class="hello">你好，<b id="homeName">朋友</b></p>
+      <div class="hero">
+        <h2>今天想做点什么？</h2>
+        <p>说一句中文，出图或出片。2 元起，先看效果再付钱。</p>
+        <div class="row">
+          <button type="button" class="solid" data-go="create">去出图</button>
+          <button type="button" data-go="promo">推广赚钱</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="homeOrders">0</b><span>我的订单</span></div>
+        <div class="stat"><b id="homeComm">¥0</b><span>预计佣金</span></div>
+        <div class="stat"><b id="homeRef" style="font-size:12px">—</b><span>专属码</span></div>
+      </div>
+
+      <h3 class="sec">能做什么</h3>
+      <div class="goods">
+        <div class="good"><b>快图</b><span>约 10 秒 · 云出图</span><em>2 元 / 张</em></div>
+        <div class="good"><b>原创图</b><span>约 6 分钟 · 无水印</span><em>2 元 / 张</em></div>
+        <div class="good"><b>视频</b><span>轻微动态 · 约 30 分钟</span><em>10 元 / 条</em></div>
+        <div class="good"><b>分身出演</b><span>一张自拍当主演</span><em>15 元 / 条</em></div>
+        <div class="good"><b>一键短剧</b><span>自动拆分镜并拼接</span><em>30 元 / 部</em></div>
+        <div class="good"><b>修图</b><span>老照片 / 去物 / 海报</span><em>3 元 / 张起</em></div>
+      </div>
+
+      <div class="ordercard" id="homeOrderCard">
+        <div class="t">我的最新订单</div>
+        <div class="id" id="homeOrderId">—</div>
+        <div class="st" id="homeOrderSt">还没有订单，去出图吧</div>
+      </div>
+    </section>
+
+    <!-- 出图 -->
+    <section class="tab" id="tab-create" hidden>
+      <div class="frame-head">
+        <span>App 内下单 · 与网页同步</span>
+        <a href="/zy/" target="_blank" rel="noopener">新窗口打开</a>
+      </div>
+      <div class="frame-wrap">
+        <iframe id="orderFrame" title="智影 AI 下单" data-src="/zy/"></iframe>
+      </div>
+    </section>
+
+    <!-- 推广 -->
+    <section class="tab" id="tab-promo" hidden>
+      <p class="hello">把你的专属链接发给朋友，<b>成交并完成订单</b>才计佣。</p>
+      <div class="promo-link">
+        <input id="refLink" readonly>
+        <button type="button" id="copyRef">复制</button>
+      </div>
+      <div class="promo-actions">
+        <button type="button" class="submit" id="shareRef">转发给朋友</button>
+        <button type="button" class="ghost" id="claimRef">认领收益</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="pOrders">0</b><span>成交单</span></div>
+        <div class="stat"><b id="pGmv">¥0</b><span>成交额</span></div>
+        <div class="stat"><b id="pComm">¥0</b><span>预计佣金</span></div>
+      </div>
+      <div class="refrows" id="refRows"><div class="note">还没有通过你链接成交的订单。</div></div>
+      <p class="note">规则：按实付金额 30% 计佣；转发本身不计佣，订单完成并确认收款后才结算，满 3 元可提。作弊或未付款订单不计。</p>
+    </section>
+
+    <!-- 我的 -->
+    <section class="tab" id="tab-me" hidden>
+      <div class="account">
+        <div class="av" id="meAv">智</div>
+        <b id="meName">—</b>
+        <span id="meEmail">—</span>
+      </div>
+      <div class="menu">
+        <button type="button" id="installBtn" hidden>安装到手机桌面 <span class="arrow">安装</span></button>
+        <a href="/zy/prompt_pharmacy.html" target="_blank" rel="noopener">灵感药铺（免费提示词）<span class="arrow">→</span></a>
+        <a href="/zy/agent.html" target="_blank" rel="noopener">代理招募与短视频培训<span class="arrow">→</span></a>
+        <a href="/zhiying/about.html" target="_blank" rel="noopener">智影 AI 是什么<span class="arrow">→</span></a>
+        <a href="/zy/" target="_blank" rel="noopener">完整下单页<span class="arrow">→</span></a>
+      </div>
+      <p class="note" id="iosTip" hidden>iPhone 安装方法：点浏览器底部「分享」→「添加到主屏幕」。</p>
+      <p class="note" style="text-align:center;margin-top:14px">版本 2026-12-05b</p>
+      <button type="button" class="logout" id="logoutBtn">退出登录</button>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button type="button" data-tab="home" class="on"><i></i>首页</button>
+    <button type="button" data-tab="create"><i></i>出图</button>
+    <button type="button" data-tab="promo"><i></i>推广</button>
+    <button type="button" data-tab="me"><i></i>我的</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SB = "https://dnqswjrevffwdcksnwan.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRucXN3anJldmZmd2Rja3Nud2FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NjUyMDYsImV4cCI6MjEwNjM0MTIwNn0.ZhJT9M7c6DcNG4gvTQKQEGZ7tic7XYN3eorDUpM3adk";
+  var API = "https://37narhmsesgpa26p6gu.traesite.cn";
+  var KEY = "zy_app_session";
+  var SESSION_DAYS = 30;
+
+  var session = null;
+  var refCode = "";
+  var frameLoaded = false;
+  var installEvent = null;
+  var mode = "login";
+
+  function $(s){ return document.querySelector(s); }
+  function toast(t){
+    var el = $("#toast");
+    el.textContent = t;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove("show"); }, 1700);
+  }
+  function msg(t, ok){
+    var el = $("#authMsg");
+    el.textContent = t || "";
+    el.className = "msg" + (ok ? " ok" : "");
+  }
+  function zhErr(m){
+    m = m || "操作失败";
+    if(/Invalid login credentials/i.test(m)) return "邮箱或密码不正确";
+    if(/Email not confirmed/i.test(m)) return "邮箱还没确认，请先点邮件里的链接";
+    if(/User already registered/i.test(m)) return "这个邮箱已经注册过了，直接登录";
+    if(/rate limit|too many/i.test(m)) return "操作太频繁，请稍后再试";
+    if(/Password should be/i.test(m)) return "密码太短，至少 6 位";
+    return m;
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+
+  /* ---------------- 账号 ---------------- */
+  function authPost(path, body, token){
+    var headers = { "apikey": SB_KEY, "Content-Type": "application/json" };
+    if(token) headers.Authorization = "Bearer " + token;
+    return fetch(SB + path, { method: "POST", headers: headers, body: JSON.stringify(body) })
+      .then(function(r){
+        return r.text().then(function(txt){
+          var d = {};
+          try{ d = JSON.parse(txt); }catch(e){}
+          if(!r.ok){
+            var m = d.msg || d.error_description || d.error || ("请求失败 " + r.status);
+            throw new Error(m);
+          }
+          return d;
+        });
+      });
+  }
+
+  function saveSession(d){
+    session = {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token,
+      expires_at: Date.now() + ((d.expires_in || 3600) * 1000),
+      user: d.user || (d.session && d.session.user) || null
+    };
+    localStorage.setItem(KEY, JSON.stringify(session));
+  }
+
+  function clearSession(){
+    session = null;
+    localStorage.removeItem(KEY);
+  }
+
+  function ensureSession(){
+    if(!session) return Promise.resolve(false);
+    if(Date.now() < session.expires_at - 60000) return Promise.resolve(true);
+    if(!session.refresh_token) return Promise.resolve(false);
+    return authPost("/auth/v1/token?grant_type=refresh_token", { refresh_token: session.refresh_token })
+      .then(function(d){ saveSession(d); return true; })
+      .catch(function(){ clearSession(); return false; });
+  }
+
+  function setMode(m){
+    mode = m;
+    var login = m === "login";
+    $("#segLogin").classList.toggle("on", login);
+    $("#segReg").classList.toggle("on", !login);
+    $("#nickField").hidden = login;
+    $("#authBtn").textContent = login ? "登录" : "注册";
+    $("#password").autocomplete = login ? "current-password" : "new-password";
+    msg("");
+  }
+
+  function doAuth(){
+    var email = ($("#email").value || "").trim();
+    var pass = ($("#password").value || "").trim();
+    var nick = ($("#nick").value || "").trim();
+    if(!email || email.indexOf("@") < 1) return msg("请填写正确的邮箱");
+    if(pass.length < 6) return msg("密码至少 6 位");
+    if(mode === "register" && nick.length < 1) return msg("请填写昵称");
+
+    var btn = $("#authBtn");
+    btn.disabled = true;
+    msg("正在处理…");
+
+    var p;
+    if(mode === "register"){
+      p = authPost("/auth/v1/signup", { email: email, password: pass, data: { nickname: nick } })
+        .then(function(d){
+          if(d.access_token || (d.session && d.session.access_token)){
+            saveSession(d.access_token ? d : d.session);
+            enterApp();
+          } else {
+            msg("注册成功。确认邮件已发到 " + email + "，点邮件里的链接后再登录。", true);
+            setMode("login");
+          }
+        });
+    } else {
+      p = authPost("/auth/v1/token?grant_type=password", { email: email, password: pass })
+        .then(function(d){ saveSession(d); enterApp(); });
+    }
+    p.catch(function(e){ msg(zhErr(e.message)); })
+     .then(function(){ btn.disabled = false; });
+  }
+
+  function doLogout(){
+    var p = session && session.access_token
+      ? fetch(SB + "/auth/v1/logout", { method: "POST", headers: { "apikey": SB_KEY, Authorization: "Bearer " + session.access_token } }).catch(function(){})
+      : Promise.resolve();
+    p.then(function(){
+      clearSession();
+      $("#appScreen").hidden = true;
+      $("#authScreen").hidden = false;
+      setMode("login");
+      msg("已退出登录", true);
+    });
+  }
+
+  function forgot(){
+    var email = ($("#email").value || "").trim();
+    if(!email) return msg("先填写邮箱");
+    authPost("/auth/v1/recover", { email: email })
+      .then(function(){ msg("重置邮件已发送，请查收邮箱。", true); })
+      .catch(function(e){ msg(e.message || "发送失败"); });
+  }
+
+  /* ---------------- 专属码 / 收益 ---------------- */
+  function makeRef(uid){
+    var raw = "zyref:" + uid;
+    if(window.crypto && crypto.subtle){
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)).then(function(buf){
+        var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", a = new Uint8Array(buf), s = "";
+        for(var i=0;i<6;i++) s += A[a[i] % A.length];
+        return "ZY" + s;
+      });
+    }
+    var h = 0, s2 = "";
+    for(var j=0;j<raw.length;j++) h = (h * 31 + raw.charCodeAt(j)) >>> 0;
+    var A2 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    for(var k=0;k<6;k++){ s2 += A2[h % A2.length]; h = Math.floor(h / 3) + 7; }
+    return Promise.resolve("ZY" + s2);
+  }
+
+  function money(n){ return "¥" + (Math.round(n*100)/100).toFixed(2).replace(/\.00$/, ""); }
+
+  function loadEarnings(){
+    if(!refCode) return;
+    fetch(SB + "/rest/v1/referrals?code=eq." + encodeURIComponent(refCode) + "&select=*&order=created_at.desc&limit=200", {
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }
+    }).then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){
+      var list = [], seen = {};
+      (rows || []).forEach(function(r){
+        var n = r && r.name || "";
+        if(n.indexOf("ZYCOMM:") !== 0) return;
+        var d;
+        try{ d = JSON.parse(n.slice(7)); }catch(e){ return; }
+        if(!d || !d.orderId || seen[d.orderId]) return;
+        seen[d.orderId] = 1;
+        list.push(d);
+      });
+      var gmv = 0, comm = 0;
+      list.forEach(function(d){ gmv += d.amount || 0; comm += d.commission || 0; });
+      $("#pOrders").textContent = list.length;
+      $("#pGmv").textContent = money(gmv);
+      $("#pComm").textContent = money(comm);
+      $("#homeComm").textContent = money(comm);
+      var box = $("#refRows");
+      if(!list.length){
+        box.innerHTML = '<div class="note">还没有通过你链接成交的订单。</div>';
+      } else {
+        box.innerHTML = list.slice(0, 20).map(function(d){
+          var t = new Date(d.ts).toLocaleDateString("zh-CN");
+          return '<div class="refrow"><span>' + t + " · " + esc(d.orderId) + '</span><span>' + money(d.amount) + " → <b>" + money(d.commission) + "</b></span></div>";
+        }).join("");
+      }
+    }).catch(function(){});
+  }
+
+  /* ---------------- 订单 ---------------- */
+  function statusText(s){
+    return { waiting: "排队中", processing: "生成中", done: "已完成", failed: "失败" }[s] || s || "未知";
+  }
+  function loadOrder(){
+    var id = localStorage.getItem("zy_order_id");
+    if(!id){
+      $("#homeOrderId").textContent = "—";
+      $("#homeOrderSt").textContent = "还没有订单，去出图吧";
+      $("#homeOrders").textContent = "0";
+      return;
+    }
+    $("#homeOrderId").textContent = id;
+    $("#homeOrders").textContent = "1";
+    fetch(API + "/api/orders/" + encodeURIComponent(id))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d && d.order){
+          var st = statusText(d.order.status);
+          var el = $("#homeOrderSt");
+          el.textContent = st;
+          el.className = "st" + (d.order.status === "done" ? " done" : "");
+        }
+      }).catch(function(){});
+  }
+
+  /* ---------------- 界面 ---------------- */
+  function switchTab(name){
+    document.querySelectorAll(".tab").forEach(function(el){
+      el.hidden = el.id !== "tab-" + name;
+    });
+    document.querySelectorAll(".tabbar button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-tab") === name);
+    });
+    if(name === "create" && !frameLoaded){
+      var f = $("#orderFrame");
+      f.src = f.getAttribute("data-src");
+      frameLoaded = true;
+    }
+    if(name === "promo") loadEarnings();
+    if(name === "home") loadOrder();
+    window.scrollTo(0, 0);
+  }
+
+  function enterApp(){
+    $("#authScreen").hidden = true;
+    $("#appScreen").hidden = false;
+    var u = (session && session.user) || {};
+    var nick = (u.user_metadata && u.user_metadata.nickname) || (u.email || "").split("@")[0] || "朋友";
+    $("#topUser").textContent = nick;
+    $("#homeName").textContent = nick;
+    $("#meName").textContent = nick;
+    $("#meEmail").textContent = u.email || "";
+    $("#meAv").textContent = nick.slice(0, 1);
+
+    makeRef(u.id || u.email || "guest").then(function(code){
+      refCode = code;
+      $("#refLink").value = location.origin + "/zy/?ref=" + code;
+      $("#homeRef").textContent = code;
+      loadEarnings();
+    });
+    loadOrder();
+    switchTab("home");
+  }
+
+  /* ---------------- 安装 ---------------- */
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    installEvent = e;
+    $("#installBtn").hidden = false;
+  });
+  window.addEventListener("appinstalled", function(){
+    installEvent = null;
+    $("#installBtn").hidden = true;
+    toast("已安装到桌面");
+  });
+
+  /* ---------------- 绑定 ---------------- */
+  $("#segLogin").onclick = function(){ setMode("login"); };
+  $("#segReg").onclick = function(){ setMode("register"); };
+  $("#authBtn").onclick = doAuth;
+  $("#forgotBtn").onclick = forgot;
+  $("#password").addEventListener("keydown", function(e){ if(e.key === "Enter") doAuth(); });
+  $("#logoutBtn").onclick = doLogout;
+
+  document.querySelectorAll("[data-go]").forEach(function(b){
+    b.onclick = function(){ switchTab(b.getAttribute("data-go")); };
+  });
+  document.querySelectorAll(".tabbar button").forEach(function(b){
+    b.onclick = function(){ switchTab(b.getAttribute("data-tab")); };
+  });
+
+  $("#copyRef").onclick = function(){
+    var t = $("#refLink").value;
+    function ok(){ toast("专属链接已复制"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(ok, function(){ $("#refLink").select(); document.execCommand("copy"); ok(); });
+    } else {
+      $("#refLink").select(); document.execCommand("copy"); ok();
+    }
+  };
+  $("#shareRef").onclick = function(){
+    var url = $("#refLink").value;
+    var data = { title: "智影 AI · 2 元出图", text: "我在这出图，2 元一张，先看效果再付钱：", url: url };
+    if(navigator.share){
+      navigator.share(data).catch(function(){});
+    } else {
+      $("#copyRef").onclick();
+    }
+  };
+  $("#claimRef").onclick = function(){
+    if(!refCode) return;
+    location.href = "/zy/?setref=" + refCode;
+  };
+  $("#installBtn").onclick = function(){
+    if(!installEvent){ toast("请用浏览器菜单「添加到主屏幕」"); return; }
+    installEvent.prompt();
+    installEvent = null;
+    $("#installBtn").hidden = true;
+  };
+
+  /* ---------------- 启动 ---------------- */
+  try{ session = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){ session = null; }
+  ensureSession().then(function(ok){
+    if(ok && session){ enterApp(); }
+    else { $("#authScreen").hidden = false; setMode("login"); }
+  });
+
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent) && !window.navigator.standalone){
+    $("#iosTip").hidden = false;
+  }
+
+  var swRefreshing = false;
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if(swRefreshing) return;
+      swRefreshing = true;
+      location.reload();
+    });
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("/app/sw.js", { updateViaCache: "none" })
+        .then(function(reg){ reg.update().catch(function(){}); })
+        .catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>

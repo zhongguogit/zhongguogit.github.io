@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智影 · 平行中国 — AI 影像工厂 · 分身经济</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --line:#21262d;
+    --text:#e6edf3; --muted:#8b949e; --gold:#f0b429; --cyan:#58c4dc;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header{padding:18px 0;border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:700;color:var(--gold)}
+  nav a{color:var(--muted);text-decoration:none;margin-left:14px;font-size:14px}
+  nav a:hover{color:var(--text)}
+  .hero{padding:52px 0 40px;text-align:center}
+  .hero h1{font-size:28px;line-height:1.4}
+  .hero h1 em{color:var(--gold);font-style:normal}
+  .hero p{color:var(--muted);margin-top:12px;font-size:15px}
+  .btns{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:12px 24px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600}
+  .btn-main{background:var(--gold);color:#1a1a1a}
+  .btn-ghost{border:1px solid var(--line);color:var(--text)}
+  .tag{display:inline-block;font-size:12px;color:var(--cyan);border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin-bottom:16px}
+  section{padding:36px 0;border-top:1px solid var(--line)}
+  h2{font-size:21px;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+  .cards{display:grid;gap:12px}
+  @media(min-width:560px){.cards.g2{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{font-size:16px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:13.5px}
+  .card a{color:var(--cyan);text-decoration:none;font-size:13.5px}
+  .price{float:right;color:var(--gold);font-weight:700;font-size:14px}
+  .status{float:right;font-size:12px;border-radius:999px;padding:2px 10px;margin-left:8px}
+  .ok{background:rgba(88,196,220,.15);color:var(--cyan)}
+  .doing{background:rgba(240,180,41,.15);color:var(--gold)}
+  .why li{margin:11px 0 11px 4px;list-style:none;padding-left:6px}
+  .why b{color:var(--gold)}
+  .steps{counter-reset:s}
+  .steps li{list-style:none;padding:12px 0 12px 52px;position:relative;border-left:2px solid var(--line);margin-left:10px}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-16px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--gold);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .steps b{display:block}
+  .steps span{color:var(--muted);font-size:13.5px}
+  .join{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center}
+  .join .qq{font-size:22px;font-weight:700;color:var(--gold);letter-spacing:2px}
+  .join p{color:var(--muted);font-size:14px;margin-top:8px}
+  .open{margin-top:18px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px}
+  footer{padding:26px 0;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+  footer a{color:var(--cyan)}
+  .showcase{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:center}
+  .showcase .screen{position:relative;padding-top:56%;background:#0a0e14;cursor:pointer}
+  .showcase .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .showcase .screen .broad{position:absolute;top:10px;left:10px;font-size:11px;border-radius:999px;padding:2px 10px;background:rgba(240,180,41,.9);color:#1a1a1a;font-weight:700}
+  .showcase .screen .orig{position:absolute;top:10px;left:10px;font-size:11px;border-radius:999px;padding:2px 10px;background:rgba(88,196,220,.9);color:#0d1117;font-weight:700}
+  .showcase .cap{padding:10px 14px;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .showcase .cap b{color:var(--text);font-size:14px}
+  .dots{display:flex;gap:6px;justify-content:center;padding:0 0 12px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .3s}
+  .dots i.on{background:var(--gold)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">智影 · 平行中国</div>
+    <nav>
+      <a href="#shop">下单</a>
+      <a href="#show">秀场</a>
+      <a href="#proj">项目</a>
+      <a href="#road">路线</a>
+      <a href="#join">加入</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="tag">AI 影像工厂 · 已上线营业</span>
+    <h1>一句话出图、出视频、出长片<br><em>你的分身，你来主演</em></h1>
+    <p>手机下单，云端生成，全程无需安装任何 App。</p>
+    <div class="btns">
+      <a class="btn btn-main" href="https://zhongguogit.github.io/zy/?v=7">立即下单</a>
+      <a class="btn btn-ghost" href="https://zhongguogit.github.io/pingxing-zhongguo/">逛分身世界</a>
+    </div>
+  </div>
+</div>
+
+<section id="shop">
+  <div class="wrap">
+    <h2>智影 · 产品货架</h2>
+    <p class="sub">明码标价，扫码付款直接制作。</p>
+    <div class="cards g2">
+      <div class="card">
+        <span class="price">2 元/张</span>
+        <span class="status ok">在售</span>
+        <h3>文生图</h3>
+        <p>一句话生成图片，约 6 分钟交付。</p>
+        <a href="https://zhongguogit.github.io/zy/?v=7">去下单 →</a>
+      </div>
+      <div class="card">
+        <span class="price">10 元/条</span>
+        <span class="status ok">在售</span>
+        <h3>文生视频 · 普通版</h3>
+        <p>一句话生成视频（轻微动态），约 30 分钟交付。</p>
+        <a href="https://zhongguogit.github.io/zy/?v=7">去下单 →</a>
+      </div>
+      <div class="card">
+        <span class="price">15 元/条</span>
+        <span class="status doing">即将上架</span>
+        <h3>分身出演 · 高级版</h3>
+        <p>两步法：AI 生成真实动作镜头 + 换脸，你的脸演大片。</p>
+      </div>
+      <div class="card">
+        <span class="price">30 元/部</span>
+        <span class="status doing">即将上架</span>
+        <h3>一键短剧</h3>
+        <p>一句话 → 大模型拆分镜 → 自动生成 → 拼接成片。</p>
+      </div>
+      <div class="card">
+        <span class="price">3-5 元/张</span>
+        <span class="status doing">即将上架</span>
+        <h3>图片精修 / 老照片修复 / 海报</h3>
+        <p>去杂物、改色、重绘、修复、海报设计。</p>
+      </div>
+      <div class="card">
+        <span class="status doing">商家专区</span>
+        <h3>商家会员 · 广告位</h3>
+        <p>买过我们服务的商家可加入会员展示商品广告。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="show">
+  <div class="wrap">
+    <h2>秀场窗口</h2>
+    <p class="sub">有人在窗口秀作品，有人在这里打广告。没广告时，播放智影自己的作品。</p>
+    <div class="showcase" id="showcaseBox">
+      <div class="screen" id="showScreen"><span class="orig" id="showBadge">作品</span><img id="showImg" src="https://zhongguogit.github.io/zy/poster_v1.png" alt="秀场"></div>
+      <div class="cap"><b id="showTitle">智影海报 · 自力更生 AI 智能体</b><span id="showIdx">1/1</span></div>
+      <div class="dots" id="showDots"></div>
+    </div>
+    <p class="note" style="margin-top:12px;color:var(--muted);font-size:13px">想在这里秀作品或打广告？<a style="color:var(--cyan)" href="#join">进群洽谈</a> 或发邮件 3923833208@qq.com —— 付费广告优先播放，作品展示免费轮播。</p>
+    <div style="margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:13.5px">
+      <b style="color:var(--gold)">作品分成规则</b>
+      <p style="color:var(--muted);margin-top:6px">作品归属作者（下单人）所有。经作者同意进入秀场的作品，若被广告客户相中授权使用：收益 <b style="color:var(--gold)">作者 70% · 平台 30%</b>，作者归属以智影订单号为准，结算经客服人工对账，笔笔入账本。</p>
+    </div>
+  </div>
+</section>
+
+<section id="proj">
+  <div class="wrap">
+    <h2>三个项目，一个世界</h2>
+    <p class="sub">分身不是头像，是有世界、有故事、有工作的数字人。</p>
+    <div class="cards">
+      <div class="card">
+        <span class="status ok">已跑通</span>
+        <h3>分身工厂</h3>
+        <p>用 AI 把普通照片变成你的分身。长片管线已全线跑通：AI 生成镜头 + 换脸 + 自动拼接出厂。</p>
+      </div>
+      <div class="card">
+        <span class="status doing">研发中</span>
+        <h3>分身剧场</h3>
+        <p>你的分身主演手机微短剧。一键短剧上线后，人人一句话当编剧。</p>
+      </div>
+      <div class="card">
+        <span class="status ok">已上线</span>
+        <h3>分身世界 · 平行中国</h3>
+        <p>分身们生活的世界。<a href="https://zhongguogit.github.io/pingxing-zhongguo/">点此进入 →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="road">
+  <div class="wrap">
+    <h2>微型阶梯 · 说到做到</h2>
+    <p class="sub">铁律：只做微型的东西，快速到达目的地。</p>
+    <ol class="steps">
+      <li><b>换皮成片</b><span>43 帧图生图管线跑通 ✓</span></li>
+      <li><b>AI 长片出厂</b><span>云引擎生成 + 换脸 + 自动拼接，全链贯通 ✓</span></li>
+      <li><b>分身出演上架</b><span>高级版两步法接单</span></li>
+      <li><b>一键短剧</b><span>大模型拆分镜，一句话出片</span></li>
+      <li><b>分身经济小账本</b><span>真实记账，不写空系统</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="join">
+  <div class="wrap">
+    <h2>如何加入</h2>
+    <p class="sub">一部安卓手机 + 好奇心就够了，零编程基础欢迎。</p>
+    <div class="join">
+      <div>QQ 群</div>
+      <div class="qq">1062576662</div>
+      <p>进群认领你的第一个分身，参与微短剧选题；商家广告合作同群洽谈。</p>
+      <div class="open">承诺：技术文档公开免费；任何成员的分身归属权永远属于成员本人。</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  智影 · 平行中国项目 · 技术全部公开 · 用爱发电<br>
+  <a href="https://zhongguogit.github.io/">zhongguogit.github.io</a>
+</footer>
+
+<script src="ads.js"></script>
+<script>
+(function(){
+  var items=(window.ZY_SHOWCASE&&window.ZY_SHOWCASE.length)?window.ZY_SHOWCASE.slice():[{type:"show",img:"https://zhongguogit.github.io/zy/poster_v1.png",title:"智影海报 · 自力更生 AI 智能体",link:"https://zhongguogit.github.io/zy/"}];
+  var ads=items.filter(function(x){return x.type==="ad"}),shows=items.filter(function(x){return x.type!=="ad"});
+  var queue=ads.concat(shows.length?shows:[items[0]]);
+  if(!queue.length)queue=[{type:"show",img:"https://zhongguogit.github.io/zy/poster_v1.png",title:"智影海报 · 自力更生 AI 智能体",link:"https://zhongguogit.github.io/zy/"}];
+  var i=0,scr=document.getElementById("showScreen"),img=document.getElementById("showImg"),ti=document.getElementById("showTitle"),idx=document.getElementById("showIdx"),bd=document.getElementById("showBadge"),dots=document.getElementById("showDots");
+  queue.forEach(function(_,n){var d=document.createElement("i");if(n===0)d.className="on";d.onclick=function(){go(n)};dots.appendChild(d)});
+  function go(n){i=n;var it=queue[i];img.src=it.img;ti.textContent=it.title;bd.textContent=it.type==="ad"?"广告":"作品";bd.className=it.type==="ad"?"broad":"orig";idx.textContent=(i+1)+"/"+queue.length;scr.onclick=function(){if(it.link)location.href=it.link};[].forEach.call(dots.children,function(d,n2){d.className=n2===i?"on":""})}
+  go(0);
+  setInterval(function(){go((i+1)%queue.length)},5000);
+})();
+</script>
+</body>
+</html>

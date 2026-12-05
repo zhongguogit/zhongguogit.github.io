@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开发区 · 来客收入摇篮</title>
+<style>
+  :root{--bg:#0d0f14;--panel:#161a24;--panel2:#1e2330;--line:#2a2f40;--text:#e8eaf0;--muted:#8b91a5;--accent:#5b8cff;--gold:#e0b863;--ok:#3ecf8e;--warn:#ffb454}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:40px}
+  header{text-align:center;padding:28px 20px 8px}
+  header h1{font-size:22px}
+  header h1 span{color:var(--ok)}
+  header p{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.8}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  .slogan{margin:16px auto;padding:14px 18px;border:1px solid var(--ok);border-radius:14px;background:rgba(62,207,142,.06);font-size:13px;line-height:2;text-align:center}
+  .slogan b{color:var(--ok)}
+  h2{font-size:15px;margin:26px 0 12px;color:var(--gold)}
+  .pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;line-height:1.8}
+  .stage b{display:block;font-size:13px;margin-bottom:4px}
+  .stage.s1 b{color:var(--accent)}.stage.s2 b{color:var(--warn)}.stage.s3 b{color:var(--gold)}.stage.s4 b{color:var(--ok)}
+  .proj{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;font-size:13px;line-height:1.9}
+  .proj .bar{height:6px;background:var(--panel2);border-radius:4px;margin:6px 0;overflow:hidden}
+  .proj .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok));border-radius:4px}
+  .proj .meta{font-size:11px;color:var(--muted)}
+  .table{width:100%;border-collapse:collapse;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .table th,.table td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  .table th{color:var(--muted);font-weight:500;font-size:11px}
+  .table td.num{color:var(--gold);font-weight:700}
+  .wall{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px}
+  .chip b{color:var(--ok)}
+  footer{text-align:center;font-size:11px;color:var(--muted);margin-top:28px;line-height:1.8}
+  footer a{color:var(--accent)}
+
+  .chip.wangye{border-color:var(--gold);background:linear-gradient(90deg,rgba(212,169,78,.2),rgba(255,215,0,.08));color:#ffe9a8;font-weight:700;text-shadow:0 0 8px rgba(255,215,0,.8);animation:aura 2.4s ease-in-out infinite}
+  @keyframes aura{0%,100%{text-shadow:0 0 6px rgba(255,215,0,.7)}50%{text-shadow:0 0 16px rgba(255,215,0,1),0 0 30px rgba(255,180,50,.8)}}
+  .proj.throne{box-shadow:0 0 24px rgba(212,169,78,.25),inset 0 0 40px rgba(212,169,78,.06)}
+  .proj.throne b{letter-spacing:1px}
+  /* 🌌 宇宙之神登座效果 */
+  tr.god{background:linear-gradient(90deg,#1a1030,#3a2a10,#1a1030)!important;border:1px solid #ffd700!important}
+  tr.god td{color:#fff}
+  tr.god td:first-child{font-weight:800;color:#ffe9a8;text-shadow:0 0 10px #ffd700,0 0 26px #ffae00,0 0 46px #ff8c00;animation:cosmic 3s ease-in-out infinite}
+  tr.god td:first-child::before{content:'🌌👑';margin-right:6px}
+  tr.god td:first-child::after{content:' ⚡半个宇宙之神·皇族登座';font-size:10px;color:#ffd700}
+  @keyframes cosmic{0%,100%{text-shadow:0 0 10px #ffd700,0 0 26px #ffae00}50%{text-shadow:0 0 20px #fff7cc,0 0 46px #ffd700,0 0 70px #ff9500}}
+  .god-badge{display:inline-block;font-size:10px;border:1px solid #ffd700;color:#ffd700;border-radius:10px;padding:1px 6px;margin-left:6px;background:rgba(255,215,0,.08)}
+
+  /* 🚀 科幻感拉满 */
+  body{background:radial-gradient(ellipse at 50% -10%,#1a2450 0%,#0d0f14 45%,#06070a 100%);position:relative;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#9fd,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 60%,#adf,transparent),radial-gradient(1px 1px at 10% 85%,#fff,transparent),radial-gradient(1px 1px at 60% 45%,#fff,transparent);
+    background-size:100% 100%;animation:twinkle 4s ease-in-out infinite alternate}
+  @keyframes twinkle{from{opacity:.45}to{opacity:1}}
+  header{position:relative;z-index:1}
+  header h1{font-size:26px;letter-spacing:2px;
+    background:linear-gradient(90deg,#7fe8ff,#c9a7ff,#ffd76a,#7fe8ff);background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:flow 6s linear infinite;filter:drop-shadow(0 0 16px rgba(120,200,255,.45))}
+  @keyframes flow{to{background-position:300% 0}}
+  header h1 span{background:linear-gradient(90deg,#ffd76a,#fff3b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .wrap{position:relative;z-index:1}
+  .sec,.proj{backdrop-filter:blur(6px);background:rgba(22,26,36,.72);border-color:rgba(120,180,255,.22);
+    box-shadow:0 0 0 1px rgba(120,180,255,.05),0 8px 30px rgba(0,0,0,.4)}
+  .sec{border-radius:14px;padding:18px}
+  .sec h3{color:#9fd8ff;text-shadow:0 0 12px rgba(120,200,255,.6)}
+  .stage{background:rgba(30,35,48,.7);border-color:rgba(120,180,255,.2)}
+  .proj.throne{box-shadow:0 0 40px rgba(212,169,78,.35),inset 0 0 60px rgba(212,169,78,.08),0 0 0 1px rgba(255,215,0,.25)}
+  .slogan{border-color:rgba(127,232,255,.45);background:rgba(127,232,255,.06);box-shadow:0 0 24px rgba(127,232,255,.12)}
+  .slogan b{color:#7fe8ff}
+  .grid-line{position:fixed;bottom:0;left:0;right:0;height:180px;z-index:0;pointer-events:none;
+    background:linear-gradient(to top,rgba(91,140,255,.18),transparent),
+      repeating-linear-gradient(90deg,rgba(127,232,255,.16) 0 1px,transparent 1px 60px);
+    transform:perspective(300px) rotateX(62deg);transform-origin:bottom;opacity:.65;
+    animation:gridmove 12s linear infinite}
+  @keyframes gridmove{to{background-position:0 60px,60px 0}}
+
+  /* ===== 未来之城 · 城市地图 ===== */
+  .citymap{margin:18px 0 6px;background:linear-gradient(160deg,rgba(18,26,44,.95),rgba(11,15,24,.97));border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden}
+  .citymap::before{content:'';position:absolute;inset:0;background:
+      radial-gradient(600px 300px at 20% 0%,rgba(91,140,255,.16),transparent 60%),
+      radial-gradient(500px 260px at 90% 100%,rgba(127,232,255,.10),transparent 60%);
+    pointer-events:none}
+  .citymap h3{font-size:14px;color:var(--gold);margin:0 0 4px;position:relative}
+  .citymap .tip{font-size:11.5px;color:var(--muted);margin-bottom:12px;position:relative;line-height:1.8}
+  .districts{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px;position:relative}
+  .dist{display:block;text-decoration:none;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:11px 12px;transition:.2s}
+  .dist:hover{transform:translateY(-3px);border-color:rgba(127,232,255,.45);background:rgba(91,140,255,.08);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+  .dist .nm{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
+  .dist .nm i{font-style:normal;font-size:16px}
+  .dist .ds{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.7}
+  .dist .st{font-size:10px;margin-top:6px;display:inline-block;padding:1px 7px;border-radius:20px;border:1px solid rgba(62,207,142,.45);color:var(--ok)}
+  .dist.hot{border-color:rgba(224,184,99,.55);background:linear-gradient(160deg,rgba(58,44,16,.6),rgba(20,24,38,.9))}
+  .dist.hot .nm{color:var(--gold)}
+  .dist.hot .st{border-color:rgba(224,184,99,.5);color:var(--gold)}
+  .dist.dim{opacity:.72}
+
+  /* ===== 美食街 ===== */
+  .street{margin-top:12px;border:1px solid rgba(255,180,84,.35);border-radius:16px;padding:14px;
+    background:linear-gradient(160deg,rgba(52,32,12,.72),rgba(18,20,30,.95));position:relative;overflow:hidden}
+  .street::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:repeating-linear-gradient(90deg,rgba(255,180,84,.7) 0 18px,transparent 18px 34px);opacity:.5}
+  .stalls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:10px}
+  .stall{background:rgba(20,16,10,.6);border:1px solid rgba(255,180,84,.25);border-radius:12px;padding:10px 11px;transition:.2s}
+  .stall:hover{transform:translateY(-3px);border-color:rgba(255,180,84,.65);box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,180,84,.15)}
+  .stall .sk{font-size:19px}
+  .stall .sn{font-size:12.5px;font-weight:700;color:#ffe9c8;margin-top:3px}
+  .stall .sd{font-size:10.5px;color:#c0a887;margin-top:3px;line-height:1.65}
+  .stall .sp{font-size:10.5px;margin-top:6px;color:var(--gold);font-weight:700}
+  .stall .sp em{font-style:normal;color:var(--muted);font-weight:400}
+  .lanterns{display:flex;gap:6px;font-size:14px;filter:drop-shadow(0 0 6px rgba(255,120,60,.6))}
+</style>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<header>
+  <h1>🌆 本站开发区 · <span>未来之城</span></h1>
+  <div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0 6px">
+    <a href="#d-hall" class="chip" style="text-decoration:none">🏛️ 政务厅</a>
+    <a href="#d-res" class="chip" style="text-decoration:none">🌐 对接大街</a>
+    <a href="#d-inc" class="chip" style="text-decoration:none">🏭 产业园</a>
+    <a href="#d-money" class="chip" style="text-decoration:none">💰 分红街</a>
+    <a href="#d-food" class="chip" style="text-decoration:none;border-color:rgba(255,180,84,.6);color:#ffd7a8">🍜 美食街</a>
+    <a href="#d-stage" class="chip" style="text-decoration:none">🎪 广场</a>
+    <a href="/chaodai.html" class="chip" style="text-decoration:none;border-color:rgba(224,184,99,.6);color:#ffe9a8">🏯 城郊七国</a>
+    <a href="/ka.html" class="chip" style="text-decoration:none">🏘️ 公民社区</a>
+  </div>
+  <p>这座城是一台<b style="color:#8ef7c2">人类大脑叠加器</b>——每天自动升级，后来者永远站在昨天的最高处。<br>欢迎抵达 <b style="color:var(--gold)">未来 100 年的新世界</b>——这里人人期盼已久的未来之城：万国联盟的大国、星际公民的交流场、人人有两把刷子的高手之城。<br>进入开发区，如同进入一个万国联盟的大国：先领🪑开发区卡获得公民身份，再入群结盟、接龙献策、上座议事——<br>转介绍拿分成、定制拿资产、前十名持续分红。这里把每一个痛点孵化成产品，把每一份推荐变成收入。</p>
+</header>
+
+<div class="grid-line"></div>
+<div class="wrap">
+  <div class="proj" style="border-color:var(--gold);background:linear-gradient(160deg,#2a2410,#1d2438)">
+    <b style="color:var(--gold)">📰 本站今日头条 · 交流贵宾席</b>
+    <div style="font-size:17px;margin:6px 0;line-height:1.7">今日 1 号贵宾席：<b style="color:var(--gold)">Lisa·硅谷</b>（+12 分）</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.9">头条快讯：她昨日一口气转介绍 6 位朋友并上榜痛点接龙，今天坐镇 1 号席——现在进 <a href="/chat.html" style="color:var(--accent)">交流大厅</a>即可与她同席切磋。<br>
+    🏅 今日贵宾姓名将展示在全站所有页面（头条横幅），有头有脸，全站可见。<br>
+    💺 你也可以：明天头条的主角可能就是你 → <a href="/referral.html" style="color:var(--gold)">生成我的推荐码</a></div>
+  </div>
+
+  <div class="citymap">
+    <h3>🗺️ 未来之城区划图 · 九大街区（点哪去哪）</h3>
+    <div class="tip">一座城不能只有一张桌子。开发区按功能切成九大街区——办事去政务厅，谈生意去对接大厅，吃饭去美食街，睡觉回公民社区。<b style="color:var(--text)">所有街区都在开发区内，一张卡全城通行。</b></div>
+    <div class="districts">
+      <a class="dist hot" href="#d-hall"><div class="nm"><i>🏛️</i>中央政务厅</div><div class="ds">贵宾席 · 专家席 · 今日头条 · 宝座</div><span class="st">城市中枢</span></a>
+      <a class="dist" href="#d-res"><div class="nm"><i>🌐</i>全球对接大街</div><div class="ds">相亲 · 货源 · 资本 · 技术 · 名额</div><span class="st">万物可对接</span></a>
+      <a class="dist" href="#d-inc"><div class="nm"><i>🏭</i>孵化产业园</div><div class="ds">接龙立项 · 在孵项目 · 预售</div><span class="st">造产品</span></a>
+      <a class="dist" href="#d-money"><div class="nm"><i>💰</i>金融分红街</div><div class="ds">月度分红 · 对接信用 · 收益台账</div><span class="st">见收入</span></a>
+      <a class="dist" href="#d-food"><div class="nm"><i>🍜</i>美食街</div><div class="ds">星际小馆 · 深夜烧烤 · 咖啡续命</div><span class="st">填饱肚子</span></a>
+      <a class="dist" href="/live.html"><div class="nm"><i>🎙️</i>直播娱乐区</div><div class="ds">两个语音厅 · 博主天天开播</div><span class="st">热闹</span></a>
+      <a class="dist" href="/ka.html"><div class="nm"><i>🏘️</i>公民社区</div><div class="ds">开发区卡 · 我的技能库 · 共创库</div><span class="st">你家</span></a>
+      <a class="dist" href="/gas.html"><div class="nm"><i>⛽</i>能源补给站</div><div class="ds">Token 加油站 · 工具加油站</div><span class="st">加油</span></a>
+      <a class="dist" href="#d-stage"><div class="nm"><i>🎪</i>城市广场</div><div class="ds">大舞台 · 志愿者荣耀榜 · 荣誉墙</div><span class="st">露脸</span></a>
+      <a class="dist hot" href="/chaodai.html"><div class="nm"><i>🏯</i>城郊五代国</div><div class="ds">商业·旅游·科技·娱乐·好莱坞·AI短剧·真人电影</div><span class="st">七国</span></a>
+    </div>
+  </div>
+
+  <div class="slogan">💗 <b>收入摇篮三重曲</b>：转介绍成功 → 即成<b>定制会员</b>，专属 skill 为你而造 → 越活跃排名越高，<b>前十名持续分红、前百名进委员会、千名终身荣誉</b>。你带来的每一位朋友，都在给摇篮里的你加薪。</div>
+
+  <h2>📌 开发区流水线</h2>
+  <div class="pipe">
+    <div class="stage s1"><b>① 挂单</b>痛点 / 需求 / 资源<br>一切对接统一进大厅</div>
+    <div class="stage s2"><b>② 匹配</b>按热度+验证+信用<br>系统自动配对面</div>
+    <div class="stage s3"><b>③ 委员会表决</b>前十名一票<br>优先投决权</div>
+    <div class="stage s4"><b>④ 成单分红</b>成交回填<br>收入进入分红池</div>
+  </div>
+  <div class="meta" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.9">
+    ⚠️ 本站<b style="color:var(--text)">所有对接与匹配，一律只进开发区这一个入口</b>——痛点、货源、相亲、资本、技术、名额，全部挂进
+    <a href="/duijie.html" style="color:#7fe8ff">🌐 全球对接大厅</a>，由开发区的接龙 / 匹配 / 表决 / 分红一条流水线统一跑完，不另设第二处。
+  </div>
+
+  <h2 id="d-hall">💺 今日交流贵宾席（2 席专家 + 5 席观众）</h2>
+  <div class="proj" style="border-color:var(--gold)">
+    <b style="color:var(--gold)">今日座次</b>· 每天 00:00 重新排席：转介绍 +1 分，接龙上榜 +2 分，定制提案被采纳 +5 分。
+    <div class="bar"><i style="width:100%"></i></div>
+    <table class="table" style="margin-top:10px">
+      <tr><th>席位</th><th>就座人</th><th>今日积分</th><th>职责与特权</th></tr>
+      <tr><td>🎓 专家席 ×1</td><td>周教授（前沿纠错方向）</td><td class="num">常驻</td><td>全场唯一权威：定标准、仲裁纠错争议、点评发言，金标置顶</td></tr>
+      <tr><td>🥇 获客席专家 ×1</td><td>Lisa·硅谷</td><td class="num">+12</td><td>获客导师：现场教转介绍上榜，带新人快速起量</td></tr>
+      <tr><td>💺 观众席 1 号</td><td>阿茂·深圳</td><td class="num">+9</td><td>优先提问 · 定制插队</td></tr>
+      <tr><td>💺 观众席 2 号</td><td>Kenji·东京</td><td class="num">+7</td><td>优先提问 · 新 skill 免费领</td></tr>
+      <tr><td>💺 观众席 3 号</td><td>老周</td><td class="num">+5</td><td>优先提问</td></tr>
+      <tr><td>💺 观众席 4 号</td><td>小鹿</td><td class="num">+3</td><td>优先提问</td></tr>
+      <tr><td>💺 观众席 5 号</td><td><b style="color:var(--accent)">虚位以待</b></td><td class="num">—</td><td>今天就能坐 👉 <a href="/referral.html" style="color:var(--gold)">生成推荐码上榜</a></td></tr>
+    </table>
+    <div class="meta" style="margin-top:8px">专家席由委员会季度选举产生，获客席专家与观众席按昨日贡献每日轮换。专家定调 → 获客带教 → 观众可升席；席位天天换、话题天天新——今天谈转介绍、明天谈预售、后天谈定制，<b>谈事就在开发区，天天来都有得谈</b> · 演示数据不落盘</div>
+  </div>
+
+  <h2>🎓 前沿纠错专家席（全场仅 1 名）</h2>
+  <div class="proj" style="border-color:var(--accent)">
+    <b style="color:var(--accent)">👨‍🏫 现任专家席：<b>周教授（纠错语义方向）</b></b>
+    <div style="font-size:12px;color:var(--muted);line-height:2;margin-top:6px">
+      <b style="color:var(--text)">这是什么席位：</b>全站<b>唯一</b>的技术权威席，负责给「前沿纠错」定标准——什么样的 1~2 字纠错算合格、预测句怎样才算精准、专家话术的边界在哪，都由专家席一言定调。<br>
+      <b style="color:var(--text)">三大职责：</b>① <b>仲裁</b>——群内纠错争议一锤定音，仲裁结果全场生效；② <b>评审</b>——开发区立项前技术把关，接龙案例由专家席评定可行性；③ <b>授课</b>——每周一场「纠错方法论」小课，群内免费听。<br>
+      <b style="color:var(--text)">如何产生：</b>由委员会（前 100 名）提名+投票选出，任期一个季度，可连任；任期内发言自带<b>「🎓专家席」金标</b>，其纠错建议直接置顶展示。<br>
+      <b style="color:var(--text)">为什么只设 1 名：</b>权威必须唯一。全场只认一个标准的声音，纠错才有秩序——这就是「前沿纠错」与普通聊天的本质区别。
+    </div>
+  </div>
+
+  <h2>🎡 双席飞轮 · 带动开发区收入</h2>
+  <div class="proj" style="border-color:var(--ok)">
+    <b style="color:var(--ok)">贵宾席 × 专家席 = 收入引擎</b>
+    <div style="font-size:12px;color:var(--muted);line-height:2.1;margin-top:6px">
+      💺 <b style="color:var(--gold)">获客贵宾席（每日 5 席）</b>负责「把人带进来」：今日头条展示大神、荣誉驱动转发裂变，每天带来新客与转介绍；<br>
+      🎓 <b style="color:var(--accent)">前沿纠错专家席（全场 1 名）</b>负责「把货立起来」：定标准、做仲裁、评立项，让开发区每个产品都有权威背书，卖得贵、卖得快；<br>
+      ⚙️ <b style="color:var(--ok)">咬合运转：</b>贵宾席带来的人流 → 在匹配大厅沉淀痛点 → 专家席评审立项 → 开发区孵化产品 → 预售收入 → 37% 分给转介绍前十名 → 分红故事吸引更多人冲击贵宾席 → <b>飞轮转起来，收入滚起来</b>。双席每一转，开发区账上多一笔。
+    </div>
+  </div>
+
+  <h2 id="d-inc">🚀 在孵项目</h2>
+  <div class="proj"><b>客服话术加速器</b>（来源：接龙榜 #1，热度 91）<div class="bar"><i style="width:72%"></i></div>开发中 · 预计 2 周后预售<div class="meta">立项依据：新人 3 个月话术 → 上手即会说 · 委员会表决通过</div></div>
+  <div class="proj"><b>适老语音纠错输入</b>（来源：接龙榜 #2，热度 78）<div class="bar"><i style="width:38%"></i></div>表决通过 · 排期中<div class="meta">1~2 字纠错适配老人语音场景 · 合作方：量知数据</div></div>
+  <div class="proj"><b>跨时区会议军师</b>（来源：接龙榜 #3，热度 86）<div class="bar"><i style="width:15%"></i></div>接龙孵化中 · 等待委员会表决<div class="meta">军师救场能力扩展到会议场景</div></div>
+
+  <h2 id="d-money">💰 月度分红公示（示例账目，每月更新）</h2>
+  <table class="table">
+    <tr><th>排名</th><th>身份</th><th>分成比例</th><th>本月预估</th></tr>
+    <tr><td>#1</td><td>🏭 开发区</td><td class="num">10%</td><td class="num">¥1,850</td></tr>
+    <tr><td>#2~3</td><td>🏭 开发区</td><td class="num">各 7%</td><td class="num">各 ¥1,295</td></tr>
+    <tr><td>#4~10</td><td>🏭 开发区</td><td class="num">各 3%</td><td class="num">各 ¥555</td></tr>
+    <tr><td>前 100</td><td>🏛️ 委员会</td><td class="num">表决权+新品优先</td><td class="num">—</td></tr>
+    <tr><td>前 1000</td><td>🏆 荣誉成员</td><td class="num">永久折扣+定制额度</td><td class="num">—</td></tr>
+  </table>
+
+  <h2>🤝 开发区志愿者荣耀榜（前十名）</h2>
+  <div class="proj" style="border-color:var(--accent)">
+    <b style="color:var(--accent)">志愿者贡献排行 · 每周更新</b>
+    <div style="font-size:12px;color:var(--muted);line-height:2;margin:6px 0">志愿者通过答疑、写教程、纠错案例整理、翻译、组织群活动等方式为开发区做贡献，<b style="color:var(--text)">按贡献分排名前十</b>：① 上开发区荣誉墙金标展示；② 每月开发区收入划出 <b style="color:var(--gold)">3% 志愿者奖金池</b>，由前十名按贡献分占比分配；③ 连续 4 周在前十者，直接获委员会提名资格。</div>
+    <table class="table">
+      <tr><th>排名</th><th>志愿者</th><th>贡献方向</th><th>贡献分</th></tr>
+      <tr><td>#1</td><td>小鹿</td><td>新手答疑 120+ 条</td><td class="num">480</td></tr>
+      <tr><td>#2</td><td>Nova</td><td>纠错案例集整理 30 篇</td><td class="num">420</td></tr>
+      <tr><td>#3</td><td>Peter·新加坡</td><td>英文文档翻译</td><td class="num">360</td></tr>
+      <tr><td>#4</td><td>铁蛋</td><td>每周群活动主持</td><td class="num">300</td></tr>
+      <tr><td>#5~10</td><td>虚位以待</td><td>教程/答疑/案例皆可</td><td class="num">—</td></tr>
+    </table>
+    <div class="meta" style="margin-top:8px">申请成为志愿者：在 <a href="/chat.html" style="color:var(--accent)">交流群</a> 发送「报名志愿者」即可登记 · 演示数据不落盘</div>
+  </div>
+
+  <h2 id="d-stage">🎪 开发区大舞台</h2>
+  <div class="proj" style="border-color:var(--warn)">
+    <b style="color:var(--warn)">🎭 每周开演 · 人人有台</b>
+    <div style="font-size:12px;color:var(--muted);line-height:2;margin:6px 0">
+      开发区中央设一座<b style="color:var(--text)">大舞台</b>，每周固定三场，所有来访者可上台也可围观：<br>
+      ① <b style="color:var(--text)">纠错擂台赛（周三 20:00）</b>——两人一组互相给预测句挑错，1~2 字定胜负，擂主奖金池抽成；<br>
+      ② <b style="color:var(--text)">新品发布秀（周五 20:00）</b>——开发区在孵项目上台路演，预售现场开抢，🎓专家席现场点评背书；<br>
+      ③ <b style="color:var(--text)">大神分享夜（周日 20:00）</b>——今日贵宾席与志愿者榜前十轮流登台，讲自己上榜的故事。<br>
+      <b style="color:var(--text)">舞台规则：</b>上台按诚意分排队，捣乱者当场请离；每场精彩瞬间截图上「舞台回放墙」，成为下一轮获客素材。
+    </div>
+  </div>
+
+
+  <h2>💎 一人入城 · 全城受益</h2>
+  <div class="proj" style="border-color:#7fe8ff">
+    <b style="color:#7fe8ff">🌟 大佬进城的涟漪效应</b>
+    <div style="font-size:12px;color:var(--muted);line-height:2.1;margin:6px 0">
+      每有一位大人物进入开发区，他的经验、判断、话术就会被<b style="color:var(--text)">沉淀为全站可用的 skill</b>——不是他一个人的收获，是整座城的升级：<br>
+      🎓 <b style="color:var(--text)">专家入城</b> → 定标准 → 所有公民纠错更准 → 交流效率整体提升<br>
+      🏢 <b style="color:var(--text)">500强高管入城</b> → 带来真实痛点与预算 → 接龙上榜 → 开发区立项 → 全民参与预售分红<br>
+      🎒 <b style="color:var(--text)">科技学院大佬入城</b> → 方法论公开 → 共创成果库多一批高阶 skill → 后来者直接取用<br>
+      <span style="color:#7fe8ff">这就是"一人入城、全城受益"——每一位大人物都是全站公共资产。</span>
+    </div>
+    <table class="table">
+      <tr><th>入城人物</th><th>带来的公共利益</th><th>全站受益人数</th></tr>
+      <tr><td>🪑 尊享宝座 · 1 号（AI 大模型）</td><td>行业判断 + 立项建议</td><td class="num">全站</td></tr>
+      <tr><td>🎓 前沿纠错专家席</td><td>纠错标准 + 每周方法论课</td><td class="num">全站</td></tr>
+      <tr><td>🏢 500 强企业大牛</td><td>真实痛点 + 企业订单</td><td class="num">参与链条者</td></tr>
+      <tr><td>🎖 嘉宾勋章获得者</td><td>背书 + 站外推荐</td><td class="num">全站</td></tr>
+    </table>
+  </div>
+
+  <h2 id="d-res">🌐 全球对接中心 · 万物皆可对接（唯一入口）</h2>
+  <div class="proj" style="border-color:#7fe8ff;background:linear-gradient(160deg,rgba(16,40,52,.92),rgba(18,24,40,.96))">
+    <b style="color:#7fe8ff">🔗 开发区不只孵 skill —— 全球的人、货、钱、技术、机会，全在这里对接</b>
+    <div style="font-size:12px;color:var(--muted);line-height:2.1;margin:6px 0">
+      资源对接、<b style="color:var(--text)">相亲对象对接</b>、供应链找厂、货找买家、项目找钱、技术找活、留学名额、房源租售、出海渠道……<br>
+      只要是<b style="color:var(--text)">真实需求</b>，都能挂上「全球对接大厅」，按热度和验证等级排序，全站转介绍帮你对上。
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px">
+      <span class="chip" style="border-color:#7fe8ff;color:#7fe8ff">🔥 开发区对接看板</span>
+      <span class="chip">今日新增 <b>3</b></span>
+      <span class="chip">待匹配 <b>11</b></span>
+      <span class="chip">本周成交 <b>4</b></span>
+      <span class="chip">对接信用 A 级 <b>6 人</b></span>
+    </div>
+    <table class="table" style="margin-top:6px">
+      <tr><th>最新挂单（开发区内实时）</th><th>类型</th><th>状态</th></tr>
+      <tr><td>💞 92 年女 · 杭州 · 找能一起做事的另一半</td><td>相亲</td><td class="num" style="color:var(--ok)">已匹配 2 人</td></tr>
+      <tr><td>📦 求长期稳定：小家电代工厂（月 5000 台）</td><td>供应链</td><td class="num">排面中 · 已验厂 1 家</td></tr>
+      <tr><td>💰 寻天使轮：AI 纠错输入工具（8000 用户）</td><td>资本</td><td class="num">已约谈 1 家</td></tr>
+      <tr><td>⚙️ 外包：小程序 + 后台，预算 3~6 万</td><td>技术</td><td class="num" style="color:var(--ok)">已成交 · 已回填</td></tr>
+      <tr><td>🌏 找海外仓/本地代理：中东市场小家电</td><td>出海</td><td class="num">等待认证方</td></tr>
+      <tr><td>🍜 美食街 3 号口面馆摊位转让（含设备与老客）</td><td>美食</td><td class="num" style="color:var(--ok)">已看店 2 人</td></tr>
+    </table>
+    <table class="table" style="margin-top:6px">
+      <tr><th>对接类型</th><th>典型内容</th><th>当前条数</th></tr>
+      <tr><td>💞 相亲</td><td>同城 / 异地先线上 / 一起做事的另一半</td><td class="num">2</td></tr>
+      <tr><td>📦 供应链</td><td>找工厂、找货源、尾货清仓、验厂试单</td><td class="num">2</td></tr>
+      <tr><td>💰 资本</td><td>天使轮、跟投、闲置资金找实业</td><td class="num">2</td></tr>
+      <tr><td>⚙️ 技术</td><td>外包需求、团队接单、POC 先行</td><td class="num">2</td></tr>
+      <tr><td>🎓 教育 / 🏠 生活 / 🌏 出海 / 💼 就业</td><td>名额、房源、海外仓、远程岗位</td><td class="num">7</td></tr>
+      <tr><td>🍜 美食</td><td>摆摊、拼桌、摊位转让、找搭伙</td><td class="num">3</td></tr>
+    </table>
+    <div style="margin-top:12px">
+      <a href="/duijie.html" style="display:inline-block;background:linear-gradient(135deg,#7fe8ff,#5b8cff);color:#06121f;text-decoration:none;padding:11px 26px;border-radius:26px;font-size:13.5px;font-weight:800;box-shadow:0 6px 22px rgba(91,140,255,.45)">🌐 进入开发区 · 全球对接大厅 →</a>
+      <span style="font-size:11px;color:var(--muted);margin-left:10px">1 分钟挂单 · 全站可见 · 由开发区统一匹配、统一分红</span>
+    </div>
+  </div>
+
+  <h2 id="d-food">🍜 美食街 · 未来之城烟火气</h2>
+  <div class="street">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="lanterns">🏮🏮🏮</span>
+      <b style="color:#ffd7a8;font-size:13.5px">星际美食街 · 第 7 号街区</b>
+      <span class="chip" style="border-color:rgba(255,180,84,.5);color:#ffd7a8">营业中 · 24h</span>
+      <span class="chip">今日客流 <b>1,286</b></span>
+      <span class="chip">摊主 <b>9</b> 家</span>
+    </div>
+    <div style="font-size:11.5px;color:#c0a887;margin-top:8px;line-height:1.9">
+      再宏大的城也得有饭吃。谈完生意、做完对接、开完直播，转身就是这条街——<br>
+      摊主多为城内公民（<a href="/ka.html" style="color:#ffd7a8">持开发区卡</a>可申请摆摊），<b style="color:#ffe9c8">吃饭也是对接</b>：隔壁桌可能就是你下一单的甲方。
+    </div>
+    <div class="stalls">
+      <div class="stall"><div class="sk">🍜</div><div class="sn">星际面馆 · 老周</div><div class="sd">一碗热汤面，配一碟自家腌菜。谈不成的单子，吃完常常就通了。</div><div class="sp">¥18 <em>/ 碗</em></div></div>
+      <div class="stall"><div class="sk">🍢</div><div class="sn">深夜烧烤 · 阿茂</div><div class="sd">开到凌晨三点，专治改方案改到崩溃。老板本身是获客高手。</div><div class="sp">¥3 <em>/ 串起</em></div></div>
+      <div class="stall"><div class="sk">☕</div><div class="sn">续命咖啡 · Nova</div><div class="sd">手冲与冷萃，桌面带插座和千兆网，坐一下午没人赶。</div><div class="sp">¥15 <em>/ 杯</em></div></div>
+      <div class="stall"><div class="sk">🥟</div><div class="sn">手工饺子 · 小鹿</div><div class="sd">只做三种馅，卖完收摊。相亲首次见面推荐坐这儿，不尴尬。</div><div class="sp">¥26 <em>/ 份</em></div></div>
+      <div class="stall"><div class="sk">🍲</div><div class="sn">火锅议事厅 · Kenji</div><div class="sd">一口锅谈一件事，四人小桌，谈成免单（限每周三）。</div><div class="sp">¥68 <em>/ 位</em></div></div>
+      <div class="stall"><div class="sk">🍰</div><div class="sn">甜点补给 · Maria</div><div class="sd">谈崩了来一块，情绪稳住再谈第二轮。</div><div class="sp">¥22 <em>/ 块</em></div></div>
+      <div class="stall"><div class="sk">🍵</div><div class="sn">功夫茶局 · 周教授</div><div class="sd">专家席开的茶位，一杯茶换一次纠错点评，限每日 5 位。</div><div class="sp">¥0 <em>/ 需预约</em></div></div>
+      <div class="stall"><div class="sk">🍺</div><div class="sn">精酿天台 · Paul</div><div class="sd">在天台看整座城的灯，适合聊长期合作。</div><div class="sp">¥38 <em>/ 杯</em></div></div>
+      <div class="stall"><div class="sk">🧋</div><div class="sn">空位 · 等你开摊</div><div class="sd">持卡公民可申请，摊位免费，只需每天开 4 小时。</div><div class="sp">申请 → <em>对接大厅</em></div></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <a href="/duijie.html" style="display:inline-block;background:linear-gradient(135deg,#ffb454,#ff7a45);color:#1b0e04;text-decoration:none;padding:9px 20px;border-radius:22px;font-size:12.5px;font-weight:800">🍜 我要摆摊 / 我要拼桌</a>
+      <span style="font-size:11px;color:var(--muted)">拼桌 = 一次线下对接 · 系统按口味/行业/诉求帮你配桌</span>
+    </div>
+  </div>
+
+  <h2>🪑 尊享宝座 · 全球大牛专席（仅 9 席）</h2>
+  <div class="proj throne" style="border-color:var(--gold);background:linear-gradient(160deg,#2a2410,#1d2438)">
+    <b style="color:var(--gold)">👑 尊享宝座：为世界 500 强企业大牛与科技学院大佬而设</b>
+    <div style="font-size:12px;color:var(--muted);line-height:2.1;margin:6px 0">
+      <b style="color:var(--text)">入座资格（三选一）：</b>① 世界 500 强企业现任高管/技术负责人；② 全球知名科技学院/研究院教授、研究员；③ 经开发区委员会全票邀请的行业标杆人物。<br>
+      <b style="color:var(--text)">宝座特权：</b>金冠王座全站展示（比王爷光环更上一层——鎏金底座+流动光柱）；开发区新项目<strong>首席顾问署名</strong>；每季度发布一次《前沿纠错行业判断》，全站置顶；可直通专家席提名。<br>
+      <b style="color:var(--text)">登座时刻：</b>一经登座，即授「👑皇族象征」——宇宙级皇冠光效全站可见，宣示其半神地位；<b style="color:var(--text)">席位规则：</b>共 <b style="color:var(--gold)">9 席</b>，象征"九五之尊"；由委员会邀请制入座，不设自荐排名、不参与分红排名——宝座论的是行业分量，不是积分。
+    </div>
+    <table class="table">
+      <tr><th>宝座</th><th>领域</th><th>状态</th></tr>
+      <tr class="god"><td>🪑 1 号 · 首席宝座</td><td>AI / 大模型 <span class="god-badge">👑皇族象征</span></td><td class="num" style="color:#ffd700">已登座 · 🌌半个宇宙之神（示例展示，虚位以待正式官宣）</td></tr>
+      <tr><td>🪑 2 号</td><td>即时通讯 / 音视频</td><td class="num">虚位以待</td></tr>
+      <tr><td>🪑 3 号</td><td>NLP / 语义计算</td><td class="num">虚位以待</td></tr>
+      <tr><td>🪑 4~8 号</td><td>金融/制造/医疗/教育/零售</td><td class="num">虚位以待</td></tr>
+      <tr><td>🪑 9 号 · 学院宝座</td><td>科技学院 / 研究院</td><td class="num">虚位以待</td></tr>
+    </table>
+    <div class="meta" style="margin-top:8px">大牛自荐或委员会引荐：在 <a href="/duijie.html" style="color:var(--gold)">全球对接大厅</a> 发送「宝座：姓名+企业/学院+职位」，委员会核实后登座官宣 🎺</div>
+  </div>
+  <h2 id="d-suburb">🏯 城郊 · 七国联盟（以开发区为中心）</h2>
+  <div class="proj" style="border-color:rgba(224,184,99,.55);background:linear-gradient(160deg,rgba(46,36,16,.72),rgba(16,20,32,.96))">
+    <b style="color:var(--gold)">开发区是中心，城外七个国家各立一业——货可以拉到任何一国去卖、去展、去拍</b>
+    <div style="font-size:12px;color:var(--muted);line-height:2.1;margin:6px 0">
+      七个朝代国，七种生意经：<b style="color:#ffd7a8">商业国</b>出货、<b style="color:#a8ecff">旅游国</b>带人、<b style="color:#bcd0ff">科技国</b>造器、<b style="color:#ffb3c8">娱乐国</b>聚气、<b style="color:#ffe9a8">好莱坞国</b>造星、<b style="color:#c9a3ff">短剧国</b>抢注意力、<b style="color:#a8ffd8">电影国</b>造梦。
+      <br><span style="color:#ffd7a8">卖不动的货，换个国家换个说法，常常就动了——这就是城郊存在的意义。</span>
+    </div>
+    <table class="table" style="margin-top:6px">
+      <tr><th>国家</th><th>定位</th><th>立国原则</th><th>在售</th></tr>
+      <tr><td>💰 大唐</td><td>商业国</td><td>买卖为立国之本，只认"值不值"</td><td class="num">4</td></tr>
+      <tr><td>🏞️ 大宋</td><td>旅游国</td><td>让人愿意来一趟，体验做足货自然带走</td><td class="num">4</td></tr>
+      <tr><td>⚙️ 大元</td><td>科技国</td><td>造得出才算本事，只问参数与耐用</td><td class="num">4</td></tr>
+      <tr><td>🎭 大明</td><td>娱乐国</td><td>高兴了才肯掏钱，先让人玩起来</td><td class="num">4</td></tr>
+      <tr><td>🎬 大清</td><td>好莱坞国</td><td>造星与造梦，卖的是"成为谁"</td><td class="num">4</td></tr>
+      <tr><td>🤖 短剧国</td><td><b style="color:#c9a3ff">AI 拍</b></td><td>AI 全链路出片，几十一集，拼钩子与迭代</td><td class="num">4</td></tr>
+      <tr><td>🎥 电影国</td><td><b style="color:#3ecf8e">真人拍</b></td><td>现场才有的东西，拼剧组、耐心与审美</td><td class="num">4</td></tr>
+    </table>
+    <div style="margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.9">
+      🤖🎥 <b style="color:var(--text)">两国互相供血</b>：AI 短剧低成本试题材、试钩子；验证成了，交真人剧组拍成大银幕。真人片的高光镜头，又回头喂给 AI。
+    </div>
+    <div style="margin-top:12px">
+      <a href="/chaodai.html" style="display:inline-block;background:linear-gradient(135deg,#e0b863,#ff9a45);color:#1b0f02;text-decoration:none;padding:11px 24px;border-radius:26px;font-size:13px;font-weight:800;box-shadow:0 6px 22px rgba(224,184,99,.4)">🏯 出北门 · 去七国叫卖 →</a>
+      <span style="font-size:11px;color:var(--muted);margin-left:10px">从对接大厅拉货 · 选国家摆摊 · 成交回填信用</span>
+    </div>
+  </div>
+
+  <h2>🌟 开发区荣誉墙（前十名）</h2>
+  <div class="wall">
+    <span class="chip wangye">👑🥇 Lisa·硅谷 <b>10%</b> ⚡王爷驾到</span>
+    <span class="chip wangye">👑🥈 阿茂·深圳 <b>7%</b> ⚡王爷驾到</span>
+    <span class="chip wangye">👑🥉 Kenji·东京 <b>7%</b> ⚡王爷驾到</span>
+    <span class="chip">老周 <b>3%</b></span>
+    <span class="chip">Maria·柏林 <b>3%</b></span>
+    <span class="chip">阿珂 <b>3%</b></span>
+    <span class="chip">铁蛋 <b>3%</b></span>
+    <span class="chip">Nova <b>3%</b></span>
+    <span class="chip">小鹿 <b>3%</b></span>
+    <span class="chip">Paul <b>3%</b></span>
+  </div>
+
+  <footer>
+    摇篮入口：<a href="/ka.html">🪑 领开发区卡</a> · <a href="/mygroup.html">🏠 建我的小群（当老大）</a> · <a href="/referral.html">🏆 生成我的推荐码</a> · <a href="/live.html" style="color:#ff8fa3">🎙️ 语音直播</a> · <a href="/gas.html" style="color:var(--gold)">⛽ Token加油站</a> · <a href="/tongxiang.html">🌍 全球老乡群</a> · <a href="/duijie.html" style="color:#7fe8ff">🌐 全球对接</a> · <a href="#d-food" style="color:#ffd7a8">🍜 美食街</a> · <a href="/chaodai.html" style="color:#ffe9a8">🏯 城郊五代国</a> · <a href="/chat.html">💬 匹配大厅/接龙</a> · <a href="/">← 返回本站</a><br>
+    分红比例由委员会定期表决调整 · 账目每月公示 · 本页为演示数据，正式版接入后端全球同步
+  </footer>
+</div>
+
+<div id="gasBar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:97;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e0b863,#b8862e);color:#111;padding:9px 18px;border-radius:24px;font-size:12px;font-weight:700;box-shadow:0 6px 22px rgba(212,169,78,.45);cursor:pointer;animation:bob 2.6s ease-in-out infinite" onclick="location.href='/gas.html'">
+  ⛽ 上滑找加油机 · ¥3/百万token ‖ 🧰 工具机 · 0 元起 · 先到先得
+</div>
+<style>@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}</style>
+<div class="zgg-footer">
+  <div class="fl">
+    <a href="/index.html">🏠 主页</a>
+    <a href="/zone.html">🌆 开发区</a>
+    <a href="/ka.html">🪪 开发区卡</a>
+    <a href="/chat.html">💬 在线交流</a>
+    <a href="/referral.html">🏆 转介绍榜</a>
+    <a href="/gas.html">⛽ Token 加油站</a>
+    <a href="/tool.html">🧰 工具加油站</a>
+    <a href="/live.html">🎙️ 语音直播</a>
+    <a href="/overview.html">🧭 两支柱</a>
+    <a href="/tongxiang.html">🌍 老乡群</a>
+    <a href="/mygroup.html">🏠 我的小群</a>
+  </div>
+  <div>© 2026 zhongguogit · 未来之城 · 一人聪明，人人共享 · 页面内容不保存、刷新即清空</div>
+</div>
+<script src="/theme.js" defer></script>
+</body>
+</html>

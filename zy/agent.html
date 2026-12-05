@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>智影 · 招募代理商 · 短视频培训</title>
+<meta name="description" content="0 加盟费，30% 佣金，全套短视频培训。会用手机，就能带着 AI 工厂赚钱。">
+<style>
+  :root{
+    --paper:#f4ecdc; --ink:#2b211b; --ink2:#6b5b4a;
+    --seal:#b23a30; --gold:#b98f3e; --line:#d8c6a6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, #fbf6ea 0%, transparent 55%),
+      radial-gradient(circle at 95% 100%, #efe0c6 0%, transparent 50%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+    padding:18px 14px 50px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .back{display:inline-block;font-size:13px;color:var(--seal);text-decoration:none;margin-bottom:10px}
+  .hero{
+    position:relative;text-align:center;padding:26px 18px 22px;border-radius:14px;
+    background:linear-gradient(160deg,#33271f,#1c1511);color:#f3e6c9;
+    box-shadow:inset 0 0 0 4px #44352a,0 14px 30px rgba(43,33,27,.28);
+  }
+  .hero h1{margin:0;font-size:clamp(24px,7vw,34px);letter-spacing:.16em}
+  .hero .sub{margin:10px 0 0;font-size:13px;letter-spacing:.14em;color:#d8c3a0}
+  .hero .stamp{
+    position:absolute;right:14px;bottom:12px;width:38px;height:38px;border:2px solid #d05a4c;
+    color:#e0786a;border-radius:5px;font-size:11px;display:flex;align-items:center;justify-content:center;
+    transform:rotate(-8deg);opacity:.9;line-height:1.1;text-align:center;
+  }
+  .points{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .point{background:rgba(255,253,246,.8);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center}
+  .point b{display:block;font-size:17px;color:var(--seal)}
+  .point span{font-size:11.5px;color:var(--ink2)}
+  .cta{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btn{
+    flex:1;min-width:140px;text-align:center;text-decoration:none;padding:12px 14px;border-radius:10px;
+    font-size:14px;letter-spacing:.1em;border:1px solid var(--seal);color:var(--seal);background:transparent;
+  }
+  .btn.solid{background:var(--seal);color:#fff;border-color:var(--seal)}
+  .card{background:#fffdf7;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 8px 20px rgba(80,60,35,.08)}
+  h2{font-size:17px;letter-spacing:.14em;margin:0 0 4px}
+  .lead{font-size:12.5px;color:var(--ink2);line-height:1.7;margin:0 0 12px}
+  .money{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .money div{background:#f7efdd;border-left:3px solid var(--gold);border-radius:6px;padding:10px 8px}
+  .money b{display:block;font-size:16px;color:var(--seal)}
+  .money span{font-size:11px;color:var(--ink2)}
+  .note{font-size:11.5px;color:var(--ink2);line-height:1.7;margin-top:10px}
+  .steps{counter-reset:s;margin:0;padding:0;list-style:none}
+  .steps li{position:relative;padding:12px 0 12px 44px;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.75}
+  .steps li:last-child{border-bottom:0}
+  .steps li::before{
+    counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;
+    width:28px;height:28px;border-radius:50%;background:var(--seal);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;
+  }
+  .steps b{display:block;font-size:14px;margin-bottom:2px}
+  .steps span{color:var(--ink2);font-size:12.5px}
+  .camp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .camp div{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbf7ee}
+  .camp b{display:block;font-size:13px;color:var(--seal);margin-bottom:4px}
+  .camp span{font-size:11.5px;color:var(--ink2);line-height:1.6}
+  .tools{display:flex;flex-wrap:wrap;gap:8px}
+  .tools a{
+    font-size:12.5px;text-decoration:none;color:var(--ink);border:1px solid var(--line);
+    background:#fffdf7;border-radius:999px;padding:7px 13px;
+  }
+  .tools a:hover{border-color:var(--seal);color:var(--seal)}
+  .ask{margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--ink)}
+  .ask b{color:var(--seal)}
+  details{border-bottom:1px dashed var(--line);padding:10px 0;font-size:13px}
+  details:last-of-type{border-bottom:0}
+  summary{cursor:pointer;font-weight:700;letter-spacing:.04em}
+  details p{margin:8px 0 0;color:var(--ink2);line-height:1.75;font-size:12.5px}
+  .foot{text-align:center;font-size:11.5px;color:var(--ink2);line-height:1.8;margin-top:18px}
+  .foot a{color:var(--seal);text-decoration:none}
+  @media(max-width:560px){
+    .points,.money,.camp{grid-template-columns:1fr}
+    .money div,.camp div{display:flex;align-items:baseline;gap:8px}
+    .money b,.camp b{margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="https://zhongguogit.github.io/zy/">← 返回下单页</a>
+
+  <header class="hero">
+    <h1>智影 · 招募代理商</h1>
+    <p class="sub">每一个知道的人，都可以一起赚钱</p>
+    <div class="stamp">掌柜<br>亲授</div>
+  </header>
+
+  <div class="points">
+    <div class="point"><b>0 元</b><span>加盟费</span></div>
+    <div class="point"><b>30%</b><span>成交佣金</span></div>
+    <div class="point"><b>3 天</b><span>短视频上手</span></div>
+  </div>
+
+  <p style="text-align:center;font-size:12px;color:var(--ink2);line-height:1.75;margin:11px 0 0">
+    不用申请也能赚：每个打开下单页的人，都会自动获得专属链接和 30% 佣金。<br>
+    申请代理，只是多拿培训、素材和更高等级。
+  </p>
+
+  <div class="cta">
+    <a class="btn solid" href="mailto:3923833208@qq.com?subject=%E7%94%B3%E8%AF%B7%E6%88%90%E4%B8%BA%E6%99%BA%E5%BD%B1%E4%BB%A3%E7%90%86%E5%95%86&body=%E7%A7%B0%E5%91%BC%EF%BC%9A%0A%E5%BE%AE%E4%BF%A1%2FQQ%EF%BC%9A%0A%E6%89%80%E5%9C%A8%E5%9F%8E%E5%B8%82%EF%BC%9A%0A%E6%98%AF%E5%90%A6%E5%81%9A%E8%BF%87%E7%9F%AD%E8%A7%86%E9%A2%91%EF%BC%9A%0A%E6%83%B3%E4%B8%BB%E6%8E%A8%E7%9A%84%E6%96%B9%E5%90%91%EF%BC%9A%0A%0A%EF%BC%88%E5%8F%91%E9%80%81%E5%90%8E%E7%AD%89%E6%8E%8C%E6%9F%9C%E5%9B%9E%E5%A4%8D%EF%BC%89">申请成为代理</a>
+    <a class="btn" href="#training">先看培训</a>
+  </div>
+
+  <section class="card">
+    <h2>能赚多少</h2>
+    <p class="lead">佣金 = 客户实付金额 × 30%。转发本身不产生收益，必须通过你的链接成交、订单完成并确认收款后才计佣。不囤货、不垫钱。</p>
+    <div class="money">
+      <div><b>0.6 元</b><span>快图 2 元 / 单</span></div>
+      <div><b>3 元</b><span>视频 10 元 / 条</span></div>
+      <div><b>9 元</b><span>短剧 30 元 / 部</span></div>
+    </div>
+    <p class="note">一个月推 100 部短剧，佣金约 900 元；推 100 条门店视频，佣金约 300 元。佣金按月结算，满 3 元可提；作弊或未付款订单不计。比例以掌柜最终核定为准。</p>
+  </section>
+
+  <section class="card" id="training">
+    <h2>短视频怎么做：七步上手</h2>
+    <p class="lead">不用会拍摄，不用露脸。一部手机、一个 AI 工厂，按下面七步走。</p>
+    <ol class="steps">
+      <li><b>定方向</b><span>先选一个最好卖的场景：老照片修复、古装写真、门店广告、节日祝福。一个人只做一件事，越窄越好卖。</span></li>
+      <li><b>写 15 秒脚本</b><span>三段式：0–3 秒给钩子（旧照片 / 一张脸 / 一句狠话），3–10 秒给结果（前后对比、成片），10–15 秒给行动（价格 + 怎么找你）。</span></li>
+      <li><b>出素材</b><span>打开「灵感药铺」抓提示词，复制后到下单页出图或出片。不会写提示词也能抓，几秒钟配好一副。</span></li>
+      <li><b>剪辑三件套</b><span>用剪映：自动字幕、卡点音乐、竖版封面。封面只放六个字以内的大字，让人一眼知道你能做什么。</span></li>
+      <li><b>发布</b><span>抖音、快手、视频号同步发。晚上 7–10 点发，带三个标签：城市名 + 业务词 + 人群词，例如「老照片修复」。</span></li>
+      <li><b>引流</b><span>主页挂你的专属链接，评论区置顶一句「私信我，先看效果再付钱」，私信里只发链接和一个真实案例。</span></li>
+      <li><b>复盘</b><span>每天只看两个数：完播率、私信数。哪个视频私信多，就把它改成系列，连着发五条。</span></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>三天训练营</h2>
+    <p class="lead">申请通过后进营，掌柜带着做，三天出一条能发的片子。</p>
+    <div class="camp">
+      <div><b>第一天</b><span>定方向 + 写三条 15 秒脚本，选出最好的一条。</span></div>
+      <div><b>第二天</b><span>抓提示词、出图出片、剪映成片，做出封面和字幕。</span></div>
+      <div><b>第三天</b><span>发布、挂链接、写私信话术，复盘第一组数据。</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>工具与素材</h2>
+    <p class="lead">下面这些都能直接用，免费。</p>
+    <div class="tools">
+      <a href="prompt_pharmacy.html">灵感药铺（抓提示词）</a>
+      <a href="https://zhongguogit.github.io/zy/">下单出图 / 出片</a>
+      <a href="https://zhongguogit.github.io/zhiying/">智影智能体首页</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>适合谁</h2>
+    <ul class="ask">
+      <li>会用手机、有微信或抖音号的<b>普通人</b>；</li>
+      <li>开小店、做本地生意，想自己拍广告的<b>店主</b>；</li>
+      <li>喜欢拍照修图、想做副业的<b>摄影爱好者</b>；</li>
+      <li>带娃在家、时间零碎的<b>宝妈</b>。</li>
+    </ul>
+    <p class="note">不压货、不收费、不拉人头。你只负责把真实效果发出去，成交后拿佣金。</p>
+  </section>
+
+  <section class="card">
+    <h2>怎么申请</h2>
+    <p class="lead">点下面按钮，会自动生成一封申请邮件，填好称呼、微信/QQ、城市和想做的方向，发送即可。掌柜看到后会回你，并拉你进训练营。</p>
+    <div class="cta">
+      <a class="btn solid" href="mailto:3923833208@qq.com?subject=%E7%94%B3%E8%AF%B7%E6%88%90%E4%B8%BA%E6%99%BA%E5%BD%B1%E4%BB%A3%E7%90%86%E5%95%86&body=%E7%A7%B0%E5%91%BC%EF%BC%9A%0A%E5%BE%AE%E4%BF%A1%2FQQ%EF%BC%9A%0A%E6%89%80%E5%9C%A8%E5%9F%8E%E5%B8%82%EF%BC%9A%0A%E6%98%AF%E5%90%A6%E5%81%9A%E8%BF%87%E7%9F%AD%E8%A7%86%E9%A2%91%EF%BC%9A%0A%E6%83%B3%E4%B8%BB%E6%8E%A8%E7%9A%84%E6%96%B9%E5%90%91%EF%BC%9A%0A%0A%EF%BC%88%E5%8F%91%E9%80%81%E5%90%8E%E7%AD%89%E6%8E%8C%E6%9F%9C%E5%9B%9E%E5%A4%8D%EF%BC%89">发申请邮件</a>
+      <a class="btn" href="https://zhongguogit.github.io/zy/">去下单页聊</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>常见问题</h2>
+    <details>
+      <summary>要交加盟费或押金吗？</summary>
+      <p>不要。0 元加入，不压货、不垫钱。</p>
+    </details>
+    <details>
+      <summary>佣金怎么算、什么时候发？</summary>
+      <p>按客户实付金额的 30% 计算。转发本身不计佣；通过你的链接成交、订单完成并确认收款后才计入，按月结算，满 3 元可提。</p>
+    </details>
+    <details>
+      <summary>我完全不会做视频怎么办？</summary>
+      <p>三天训练营从选题到发布带着走，配好脚本模板和提示词，不需要拍摄和露脸。</p>
+    </details>
+    <details>
+      <summary>客户从哪里来？</summary>
+      <p>先从本地和朋友圈开始：同城、店主群、亲友群。培训里有选题库和私信话术，照着发就行。</p>
+    </details>
+    <details>
+      <summary>可以同时推别的产品吗？</summary>
+      <p>可以，但建议先把一个场景做透。做得越专，客户越记得你。</p>
+    </details>
+  </section>
+
+  <p class="foot">智影 AI · 一部手机，就是一座工厂<br><a href="https://zhongguogit.github.io/zy/">返回下单页</a></p>
+</div>
+</body>
+</html>

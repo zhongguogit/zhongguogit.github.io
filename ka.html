@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开发区卡 · 万国联盟公民身份</title>
+<style>
+  :root{--bg:#0d0f14;--panel:#161a24;--panel2:#1e2330;--line:#2a2f40;--text:#e8eaf0;--muted:#8b91a5;--accent:#5b8cff;--gold:#e0b863;--ok:#3ecf8e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:30px 16px}
+  h1{font-size:18px;margin-bottom:6px}
+  p.sub{font-size:12px;color:var(--muted);margin-bottom:22px;text-align:center;line-height:1.9}
+  .form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:340px;margin-bottom:24px}
+  .form input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 12px;color:var(--text);margin-bottom:10px;outline:none}
+  .btn{padding:11px 20px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:14px;cursor:pointer;width:100%}
+  .btn.gold{background:var(--gold);color:#111;font-weight:600}
+  /* —— 开发区卡 · 万国联盟护照风 —— */
+  .card{width:340px;border-radius:18px;padding:20px;position:relative;overflow:hidden;display:none;
+    background:linear-gradient(135deg,#101528 0%,#1a2340 45%,#2a1f3d 100%);
+    border:1px solid var(--gold);box-shadow:0 10px 40px rgba(212,169,78,.28),inset 0 1px 0 rgba(255,255,255,.08)}
+  .card::before{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(212,169,78,.35),transparent 70%)}
+  .card .title{position:absolute;top:14px;right:14px;font-size:10px;color:var(--gold);border:1px solid var(--gold);border-radius:10px;padding:2px 8px;background:rgba(212,169,78,.1)}
+  .card .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#5b8cff,#a06bf0);display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid var(--gold)}
+  .card .nm{font-size:17px;font-weight:700;color:#ffe9a8}
+  .card .nm small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:2px}
+  .union{font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(212,169,78,.4)}
+  .card .field{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+  .card .field span{color:var(--muted)}
+  .card .field b{color:var(--text);font-weight:500}
+  .card .no{margin-top:16px;text-align:center;font-size:16px;letter-spacing:4px;color:#ffe9a8;font-family:ui-monospace,monospace;font-weight:800;
+    text-shadow:0 0 10px rgba(255,215,0,.9),0 0 24px rgba(255,170,0,.5);padding:10px 6px;border-top:1px solid rgba(212,169,78,.45);border-bottom:1px solid rgba(212,169,78,.45);
+    background:linear-gradient(90deg,transparent,rgba(212,169,78,.12),transparent)}
+  .card .no::before{content:'NO.';font-size:9px;letter-spacing:1px;color:var(--muted);margin-right:6px}
+  .card .foot{margin-top:10px;font-size:10px;color:var(--muted);text-align:center;line-height:1.8}
+  .rank{color:var(--ok)!important;font-weight:700}
+  .seal{position:absolute;bottom:56px;right:14px;width:64px;height:64px;border:2px solid rgba(212,169,78,.55);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--gold);text-align:center;line-height:1.5;transform:rotate(-12deg);background:rgba(212,169,78,.05)}
+  .tips{font-size:11px;color:var(--muted);margin-top:18px;line-height:2;text-align:center;max-width:340px}
+  .tips a{color:var(--accent)}
+  .share{display:none;gap:8px;width:340px;margin-top:14px}
+  .share .btn{padding:10px;font-size:12px}
+  .skills{display:none;width:340px;margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .skills h3{font-size:14px;margin-bottom:10px}
+  .add input,.add select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:var(--text);font-size:12px;margin-bottom:8px;outline:none}
+  .list{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .sk{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:8px 11px;font-size:12px;line-height:1.7;display:flex;justify-content:space-between;gap:8px}
+  .sk b{color:var(--text)}.sk small{display:block;color:var(--muted);font-size:11px}
+  .sk .x{color:#ff6b6b;cursor:pointer;font-size:11px;white-space:nowrap}
+  .sk-tip{font-size:10px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .co{display:none;width:340px;margin-top:16px;background:linear-gradient(160deg,rgba(20,40,70,.8),rgba(35,25,55,.8));border:1px solid rgba(127,232,255,.4);border-radius:14px;padding:16px;box-shadow:0 0 24px rgba(127,232,255,.12)}
+  .co h3{font-size:14px;margin-bottom:6px;color:#bfe9ff}
+  .co-sub{font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:10px}
+  .co-list{display:flex;flex-direction:column;gap:7px}
+  .co-item{background:rgba(255,255,255,.04);border:1px solid rgba(127,232,255,.2);border-left:3px solid #7fe8ff;border-radius:9px;padding:8px 11px;font-size:12px;line-height:1.7}
+  .co-item b{color:#dff4ff}
+  .co-item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+  .co-use{float:right;font-size:10px;color:var(--ok);cursor:pointer}
+  .co-tip{font-size:10px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .rank-box{margin-top:12px;padding:10px;border:1px solid rgba(212,169,78,.4);border-radius:10px;background:rgba(212,169,78,.05)}
+  .rank-box b{color:var(--gold);font-size:12px}
+  .rank-box .r{display:flex;justify-content:space-between;padding:3px 0;font-size:11px}
+  .rank-box .r span:last-child{color:var(--ok)}
+  .newview{display:none;width:340px;margin-top:16px;background:linear-gradient(160deg,rgba(60,30,80,.55),rgba(15,25,45,.8));border:1px solid rgba(200,140,255,.4);border-radius:14px;padding:16px;box-shadow:0 0 26px rgba(180,120,255,.14)}
+  .newview h3{font-size:14px;color:#e0c8ff;margin-bottom:8px}
+  .nv-body{font-size:11.5px;color:var(--muted);line-height:2}
+  .nv-body b{color:#f0e6ff}
+  .brain{display:none;width:340px;margin-top:16px;background:linear-gradient(160deg,rgba(20,50,40,.6),rgba(15,22,40,.85));border:1px solid rgba(62,207,142,.45);border-radius:14px;padding:16px;box-shadow:0 0 26px rgba(62,207,142,.14)}
+  .brain h3{font-size:14px;color:#8ef7c2;margin-bottom:8px}
+  .br-body{font-size:11.5px;color:var(--muted);line-height:2}
+  .br-body b{color:#d9ffe9}
+  .br-live{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(62,207,142,.35);color:#8ef7c2;font-size:11px}
+  .cert{display:none;width:340px;margin-top:16px;background:linear-gradient(160deg,rgba(60,45,15,.72),rgba(20,22,35,.9));border:1px solid rgba(212,169,78,.55);border-radius:14px;padding:16px;box-shadow:0 0 30px rgba(212,169,78,.18)}
+  .cert h3{font-size:14px;color:#ffe9a8;margin-bottom:6px}
+  .cert-sub{font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:10px}
+  .cert-item{border:1px solid rgba(212,169,78,.5);border-radius:10px;padding:10px;margin-bottom:8px;background:rgba(212,169,78,.06);text-align:center}
+  .cert-item .ct{font-size:13px;color:#ffe9a8;font-weight:700;letter-spacing:1px}
+  .cert-item .cw{font-size:11px;color:var(--text);margin:4px 0}
+  .cert-item .cn{font-size:10px;color:var(--gold);font-family:monospace;letter-spacing:1px}
+  .cert-item .cs{font-size:9px;color:var(--muted);margin-top:4px}
+  .cert-tip{font-size:10px;color:var(--muted);line-height:1.8;margin-top:6px}
+  .top10{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  .t10{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;border-radius:8px;font-size:11px;background:rgba(255,255,255,.03);border:1px solid rgba(212,169,78,.22)}
+  .t10.first{background:linear-gradient(90deg,rgba(212,169,78,.25),rgba(255,215,0,.06));border-color:var(--gold);font-weight:700;color:#ffe9a8}
+  .t10 .v{color:var(--ok)}
+  .t10 .c{margin-left:auto;font-size:9px;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:0 5px;margin-left:8px}
+  .token{display:none;width:340px;margin-top:16px;background:linear-gradient(160deg,rgba(80,50,10,.8),rgba(30,20,10,.9));border:1px solid #ffd700;border-radius:14px;padding:16px;box-shadow:0 0 34px rgba(255,215,0,.22)}
+  .token h3{font-size:14px;color:#ffe9a8;margin-bottom:8px}
+  .tk-body{font-size:11.5px;color:#d8cfc0;line-height:2}
+  .tk-body b{color:#ffe9a8}
+  .tk-note{display:block;margin-top:8px;color:#ffd700;font-size:11px}
+  .tk-form{margin-top:10px}
+  .tk-form input{width:100%;background:rgba(0,0,0,.35);border:1px solid rgba(255,215,0,.35);border-radius:9px;padding:9px 11px;color:var(--text);font-size:12px;margin-bottom:8px;outline:none}
+  .tk-tip{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.7}
+</style>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<h1>🪑 开发区卡 · 万国联盟公民身份</h1>
+<p class="sub">进入开发区，如同持护照进入一个万国联盟的大国——<br>无论你是普通人还是大人物，进站先领卡，人人都有身份。凭卡接龙、上座、分红。</p>
+
+<div class="form" id="form">
+  <input id="nick" placeholder="你的昵称">
+  <input id="home" placeholder="常居地（如：深圳 / 硅谷 / 柏林）">
+  <input id="trade" placeholder="你的行业（如：教育 / 制造 / AI）">
+  <button class="btn gold" onclick="make()">🪪 签发我的联盟卡</button>
+</div>
+
+<div class="card" id="card">
+  <span class="title">万国联盟 · 开发区</span>
+  <div class="head">
+    <div class="avatar">🧑</div>
+    <div class="nm"><span id="cNick">—</span><small id="cHome">—</small></div>
+  </div>
+  <div class="union">🌍 DEVELOPMENT UNION OF ALL NATIONS · 开发区万国联盟</div>
+  <div class="field"><span>公民行业</span><b id="cTrade">—</b></div>
+  <div class="field"><span>联盟身份</span><b class="rank" id="cRank">联盟公民 · 终身有效</b></div>
+  <div class="field"><span>权益</span><b>接龙 / 贵宾席 / 定制 / 分红资格</b></div>
+  <div class="field"><span>签发地</span><b>zhongguogit.github.io 开发区</b></div>
+  <div class="seal">万国联盟<br>开发区<br>🏛️ 印</div>
+  <div class="no" id="cNo">ZGG-000000</div>
+  <div class="foot">此卡为开发区联盟身份凭证 · 终身唯一号码 · 权益以站点规则为准</div>
+</div>
+
+<div class="share" id="share">
+  <button class="btn" onclick="copyText()">📋 复制荣誉文案</button>
+  <button class="btn" onclick="tweet()">📤 转发炫耀</button>
+  <button class="btn" onclick="download()">🖼️ 保存卡片图</button>
+</div>
+
+<div class="skills" id="skills" style="display:none">
+  <h3>🧩 我的技能库 <span id="skCount" style="font-size:10px;color:var(--gold);font-weight:400"></span><br>
+  <span style="font-size:10px;color:var(--muted);font-weight:400">开发区公民可随时添加——人人都是有两把刷子的大人物</span></h3>
+  <div class="add">
+    <input id="sName" placeholder="技能名，如：会议纠错术">
+    <select id="sCat"><option>前沿纠错</option><option>话术沟通</option><option>获客引流</option><option>数据分析</option><option>设计创作</option><option>其他</option></select>
+    <input id="sDesc" placeholder="一句话介绍这项技能（可选）">
+    <button class="btn" onclick="addSkill()">➕ 添加到我的技能库</button>
+  </div>
+  <div id="skillList" class="list"></div>
+  <div class="sk-tip">技能会展示在你的联盟卡下方，可分享、可让匹配商家看到 · 数据实时保存</div>
+
+<div class="co" id="co">
+  <h3>🌐 共创成果库 <span style="font-size:10px;color:#7fe8ff;font-weight:400">· 后来的人立即可用</span></h3>
+  <div class="co-sub">这里每一项 skill，都来自开发区公民对「前沿纠错」的真实贡献——你贡献一点，后来者就多一件兵器。</div>
+  <div id="coList" class="co-list"></div>
+  <div class="add" style="margin-top:12px">
+    <input id="coTitle" placeholder="你的贡献成果名，如：一字纠错三连法">
+    <select id="coCat"><option>前沿纠错</option><option>话术沟通</option><option>获客引流</option><option>数据分析</option><option>其他</option></select>
+    <button class="btn" onclick="contribute()">🌟 提交贡献 · 立即生成 skill</button>
+  </div>
+  <div class="co-tip">✅ 提交即自动生成 skill，署名归你 · 使用次数实时累积 · <b style="color:var(--gold)">被用次数进前十 → 上「共创功臣榜」，享开发区收入分成加成</b></div>
+  <div class="rank-box"><b>🏅 共创功臣榜</b><div id="contribRank" style="margin-top:6px;font-size:11px;color:var(--muted)">加载中…</div></div>
+</div>
+
+<div class="newview" id="newview">
+  <h3>🌅 全新视野 · 给"被大模型限制"的人</h3>
+  <div class="nv-body">
+    你是不是也觉得：用 AI 越多，反而越被它的边界框住？<br>
+    ——说不出口的话被算法改得不像自己，想表达的专业性被"安全策略"磨平，最后只能说出最平庸的那一句。<br><br>
+    <b>在开发区，视野换了个方向：</b><br>
+    🗡️ <b>你出的 skill 归你</b>——不是模型给你什么你就用什么，而是你把一项本事写进库里，后来的人直接用你的。<br>
+    🔁 <b>1~2 字纠错</b>——不需要向模型解释一长段，你说了算，模型只负责执行。<br>
+    👑 <b>身份不写在模型里</b>——你的联盟编号、技能、王爷光环，长在这座城里，不在任何一家公司的服务器里。<br><br>
+    <span style="color:#7fe8ff">这里不是"更好地使用大模型"，而是——让大模型来适配你。</span>
+  </div>
+</div>
+
+<div class="brain" id="brain">
+  <h3>🧠 本站 · 人类大脑叠加器</h3>
+  <div class="br-body">
+    一个人的聪明，会停在某个高度。<br>
+    但当无数人的判断、话术、纠错经验被<b>写进同一座城</b>，聪明就会叠起来——<br>
+    你贡献一条，全站聪明一点；全站聪明一点，下一个人起点高一点；<br><br>
+    <b>这不是内容平台，是一台每天自动升级的大脑叠加器。</b><br>
+    <span class="br-live">🔄 <span id="updCount">今日已叠加 <b>7</b> 次升级</span> · 每日 00:00 刷新 · 后来者永远站在昨天的最高处</span>
+  </div>
+</div>
+
+<div class="cert" id="cert">
+  <h3>🎖 突出贡献证书</h3>
+  <div class="cert-sub">开发区对贡献最大者颁发<b>编号证书</b>——编号唯一、永久可查、可下载转发。</div>
+  <div id="certList"></div>
+  <div style="margin:10px 0 6px;font-size:12px;color:#ffe9a8;font-weight:600">🏆 贡献值排行榜（前十名）</div>
+  <div id="contribTop10" class="top10"></div>
+  <div class="cert-tip">等级：🥇 突出贡献（年度最大贡献） · 🥈 优秀贡献（季度前十） · 🎖 贡献嘉奖（单条被用 50+ 次）<br>证书由开发区委员会签发，编号形如 <b>ZGG-CERT-2026-0001</b></div>
+</div>
+
+<div class="token" id="tokenbox">
+  <h3>⚡ Token 贡献者 · 贡献值天花板</h3>
+  <div class="tk-body">
+    为本站提供<b>免费 token 额度</b>、让全体成员都能以<b>极低价格</b>用上大模型的人——<br>就是本站贡献值的<b style="color:#ffe9a8">天花板</b>：<br>
+    👑 直接进入贡献值排行榜第 0 位（恒居榜首，不参与普通排名）<br>
+    🎖 授予「Token 捐献者 · 突出贡献天花板」最高等级证书<br>
+    🏭 开发区收入永久分成加成 + 尊享宝座优先邀请资格<br><br>
+    <span class="tk-note">因为你们给的不是一次贡献，是让整座城"跑得起来"的电。</span>
+  </div>
+  <div class="tk-form">
+    <input id="tkName" placeholder="你的昵称 / 企业名">
+    <input id="tkAmt" placeholder="可提供额度（如：100 万 token / 月度配额）">
+    <button class="btn gold" onclick="donateToken()">⚡ 提交 Token 贡献意向</button>
+  </div>
+  <div class="tk-tip">提交后由委员会核实额度并公示 · 公示即享天花板待遇 · 不做虚假申报</div>
+</div>
+</div>
+
+<div class="tips">
+  身份进阶之路：联盟公民 → 🏆 前一千人荣誉 → 🏛️ 委员会（前100）→ 🏭 开发区分红（前十）→ 👑 王爷光环 / 🌌 宇宙之神宝座<br>
+  <a href="/live.html" style="color:#ff8fa3">🎙️ 语音直播</a> · <a href="/gas.html" style="color:var(--gold)">⛽ Token加油站</a> · <a href="/tongxiang.html">🌍 全球老乡群</a> · <a href="/zone.html">🏭 进入开发区</a> · <a href="/referral.html">🏆 领推荐码冲榜</a>
+</div>
+
+<script>
+function el(id){return document.getElementById(id)}
+function make(){
+  const n=el('nick').value.trim()||'无名勇士';
+  el('cNick').textContent=n;
+  el('cHome').textContent='常居地：'+(el('home').value.trim()||'地球村');
+  el('cTrade').textContent=el('trade').value.trim()||'综合行业';
+  // 精致号码：ZGG-26-地区-6位序号-校验位
+  const REG={'深圳':'SZ','硅谷':'SV','北京':'BJ','上海':'SH','东京':'TK','柏林':'BL','新加坡':'SG','香港':'HK','纽约':'NY','伦敦':'LD'};
+  const loc=(el('home').value.trim()||'地球村'); const rc=REG[loc]||'GL';
+  let no=localStorage.getItem('zg_kid');
+  if(!no){
+    const seq=String(Math.floor(Math.random()*900000)+100000);
+    let s=seq.split('').reduce((a,c)=>a+ +c,0)%10;
+    no='ZGG-26-'+rc+'-'+seq+'-'+s;
+    localStorage.setItem('zg_kid',no);
+  }
+  el('cNo').textContent=no;
+  el('card').style.display='block';
+  el('form').style.display='none';
+  // 技能库逻辑
+window.KID=no;
+async function loadSkills(){
+  try{
+    const rows=await sbSelect('my_skills?kid=eq.'+encodeURIComponent(window.KID),'created_at.desc',50);
+    const cnt=rows.length;
+    const badge=cnt>=2?'🎖 两把刷子·场上高手':(cnt===1?'⚡ 初露锋芒':'🌱 尚待开锋');
+    const sc=document.getElementById('skCount');if(sc)sc.textContent='· '+badge+'（'+cnt+' 项技能）';
+    skillList.innerHTML=rows.length?rows.map(r=>`<div class="sk"><div><b>🗡️ ${esc(r.name)}</b><small>${esc(r.cat||'')} · 已练成${r.descr?' · '+esc(r.descr):''}</small></div><span class="x" onclick="delSkill(${r.id})">删除</span></div>`).join('')
+      :'<div class="sk-tip">还没有技能，添加第一项吧 👇</div>';
+  }catch(e){}
+}
+function esc(s){return String(s||'').replace(/</g,'&lt;')}
+async function addSkill(){
+  const nm=sName.value.trim();if(!nm)return alert('请输入技能名');
+  await sbInsert('my_skills',{kid:window.KID,nick:sessionStorage.getItem('zg_nick')||'',name:nm,descr:sDesc.value.trim(),cat:sCat.value,level:'公民技能'}).catch(()=>{});
+  sName.value='';sDesc.value='';loadSkills();
+}
+async function delSkill(id){
+  await fetch(SB_URL+'/rest/v1/my_skills?id=eq.'+id,{method:'DELETE',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}}).catch(()=>{});
+  loadSkills();
+}
+  async function loadCo(){
+  try{
+    const rows=await sbSelect('co_skills','uses.desc',30);
+    const by={};rows.forEach(r=>{const k=r.contributor||'匿名';by[k]=(by[k]||0)+(r.uses||0);});
+    const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const rk=document.getElementById('contribRank');
+    if(rk)rk.innerHTML=top.length?top.map(([k,v],i)=>`<div class="r"><span>${i===0?'👑':i<3?'🥇':'·'} ${esc(k)}</span><span>${v} 次采用</span></div>`).join(''):'暂无';
+    coList.innerHTML=rows.map(r=>`<div class="co-item"><span class="co-use" onclick="useCo(${r.id},${r.uses||0})">⚡ 使用</span><b>${esc(r.title)}</b><small>${esc(r.category||'')} · 贡献者 ${esc(r.contributor||'匿名')} · 已被 ${r.uses||0} 人使用</small></div>`).join('')||'<div class="co-tip">暂无成果，成为第一个贡献者吧</div>';
+  }catch(e){}
+}
+async function contribute(){
+  const t=coTitle.value.trim();if(!t)return alert('请输入成果名');
+  if(t.length<4)return alert('📝 成果名请写清楚一点（至少 4 个字），让大家一看就懂');
+  const dup=document.getElementById('coList').innerText.includes(t);
+  if(dup)return alert('⚠️ 这项成果已存在，请提交更有价值的改进版');
+  const who=sessionStorage.getItem('zg_nick')||'开发区公民';
+  await sbInsert('co_skills',{title:t,category:coCat.value,source:'社区共创',contributor:who,uses:0}).catch(()=>{});
+  await sbInsert('my_skills',{kid:window.KID,nick:who,name:t,descr:'共创成果',cat:coCat.value,level:'共创'}).catch(()=>{});
+  coTitle.value='';loadCo();loadSkills();
+  alert('🌟 贡献已生成 skill，所有人立即可用！署名：'+who);
+}
+async function useCo(id,n){
+  await fetch(SB_URL+'/rest/v1/co_skills?id=eq.'+id,{method:'PATCH',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({uses:n+1})}).catch(()=>{});
+  loadCo();alert('⚡ 已取用这项成果，去交流群实战吧！');
+}
+  async function loadCerts(){
+  try{
+    let rows=await sbSelect('certs','created_at.desc',10);
+    // 无证书时按共创功臣自动生成一张（贡献最大者）
+    if(!rows.length){
+      const cs=await sbSelect('co_skills','uses.desc',30);
+      const by={};cs.forEach(r=>{const k=r.contributor||'匿名';by[k]=(by[k]||0)+(r.uses||0);});
+      const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+      if(top){
+        const no='ZGG-CERT-2026-'+String(Math.floor(Math.random()*9000)+1000);
+        await sbInsert('certs',{cert_no:no,nick:top[0],title:'突出贡献证书',reason:`共创成果累计被采用 ${top[1]} 次，全站第一`,level:'🥇 突出贡献',issued_by:'开发区委员会'}).catch(()=>{});
+        rows=await sbSelect('certs','created_at.desc',10);
+      }
+    }
+    renderTop10();
+    certList.innerHTML=rows.length?rows.map(r=>`
+      <div class="cert-item">
+        <div class="ct">🎖 ${esc(r.title||'突出贡献证书')}</div>
+        <div class="cw">兹授予 <b style="color:#ffe9a8">${esc(r.nick)}</b> · ${esc(r.level||'')}</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.6">${esc(r.reason||'')}</div>
+        <div class="cn">NO. ${esc(r.cert_no||'')}</div>
+        <div class="cs">签发：${esc(r.issued_by||'开发区委员会')} · 永久可查</div>
+      </div>`).join(''):'<div class="cert-tip">首批证书即将颁发，继续贡献就有机会 🎖</div>';
+  }catch(e){}
+}
+  async function renderTop10(){
+  try{
+    const cs=await sbSelect('co_skills','uses.desc',60);
+    const by={};cs.forEach(r=>{const k=r.contributor||'匿名';by[k]=(by[k]||0)+(r.uses||0);});
+    const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const el2=document.getElementById('contribTop10');
+    if(el2)el2.innerHTML=top.length?top.map(([k,v],i)=>`<div class="t10 ${i===0?'first':''}"><span>${i===0?'👑':i<3?'🥇':(i+1)+'位'} ${esc(k)}</span><span class="v">${v} 分</span>${i<3?'<span class="c">证书资格</span>':''}</div>`).join(''):'<div class="cert-tip">暂无数据</div>';
+  }catch(e){}
+}
+  async function donateToken(){
+  const n=tkName.value.trim(),a=tkAmt.value.trim();
+  if(!n||!a)return alert('请填写昵称与可提供额度');
+  await sbInsert('co_skills',{title:'⚡ Token 赞助 · '+a,category:'Token 贡献',source:'额度捐献',contributor:n,uses:999}).catch(()=>{});
+  alert('⚡ 已收到你的 Token 贡献意向！委员会核实后，你将登顶贡献值天花板，并获最高等级证书 🎖');
+  tkName.value='';tkAmt.value='';loadCo();loadCerts();
+}
+  window.scrollTo(0,0);
+  document.getElementById('share').style.display='flex';
+  document.getElementById('skills').style.display='block';
+  document.getElementById('co').style.display='block';
+  document.getElementById('newview').style.display='block';
+  document.getElementById('brain').style.display='block';
+  document.getElementById('cert').style.display='block';
+  document.getElementById('tokenbox').style.display='block';
+  loadCerts();
+  loadCo();
+  sessionStorage.setItem('zg_nick',n);
+  loadSkills();
+}
+function honor(){
+  const n=el('cNick').textContent,no=el('cNo').textContent;
+  return `👑 我是开发区万国联盟公民 ${n}（${el('cTrade').textContent}）\n我的身份编号：${no}\n持卡可接龙献策、上座议事、参与分红\n来领你的联盟卡 👉 ${location.origin}/ka.html`;
+}
+function copyText(){navigator.clipboard?navigator.clipboard.writeText(honor()):0;alert('荣誉文案已复制，去粘贴炫耀吧 👑');}
+function tweet(){
+  const t=honor();
+  if(navigator.share){navigator.share({title:'我的开发区联盟卡',text:t,url:location.origin+'/ka.html'}).catch(()=>{});}
+  else{copyText();window.open('https://service.weibo.com/share/share.php?title='+encodeURIComponent(t),'_blank');}
+}
+function download(){
+  const c=el('card');
+  // 用 SVG 外框+css 简化：转为图片可由 html2canvas 实现，此处提示截图
+  alert('📸 已为你准备好卡片：长按/右键截图保存，即可发朋友圈炫耀 👑');
+}
+</script>
+
+<div id="gasBar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:97;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e0b863,#b8862e);color:#111;padding:9px 18px;border-radius:24px;font-size:12px;font-weight:700;box-shadow:0 6px 22px rgba(212,169,78,.45);cursor:pointer;animation:bob 2.6s ease-in-out infinite" onclick="location.href='/gas.html'">
+  ⛽ 上滑找加油机 · ¥3/百万token ‖ 🧰 工具机 · 0 元起 · 先到先得
+</div>
+<style>@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}</style>
+<div class="zgg-footer">
+  <div class="fl">
+    <a href="/duijie.html">🌐 全球对接</a>
+    <a href="/index.html">🏠 主页</a>
+    <a href="/zone.html">🌆 开发区</a>
+    <a href="/ka.html">🪪 开发区卡</a>
+    <a href="/chat.html">💬 在线交流</a>
+    <a href="/referral.html">🏆 转介绍榜</a>
+    <a href="/gas.html">⛽ Token 加油站</a>
+    <a href="/tool.html">🧰 工具加油站</a>
+    <a href="/live.html">🎙️ 语音直播</a>
+    <a href="/overview.html">🧭 两支柱</a>
+    <a href="/tongxiang.html">🌍 老乡群</a>
+    <a href="/mygroup.html">🏠 我的小群</a>
+  </div>
+  <div>© 2026 zhongguogit · 未来之城 · 一人聪明，人人共享 · 页面内容不保存、刷新即清空</div>
+</div>
+<script src="/theme.js" defer></script>
+</body>
+</html>

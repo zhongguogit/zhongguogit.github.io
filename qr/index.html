@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智影 · 扫码入口</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:#111827;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:20px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}
+.sub{color:#6b7280;font-size:14px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;text-align:center}
+.card h2{font-size:17px;margin:0 0 4px}
+.card p{color:#6b7280;font-size:13px;margin:0 0 12px}
+.card img{width:100%;max-width:300px;display:block;margin:0 auto;border-radius:10px}
+.btn{display:inline-block;margin-top:14px;padding:10px 16px;background:#2563eb;color:#fff;border-radius:10px;text-decoration:none;font-size:14px}
+.back{display:inline-block;margin-bottom:14px;color:#2563eb;text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="https://zhongguogit.github.io/zhiying/">← 返回智影智能体</a>
+  <h1>智影 · 扫码入口</h1>
+  <div class="sub">用手机相机或微信扫一扫，直接在浏览器打开。</div>
+  <div class="grid">
+    <div class="card">
+      <h2>智影智能体</h2>
+      <p>主页 · 介绍与功能入口</p>
+      <img src="./agent.png" alt="智影智能体二维码">
+      <a class="btn" href="./agent.png" download>保存二维码</a>
+    </div>
+    <div class="card">
+      <h2>出图 / 出视频</h2>
+      <p>下单排队 · 2 元出图 / 10 元出视频</p>
+      <img src="./zy.png" alt="出图出视频二维码">
+      <a class="btn" href="./zy.png" download>保存二维码</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

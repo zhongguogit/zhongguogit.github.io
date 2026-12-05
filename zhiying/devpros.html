@@ -105,7 +105,7 @@ footer a{color:var(--gold2)}
         <input id="yc" maxlength="24" placeholder="微信 / 电话"></div>
       <div class="q"><input id="yq" maxlength="60" placeholder="想问什么，比如：照片怎么让人物说话">
         <button id="ygo">生成</button></div>
-      <p class="tip" id="ynote" style="text-align:left">生成一段预约信息，复制发给老师即可。</p>
+      <p class="tip" id="ynote" style="text-align:left">填好点「生成」，直接跳到下单页聊天窗口，老师按顺序回。</p>
     </div>
   </div>
 
@@ -117,8 +117,8 @@ footer a{color:var(--gold2)}
     <div class="qa" id="qa"></div>
   </div>
 
-  <button class="btn gold" id="join">预约今晚直播（生成预约信息）</button>
-  <p class="tip">点一下生成预约文字，复制发给老师即可；不需要加群。</p>
+  <button class="btn gold" id="join">预约今晚直播（发到聊天窗口）</button>
+  <p class="tip">点一下直接发到下单页聊天窗口；不需要加群。</p>
 </main>
 
 <footer><a href="../zhiying/">← 返回智影 AI</a> · <a href="../">平行中国主站</a><br>
@@ -145,9 +145,8 @@ footer a{color:var(--gold2)}
     var c=document.getElementById('yc').value.trim();
     var q=document.getElementById('yq').value.trim()||'想学 AI 实战';
     var t='【智影 AI · 开发大神 预约】\n称呼：'+n+(c?('\n联系：'+c):'')+'\n想学：'+q+'\n—— 请老师安排直播/一对一指导';
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(t).then(function(){alert('预约信息已复制，发给老师即可')},function(){prompt('复制这段发给老师：',t)});
-    }else prompt('复制这段发给老师：',t);
+    try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t)}catch(e){}
+    location.href='creator/?say='+encodeURIComponent(t);
   }
   document.getElementById('ygo').onclick=makeAppt;
   document.getElementById('join').onclick=makeAppt;

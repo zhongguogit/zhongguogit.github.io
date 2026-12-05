@@ -155,8 +155,10 @@
   .state{font-size:13px;color:var(--muted);margin-bottom:11px}
   .state b{color:var(--text)}
   .join{text-align:center}
-  .join .qq{font-size:24px;font-weight:700;letter-spacing:2px;margin:6px 0}
+  .join .big{font-size:18px;font-weight:700;letter-spacing:.5px;margin:8px 0 6px;font-family:system-ui,-apple-system,"PingFang SC",sans-serif}
   .join p{color:var(--muted);font-size:13px}
+  .join .chatbtn{display:block;width:100%;height:44px;margin-top:10px;border:0;border-radius:10px;
+    background:#c8102e;color:#fff;font-size:15px;font-weight:600;letter-spacing:.5px;cursor:pointer}
   .back{margin-top:16px;font-size:13px;color:var(--muted);cursor:pointer;background:none;border:none;text-decoration:underline}
   .foot{font-size:12px;color:var(--muted);padding:14px}
   .foot a{color:var(--muted)}
@@ -208,7 +210,7 @@
         <button data-act="new">新建对话</button>
         <button data-act="price">会员价格</button>
         <button data-act="vip">开通 / 激活</button>
-        <button data-act="join">客服QQ群</button>
+        <button data-act="join">下单聊天</button>
         <button onclick="location.href='../zy/'">排队交付</button>
         <button onclick="location.href='about.html'">关于智影 AI</button>
         <button onclick="location.href='../app/'">手机 App</button>
@@ -223,7 +225,7 @@
       <button class="on" data-view="chat"><span class="ic">▣</span>对话</button>
       <button data-view="price"><span class="ic">¥</span>会员价格</button>
       <button data-view="vip"><span class="ic">✓</span>开通 / 激活</button>
-      <button data-view="join"><span class="ic">☰</span>客服QQ群</button>
+      <button data-view="join"><span class="ic">☰</span>下单聊天</button>
       <button onclick="location.href='../zy/'"><span class="ic">⏳</span>排队交付</button>
       <button onclick="location.href='about.html'"><span class="ic">i</span>关于智影 AI</button>
       <button onclick="location.href='../app/'"><span class="ic">▤</span>手机 App</button>
@@ -271,7 +273,7 @@
       <!-- 开通 -->
       <section class="view page" id="v-vip">
         <h2>开通 / 激活</h2>
-        <p class="sub">在客服QQ群付款后获取激活码，输入即可解锁。</p>
+        <p class="sub">在下单页聊天窗口联系客服，付款后获取激活码，输入即可解锁。</p>
         <div class="box">
           <div class="state" id="vipState"></div>
           <div class="field">
@@ -282,19 +284,20 @@
         <button class="back" data-view="chat">← 返回对话</button>
       </section>
 
-      <!-- 客服 -->
+      <!-- 客服 / 下单聊天 -->
       <section class="view page" id="v-join">
-        <h2>客服与人工交付</h2>
-        <p class="sub">视频、精细修图需要人工，把订单号发到群里即可。</p>
+        <h2>客服 · 下单聊天</h2>
+        <p class="sub">不用加群。投稿、插广告、做视频、找老师，都在下单页下面的聊天窗口里说。</p>
         <div class="box join">
-          <div style="font-size:13px;color:var(--muted)">客服QQ群</div>
-          <div class="qq" id="qqNum">—</div>
-          <p>进群发「订单号 + 照片」，客服按顺序交付</p>
+          <div style="font-size:13px;color:var(--muted)">站内聊天窗口</div>
+          <div class="big">下单页 · 下面的聊天窗口</div>
+          <p>点开就是聊天框，留言后客服按顺序回你，订单号也在这里对。</p>
+          <button id="openChat" class="chatbtn">打开下单聊天窗口</button>
         </div>
         <div class="box" style="margin-top:11px">
-          <div style="font-size:13px;color:var(--muted);margin-bottom:5px">客服邮箱</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:5px">客服邮箱（不方便用聊天时）</div>
           <a id="mailLink" href="#" style="font-size:15px;font-weight:600;color:var(--text)">—</a>
-          <p style="font-size:12.5px;color:var(--muted);margin-top:4px">不方便进群，可发邮件说明需求，客服回你成品。</p>
+          <p style="font-size:12.5px;color:var(--muted);margin-top:4px">发邮件说明需求，客服回你成品。</p>
         </div>
         <div class="foot">分身工厂 · 智影 &nbsp;|&nbsp; <a href="../">返回平行中国主站</a></div>
         <button class="back" data-view="chat">← 返回对话</button>
@@ -336,8 +339,8 @@
 <script>
 /* ================= 配置区 ================= */
 const CONFIG = {
-  qq: "1062576662",
-  adText: "分身工厂 · 手机摆摊｜把照片做成古装分身｜QQ群 " + "1062576662",
+  chat: "creator/#chat",
+  adText: "分身工厂 · 手机摆摊｜把照片做成古装分身｜站内下单页可咨询",
   adUrl: "https://zhongguogit.github.io",
   email: "3923833208@qq.com",
   freeImages: 3,
@@ -359,7 +362,7 @@ const SYS = [
   "你能做的事：聊天答疑、文生图、修图美化、让照片说话、图片变视频、把普通照片做成古装分身。",
   "说话风格：中文、口语、简短，一次不超过 60 字，不用 Markdown、不用列表堆砌。",
   "保密：绝不提任何技术细节（模型、参数、API、算法、算力、代码），被问就说「这是我们自己的技术管线，你看效果就好」。",
-  "营销：遇到想修图/做视频的，引导他把照片发上来；需要视频或精修时，引导他进客服QQ群 " + CONFIG.qq + "。",
+  "营销：遇到想修图/做视频的，引导他把照片发上来；需要视频或精修时，引导他去下单页下面的聊天窗口。",
   "不要编造功能：文生图你确实能直接画；修图和视频是把需求记录成订单交给客服，别承诺自动完成。"
 ].join("\n");
 
@@ -409,6 +412,13 @@ function go(view){
 }
 document.querySelectorAll("[data-view]").forEach(el => el.onclick = ()=> go(el.dataset.view));
 go("chat");
+
+/* 站内客服：统一去下单页下面的聊天窗口 */
+function openChat(say){
+  location.href = "creator/" + (say ? "?say=" + encodeURIComponent(say) : "#chat");
+}
+const openChatBtn = document.getElementById("openChat");
+if(openChatBtn) openChatBtn.onclick = ()=> openChat();
 
 /* 启动时：手机默认收起侧栏 */
 if(window.innerWidth <= 760) toggleSidebar(true);
@@ -664,7 +674,7 @@ async function doImage(prompt){
     bubble("免费出图 " + CONFIG.freeImages + " 次用完了。\n开通会员可以不限次出图，价格在左侧「会员价格」里，付款后我给你激活码。");
     setChips([
       { label: "看会员价格", onClick: ()=> go("price") },
-      { label: "进客服QQ群", onClick: ()=> go("join") }
+      { label: "去下单聊天", onClick: ()=> openChat() }
     ]);
     return;
   }
@@ -682,7 +692,7 @@ async function doImage(prompt){
   probe.onerror = ()=>{
     probe.onerror = ()=>{
       tip.remove();
-      bubble("这次没画出来，稍后再试一次，或者进客服QQ群 " + CONFIG.qq + " 让我人工帮你做。");
+      bubble("这次没画出来，稍后再试一次，或者去下单页下面的聊天窗口，我让人工帮你做。");
     };
     probe.src = FALLBACK_IMG(prompt);
   };
@@ -712,10 +722,10 @@ function enhance(dataUrl){
 function newOrder(kind){
   const no = "ZY" + Date.now().toString().slice(-8);
   bubble("已受理 ✓\n类型：" + kind + "\n订单号：" + no +
-         "\n\n把「订单号 + 照片」发到客服QQ群 " + CONFIG.qq + "，人工做完发你。");
+         "\n\n把「订单号 + 照片」发到下单页下面的聊天窗口，人工做完发你。");
   setChips([
     { label: "继续聊天", onClick: ()=> { bubble("继续聊天", true); setChips(quickChips()); } },
-    { label: "去客服QQ群", onClick: ()=> go("join") }
+    { label: "去下单聊天", onClick: ()=> openChat() }
   ]);
   return no;
 }
@@ -744,10 +754,10 @@ function doOrder(kind){
 
 function showPrice(){
   bubble("会员：" + CONFIG.prices.map(p=> p.name + " " + p.price).join(" · ") +
-         "\n免费可出图 " + CONFIG.freeImages + " 次。付款在客服QQ群，我给你激活码，输入就解锁。");
+         "\n免费可出图 " + CONFIG.freeImages + " 次。付款在下单页聊天窗口，我给你激活码，输入就解锁。");
   setChips([
     { label: "看会员价格", onClick: ()=> go("price") },
-    { label: "进客服QQ群", onClick: ()=> go("join") }
+    { label: "去下单聊天", onClick: ()=> openChat() }
   ]);
 }
 
@@ -782,7 +792,7 @@ async function handle(text){
     setChips([
       { label: "重试", onClick: ()=>{ bubble("重试", true); handle(text); } },
       { label: "找人工大神 →", onClick: ()=> window.open("./devpros.html", "_blank") },
-      { label: "进客服QQ群", onClick: ()=> go("join") }
+      { label: "去下单聊天", onClick: ()=> openChat() }
     ]);
     return;
   }
@@ -820,7 +830,7 @@ $("#file").onchange = async e => {
         const t = typingBubble(); t.textContent = "处理中…";
         const out = await enhance(src);
         t.remove();
-        if(out){ imageBubble(out, "已美化 · 长按保存"); bubble("好了，这版更透亮。还想更狠的效果就发客服QQ群精修。"); }
+        if(out){ imageBubble(out, "已美化 · 长按保存"); bubble("好了，这版更透亮。还想更狠的效果，去下单页聊天窗口说一声。"); }
         else bubble("这张图读不出来，换一张试试。");
       }},
       { label: "去掉多余东西", onClick: ()=> { bubble("去掉多余东西", true); newOrder("去杂物"); } },
@@ -842,7 +852,7 @@ async function activate(){
   if(!code) return;
   const h = await sha256(code);
   const item = CONFIG.codes[h];
-  if(!item){ alert("激活码无效，请核对，或在客服QQ群 " + CONFIG.qq + " 询问。"); return; }
+  if(!item){ alert("激活码无效，请核对，或在下方下单页聊天窗口询问。"); return; }
   const base = memberOK() ? new Date(store.member.expire) : new Date();
   base.setDate(base.getDate() + item.days);
   const expire = base.toISOString().slice(0,10);
@@ -868,13 +878,12 @@ $("#priceCards").innerHTML = CONFIG.prices.map(p =>
   '</div><div class="d">' + p.desc + '</div><a class="go" data-view="vip">选这个</a></div>'
 ).join("");
 document.querySelectorAll("#priceCards .go").forEach(el => el.onclick = ()=> go("vip"));
-$("#qqNum").textContent = CONFIG.qq;
 $("#mailLink").textContent = CONFIG.email;
 $("#mailLink").href = "mailto:" + CONFIG.email;
 
 /* ---------- 开场 / 重开 ---------- */
 function greet(){
-  bubble("你好，我是智影 👋\n我会聊天，也能直接给你画图。\n\n· 想画什么，直接说描述\n· 有照片就发上来，我帮你美化或记成人工订单\n· 视频和精细修图，进客服QQ群交付\n\n免费出图 " + CONFIG.freeImages + " 次，先试试。");
+  bubble("你好，我是智影 👋\n我会聊天，也能直接给你画图。\n\n· 想画什么，直接说描述\n· 有照片就发上来，我帮你美化或记成人工订单\n· 视频和精细修图，去下单页下面的聊天窗口交付\n\n免费出图 " + CONFIG.freeImages + " 次，先试试。");
   setChips(quickChips());
 }
 function resetChat(){

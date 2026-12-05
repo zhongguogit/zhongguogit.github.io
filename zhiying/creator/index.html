@@ -7,12 +7,13 @@
 <style>
 :root{--ink:#1a1a1a;--muted:#6b7280;--line:#e7e1d5;--bg:#faf7ef;--red:#c8102e;--gold:#b8860b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
 header{background:linear-gradient(135deg,#8a1c1c,#c8102e);color:#fff;padding:18px 16px;position:relative}
 header h1{margin:0;font-size:20px}
 header p{margin:4px 0 0;font-size:13px;opacity:.9}
 header a{position:absolute;right:14px;top:20px;color:#fff;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:4px 10px}
-main{max-width:560px;margin:14px auto;padding:0 14px 30px}
+main{max-width:560px;margin:14px auto;padding:0 14px calc(30px + env(safe-area-inset-bottom))}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 h2{font-size:15px;margin:0 0 8px}
 label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
@@ -30,6 +31,30 @@ button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .tag.wait{background:#fff5e0;color:#9a6b00}
 .money{color:var(--gold);font-weight:700}
 .mini{padding:7px 10px;font-size:12px;margin-top:6px;width:auto;display:inline-block}
+.chatcard{padding:0;overflow:hidden;box-shadow:0 6px 18px rgba(138,28,28,.06)}
+.chathead{background:linear-gradient(135deg,#8a1c1c,#c8102e);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:8px}
+.chathead b{font-size:15px}
+.chathead .on{margin-left:auto;font-size:11px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:2px 8px}
+.chatlog{max-height:300px;overflow:auto;padding:12px;background:#faf7ef;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e0d6c0 transparent}
+.chatlog::-webkit-scrollbar{width:4px}
+.chatlog::-webkit-scrollbar-thumb{background:#e0d6c0;border-radius:4px}
+.chatlog::-webkit-scrollbar-track{background:transparent}
+@keyframes cin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.cmsg{display:flex;margin-bottom:9px;animation:cin .18s ease-out}
+.cmsg .bub{max-width:82%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.cmsg.c .bub{background:#fff;border:1px solid var(--line);border-top-left-radius:3px}
+.cmsg.u{justify-content:flex-end}
+.cmsg.u .bub{background:var(--red);color:#fff;border-top-right-radius:3px}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px;background:#fff}
+.cchips button{width:auto;margin:0;padding:6px 10px;font-size:12px;background:#f3efe5;color:#8a1c1c;border:1px solid #e7e1d5}
+.cinput{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+.cinput input{flex:1;min-width:0}
+.cinput button{width:auto;margin:0;padding:0 18px;flex:none}
+.cnote{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);padding:8px 12px;border-top:1px dashed var(--line);background:#fff}
+.cnote a{color:var(--muted)}
+.cinput input:focus{border-color:#e3b0b0;outline:none;box-shadow:0 0 0 3px rgba(200,16,46,.08)}
+.cchips button:active{background:#ece6d8}
+.cinput button:active{opacity:.92}
 </style>
 </head>
 <body>
@@ -68,6 +93,23 @@ button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
     <label>联系方式</label><input id="at" maxlength="20" placeholder="电话或微信">
     <button id="asubmit">提交广告，排进片头</button>
     <p class="hint" id="anote">广告会插在已上架作品片头；每次插播 1 元（演示），其中 70% 分给作品作者。</p>
+  </div>
+
+  <div class="card chatcard" id="chat">
+    <div class="chathead"><span>💬</span><b>下单 · 咨询聊天窗口</b><span class="on">在线</span></div>
+    <div class="chatlog" id="chlog"></div>
+    <div class="cchips" id="chchips">
+      <button data-say="怎么投稿赚钱？">怎么投稿赚钱</button>
+      <button data-say="插播广告怎么收费？">插广告</button>
+      <button data-say="我要下单做视频">下单做视频</button>
+      <button data-say="找开发大神学 AI">找开发大神</button>
+      <button data-say="会员怎么开通？">会员开通</button>
+    </div>
+    <div class="cinput">
+      <input id="chin" maxlength="300" placeholder="在这里说：投稿 / 投广告 / 下单做视频…" autocomplete="off">
+      <button id="chsend">发送</button>
+    </div>
+    <div class="cnote"><span>消息保存在本机 · 客服按顺序回复</span><a href="#" id="chcopy">复制对话</a></div>
   </div>
 </main>
 <script>
@@ -139,6 +181,59 @@ button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
     $('anote').textContent='广告已排期，会插在 '+ok+' 部已上架作品的片头；每次插播 1 元（演示），70% 分给作者。';
     alert('广告已提交，排进片头');
   };
+
+  /* ---------- 下单页聊天窗口 ---------- */
+  var CK='pc_creator_chat_v1';
+  function chatAll(){var a=ls(CK,[]);return Array.isArray(a)?a:[]}
+  function chatSave(a){set(CK,a.slice(-200))}
+  function chatRender(){
+    var a=chatAll(),box=$('chlog');if(!box)return;
+    box.innerHTML=a.map(function(m){
+      return '<div class="cmsg '+(m.r==='u'?'u':'c')+'"><div class="bub">'+esc(m.t)+'</div></div>';
+    }).join('');
+    box.scrollTop=box.scrollHeight;
+  }
+  function chatAdd(r,t){var a=chatAll();a.push({r:r,t:t,ts:Date.now()});chatSave(a);chatRender()}
+  function ticket(){return '#'+String(Date.now()).slice(-6)}
+  function botAnswer(t){
+    if(/投稿|赚钱|分成|收益|稿费/.test(t)) return '投稿走上面「✍️ 投稿」：作品名 + 视频链接 + 称呼，约 15 秒审核，通过就上架。每插一次广告，你拿 70%，平台拿 30%。';
+    if(/广告|插播|推广/.test(t)) return '广告主填上面「📣 插播广告」：一句广告词 + 联系方式，就排进已上架作品的片头。演示价每次 1 元，其中 70% 分给作者。';
+    if(/视频|修图|照片|制作|下单|剪辑|口播/.test(t)) return '要做视频或修图，直接在这里写：要做什么 + 什么时候要。客服按顺序做，做好把链接回你。工单 '+ticket()+'。';
+    if(/会员|激活|价格|收费|多少钱/.test(t)) return '会员：39 元/月、99 元/季、299 元/年。在智影 AI 左侧「开通 / 激活」输入激活码即可，这边也可以先问清楚再付。';
+    if(/大神|老师|直播|学\s*AI|课程|预约|一对一/i.test(t)) return '开发大神是真才实学老师直播授课，周一、三、五、日 20:00。详情看 devpros.html；预约信息直接发在这个窗口，老师会按顺序安排。工单 '+ticket()+'。';
+    if(/摆摊|摊位|定位|举牌/.test(t)) return '手机摆摊在上级目录的 pc2：打开就定位你在哪，举牌广告 30 分钟自动收起，摊前有人说话会冒泡。';
+    if(/审核|多久|什么时候/.test(t)) return '演示环境约 15 秒自动审核；正式上架前会再看一遍，有问题会在这个窗口告诉你。';
+    if(/^(你好|在吗|在不在|hi|hello)/i.test(t)) return '在的，你说。投稿、插广告、做视频、找老师，我都能接着安排。';
+    return '收到，已记下（工单 '+ticket()+'）。你可以直接说：投稿、插广告、做视频、找开发大神、会员开通，客服按顺序回你。';
+  }
+  function chatSend(text){
+    var v=(text==null?($('chin').value||''):text).trim();
+    if(!v)return;
+    $('chin').value='';
+    chatAdd('u',v);
+    setTimeout(function(){chatAdd('c',botAnswer(v))},650);
+  }
+  $('chsend').onclick=function(){chatSend()};
+  $('chin').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend()}});
+  $('chchips').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-say]'):null;
+    if(b)chatSend(b.getAttribute('data-say'));
+  });
+  $('chcopy').onclick=function(e){
+    e.preventDefault();
+    var txt=chatAll().map(function(m){return (m.r==='u'?'我：':'客服：')+m.t}).join('\n');
+    if(!txt)return;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){alert('对话已复制')},function(){prompt('复制这段：',txt)});
+    }else prompt('复制这段：',txt);
+  };
+  if(!chatAll().length){
+    chatAdd('c','你好，这里是创作者中心客服。投稿、插广告、下单做视频、找开发大神，都可以直接在这里说。');
+  }else chatRender();
+  var say='';
+  try{say=new URLSearchParams(location.search).get('say')||''}catch(e){}
+  if(say){setTimeout(function(){chatSend(say)},500)}
+  if(location.hash==='#chat'){setTimeout(function(){var el=$('chat');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},120)}
 
   render();setInterval(render,5000);
 })();

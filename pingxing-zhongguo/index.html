@@ -926,6 +926,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
     <div id="adList"></div>
   </div>
   <div class="card">
+    <h2>🏛️ 民政局 · 推荐婚姻 <span class="tag">推荐牌子=领证 · 10分钟内成交拿佣 · 超时自动离婚</span></h2>
+    <p class="hint">帮别人举的牌子吆喝，先到民政局和牌主「领证」。10 分钟内有人通过你的推荐链接成交，佣金自动到你账上；10 分钟没成交，婚姻自动解除。</p>
+    <div id="marriageBureau"></div>
+  </div>
+  <div class="card">
     <h2>📹 成交视频学院（必须真实有效）</h2>
     <p class="hint">拍 15~30 秒真实视频帮商家成交 → 评论区置顶你的推广链接 → 成交后佣金自动结算。刷单虚假一律取消资格并没收收益。</p>
     <div class="item"><b>第1步</b>：在广告大厅点"推广赚佣"复制专属链接。</div>
@@ -1038,7 +1043,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
    身份安全：v1=设备指纹绑定(已实现) → v2=手机号 → v3=人脸核身+人脸1:N查重(接云API)
    ===================================================================== */
 const DBKEY='pc_db_v3';
-let DB={citizens:{},claims:[],schools:{},ads:[],refHits:[],ledger:[],msgs:[],proposals:[],bank:0};
+let DB={citizens:{},claims:[],schools:{},ads:[],refHits:[],ledger:[],msgs:[],proposals:[],marriages:[],bank:0};
 DB.load=()=>{try{DB=Object.assign(DB,JSON.parse(localStorage.getItem(DBKEY)||'{}'))}catch(e){}};
 DB.save=()=>localStorage.setItem(DBKEY,JSON.stringify(DB));
 DB.load();
@@ -1603,14 +1608,19 @@ function renderAds(){
     '';
   $('adList').innerHTML=DB.ads.length?DB.ads.slice().reverse().map(a=>{
     const hits=DB.refHits.filter(h=>h.adId===a.id&&!h.paid);
+    const bonds=(DB.marriages||[]).filter(m=>m.adId==a.id&&m.status==='active');
+    const cut=Math.round(a.price*a.rate/100);
+    const bondLine=bonds.length?`<br><span class="tag">💍 ${bonds.length} 对推荐婚姻中</span> `+bonds.map(m=>{const left=Math.max(0,Math.ceil((m.until-Date.now())/60000));return `<span class="tag green">${esc(m.from)}↔${esc(m.to)} 剩${left}分</span>`}).join(' '):'';
     return `<div class="adcard" id="ad-${a.id}">
       ${a.img?`<img src="${a.img}">`:'<canvas class="poster" width="118" height="88"></canvas>'}
       <div class="info"><b>${esc(a.title)}</b> <span class="tag">${esc(a.owner)}</span>
-      ${a.img?'' : ''}<br>💰 单价 ${a.price} 币 · 佣金 ${a.rate}%（成交1单推广员得 ${Math.round(a.price*a.rate/100)} 币）
+      ${a.img?'' : ''}<br>💰 单价 ${a.price} 币 · 佣金 ${a.rate}%（成交1单推广员得 ${cut} 币）
       ${a.prompt?`<br><small>🎨 ${esc(a.prompt)}</small>`:''}
       ${hits.length?`<br><span class="tag green">${hits.length} 个待结算推广线索</span>`:''}
+      ${bondLine}
       <div style="margin-top:6px">
         ${c&&c.fpVerified?`<button class="btn small" onclick="promote('${a.id}')">📣 推广赚佣</button>`:''}
+        ${c&&c.fpVerified&&a.owner!==ME?`<button class="btn small" style="background:#e91e63;color:#fff" onclick="recommendMarry('${a.id}')">💍 民政局领证推荐</button>`:''}
         <button class="btn ghost small" onclick="buyClick('${a.id}')">🛒 咨询下单</button>
         ${a.owner===ME?`<button class="btn small" onclick="confirmDeal('${a.id}')">✅ 确认成交(结算佣金)</button>`:''}
       </div></div></div>`;
@@ -1626,6 +1636,7 @@ function renderAds(){
     const a=DB.ads.find(x=>'ad-'+x.id===el.id);
     if(a&&!a.img){const cv=el.querySelector('canvas');if(cv)drawPoster(cv,a.prompt,a.title)}
   });
+  renderMarriageBureau();
 }
 function drawPoster(cv,prompt,title){
   const x=cv.getContext('2d'),W=cv.width,H=cv.height;
@@ -1686,17 +1697,69 @@ function confirmDeal(id){
       if(!DB.citizens[h.ref]){DB.citizens[h.ref]={name:h.ref,card_no:cardNo(h.ref),city:'未知',pc:0,avatar:genAvatar(h.ref),created:Date.now(),fp:null,fpVerified:false,soul:[],heir:null,partner:null,dead:false,skills:{},xp:0,warmth:0,study:null,lastSeen:Date.now()}}
       const p=DB.citizens[h.ref];const cut=Math.round(a.price*a.rate/100);
       p.pc+=cut;p.warmth=(p.warmth||0)+10;
+      const b=(DB.marriages||[]).find(m=>m.adId==a.id&&m.from===h.ref&&m.status==='active');
+      if(b){b.status='dealt';b.dealT=Date.now();DB.ledger.push({t:Date.now(),txt:`💍 推荐婚姻成交：${h.ref} 与 ${a.owner} 的婚姻圆满，佣金 ${cut} 币已到账`})}
       DB.ledger.push({t:Date.now(),txt:`🤝 互助功德自动入账：推广员 ${h.ref} 为 ${a.owner} 的「${a.title}」带来 1 个生意机会（买家:${h.buyer}），佣金 ${cut} 币自动到账，贡献值+10 由系统自动计算——永不漏记`});
     }
   });
   DB.ledger.push({t:Date.now(),txt:`✅ ${ME} 确认成交「${a.title}」×${hits.length}，平台服务费 ${platform} 币`});
   DB.save();toast(`佣金已自动结算！推广员到账，平台收服务费 ${platform} 币`);renderAds();renderID();
 }
+/* ===== 🏛️ 民政局：推荐牌子 = 领证 · 10分钟成交拿佣，超时自动离婚 ===== */
+const MARRY_MINUTES=10;
+function recommendMarry(adId){
+  const c=DB.citizens[ME];if(!c)return toast('先办身份卡');
+  if(!c.fpVerified)return toast('🔒 未指纹核验，不能领证推荐。去「身份」页核验');
+  const a=DB.ads.find(x=>x.id==adId);if(!a)return toast('牌子不存在');
+  if(a.owner===ME)return toast('不能和自己的牌子领证');
+  DB.marriages=DB.marriages||[];
+  if(DB.marriages.some(m=>m.adId==adId&&m.from===ME&&m.status==='active'))return toast('你已和此牌主在民政局领证，10分钟内有效');
+  const now=Date.now();
+  DB.marriages.push({id:now+'-'+Math.random().toString(36).slice(2,6),from:ME,to:a.owner,adId:adId,t:now,until:now+MARRY_MINUTES*60000,status:'active'});
+  DB.save();
+  const cut=Math.round(a.price*a.rate/100);
+  const url=location.origin+location.pathname+`?ad=${adId}&ref=${encodeURIComponent(ME)}`;
+  const done=()=>toast('💍 领证成功！10分钟内成交你拿 '+cut+' 币佣金');
+  if(navigator.clipboard){navigator.clipboard.writeText(`📣 我在民政局领证推荐了「${a.title}」，10分钟内点这个成交我拿佣金：${url}`).then(done).catch(done)}else done();
+  DB.ledger.push({t:now,txt:`💍 民政局领证：${ME} 与 ${a.owner} 结为推荐婚姻，推广「${a.title}」，${MARRY_MINUTES}分钟内成交 ${ME} 得 ${cut} 币佣金，超时自动离婚`});
+  DB.save();renderAds();
+}
+function renderMarriageBureau(){
+  const box=$('marriageBureau');if(!box)return;
+  DB.marriages=DB.marriages||[];
+  const mine=DB.marriages.filter(m=>m.from===ME||m.to===ME);
+  if(!mine.length){box.innerHTML='<p class="hint">还没有推荐婚姻。去「广告大厅」看上谁的牌子，点「💍 民政局领证推荐」——帮吆喝，10分钟内成交你拿佣金。</p>';return}
+  const row=m=>{
+    const a=DB.ads.find(x=>x.id==m.adId);const title=a?a.title:'(已下架)';
+    const left=Math.max(0,m.until-Date.now());
+    const mm=Math.floor(left/60000),ss=Math.floor(left%60000/1000);
+    const role=m.from===ME?'你(推荐人)':'你(牌主)';
+    const other=m.from===ME?m.to:m.from;
+    const st=m.status==='active'?`<span class="tag green">进行中 剩${mm}:${ss<10?'0':''}${ss}</span>`:m.status==='dealt'?'<span class="tag">已成交 · 圆满</span>':'<span class="tag">已离婚 · 超时无成交</span>';
+    return `<div class="item">💍 ${esc(role)} ↔ <b>${esc(other)}</b> 推广「${esc(title)}」 ${st}<br><small style="color:var(--muted)">领证 ${new Date(m.t).toLocaleString('zh-CN')}${m.dealT?' · 成交 '+new Date(m.dealT).toLocaleTimeString('zh-CN'):''}</small></div>`;
+  };
+  const active=mine.filter(m=>m.status==='active'),hist=mine.filter(m=>m.status!=='active').slice(-8).reverse();
+  box.innerHTML=(active.length?`<b>进行中（${active.length}）</b>`+active.map(row).join(''):'')+(hist.length?`<b style="margin-top:8px;display:block">历史</b>`+hist.map(row).join(''):'');
+}
+function settleMarriages(){
+  DB.marriages=DB.marriages||[];
+  const now=Date.now();let changed=false;
+  DB.marriages.forEach(m=>{
+    if(m.status==='active'&&m.until<=now){
+      m.status='divorced';changed=true;
+      const a=DB.ads.find(x=>x.id==m.adId);
+      DB.ledger.push({t:now,txt:`💔 推荐婚姻自动离婚：${m.from} 与 ${m.to} 在民政局领证推广「${a?a.title:'牌子'}」，${MARRY_MINUTES}分钟内无成交，婚姻自动解除`});
+    }
+  });
+  if(changed){DB.save();if($('adList'))renderAds()}
+  else renderMarriageBureau();
+}
 /* 深链 ?ad=&ref= */
 (function(){
   const q=new URLSearchParams(location.search);
   const v=q.get('verify'),ad=q.get('ad'),ref=q.get('ref');
   drawMarkers();renderID();
+  settleMarriages();setInterval(settleMarriages,15000);
   if(v){goto('id');$('verifyNo').value=v.toUpperCase();setTimeout(verify,300)}
   if(ad){sessionStorage.setItem('pc_ref',ref||'');goto('ads');setTimeout(()=>{const el=$('ad-'+ad);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},600);
     if(ref)toast(`你是经推广员 ${ref} 推荐而来，成交后 TA 将自动获得佣金`)}

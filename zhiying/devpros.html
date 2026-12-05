@@ -3,490 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>开发大神 · 展示台</title>
+<title>开发大神 · 真才实学老师直播授课</title>
+<meta name="description" content="开发大神：真才实学老师直播教 AI，手把手带你用智影 AI 出图、出视频、做短视频、手机摆摊。真人在线指导。">
 <style>
-  :root{
-    --bg:#f5f6f8; --card:#fff; --text:#16181d; --muted:#6b7280;
-    --line:#e5e7eb; --accent:#1f6feb; --ok:#16a34a;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--text);
-    font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-  a{color:inherit;text-decoration:none}
-  header{position:sticky;top:0;z-index:9;background:rgba(245,246,248,.94);
-    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .bar{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:900px;margin:0 auto}
-  .logo{width:32px;height:32px;border-radius:9px;background:var(--text);color:#fff;
-    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
-  .t1{font-size:15px;font-weight:700;line-height:1.2}
-  .t2{font-size:11.5px;color:var(--muted)}
-  .join{margin-left:auto;background:var(--text);color:#fff;border:0;border-radius:999px;
-    padding:8px 14px;font-size:13px;font-weight:600}
-  .wrap{max-width:900px;margin:0 auto;padding:16px 16px 40px}
-  .hero{background:linear-gradient(135deg,#16181d,#2b3444);color:#fff;border-radius:16px;
-    padding:18px 18px 16px;margin-bottom:14px}
-  .hero h1{margin:0 0 6px;font-size:18px;line-height:1.4}
-  .hero p{margin:0;font-size:13px;color:#c7cdd8}
-  .hero .pts{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
-  .hero .pts span{font-size:11.5px;border:1px solid rgba(255,255,255,.28);
-    border-radius:999px;padding:4px 10px;color:#dfe4ec}
-  .aibar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
-  .aibar .hd{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin-bottom:8px}
-  .aibar .hd i{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
-  .aibar .hd em{font-style:normal;color:var(--muted);font-weight:400;font-size:11.5px;margin-left:auto}
-  .aibar .row{display:flex;gap:8px}
-  .aibar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;
-    padding:10px 11px;font-size:14px;font-family:inherit}
-  .aibar button{border:0;background:var(--text);color:#fff;border-radius:9px;
-    padding:0 16px;font-size:13.5px;font-weight:600}
-  .ans{display:none;margin-top:10px;font-size:13.5px;line-height:1.7;background:#f7f8fa;
-    border-radius:10px;padding:11px;white-space:pre-wrap}
-  .ans.show{display:block}
-  .ans .dim{color:var(--muted);font-size:12px}
-  .ans a{color:var(--accent);font-weight:600}
-  .chat{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:16px;overflow:hidden}
-  .chat .ch{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
-  .chat .ch b{font-size:14px}
-  .chat .ch .st{margin-left:auto;font-size:11px;color:var(--muted);border:1px solid var(--line);
-    border-radius:999px;padding:3px 9px}
-  .chat .ch .st.live{color:var(--ok);border-color:#bbf7d0;background:#f0fdf4}
-  .msgs{height:290px;overflow-y:auto;padding:12px 14px;background:#fbfbfc;
-    display:flex;flex-direction:column;gap:9px}
-  .msg{max-width:84%;font-size:13.5px;line-height:1.6}
-  .msg .who{font-size:11px;color:var(--muted);margin-bottom:2px}
-  .msg .tx{background:#fff;border:1px solid var(--line);border-radius:10px;
-    padding:8px 10px;word-break:break-word}
-  .msg.me{align-self:flex-end;text-align:right}
-  .msg.me .tx{background:#eef2ff;border-color:#dbe4ff}
-  .msg.sys{align-self:center;text-align:center;color:var(--muted);font-size:11.5px}
-  .cin{display:flex;gap:7px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
-  .cin input{border:1px solid var(--line);border-radius:9px;padding:9px 10px;
-    font-size:13.5px;font-family:inherit}
-  #chatName{width:70px}
-  #chatText{flex:1;min-width:0}
-  .cin button{border:0;background:var(--text);color:#fff;border-radius:9px;
-    padding:0 14px;font-size:13px;font-weight:600}
-  .filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
-  .filters::-webkit-scrollbar{display:none}
-  .chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--muted);
-    border-radius:999px;padding:7px 13px;font-size:12.5px}
-  .chip.on{background:var(--text);color:#fff;border-color:var(--text);font-weight:600}
-  .grid{display:grid;grid-template-columns:1fr;gap:11px}
-  @media(min-width:680px){.grid{grid-template-columns:1fr 1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-  .head{display:flex;align-items:center;gap:10px}
-  .ava{width:40px;height:40px;border-radius:11px;background:#eef2ff;color:#1f6feb;
-    display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
-  .name{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:6px}
-  .badge{font-size:10px;font-weight:600;color:var(--muted);border:1px solid var(--line);
-    border-radius:5px;padding:1px 5px}
-  .role{font-size:11.5px;color:var(--muted)}
-  .intro{font-size:13px;color:#3d4450;margin:9px 0 10px}
-  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
-  .tag{font-size:11px;background:#f1f3f6;color:#4b5563;border-radius:6px;padding:3px 7px}
-  .acts{display:flex;gap:8px}
-  .btn{flex:1;text-align:center;border-radius:9px;padding:9px 0;font-size:13px;font-weight:600;
-    border:1px solid var(--text);background:var(--text);color:#fff}
-  .btn.ghost{background:#fff;color:var(--text)}
-  .btn:disabled{opacity:.45}
-  .empty{background:#fff;border:1px dashed var(--line);border-radius:14px;
-    padding:34px 18px;text-align:center;color:var(--muted);font-size:13px}
-  .empty b{display:block;color:var(--text);font-size:15px;margin-bottom:6px}
-  .empty button{margin-top:14px;background:var(--text);color:#fff;border:0;border-radius:9px;
-    padding:10px 18px;font-size:13.5px;font-weight:600}
-  .note{font-size:12px;color:var(--muted);margin:14px 2px 0;line-height:1.7}
-  .modal{position:fixed;inset:0;z-index:20;background:rgba(15,18,25,.45);
-    display:none;align-items:flex-end;justify-content:center}
-  .modal.open{display:flex}
-  .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;
-    padding:18px 18px 26px;max-height:88vh;overflow-y:auto}
-  .sheet h2{margin:0 0 4px;font-size:16px}
-  .sheet .sub{font-size:12px;color:var(--muted);margin:0 0 14px}
-  .f{margin-bottom:11px}
-  .f label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
-  .f input,.f textarea,.f select{width:100%;border:1px solid var(--line);border-radius:9px;
-    padding:10px 11px;font-size:14px;background:#fff;font-family:inherit}
-  .f textarea{min-height:70px;resize:vertical}
-  .pick{display:flex;gap:7px;flex-wrap:wrap}
-  .pick button{border:1px solid var(--line);background:#fff;color:var(--muted);
-    border-radius:999px;padding:6px 11px;font-size:12px}
-  .pick button.on{background:#eef2ff;border-color:#c7d7fe;color:#1f4ed8;font-weight:600}
-  .row2{display:flex;gap:9px;margin-bottom:10px}
-  .row2 button{flex:1;border-radius:9px;padding:11px 0;font-size:14px;font-weight:600;border:0}
-  .row2 .cancel{background:#f1f3f6;color:#3d4450}
-  .row2 .ok{background:var(--text);color:#fff}
-  .tip{font-size:12px;color:var(--muted);background:#f7f8fa;border-radius:9px;
-    padding:9px 11px;margin-top:10px;line-height:1.65;display:none}
-  .tip.show{display:block}
-  .tip pre{white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid var(--line);
-    border-radius:7px;padding:8px;font-size:11px;margin:7px 0 0;max-height:130px;overflow:auto}
-  .tip .cbtn{margin-top:7px;border:1px solid var(--line);background:#fff;border-radius:7px;
-    padding:6px 12px;font-size:12px}
-  footer{max-width:900px;margin:0 auto;padding:0 16px 34px;font-size:12px;color:var(--muted);text-align:center}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#c9a227;--gold2:#8a6a12;--ink:#141414;--dim:#6b7280;--line:#e8e2d2;--bg:#fbf9f3;--red:#c8102e}
+body{background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:inherit;text-decoration:none}
+.strip{background:#0b0a08;color:#e8c87a;height:32px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:11px;letter-spacing:1.6px;overflow-x:auto;white-space:nowrap}
+.strip .em{width:13px;height:13px;border-radius:50%;background:conic-gradient(from 0deg,#f4dfa8,#b8934a,#f4dfa8);flex:none}
+.strip a{color:#a9a291}.strip a:hover{color:#f4dfa8}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+header.hero{padding:44px 0 30px;text-align:center;background:radial-gradient(700px 300px at 50% 0%,rgba(201,162,39,.12),transparent 70%)}
+.badge{display:inline-block;font-size:11px;letter-spacing:2.6px;color:var(--gold2);border:1px solid rgba(201,162,39,.4);border-radius:2px;padding:4px 10px;margin-bottom:18px}
+h1{font-size:clamp(26px,5.6vw,40px);line-height:1.25;font-weight:800;letter-spacing:-.4px}
+h1 span{color:var(--gold2)}
+.lead{margin:16px auto 0;max-width:560px;color:var(--dim);font-size:14.5px}
+.teacher{margin:28px auto 0;display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}
+.face{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#f4dfa8,#b8934a);display:grid;place-items:center;font-size:24px;font-weight:800;color:#0a0906;box-shadow:0 8px 24px rgba(201,162,39,.35)}
+.tinfo{text-align:left}
+.tinfo b{display:block;font-size:17px}
+.tinfo small{color:var(--dim);font-size:12.5px}
+.live{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#c8102e;font-weight:700}
+.live i{width:7px;height:7px;border-radius:50%;background:#c8102e;box-shadow:0 0 8px #c8102e;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+main{padding:8px 0 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+h2{font-size:16.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+h2 .n{width:24px;height:24px;border-radius:7px;background:rgba(201,162,39,.14);color:var(--gold2);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.sch{display:flex;flex-direction:column;gap:8px}
+.sc{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdf6;font-size:13.5px}
+.sc time{font-weight:700;color:var(--gold2);flex:none;width:86px}
+.sc .t{flex:1}
+.sc .b{font-size:11px;color:#fff;background:#c8102e;border-radius:20px;padding:2px 8px;flex:none}
+.course{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.course{grid-template-columns:1fr}}
+.c{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fffdf9}
+.c b{display:block;font-size:14px;margin-bottom:4px}
+.c span{font-size:12.5px;color:var(--dim)}
+.one{display:flex;gap:12px;align-items:flex-start}
+.one .ic{width:38px;height:38px;border-radius:10px;background:rgba(200,16,46,.08);display:grid;place-items:center;font-size:18px;flex:none}
+.one p{font-size:13.5px;color:#444}
+.btn{display:block;width:100%;padding:14px;border-radius:10px;border:0;font-size:15px;font-weight:700;cursor:pointer;text-align:center}
+.btn.gold{background:linear-gradient(135deg,#e5c96a,#c9a227);color:#231c05;box-shadow:0 8px 24px rgba(201,162,39,.3)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);margin-top:8px}
+.tip{font-size:12px;color:var(--dim);text-align:center;margin-top:10px}
+.q{display:flex;gap:8px;margin-top:10px}
+.q input{flex:1;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff}
+.q button{flex:none;padding:0 16px;border:0;border-radius:9px;background:#141414;color:#fff;font-size:13px;font-weight:600}
+.qa{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.qa .it{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13px;background:#fffdf6}
+.qa .it small{display:block;color:var(--dim);font-size:11.5px;margin-top:2px}
+footer{text-align:center;font-size:12px;color:var(--dim);padding:10px 0 50px}
+footer a{color:var(--gold2)}
 </style>
 </head>
 <body>
+<div class="strip"><span class="em"></span><b>PARALLEL CHINA · 平行中国</b>
+  <span>|</span><a href="../">主站</a><a href="../zhiying/">智影 AI</a><a href="../pc2/">手机摆摊</a><a href="../movie/">电影院</a></div>
 
-<header>
-  <div class="bar">
-    <a href="https://zhongguogit.github.io/zhiying/" class="logo">↩</a>
-    <div>
-      <div class="t1">开发大神</div>
-      <div class="t2">贴上一个课堂链接，就能当面教</div>
-    </div>
-    <button class="join" id="btnJoin">入驻</button>
+<header class="hero"><div class="wrap">
+  <div class="badge">DEVELOPER MASTER · 真人在线指导</div>
+  <h1>开发大神：<br><span>真才实学老师，直播教你用 AI</span></h1>
+  <p class="lead">不是录播课，不是机器人客服。真人老师开直播，手把手带你把 AI 用出结果；学不会，就在线问。</p>
+  <div class="teacher">
+    <div class="face">真</div>
+    <div class="tinfo"><b>真才实学老师</b>
+      <small>AI 实战讲师 · 智影 AI 官方合作</small>
+      <span class="live"><i></i>今晚 20:00 直播中</span></div>
   </div>
-</header>
+</div></header>
 
-<div class="wrap">
-  <section class="hero">
-    <h1>高手展示台 · 插上接口就能开课</h1>
-    <p>你是实战开发者？填一张资料卡，贴上你的会议 / 直播 / 仓库链接，就有一个自己的课堂页。学员点进去就能当面学。</p>
-    <div class="pts">
-      <span>免费入驻</span><span>链接即课堂</span><span>作品即简历</span>
+<main class="wrap">
+  <div class="card">
+    <h2><span class="n">1</span>直播课表（每周固定）</h2>
+    <div class="sch">
+      <div class="sc"><time>周一 20:00</time><span class="t">AI 出图入门：一句话出好图</span><span class="b">直播</span></div>
+      <div class="sc"><time>周三 20:00</time><span class="t">AI 视频实战：照片说话、短片成片</span><span class="b">直播</span></div>
+      <div class="sc"><time>周五 20:00</time><span class="t">手机摆摊 + 短视频：边学边赚</span><span class="b">直播</span></div>
+      <div class="sc"><time>周日 20:00</time><span class="t">作业点评 · 在线答疑（真人）</span><span class="b">答疑</span></div>
     </div>
-  </section>
-
-  <div class="aibar">
-    <div class="hd"><i></i>AI 助教 · 免费<em>答不上就转人工</em></div>
-    <div class="row">
-      <input id="aiQ" placeholder="问开发问题，比如：前端转行怎么学？" maxlength="200">
-      <button id="aiAsk">问</button>
-    </div>
-    <div class="ans" id="aiA"></div>
   </div>
 
-  <div class="filters" id="filters"></div>
-  <div class="grid" id="grid"></div>
-  <p class="note" id="note"></p>
-
-  <section class="chat">
-    <div class="ch">
-      <b>开发聊天室</b>
-      <span style="font-size:11.5px;color:var(--muted)">大神聊怎么开发</span>
-      <span class="st" id="chatSt">连接中…</span>
-    </div>
-    <div class="msgs" id="chatMsgs"></div>
-    <div class="cin">
-      <input id="chatName" placeholder="昵称" maxlength="10">
-      <input id="chatText" placeholder="聊聊开发、接单、转行…" maxlength="200">
-      <button id="chatSend">发送</button>
-    </div>
-  </section>
-</div>
-
-<footer>智影 · 开发大神展示台 &nbsp;|&nbsp; 入驻与咨询：QQ 群 1062576662</footer>
-
-<div class="modal" id="modal">
-  <div class="sheet">
-    <h2>入驻展示台</h2>
-    <p class="sub">审核通过后对所有访客展示。先填好，复制资料发给客服即可。</p>
-    <div class="f">
-      <label>昵称 / 称呼</label>
-      <input id="fName" placeholder="比如：老张 · 十年后端" maxlength="20">
-    </div>
-    <div class="f">
-      <label>方向（可多选）</label>
-      <div class="pick" id="fTags"></div>
-    </div>
-    <div class="f">
-      <label>一句话介绍</label>
-      <textarea id="fIntro" placeholder="擅长什么、带过什么项目、能教什么" maxlength="120"></textarea>
-    </div>
-    <div class="f">
-      <label>课堂链接（会议 / 直播 / 仓库 / 主页）</label>
-      <input id="fLink" placeholder="https://" inputmode="url" maxlength="300">
-    </div>
-    <div class="f">
-      <label>联系方式（可选）</label>
-      <input id="fContact" placeholder="QQ / 微信 / 邮箱" maxlength="40">
-    </div>
-    <div class="row2">
-      <button class="cancel" id="btnCancel">取消</button>
-      <button class="ok" id="btnSubmit">生成资料卡</button>
-    </div>
-    <div class="tip" id="tip">
-      <b>已保存在本机</b>（仅你自己能先看到）。<br>
-      复制下面内容发到 QQ 群，审核后会上线展示：
-      <pre id="tipJson"></pre>
-      <button class="cbtn" id="btnCopy">复制资料</button>
+  <div class="card">
+    <h2><span class="n">2</span>教你什么</h2>
+    <div class="course">
+      <div class="c"><b>AI 出图</b><span>人像、古装分身、商品图、海报，2 元一张也能做出好效果</span></div>
+      <div class="c"><b>AI 视频</b><span>照片说话、老照片动起来、10 元一条的短片怎么接单</span></div>
+      <div class="c"><b>短视频</b><span>选题、脚本、剪辑、发布，一条龙</span></div>
+      <div class="c"><b>手机摆摊</b><span>定位、举牌、摊位、碰面，把线上流量变成线下生意</span></div>
     </div>
   </div>
-</div>
+
+  <div class="card">
+    <h2><span class="n">3</span>真人在线指导</h2>
+    <div class="one"><div class="ic">🎧</div>
+      <p>直播之外，学员可以在群里直接问。老师真人回复，不排队等机器人；卡住了就开语音，一步步带着做。</p></div>
+    <button class="btn ghost" id="copy">复制老师 QQ 群号：1062576662</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>先留个问题</h2>
+    <p style="font-size:13px;color:#555">写下你想学的，老师直播时会挑着讲。</p>
+    <div class="q"><input id="qq" maxlength="60" placeholder="例如：怎么用手机做一条卖货短视频？">
+      <button id="send">提交</button></div>
+    <div class="qa" id="qa"></div>
+  </div>
+
+  <button class="btn gold" id="join">进群预约今晚直播</button>
+  <p class="tip">进群后报「智影 AI」，老师会优先安排答疑。</p>
+</main>
+
+<footer><a href="../zhiying/">← 返回智影 AI</a> · <a href="../">平行中国主站</a><br>
+© 2026 平行中国 · 开发大神</footer>
 
 <script>
-const QQ = "1062576662";
-const TAGS = ["前端", "后端", "AI", "小程序", "移动端", "运维", "数据", "安全", "游戏"];
-
-/* 上线名单：审核通过的大神写在这里（由管理员维护） */
-const PROS = [
-  // 示例（上线时删掉或替换成真实资料）：
-  // { name:"老张 · 十年后端", tags:["后端","运维"], intro:"从单体到微服务，带过 30 人团队。",
-  //   link:"https://example.com/class", contact:"QQ 123456", sample:true }
-];
-
-const LS_KEY = "zy_devpros_v1";
-let picked = new Set();
-
-function localPros(){
-  try{ return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); }catch(e){ return []; }
-}
-function saveLocal(list){ localStorage.setItem(LS_KEY, JSON.stringify(list)); }
-
-function allPros(){
-  return PROS.concat(localPros().map(p=> Object.assign({}, p, { pending:true })));
-}
-
-let filter = "全部";
-function renderFilters(){
-  const box = document.getElementById("filters");
-  const items = ["全部"].concat(TAGS);
-  box.innerHTML = items.map(t=>
-    `<button class="chip${t===filter?" on":""}" data-f="${t}">${t}</button>`).join("");
-  box.querySelectorAll(".chip").forEach(b=>{
-    b.onclick = ()=>{ filter = b.dataset.f; renderFilters(); renderGrid(); };
-  });
-}
-
-function renderGrid(){
-  const grid = document.getElementById("grid");
-  const list = allPros().filter(p=> filter==="全部" || (p.tags||[]).includes(filter));
-  if(!list.length){
-    grid.innerHTML = `<div class="empty">
-      <b>还没有大神入驻</b>
-      第一个位置留给你。填一张资料卡，贴上课堂链接就行。
-      <div><button id="emptyJoin">我要入驻</button></div>
-    </div>`;
-    const b = document.getElementById("emptyJoin");
-    if(b) b.onclick = openForm;
-    return;
+(function(){
+  var QK='dev_questions_v1';
+  function ls(){try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return []}}
+  function save(a){try{localStorage.setItem(QK,JSON.stringify(a.slice(-30)))}catch(e){}}
+  function esc(s){return String(s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+  function render(){
+    var box=document.getElementById('qa'),a=ls();
+    box.innerHTML=a.length?a.slice().reverse().map(function(x){
+      return '<div class="it">'+esc(x.t)+'<small>已提交 · 直播时老师会讲</small></div>'}).join(''):'';
   }
-  grid.innerHTML = list.map((p,i)=>{
-    const tags = (p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
-    const badge = p.pending ? `<span class="badge">待审核</span>` : (p.sample ? `<span class="badge">示例</span>` : "");
-    const hasLink = /^https?:\/\//i.test(p.link||"");
-    const contact = p.contact ? ` · ${esc(p.contact)}` : "";
-    const live = p.online ? '<span style="color:var(--ok)">● 在线</span> · ' : "";
-    return `<article class="card">
-      <div class="head">
-        <div class="ava">${esc((p.name||"?").slice(0,1))}</div>
-        <div style="min-width:0">
-          <div class="name">${esc(p.name||"未署名")}${badge}</div>
-          <div class="role">${live}${(p.tags||[]).join(" / ") || "开发"}${contact}</div>
-        </div>
-      </div>
-      <p class="intro">${esc(p.intro||"")}</p>
-      <div class="tags">${tags}</div>
-      <div class="acts">
-        <a class="btn${hasLink?"":" ghost"}" ${hasLink?'href="'+esc(p.link)+'" target="_blank" rel="noopener"':''} style="${hasLink?"":"opacity:.45;pointer-events:none"}">进入课堂</a>
-        <button class="btn ghost" data-ai="${i}">AI 助教</button>
-        <button class="btn ghost" data-copy="${i}">复制资料</button>
-      </div>
-    </article>`;
-  }).join("");
-  grid.querySelectorAll("[data-copy]").forEach(b=>{
-    b.onclick = ()=>{
-      const p = list[+b.dataset.copy];
-      navigator.clipboard && navigator.clipboard.writeText(JSON.stringify({
-        name:p.name, tags:p.tags, intro:p.intro, link:p.link, contact:p.contact
-      })).then(()=> alert("资料已复制"), ()=> alert("复制失败，请手动截图"));
-    };
-  });
-  grid.querySelectorAll("[data-ai]").forEach(b=>{
-    b.onclick = ()=>{
-      const p = list[+b.dataset.ai];
-      const q = "请用" + ((p.tags||["编程"]).join("、")) +
-        "方向，讲讲新手怎么入门：先学什么、怎么练、常见坑。150 字内。";
-      document.getElementById("aiQ").value = q;
-      document.querySelector(".aibar").scrollIntoView({ behavior:"smooth", block:"center" });
-      aiGo(q);
-    };
-  });
-}
-
-function esc(s){
-  return String(s||"").replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-}
-
-/* ---- 入驻表单 ---- */
-const modal = document.getElementById("modal");
-function openForm(){
-  picked = new Set();
-  document.getElementById("fName").value = "";
-  document.getElementById("fIntro").value = "";
-  document.getElementById("fLink").value = "";
-  document.getElementById("fContact").value = "";
-  document.getElementById("tip").classList.remove("show");
-  renderPick();
-  modal.classList.add("open");
-}
-function renderPick(){
-  const box = document.getElementById("fTags");
-  box.innerHTML = TAGS.map(t=>
-    `<button type="button" class="${picked.has(t)?"on":""}" data-t="${t}">${t}</button>`).join("");
-  box.querySelectorAll("button").forEach(b=>{
-    b.onclick = ()=>{
-      const t = b.dataset.t;
-      picked.has(t) ? picked.delete(t) : picked.add(t);
-      renderPick();
-    };
-  });
-}
-document.getElementById("btnJoin").onclick = openForm;
-document.getElementById("btnCancel").onclick = ()=> modal.classList.remove("open");
-modal.onclick = e => { if(e.target === modal) modal.classList.remove("open"); };
-
-document.getElementById("btnSubmit").onclick = ()=>{
-  const name = document.getElementById("fName").value.trim();
-  const intro = document.getElementById("fIntro").value.trim();
-  const link = document.getElementById("fLink").value.trim();
-  const contact = document.getElementById("fContact").value.trim();
-  if(!name){ alert("先填个昵称"); return; }
-  if(!picked.size){ alert("选一个方向"); return; }
-  if(link && !/^https?:\/\//i.test(link)){ alert("课堂链接要以 http:// 或 https:// 开头"); return; }
-  const p = { name, tags:[...picked], intro, link, contact, t:Date.now() };
-  const list = localPros(); list.unshift(p); saveLocal(list);
-  document.getElementById("tipJson").textContent = JSON.stringify(p, null, 2);
-  document.getElementById("tip").classList.add("show");
-  modal.querySelector(".sheet").scrollTop = 9999;
-  renderGrid();
-};
-
-document.getElementById("btnCopy").onclick = ()=>{
-  const txt = document.getElementById("tipJson").textContent;
-  if(navigator.clipboard){
-    navigator.clipboard.writeText(txt).then(()=> alert("已复制，发到 QQ 群 " + QQ), ()=> alert("复制失败，请长按选中复制"));
-  }else{
-    alert("请长按选中上面的资料复制");
-  }
-};
-
-document.getElementById("note").textContent =
-  "说明：资料提交后由管理员审核上线。课堂链接支持腾讯会议、Zoom、B 站直播间、GitHub 仓库等任意网页。";
-
-/* ---- AI 助教（免费公共通道，失败转人工） ---- */
-const aiQ = document.getElementById("aiQ");
-const aiA = document.getElementById("aiA");
-let aiBusy = false;
-
-async function aiOnce(q){
-  const ctl = new AbortController();
-  const timer = setTimeout(()=> ctl.abort(), 12000);
-  try{
-    const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(q) + "?model=openai",
-      { signal: ctl.signal, headers:{ "Accept":"text/plain" } });
-    if(!r.ok) throw new Error("HTTP " + r.status);
-    const s = (await r.text()).trim();
-    if(!s) throw new Error("empty");
-    return s;
-  } finally { clearTimeout(timer); }
-}
-
-async function aiGo(q){
-  if(aiBusy) return;
-  q = (q || aiQ.value).trim();
-  if(!q) return;
-  aiBusy = true;
-  aiA.classList.add("show");
-  aiA.textContent = "AI 思考中…";
-  try{
-    let out;
-    try{ out = await aiOnce(q); }
-    catch(e){ await new Promise(r=> setTimeout(r, 600)); out = await aiOnce(q); }
-    aiA.textContent = out;
-  }catch(e){
-    aiA.innerHTML = 'AI 这会儿不在线（公共通道排队）。<span class="dim">' +
-      '人工在线——点下面的大神卡片进课堂，或加 QQ 群 ' + QQ + ' 直接问。</span>';
-  }finally{
-    aiBusy = false;
-  }
-}
-document.getElementById("aiAsk").onclick = ()=> aiGo();
-aiQ.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); aiGo(); } });
-
-/* ---- 开发聊天室（站内数据库，不依赖 QQ） ---- */
-const CHAT_URL = "https://dnqswjrevffwdcksnwan.supabase.co/rest/v1/zy_chat";
-const CHAT_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRucXN3anJldmZmd2Rja3Nud2FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NjUyMDYsImV4cCI6MjEwNjM0MTIwNn0.ZhJT9M7c6DcNG4gvTQKQEGZ7tic7XYN3eorDUpM3adk";
-const CHAT_HDR = { apikey: CHAT_KEY, Authorization: "Bearer " + CHAT_KEY };
-const CHAT_NAME_LS = "zy_chat_name_v1";
-const msgsEl = document.getElementById("chatMsgs");
-const stEl = document.getElementById("chatSt");
-const nameEl = document.getElementById("chatName");
-const textEl = document.getElementById("chatText");
-let lastId = 0, shown = new Set(), loaded = false;
-
-const chatName = ()=> (localStorage.getItem(CHAT_NAME_LS) || "").trim();
-nameEl.value = chatName() || "";
-nameEl.onchange = ()=> localStorage.setItem(CHAT_NAME_LS, nameEl.value.trim());
-
-function addMsg(m){
-  if(!m || shown.has(m.id)) return;
-  shown.add(m.id);
-  const d = document.createElement("div");
-  const mine = chatName() && m.nick === chatName();
-  d.className = "msg" + (mine ? " me" : "");
-  const who = document.createElement("div");
-  who.className = "who";
-  who.textContent = m.nick || "访客";
-  const tx = document.createElement("div");
-  tx.className = "tx";
-  tx.textContent = m.body;
-  d.appendChild(who);
-  d.appendChild(tx);
-  msgsEl.appendChild(d);
-  msgsEl.scrollTop = msgsEl.scrollHeight;
-  lastId = Math.max(lastId, m.id || 0);
-}
-
-function chatStatus(ok, txt){
-  stEl.textContent = txt;
-  stEl.classList.toggle("live", !!ok);
-}
-
-async function chatLoad(){
-  try{
-    const url = lastId
-      ? CHAT_URL + "?select=id,nick,body&order=id.asc&id=gt." + lastId + "&limit=100"
-      : CHAT_URL + "?select=id,nick,body&order=id.desc&limit=50";
-    const r = await fetch(url, { headers: CHAT_HDR });
-    if(!r.ok) throw new Error(r.status);
-    let rows = await r.json();
-    if(!lastId) rows = rows.reverse();
-    rows.forEach(addMsg);
-    chatStatus(true, "已连接 · 站内频道");
-    loaded = true;
-  }catch(e){
-    if(!loaded) chatStatus(false, "连接中…");
-  }
-}
-
-async function chatSend(){
-  const text = textEl.value.trim();
-  if(!text) return;
-  const nick = (nameEl.value.trim() || "访客").slice(0, 10);
-  localStorage.setItem(CHAT_NAME_LS, nick);
-  textEl.value = "";
-  try{
-    const r = await fetch(CHAT_URL, {
-      method: "POST",
-      headers: Object.assign({ "Content-Type": "application/json", Prefer: "return=representation" }, CHAT_HDR),
-      body: JSON.stringify({ nick, body: text })
-    });
-    if(!r.ok) throw new Error(r.status);
-    const [m] = await r.json();
-    addMsg(m);
-  }catch(e){
-    alert("发送失败，检查网络后再试");
-  }
-}
-document.getElementById("chatSend").onclick = chatSend;
-textEl.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); chatSend(); } });
-
-chatLoad();
-setInterval(chatLoad, 4000);
-
-renderFilters();
-renderGrid();
+  document.getElementById('send').onclick=function(){
+    var el=document.getElementById('qq'),v=el.value.trim();
+    if(!v)return;
+    var a=ls();a.push({t:v,d:Date.now()});save(a);el.value='';render();
+  };
+  document.getElementById('copy').onclick=function(){
+    var t='1062576662';
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);alert('群号已复制：'+t)}
+    else prompt('复制群号：',t);
+  };
+  document.getElementById('join').onclick=function(){alert('群号：1062576662\n打开 QQ 搜索加入，报「智影 AI」优先答疑')};
+  render();
+})();
 </script>
 </body>
 </html>

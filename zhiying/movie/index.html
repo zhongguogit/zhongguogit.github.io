@@ -80,6 +80,18 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;fon
     <p class="hint">提交后 AI 自动审核（约 15 秒）：查有没有黄色、赌博、暴力等内容。通过后进入放映队列，按提交顺序播；排到你会显示预计开播时间。</p>
   </div>
 
+  <div class="card">
+    <h2>📺 随便看看（示例片源）</h2>
+    <p class="hint" style="margin-top:0">点哪个就播哪个，随时换台，不用排队。</p>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="mini" data-quick="https://player.alicdn.com/video/aliyunmedia.mp4|阿里云示例片">阿里云示例</button>
+      <button class="mini" data-quick="https://media.w3.org/2010/05/sintel/trailer.mp4|Sintel 预告">Sintel 预告</button>
+      <button class="mini" data-quick="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4|大雄兔（开源动画）">大雄兔</button>
+      <button class="mini" data-quick="https://vjs.zencdn.net/v/oceans.mp4|海洋风光">海洋风光</button>
+    </div>
+    <p class="hint">这些是公开可用的示例片源，用来演示“一点就播、随时换台”。</p>
+  </div>
+
   <div class="card" id="c_queue">
     <h2>放映队列</h2>
     <div id="list"><p class="hint">队列是空的。</p></div>
@@ -364,6 +376,15 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;fon
     }
   })();
 
+  document.querySelectorAll('[data-quick]').forEach(function(b){
+    b.onclick=function(){
+      var a=b.getAttribute('data-quick').split('|');
+      var m={id:'quick-'+Date.now(),n:a[1]||'示例片',u:a[0],dur:1,status:'ok',t:Date.now()};
+      playMovie(m);
+      nowinfo.textContent='正在放：'+(a[1]||'');
+      try{stage.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+    };
+  });
   renderShops();
   render();
   setInterval(function(){render();renderShops()},5000);

@@ -1,228 +1,182 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>智影 · 手机摆摊 — AI 影像工厂 · 分身经济</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>平行中国 · Parallel China</title>
+<meta name="description" content="平行中国 —— 每个人都有一个平行身份。智影 AI、手机摆摊、电影院、创作者中心，一个入口全都有。">
 <style>
-  :root{
-    --bg:#0d1117; --card:#161b22; --line:#21262d;
-    --text:#e6edf3; --muted:#8b949e; --gold:#f0b429; --cyan:#58c4dc;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
-  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
-  header{padding:18px 0;border-bottom:1px solid var(--line)}
-  header .wrap{display:flex;justify-content:space-between;align-items:center}
-  .logo{font-weight:700;color:var(--gold)}
-  nav a{color:var(--muted);text-decoration:none;margin-left:14px;font-size:14px}
-  nav a:hover{color:var(--text)}
-  .hero{padding:52px 0 40px;text-align:center}
-  .hero h1{font-size:28px;line-height:1.4}
-  .hero h1 em{color:var(--gold);font-style:normal}
-  .hero p{color:var(--muted);margin-top:12px;font-size:15px}
-  .btns{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  .btn{display:inline-block;padding:12px 24px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600}
-  .btn-main{background:var(--gold);color:#1a1a1a}
-  .btn-ghost{border:1px solid var(--line);color:var(--text)}
-  .tag{display:inline-block;font-size:12px;color:var(--cyan);border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin-bottom:16px}
-  section{padding:36px 0;border-top:1px solid var(--line)}
-  h2{font-size:21px;margin-bottom:8px}
-  .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
-  .cards{display:grid;gap:12px}
-  @media(min-width:560px){.cards.g2{grid-template-columns:1fr 1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-  .card h3{font-size:16px;margin-bottom:6px}
-  .card p{color:var(--muted);font-size:13.5px}
-  .card a{color:var(--cyan);text-decoration:none;font-size:13.5px}
-  .price{float:right;color:var(--gold);font-weight:700;font-size:14px}
-  .status{float:right;font-size:12px;border-radius:999px;padding:2px 10px;margin-left:8px}
-  .ok{background:rgba(88,196,220,.15);color:var(--cyan)}
-  .doing{background:rgba(240,180,41,.15);color:var(--gold)}
-  .why li{margin:11px 0 11px 4px;list-style:none;padding-left:6px}
-  .why b{color:var(--gold)}
-  .steps{counter-reset:s}
-  .steps li{list-style:none;padding:12px 0 12px 52px;position:relative;border-left:2px solid var(--line);margin-left:10px}
-  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-16px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--gold);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
-  .steps b{display:block}
-  .steps span{color:var(--muted);font-size:13.5px}
-  .join{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center}
-  .join .qq{font-size:22px;font-weight:700;color:var(--gold);letter-spacing:2px}
-  .join p{color:var(--muted);font-size:14px;margin-top:8px}
-  .open{margin-top:18px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px}
-  footer{padding:26px 0;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
-  footer a{color:var(--cyan)}
-  .showcase{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:center}
-  .showcase .screen{position:relative;padding-top:56%;background:#0a0e14;cursor:pointer}
-  .showcase .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .showcase .screen .broad{position:absolute;top:10px;left:10px;font-size:11px;border-radius:999px;padding:2px 10px;background:rgba(240,180,41,.9);color:#1a1a1a;font-weight:700}
-  .showcase .screen .orig{position:absolute;top:10px;left:10px;font-size:11px;border-radius:999px;padding:2px 10px;background:rgba(88,196,220,.9);color:#0d1117;font-weight:700}
-  .showcase .cap{padding:10px 14px;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
-  .showcase .cap b{color:var(--text);font-size:14px}
-  .dots{display:flex;gap:6px;justify-content:center;padding:0 0 12px}
-  .dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .3s}
-  .dots i.on{background:var(--gold)}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#05070c;--ink:#eaf0ff;--dim:#8b96ad;--line:rgba(255,255,255,.09);
+--c1:#22d3ee;--c2:#6366f1;--c3:#f43f5e;--gold:#f5c86b}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+/* 背景光效 */
+.bg{position:fixed;inset:0;z-index:-2;background:
+ radial-gradient(900px 600px at 12% -8%,rgba(34,211,238,.16),transparent 60%),
+ radial-gradient(800px 620px at 88% 0%,rgba(99,102,241,.20),transparent 62%),
+ radial-gradient(700px 500px at 50% 110%,rgba(244,63,94,.10),transparent 60%),
+ #05070c}
+.grid{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:64px 64px;
+ -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%)}
+/* 导航 */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(5,7,12,.62);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:62px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.5px}
+.mark{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,var(--c1),var(--c2),var(--c3),var(--c1));box-shadow:0 0 22px rgba(99,102,241,.6)}
+.navlinks{margin-left:auto;display:flex;gap:20px;font-size:13.5px;color:var(--dim)}
+.navlinks a:hover{color:#fff}
+.navcta{padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,var(--c1),var(--c2));color:#03121a;font-weight:700;font-size:13px;box-shadow:0 8px 26px rgba(34,211,238,.28)}
+@media(max-width:820px){.navlinks{display:none}}
+/* 首屏 */
+.hero{padding:92px 0 64px;text-align:center;position:relative}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:#c9d4ea;background:rgba(255,255,255,.04);margin-bottom:26px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--c1);box-shadow:0 0 10px var(--c1);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+h1{font-size:clamp(42px,7.4vw,86px);line-height:1.06;letter-spacing:-1.5px;font-weight:800}
+h1 .g{background:linear-gradient(100deg,#67e8f9 0%,#a5b4fc 42%,#fda4af 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:22px auto 0;max-width:660px;color:var(--dim);font-size:clamp(14px,1.7vw,17px)}
+.cta{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{padding:14px 28px;border-radius:999px;font-weight:700;font-size:15px;transition:.25s;border:1px solid transparent}
+.btn.p{background:linear-gradient(135deg,#22d3ee,#6366f1);color:#04121c;box-shadow:0 14px 40px rgba(34,211,238,.3)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 18px 50px rgba(34,211,238,.42)}
+.btn.s{border-color:var(--line);background:rgba(255,255,255,.04);color:#dbe4f7}
+.btn.s:hover{background:rgba(255,255,255,.09);transform:translateY(-2px)}
+/* 终端展示 */
+.show{margin:56px auto 0;max-width:880px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));box-shadow:0 40px 120px rgba(0,0,0,.6);overflow:hidden}
+.show .bar{display:flex;gap:6px;padding:11px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.show .bar i{width:10px;height:10px;border-radius:50%;background:#2b3247;display:block}
+.show .bar i:nth-child(1){background:#f87171}.show .bar i:nth-child(2){background:#fbbf24}.show .bar i:nth-child(3){background:#34d399}
+.show .body{padding:26px 24px;text-align:left;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{padding:16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.tile b{display:block;font-size:13px;margin-bottom:4px}
+.tile span{font-size:11.5px;color:var(--dim)}
+@media(max-width:760px){.show .body{grid-template-columns:repeat(2,1fr)}}
+/* 数据带 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:74px}
+.stats div{background:#060911;padding:26px 18px;text-align:center}
+.stats b{display:block;font-size:clamp(22px,3.4vw,32px);font-weight:800;background:linear-gradient(135deg,#67e8f9,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font-size:12px;color:var(--dim)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+/* 产品 */
+.sec{padding:86px 0 20px}
+.kicker{font-size:12px;letter-spacing:2px;color:var(--c1);text-transform:uppercase;margin-bottom:12px}
+h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.6px;font-weight:800}
+.desc{color:var(--dim);margin-top:10px;max-width:560px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:40px}
+@media(max-width:820px){.cards{grid-template-columns:1fr}}
+.card{position:relative;padding:26px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));overflow:hidden;transition:.3s;display:block}
+.card:hover{transform:translateY(-4px);border-color:rgba(103,232,249,.38);box-shadow:0 24px 70px rgba(34,211,238,.14)}
+.card .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;margin-bottom:16px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.25)}
+.card:nth-child(2) .ico{background:rgba(99,102,241,.14);border-color:rgba(99,102,241,.3)}
+.card:nth-child(3) .ico{background:rgba(244,63,94,.13);border-color:rgba(244,63,94,.28)}
+.card:nth-child(4) .ico{background:rgba(245,200,107,.13);border-color:rgba(245,200,107,.3)}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{color:var(--dim);font-size:13.5px;min-height:44px}
+.card .go{margin-top:16px;font-size:13px;color:#67e8f9;font-weight:600}
+/* 理念 */
+.quote{margin-top:80px;padding:44px 28px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(600px 200px at 50% 0%,rgba(99,102,241,.18),transparent 70%);text-align:center}
+.quote p{font-size:clamp(17px,2.4vw,23px);line-height:1.7;max-width:760px;margin:0 auto;color:#dbe4f7}
+.quote small{display:block;margin-top:16px;color:var(--dim);font-size:12.5px}
+/* 页脚 */
+footer{margin-top:80px;border-top:1px solid var(--line);padding:34px 0 60px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--dim);font-size:12.5px}
+footer nav{display:flex;gap:16px;border:0;background:none;position:static;height:auto}
+footer a:hover{color:#fff}
+.mut{opacity:.55}
 </style>
 </head>
 <body>
+<div class="bg"></div><div class="grid"></div>
 
-<header>
-  <div class="wrap">
-    <div class="logo">智影 · 手机摆摊</div>
-    <nav>
-      <a href="#shop">下单</a>
-      <a href="#show">秀场</a>
-      <a href="#proj">项目</a>
-      <a href="#road">路线</a>
-      <a href="#join">加入</a>
-    </nav>
+<nav><div class="wrap">
+  <a class="logo" href="./"><span class="mark"></span>平行中国</a>
+  <div class="navlinks">
+    <a href="./zhiying/">智影 AI</a>
+    <a href="./pc2/">手机摆摊</a>
+    <a href="./movie/">电影院</a>
+    <a href="./creator/">创作者中心</a>
   </div>
-</header>
+  <a class="navcta" href="./zhiying/">进入智影 AI →</a>
+</div></nav>
 
-<div class="hero">
-  <div class="wrap">
-    <span class="tag">AI 影像工厂 · 已上线营业</span>
-    <h1>一句话出图、出视频、出长片<br><em>你的分身，你来主演</em></h1>
-    <p>手机下单，云端生成，全程无需安装任何 App。</p>
-    <div class="btns">
-      <a class="btn btn-main" href="https://zhongguogit.github.io/zy/?v=7">立即下单</a>
-      <a class="btn btn-ghost" href="https://zhongguogit.github.io/pingxing-zhongguo/">逛分身世界</a>
+<header class="hero"><div class="wrap">
+  <div class="badge"><span class="dot"></span>Parallel China · 平行中国主站</div>
+  <h1>每个人，<br><span class="g">都有一个平行身份</span></h1>
+  <p class="sub">在这里，你可以被看见、可以摆摊卖货、可以开一场自己的电影，也可以把作品变成收入。一个入口，四件事，全部在手机上完成。</p>
+  <div class="cta">
+    <a class="btn p" href="./zhiying/">进入智影 AI</a>
+    <a class="btn s" href="./pc2/">先去摆个摊</a>
+  </div>
+
+  <div class="show">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body">
+      <div class="tile"><b>📍 我在哪</b><span>进来即定位</span></div>
+      <div class="tile"><b>🪧 举牌</b><span>30 分钟自动消失</span></div>
+      <div class="tile"><b>🎬 看电影</b><span>进来就在放</span></div>
+      <div class="tile"><b>💰 投稿</b><span>广告 7:3 分成</span></div>
     </div>
   </div>
-</div>
+</div></header>
 
-<section id="shop">
-  <div class="wrap">
-    <h2>智影 · 产品货架</h2>
-    <p class="sub">明码标价，扫码付款直接制作。</p>
-    <div class="cards g2">
-      <div class="card">
-        <span class="price">2 元/张</span>
-        <span class="status ok">在售</span>
-        <h3>文生图</h3>
-        <p>一句话生成图片，约 6 分钟交付。</p>
-        <a href="https://zhongguogit.github.io/zy/?v=7">去下单 →</a>
-      </div>
-      <div class="card">
-        <span class="price">10 元/条</span>
-        <span class="status ok">在售</span>
-        <h3>文生视频 · 普通版</h3>
-        <p>一句话生成视频（轻微动态），约 30 分钟交付。</p>
-        <a href="https://zhongguogit.github.io/zy/?v=7">去下单 →</a>
-      </div>
-      <div class="card">
-        <span class="price">15 元/条</span>
-        <span class="status doing">即将上架</span>
-        <h3>分身出演 · 高级版</h3>
-        <p>两步法：AI 生成真实动作镜头 + 换脸，你的脸演大片。</p>
-      </div>
-      <div class="card">
-        <span class="price">30 元/部</span>
-        <span class="status doing">即将上架</span>
-        <h3>一键短剧</h3>
-        <p>一句话 → 大模型拆分镜 → 自动生成 → 拼接成片。</p>
-      </div>
-      <div class="card">
-        <span class="price">3-5 元/张</span>
-        <span class="status doing">即将上架</span>
-        <h3>图片精修 / 老照片修复 / 海报</h3>
-        <p>去杂物、改色、重绘、修复、海报设计。</p>
-      </div>
-      <div class="card">
-        <span class="status doing">商家专区</span>
-        <h3>商家会员 · 广告位</h3>
-        <p>买过我们服务的商家可加入会员展示商品广告。</p>
-      </div>
-    </div>
-  </div>
-</section>
+<div class="stats"><div class="wrap" style="padding:0;display:contents">
+  <div><b>4</b><span>一个入口的核心场景</span></div>
+  <div><b>30′</b><span>牌子自动消失</span></div>
+  <div><b>7:3</b><span>创作者与平台分成</span></div>
+  <div><b>0</b><span>开店成本</span></div>
+</div></div>
 
-<section id="show">
-  <div class="wrap">
-    <h2>秀场窗口</h2>
-    <p class="sub">有人在窗口秀作品，有人在这里打广告。没广告时，播放智影自己的作品。</p>
-    <div class="showcase" id="showcaseBox">
-      <div class="screen" id="showScreen"><span class="orig" id="showBadge">作品</span><img id="showImg" src="https://zhongguogit.github.io/zy/poster_v1.png" alt="秀场"></div>
-      <div class="cap"><b id="showTitle">智影海报 · 自力更生 AI 智能体</b><span id="showIdx">1/1</span></div>
-      <div class="dots" id="showDots"></div>
-    </div>
-    <p class="note" style="margin-top:12px;color:var(--muted);font-size:13px">想在这里秀作品或打广告？<a style="color:var(--cyan)" href="#join">进群洽谈</a> 或发邮件 3923833208@qq.com —— 付费广告优先播放，作品展示免费轮播。</p>
-    <div style="margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:13.5px">
-      <b style="color:var(--gold)">作品分成规则</b>
-      <p style="color:var(--muted);margin-top:6px">作品归属作者（下单人）所有。经作者同意进入秀场的作品，若被广告客户相中授权使用：收益 <b style="color:var(--gold)">作者 70% · 平台 30%</b>，作者归属以智影订单号为准，结算经客服人工对账，笔笔入账本。</p>
-    </div>
-  </div>
-</section>
-
-<section id="proj">
-  <div class="wrap">
-    <h2>三个项目，一个世界</h2>
-    <p class="sub">分身不是头像，是有世界、有故事、有工作的数字人。</p>
+<main class="wrap">
+  <section class="sec">
+    <div class="kicker">PRODUCTS</div>
+    <h2>四件事，一个平行中国</h2>
+    <p class="desc">不用下载 App，不用注册账号，打开网页就能用。</p>
     <div class="cards">
-      <div class="card">
-        <span class="status ok">已跑通</span>
-        <h3>分身工厂</h3>
-        <p>用 AI 把普通照片变成你的分身。长片管线已全线跑通：AI 生成镜头 + 换脸 + 自动拼接出厂。</p>
-      </div>
-      <div class="card">
-        <span class="status doing">研发中</span>
-        <h3>分身剧场</h3>
-        <p>你的分身主演手机微短剧。一键短剧上线后，人人一句话当编剧。</p>
-      </div>
-      <div class="card">
-        <span class="status ok">已上线</span>
-        <h3>分身世界 · 手机摆摊</h3>
-        <p>分身们生活的世界。<a href="https://zhongguogit.github.io/pingxing-zhongguo/">点此进入 →</a></p>
-      </div>
+      <a class="card" href="./zhiying/">
+        <div class="ico">🤖</div>
+        <h3>智影 AI</h3>
+        <p>你的 AI 分身工作室：做图、做视频、写文案，还有一整套生活工具。</p>
+        <div class="go">进入智影 →</div>
+      </a>
+      <a class="card" href="./pc2/">
+        <div class="ico">🛒</div>
+        <h3>手机摆摊</h3>
+        <p>定位、举牌、摊位、碰面、摊前说话。不用租店面，手机上就能卖东西。</p>
+        <div class="go">去摆摊 →</div>
+      </a>
+      <a class="card" href="./movie/">
+        <div class="ico">🎬</div>
+        <h3>平行电影院</h3>
+        <p>进来就有片在放；自己投片排队审核，会员免广告，边看边摆摊。</p>
+        <div class="go">去看电影 →</div>
+      </a>
+      <a class="card" href="./creator/">
+        <div class="ico">💰</div>
+        <h3>创作者中心</h3>
+        <p>投稿上架，片头有人插广告，你和平台按 7:3 分钱。</p>
+        <div class="go">去投稿 →</div>
+      </a>
     </div>
-  </div>
-</section>
 
-<section id="road">
-  <div class="wrap">
-    <h2>微型阶梯 · 说到做到</h2>
-    <p class="sub">铁律：只做微型的东西，快速到达目的地。</p>
-    <ol class="steps">
-      <li><b>换皮成片</b><span>43 帧图生图管线跑通 ✓</span></li>
-      <li><b>AI 长片出厂</b><span>云引擎生成 + 换脸 + 自动拼接，全链贯通 ✓</span></li>
-      <li><b>分身出演上架</b><span>高级版两步法接单</span></li>
-      <li><b>一键短剧</b><span>大模型拆分镜，一句话出片</span></li>
-      <li><b>分身经济小账本</b><span>真实记账，不写空系统</span></li>
-    </ol>
-  </div>
-</section>
-
-<section id="join">
-  <div class="wrap">
-    <h2>如何加入</h2>
-    <p class="sub">一部安卓手机 + 好奇心就够了，零编程基础欢迎。</p>
-    <div class="join">
-      <div>QQ 群</div>
-      <div class="qq">1062576662</div>
-      <p>进群认领你的第一个分身，参与微短剧选题；商家广告合作同群洽谈。</p>
-      <div class="open">承诺：技术文档公开免费；任何成员的分身归属权永远属于成员本人。</div>
+    <div class="quote">
+      <p>“平行中国不是一个网站，是每个人在手机里的另一条街。<br>你在这里摆摊，也在这里被看见。”</p>
+      <small>—— 平行中国 · 主站</small>
     </div>
-  </div>
-</section>
+  </section>
+</main>
 
-<footer>
-  智影 · 手机摆摊项目 · 技术全部公开 · 用爱发电<br>
-  <a href="https://zhongguogit.github.io/">zhongguogit.github.io</a>
-</footer>
-
-<script src="ads.js"></script>
-<script>
-(function(){
-  var items=(window.ZY_SHOWCASE&&window.ZY_SHOWCASE.length)?window.ZY_SHOWCASE.slice():[{type:"show",img:"https://zhongguogit.github.io/zy/poster_v1.png",title:"智影海报 · 自力更生 AI 智能体",link:"https://zhongguogit.github.io/zy/"}];
-  var ads=items.filter(function(x){return x.type==="ad"}),shows=items.filter(function(x){return x.type!=="ad"});
-  var queue=ads.concat(shows.length?shows:[items[0]]);
-  if(!queue.length)queue=[{type:"show",img:"https://zhongguogit.github.io/zy/poster_v1.png",title:"智影海报 · 自力更生 AI 智能体",link:"https://zhongguogit.github.io/zy/"}];
-  var i=0,scr=document.getElementById("showScreen"),img=document.getElementById("showImg"),ti=document.getElementById("showTitle"),idx=document.getElementById("showIdx"),bd=document.getElementById("showBadge"),dots=document.getElementById("showDots");
-  queue.forEach(function(_,n){var d=document.createElement("i");if(n===0)d.className="on";d.onclick=function(){go(n)};dots.appendChild(d)});
-  function go(n){i=n;var it=queue[i];img.src=it.img;ti.textContent=it.title;bd.textContent=it.type==="ad"?"广告":"作品";bd.className=it.type==="ad"?"broad":"orig";idx.textContent=(i+1)+"/"+queue.length;scr.onclick=function(){if(it.link)location.href=it.link};[].forEach.call(dots.children,function(d,n2){d.className=n2===i?"on":""})}
-  go(0);
-  setInterval(function(){go((i+1)%queue.length)},5000);
-})();
-</script>
+<footer><div class="wrap">
+  <div>© 2026 平行中国 Parallel China</div>
+  <nav>
+    <a href="./zhiying/">智影 AI</a>
+    <a href="./pc2/">手机摆摊</a>
+    <a href="./movie/">电影院</a>
+    <a href="./creator/">创作者中心</a>
+    <a href="./siteadmin/">管理</a>
+  </nav>
+</div></footer>
 </body>
 </html>

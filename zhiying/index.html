@@ -860,89 +860,77 @@ function resetChat(){
 greet();
 updateState();
 </script>
-
-<!-- ===== 智影一站式浮层：电影在上、摆摊在下、下单/创作可移到中间 ===== -->
+<!-- ===== 智影一站式浮层：进来就在中间，过会收到右边 ==== -->
 <style>
-#zy_dock{position:fixed;right:10px;bottom:76px;z-index:99990;display:flex;flex-direction:column;gap:8px}
-#zy_dock button{border:0;border-radius:24px;padding:9px 13px;font-size:13px;background:#c8102e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22)}
-#zy_dock button.gray{background:#fff;color:#333;border:1px solid #e2dccf}
-#zy_intro{position:fixed;right:10px;top:70px;z-index:99991;width:216px;background:#fffdf6;border:1px solid #ecd9a8;border-radius:12px;padding:10px 11px;box-shadow:0 8px 26px rgba(0,0,0,.16);font:12px/1.7 -apple-system,"PingFang SC",sans-serif;transition:opacity .5s}
-#zy_intro b{font-size:13px}
-#zy_intro p{margin:2px 0;color:#5b4b2a}
-#zy_intro .x{position:absolute;right:6px;top:2px;border:0;background:none;font-size:16px;color:#9a8a66}
+#zy_dock{position:fixed;right:10px;bottom:84px;z-index:99990;display:none;flex-direction:column;gap:8px;align-items:flex-end}
+#zy_dock.show{display:flex}
+#zy_dock .tip{max-width:190px;background:#fffdf6;border:1px solid #ecd9a8;border-radius:10px;padding:6px 9px;font:11px/1.5 -apple-system,"PingFang SC",sans-serif;color:#6b5423;box-shadow:0 4px 14px rgba(0,0,0,.14);margin-bottom:2px}
+#zy_dock button{border:0;border-radius:24px;padding:10px 14px;font-size:13px;background:#c8102e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22)}
 #zy_panel{position:fixed;inset:0;z-index:99992;display:none}
 #zy_panel.on{display:block}
-#zy_mask{position:absolute;inset:0;background:rgba(20,16,10,.45)}
-#zy_box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,96vw);max-height:88vh;overflow:auto;background:#faf7ef;border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.4)}
-#zy_bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:9px 12px;background:#8a1c1c;color:#fff}
-#zy_bar b{flex:1;font:600 14px/1.4 -apple-system,"PingFang SC",sans-serif}
-#zy_bar button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px}
+#zy_mask{position:absolute;inset:0;background:rgba(20,16,10,.28)}
+#zy_box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,96vw);max-height:88vh;overflow:auto;background:#faf7ef;border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.42)}
+#zy_bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:9px 12px;background:#8a1c1c;color:#fff}
+#zy_bar b{flex:1;font:600 13px/1.4 -apple-system,"PingFang SC",sans-serif}
+#zy_bar button{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:8px;padding:4px 9px;font-size:12px}
 #zy_box section{background:#fff;margin:10px;border:1px solid #eee5d4;border-radius:12px;overflow:hidden}
 #zy_box .hd{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#fffdf6;font:600 13px/1.4 -apple-system,"PingFang SC",sans-serif;color:#5b3a00}
 #zy_box .hd span{flex:1}
 #zy_box .hd button{border:1px solid #e2d6bd;background:#fff;border-radius:7px;padding:3px 8px;font-size:12px;color:#6b5423}
 #zy_box iframe{width:100%;border:0;display:block;background:#fff}
-#zy_movie{height:360px}#zy_stall{height:540px}#zy_order{height:470px}
+#zy_movie{height:340px}#zy_stall{height:480px}#zy_order{height:430px}
 </style>
-
-<div id="zy_intro">
-  <button class="x" onclick="document.getElementById('zy_intro').style.display='none'">×</button>
-  <b>这里能干啥</b>
-  <p>1. 看电影：在上面</p>
-  <p>2. 手机摆摊：在下面</p>
-  <p>3. 下单、投稿：可放到中间</p>
-  <p>4. 原页面照旧能用</p>
-</div>
-
-<div id="zy_dock">
-  <button onclick="zyOpen('movie')">🎬 电影</button>
-  <button onclick="zyOpen('stall')">🛒 摆摊</button>
-  <button onclick="zyOpen('order')">📝 下单</button>
-  <button class="gray" onclick="document.getElementById('zy_intro').style.display='block'">?</button>
-</div>
-
 <div id="zy_panel">
   <div id="zy_mask" onclick="zyClose()"></div>
   <div id="zy_box">
-    <div id="zy_bar"><b>智影 · 看电影 / 摆摊 / 下单</b>
-      <button onclick="zyClose()">收起</button></div>
+    <div id="zy_bar"><b>智影 · 一边看电影 · 一边摆摊 · 一边制作</b>
+      <button onclick="zyClose()">收到右边</button></div>
     <section id="sec_movie">
-      <div class="hd"><span>🎬 看电影</span><button onclick="zyLoad('movie')">打开</button></div>
-      <iframe id="zy_movie" data-src="movie/?v=7" loading="lazy"></iframe>
-    </section>
-    <section id="sec_order">
-      <div class="hd"><span>📝 下单 / 投稿创作</span>
-        <button id="zy_up" onclick="zyUp()">放到中间</button></div>
-      <iframe id="zy_order" data-src="creator/?v=7" loading="lazy"></iframe>
+      <div class="hd"><span>🎬 一、电影正在播放</span></div>
+      <iframe id="zy_movie" data-src="movie/?v=8" allow="autoplay; fullscreen" loading="eager"></iframe>
     </section>
     <section id="sec_stall">
-      <div class="hd"><span>🛒 手机摆摊</span><button onclick="zyLoad('stall')">打开</button></div>
-      <iframe id="zy_stall" data-src="pc2/?v=7" loading="lazy"></iframe>
+      <div class="hd"><span>🛒 二、手机摆摊卖东西</span></div>
+      <iframe id="zy_stall" data-src="pc2/?v=8" allow="camera; geolocation" loading="lazy"></iframe>
+    </section>
+    <section id="sec_order">
+      <div class="hd"><span>📝 三、下单 / 自己制作短视频排队</span>
+        <button id="zy_up" onclick="zyUp()">放到中间</button></div>
+      <iframe id="zy_order" data-src="creator/?v=8" loading="lazy"></iframe>
     </section>
   </div>
 </div>
+<div id="zy_dock">
+  <div class="tip">点一下恢复：一边看电影 · 一边摆摊 · 一边制作</div>
+  <button onclick="zyOpen('movie')">🎬 电影</button>
+  <button onclick="zyOpen('stall')">🛒 摆摊</button>
+  <button onclick="zyOpen('order')">📝 下单</button>
+</div>
 <script>
 (function(){
-  var box=document.getElementById('zy_box'),panel=document.getElementById('zy_panel');
-  window.zyLoad=function(k){
+  var box=document.getElementById('zy_box'),panel=document.getElementById('zy_panel'),dock=document.getElementById('zy_dock');
+  function load(k){
     var map={movie:'zy_movie',stall:'zy_stall',order:'zy_order'};
     var f=document.getElementById(map[k]);if(!f)return;
     if(!f.src)f.src=f.getAttribute('data-src');
-  };
+  }
+  window.zyLoad=load;
   window.zyOpen=function(k){
-    panel.classList.add('on');zyLoad('movie');zyLoad('stall');zyLoad('order');
+    load('movie');load('stall');load('order');
+    panel.classList.add('on');dock.classList.remove('show');
     var id={movie:'sec_movie',stall:'sec_stall',order:'sec_order'}[k];
-    var el=document.getElementById(id);
-    setTimeout(function(){el.scrollIntoView({block:'center'})},60);
+    setTimeout(function(){var el=document.getElementById(id);if(el)el.scrollIntoView({block:'center'})},80);
   };
-  window.zyClose=function(){panel.classList.remove('on')};
+  window.zyClose=function(){panel.classList.remove('on');dock.classList.add('show')};
   window.zyUp=function(){
     var o=document.getElementById('sec_order'),m=document.getElementById('sec_movie'),b=document.getElementById('zy_up');
     if(o.previousElementSibling===m){box.appendChild(o);b.textContent='放到中间'}
     else{box.insertBefore(o,m.nextSibling);b.textContent='放回下面'}
     o.scrollIntoView({block:'center'});
   };
-  setTimeout(function(){var i=document.getElementById('zy_intro');if(i)i.style.opacity='0';setTimeout(function(){if(i)i.style.display='none'},600)},9000);
+  /* 一进来就出现在中间；过 12 秒自动收到右边 */
+  setTimeout(function(){zyOpen('movie')},400);
+  setTimeout(function(){zyClose()},12400);
 })();
 </script>
 

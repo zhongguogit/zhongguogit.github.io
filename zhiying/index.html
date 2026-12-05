@@ -883,7 +883,7 @@ updateState();
 <div id="zy_panel">
   <div id="zy_mask" onclick="zyClose()"></div>
   <div id="zy_box">
-    <div id="zy_bar"><b>智影 · 一边看电影 · 一边摆摊 · 一边制作</b>
+    <div id="zy_bar"><b id="zy_title">电影模式 · 上电影 中摆摊 下制作</b>
       <button onclick="zyClose()">收到右边</button></div>
     <section id="sec_movie">
       <div class="hd"><span>🎬 一、电影正在播放</span></div>
@@ -907,9 +907,9 @@ updateState();
 </div>
 <div id="zy_dock">
   <div class="tip">点一下恢复：一边看电影 · 一边摆摊 · 一边制作</div>
-  <button onclick="zyOpen('movie')">🎬 电影</button>
-  <button onclick="zyOpen('stall')">🛒 摆摊</button>
-  <button onclick="zyOpen('order')">📝 下单</button>
+  <button onclick="zyMode('movie')">🎬 电影模式</button>
+  <button onclick="zyMode('dev')">📝 开发模式</button>
+  <button onclick="zyMode('stall')">🛒 摆摊模式</button>
 </div>
 <script>
 (function(){
@@ -920,40 +920,24 @@ updateState();
     if(!f.src)f.src=f.getAttribute('data-src');
   }
   window.zyLoad=load;
-  window.zyOpen=function(k){
-    load('movie');load('stall');load('order');
+  var ORDER={movie:['sec_movie','sec_stall','sec_order'],
+             dev:['sec_order','sec_movie','sec_stall'],
+             stall:['sec_stall','sec_movie','sec_order']};
+  var TITLE={movie:'电影模式 · 上电影 中摆摊 下制作',
+             dev:'开发模式 · 上下单制作 中电影 下摆摊',
+             stall:'摆摊模式 · 上摆摊 中电影 下制作'};
+  window.zyOpen=function(k){zyMode(k||'movie')};
+  window.zyMode=function(k){
+    load('stall');load('order');
+    var ids=ORDER[k]||ORDER.movie;
+    ids.forEach(function(id){var el=document.getElementById(id);if(el)box.appendChild(el)});
+    document.getElementById('zy_title').textContent=TITLE[k]||TITLE.movie;
     panel.classList.add('on');dock.classList.remove('show');
-    var id={movie:'sec_movie',stall:'sec_stall',order:'sec_order'}[k];
-    setTimeout(function(){var el=document.getElementById(id);if(el)el.scrollIntoView({block:'center'})},80);
+    try{document.getElementById(ids[0]).scrollIntoView({block:'start'})}catch(e){}
   };
   window.zyClose=function(){panel.classList.remove('on');dock.classList.add('show')};
-  window.zyUp=function(){
-    var o=document.getElementById('sec_order'),m=document.getElementById('sec_movie'),b=document.getElementById('zy_up');
-    if(o.previousElementSibling===m){box.appendChild(o);b.textContent='放到中间'}
-    else{box.insertBefore(o,m.nextSibling);b.textContent='放回下面'}
-    o.scrollIntoView({block:'center'});
-  };
-  /* ===== 电影：直接播放，多片源自动兜底 ===== */
-  var SRC=['demo.mp4?v=1','https://media.w3.org/2010/05/sintel/trailer.mp4',
-    'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4',
-    'https://vjs.zencdn.net/v/oceans.mp4',
-    'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'];
-  var vid=document.getElementById('zy_movie'),si=0,tries=0;
-  function tryPlay(){
-    if(!vid)return;
-    vid.src=SRC[si%SRC.length];vid.muted=true;
-    var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});
-  }
-  if(vid){
-    vid.addEventListener('error',function(){tries++;si++;if(tries<3)tryPlay()});
-    vid.addEventListener('stalled',function(){setTimeout(tryPlay,1500)});
-    var sb=document.getElementById('zy_snd');
-    if(sb){sb.style.cssText='border:0;background:#c8102e;color:#fff;border-radius:7px;padding:3px 9px;font-size:12px';
-      sb.onclick=function(){vid.muted=!vid.muted;sb.textContent=vid.muted?'🔊 开声音':'🔇 静音';vid.play().catch(function(){})}}
-    tryPlay();
-  }
   /* 一进来就出现在中间；过 12 秒自动收到右边 */
-  setTimeout(function(){zyOpen('movie')},400);
+  setTimeout(function(){zyMode('movie')},400);
   setTimeout(function(){zyClose()},12400);
 })();
 </script>

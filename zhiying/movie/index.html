@@ -65,7 +65,7 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;fon
       <video id="v" controls playsinline webkit-playsinline preload="metadata"></video>
       <button id="close">✕ 关掉</button>
     </div>
-    <p id="nowinfo" class="hint">还没有在放的片子。</p>
+    <p id="nowinfo" class="hint" style="display:none"></p>
   </div>
 
   <div class="card">
@@ -385,6 +385,14 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;fon
       try{stage.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
     };
   });
+  /* 一进来就放：默认播第一路示例片源（静音自动播放，点喇叭可开声音） */
+  (function(){
+    var b=document.querySelector('[data-quick]');if(!b)return;
+    var a=b.getAttribute('data-quick').split('|');
+    playMovie({id:'auto',n:a[1]||'示例片',u:a[0],dur:1,status:'ok',t:Date.now()});
+    try{v.muted=true;v.play()}catch(e){}
+    nowinfo.textContent='正在放：'+(a[1]||'');
+  })();
   renderShops();
   render();
   setInterval(function(){render();renderShops()},5000);

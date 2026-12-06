@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207c';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207d';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -248,6 +248,13 @@
       <button onclick="location.href='../app/'"><span class="ic">▤</span>手机 App</button>
     </div>
 
+    <div class="nav">
+      <div class="lab">电影 / 短视频</div>
+      <button onclick="zyOpenFeed()"><span class="ic">🎬</span>上滑刷视频</button>
+      <button onclick="zyMode('movie')"><span class="ic">🎥</span>电影 + 摆摊</button>
+      <button onclick="zyMode('dev')"><span class="ic">📝</span>电影 + 开发</button>
+    </div>
+
     <div class="status" id="memberState">当前：<b>未开通</b></div>
   </aside>
 
@@ -265,7 +272,7 @@
       <button class="chan" id="btnAi">通道 · 公共</button>
     </div>
 
-    <a class="hero-entry" href="../zy/">智影 AI · 文生图 / 文生视频入口<small>付款开通 · 排队交付</small></a>
+    <!-- 下单入口已收进左侧栏「排队交付」，保持聊天页清爽干净 -->
     <div class="views">
       <!-- 对话 -->
       <section class="view active" id="v-chat">
@@ -1045,9 +1052,8 @@ updateState();
     },80);
   };
   window.zyClose=function(){
-    var wasOn=panel.classList.contains('on');
-    panel.classList.remove('on');dock.classList.add('show');pauseAll();
-    if(wasOn&&toast){toast.classList.add('on');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,6500)}
+    panel.classList.remove('on');dock.classList.remove('show');pauseAll();
+    if(toast)toast.classList.remove('on');
   };
   window.zyReopen=function(){zyMode(lastMode)};
   /* 聊天输入 / 键盘弹出时，把右侧电影悬浮条收起，别挡住「发送」按钮 */
@@ -1064,9 +1070,7 @@ updateState();
   var engaged=false;
   function mark(){engaged=true}
   ['pointerdown','touchstart','wheel','keydown'].forEach(function(t){panel.addEventListener(t,mark,{passive:true})});
-  /* 一进来就出现在中间；过 12 秒自动收到右边（正在操作时不收） */
-  setTimeout(function(){zyMode('movie')},400);
-  setTimeout(function(){if(!engaged)zyClose()},12400);
+  /* 不自动弹出：从左侧栏「电影 / 短视频」进入，保持聊天页清爽 */
 })();
 </script>
 <script>

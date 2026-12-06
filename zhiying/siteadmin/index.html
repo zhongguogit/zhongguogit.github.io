@@ -39,8 +39,8 @@ input[type=password]{width:100%;padding:11px;border:1px solid var(--line);border
 <div id="lock">
   <div class="box">
     <h2>🔒 整站管理</h2>
-    <p class="hint">输入管理密码（默认 1234）</p>
-    <input type="password" id="pw" inputmode="numeric" placeholder="密码">
+    <p class="hint">请输入管理密码</p>
+    <input type="password" id="pw" placeholder="密码">
     <button id="enter">进去</button>
     <p class="hint" id="pwerr"></p>
   </div>
@@ -100,11 +100,18 @@ input[type=password]{width:100%;padding:11px;border:1px solid var(--line);border
   function cfg(){var c=ls(CK,{});KEYS.forEach(function(k){if(typeof c[k]!=='boolean')c[k]=true});return c}
   function saveCfg(c){try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}}
 
-  /* 密码 */
-  var PASS=localStorage.getItem('admin_pass')||'1234';
+  /* 密码：源码不存明文，只存 SHA-256 哈希；本机登录状态存 admin_ok */
+  var ADMIN_HASH='17d1a500b0d297f712a8edf8abd954916c2462db0f53f84064d433620a060910';
+  async function sha256(s){
+    var b=new TextEncoder().encode(s);
+    var h=await crypto.subtle.digest('SHA-256',b);
+    return Array.from(new Uint8Array(h)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+  }
+  try{localStorage.removeItem('admin_pass')}catch(e){}
   if(localStorage.getItem('admin_ok')==='1')$('lock').style.display='none';
-  $('enter').onclick=function(){
-    if($('pw').value===PASS){localStorage.setItem('admin_ok','1');$('lock').style.display='none'}
+  $('enter').onclick=async function(){
+    var h=await sha256($('pw').value||'');
+    if(h===ADMIN_HASH){localStorage.setItem('admin_ok','1');$('lock').style.display='none';}
     else $('pwerr').textContent='密码不对';
   };
   $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('enter').click()});

@@ -429,6 +429,38 @@ def _shrink_video(path, target=1800000):
     return out if os.path.exists(out) and os.path.getsize(out) > 0 else path
 
 
+def _save_local(oid, path, ext):
+    """出片后立刻存一份到手机本地。服务器临时文件会被清理，手机里的才永久。"""
+    import shutil
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        cands = ["/sdcard/Download/智影成片",
+                 os.path.expanduser("~/storage/downloads/智影成片"),
+                 os.path.join(here, "成片")]
+        dst_dir = None
+        for d in cands:
+            try:
+                os.makedirs(d, exist_ok=True)
+                t = os.path.join(d, ".w")
+                with open(t, "w") as f:
+                    f.write("1")
+                os.remove(t)
+                dst_dir = d
+                break
+            except Exception:
+                continue
+        if not dst_dir:
+            print("  本地保存失败：没有可写目录", flush=True)
+            return None
+        dst = os.path.join(dst_dir, "%s.%s" % (oid, ext))
+        shutil.copyfile(path, dst)
+        print("  已存到手机：%s（%.1fMB）" % (dst, os.path.getsize(dst) / 1048576.0), flush=True)
+        return dst
+    except Exception as e:
+        print("  本地保存失败:", e, flush=True)
+        return None
+
+
 def upload(base, token, order_id, file_path, ext, tries=3):
     if ext in ("mp4", "mov", "webm", "m4v"):
         file_path = _shrink_video(file_path)
@@ -502,6 +534,7 @@ def process(base, token, task, mock):
             if r is None:
                 raise RuntimeError("本地出图失败（手机 ComfyUI 未就绪），请稍后重试")
         path, ext = r
+    _save_local(oid, path, ext)
     r = upload(base, token, oid, path, ext)
     print("  回传完成 ->", r.get("order", {}).get("resultUrl"), flush=True)
 

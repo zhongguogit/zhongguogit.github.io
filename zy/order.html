@@ -445,7 +445,7 @@ function renderOrder(o){
       try{ _p = localStorage.getItem("zy_p_" + o.id) || ""; }catch(e){}
       _p = _p.replace(/^【[^】]*】/, "").trim();
       var _intro = _p ? '<div class="filmintro"><b>' + esc(_p) + '</b><span>AI 短剧 · 3 镜 · 约 15 秒</span></div>' : '';
-      box.innerHTML = _intro + '<video controls playsinline src="' + o.resultUrl + '"></video><a class="dl" href="' + o.resultUrl + '" download>下载视频</a><a class="dl" href="../zhiying/#feed">📱 去上滑看我生成的</a><p class="feedsaved">✅ 已自动加入上滑视频流</p>';
+      box.innerHTML = _intro + '<video controls playsinline src="' + o.resultUrl + '"></video><a class="dl" href="' + o.resultUrl + '" download>下载视频</a><a class="dl" href="../zhiying/#feed">📱 去上滑看我生成的</a><p class="feedsaved">📁 成片已自动存到你手机：文件管理 → Download → 智影成片<br>服务器只临时保存会过期，手机里的才永久。想上滑刷，点右上角 ＋ 选这个文件即可。</p>';
     } else {
       box.innerHTML = '<img src="' + o.resultUrl + '" alt="成品"><a class="dl" href="' + o.resultUrl + '" download>下载图片</a>';
     }

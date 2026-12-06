@@ -255,13 +255,28 @@ def parse_template(prompt):
     return "", prompt
 
 
+def _fallback_split(story, n):
+    """LLM 不可用时的本地拆镜：按标点/长度切分，每镜加景别锚点强制画面差异。"""
+    parts = [p.strip() for p in re.split(r"[，,。；;！？!?\s]+", story) if p.strip()]
+    if len(parts) >= n:
+        shots = parts[:n]
+    else:
+        L = len(story)
+        shots = []
+        for i in range(n):
+            seg = story[i * L // n:(i + 1) * L // n].strip()
+            shots.append(seg or story)
+    jb = ["远景", "中景", "近景", "特写"]
+    return [(jb[i % len(jb)] + "，" + s + "，电影感") for i, s in enumerate(shots)]
+
+
 def llm_split(story, n=3):
-    """Pollinations 拆剧情为 n 个单动作镜头；失败退化为标点切分。"""
+    """Pollinations 拆剧情为 n 个镜头（场景/景别各异）；失败退化为本地切分。"""
     try:
         body = json.dumps({
             "model": "openai",
             "messages": [{"role": "user", "content":
-                          "把剧情拆成%d个镜头，每个镜头一句话、单一动作、保留人物外观词，只输出JSON数组: %s" % (n, story)}],
+                          "你是影视分镜师。把剧情拆成%d个连续镜头，只输出JSON字符串数组，不要解释。硬性要求：1)每个镜头的地点场景必须明显不同，禁止同一场景重复；2)景别交替变化（远景/中景/近景/特写）；3)每句必须含地点+人物+具体动作+光影氛围，画面感强；4)保留原文核心人物和关键物品；5)只输出数组。剧情：%s" % (n, story)}],
         }).encode()
         req = urllib.request.Request("https://text.pollinations.ai/openai",
                                      data=body, headers={"Content-Type": "application/json"})
@@ -279,9 +294,8 @@ def llm_split(story, n=3):
         if len(shots) >= 2:
             return shots[:n]
     except Exception as e:
-        print("  拆镜失败(退化标点切分):", e, flush=True)
-    parts = [p.strip() for p in re.split("[，,。；;]", story) if p.strip()]
-    return parts[:n] if len(parts) >= 2 else [story]
+        print("  拆镜失败(退化本地切分):", e, flush=True)
+    return _fallback_split(story, n)
 
 
 def concat_clips(clips, out):

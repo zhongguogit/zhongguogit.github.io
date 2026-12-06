@@ -900,8 +900,15 @@ updateState();
 <style>
 #zy_dock{position:fixed;right:10px;bottom:84px;z-index:99990;display:none;flex-direction:column;gap:8px;align-items:flex-end}
 #zy_dock.show{display:flex}
-#zy_dock .tip{max-width:190px;background:#fffdf6;border:1px solid #ecd9a8;border-radius:10px;padding:6px 9px;font:11px/1.5 -apple-system,"PingFang SC",sans-serif;color:#6b5423;box-shadow:0 4px 14px rgba(0,0,0,.14);margin-bottom:2px}
+#zy_dock .tip{max-width:240px;background:#2b1a05;border:2px solid #f0c75e;border-radius:12px;padding:10px 12px;font:600 14px/1.5 -apple-system,"PingFang SC",sans-serif;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.34);margin-bottom:2px}
+#zy_dock .tip b{color:#ffd77a}
+#zy_dock .tip .arrow{color:#ffd77a;font-size:17px}
 #zy_dock button{border:0;border-radius:24px;padding:10px 14px;font-size:13px;background:#c8102e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#zy_dock button.zfeedbtn{background:linear-gradient(135deg,#ff7a00,#c8102e);font-weight:700;font-size:14px;padding:11px 16px}
+#zy_toast{position:fixed;right:14px;bottom:20px;z-index:99991;max-width:270px;background:#2b1a05;color:#fff;border:2px solid #f0c75e;border-radius:14px;padding:12px 14px;font:600 14px/1.5 -apple-system,"PingFang SC",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;cursor:pointer}
+#zy_toast.on{display:block;animation:zytoast .35s ease-out}
+#zy_toast b{color:#ffd77a}
+@keyframes zytoast{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #zy_panel{position:fixed;inset:0;z-index:99992;display:none}
 #zy_panel.on{display:block}
 #zy_mask{position:absolute;inset:0;background:rgba(20,16,10,.28)}
@@ -914,7 +921,28 @@ updateState();
 #zy_box .hd span{flex:1}
 #zy_box .hd button{border:1px solid #e2d6bd;background:#fff;border-radius:7px;padding:3px 8px;font-size:12px;color:#6b5423}
 #zy_box iframe{width:100%;border:0;display:block;background:#fff}
-#zy_movie{height:340px}#zy_stall{height:480px}#zy_order{height:430px}
+#zy_stall{height:480px}#zy_order{height:430px}
+.zytabs{display:flex;gap:6px;flex:0 0 auto}
+.zytabs button{border:1px solid #e2d6bd;background:#fff;border-radius:20px;padding:4px 10px;font:600 12px/1.2 -apple-system,"PingFang SC",sans-serif;color:#8a6a3a}
+.zytabs button.on{background:#c8102e;border-color:#c8102e;color:#fff}
+#zy_film video{width:100%;height:340px;background:#000;display:block;object-fit:contain}
+#zy_feed{position:relative;height:58vh;max-height:560px;min-height:340px;background:#000}
+.zfeed-scroll{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.zfeed-scroll::-webkit-scrollbar{display:none}
+.zslide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.zslide .zbg{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(24px) brightness(.4);transform:scale(1.14)}
+.zslide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+.zmeta{position:absolute;left:12px;right:70px;bottom:14px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8);font:600 15px/1.4 -apple-system,"PingFang SC",sans-serif;pointer-events:none}
+.zmeta span{display:block;font-weight:400;font-size:12px;opacity:.88;margin-top:3px}
+.zside{position:absolute;right:10px;bottom:24px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.zside button{border:0;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;backdrop-filter:blur(4px)}
+.zside button.zorder{width:auto;height:auto;border-radius:20px;padding:8px 10px;font:600 11px/1.2 -apple-system,"PingFang SC",sans-serif;background:#c8102e}
+.zprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
+.zprog i{display:block;height:100%;width:0;background:#ffd77a}
+.zfeed-tip{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);color:#fff;font:600 14px/1.4 -apple-system,"PingFang SC",sans-serif;padding:8px 14px;border-radius:20px;pointer-events:none;animation:zybob 1.6s ease-in-out infinite;white-space:nowrap}
+.zfeed-tip b{color:#ffd77a}
+.zfeed-tip.hide{display:none}
+@keyframes zybob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
 </style>
 <div id="zy_panel">
   <div id="zy_mask" onclick="zyClose()"></div>
@@ -922,12 +950,22 @@ updateState();
     <div id="zy_bar"><b id="zy_title">电影模式 · 上电影 中摆摊 下制作</b>
       <button onclick="zyClose()">收到右边</button></div>
     <section id="sec_movie">
-      <div class="hd"><span>🎬 一、电影正在播放</span></div>
-      <video id="zy_movie" muted autoplay playsinline preload="auto" poster="movie/films/sintel.jpg"
-        style="width:100%;height:340px;background:#000;display:block;object-fit:contain"></video>
-      <div style="display:flex;gap:8px;padding:6px 10px;background:#fffdf6;align-items:center">
-        <span style="font:12px/1.4 -apple-system;color:#8a6a3a;flex:1"><span id="zy_filmname">Sintel · 辛特尔</span> · 开源电影，内置在本站</span>
-        <button id="zy_snd">🔊 开声音</button>
+      <div class="hd"><span>🎬 一、电影 / 短视频</span>
+        <div class="zytabs">
+          <button id="zytab_film" onclick="zyTab('film')">正片</button>
+          <button id="zytab_feed" class="on" onclick="zyTab('feed')">上滑刷视频</button>
+        </div>
+      </div>
+      <div id="zy_film" hidden>
+        <video id="zy_movie" muted playsinline preload="none" poster="movie/films/sintel.jpg"></video>
+        <div style="display:flex;gap:8px;padding:6px 10px;background:#fffdf6;align-items:center">
+          <span style="font:12px/1.4 -apple-system;color:#8a6a3a;flex:1"><span id="zy_filmname">Sintel · 辛特尔</span> · 开源电影，内置在本站</span>
+          <button id="zy_snd">🔊 开声音</button>
+        </div>
+      </div>
+      <div id="zy_feed">
+        <div id="zy_feed_scroll" class="zfeed-scroll"></div>
+        <div id="zy_feed_tip" class="zfeed-tip"><b>↑ 上滑</b> 看下一条 · 点视频可开声音</div>
       </div>
     </section>
     <section id="sec_stall">
@@ -942,14 +980,16 @@ updateState();
   </div>
 </div>
 <div id="zy_dock">
-  <div class="tip">点一下恢复：一边看电影 · 一边摆摊 · 一边制作</div>
+  <div class="tip"><span class="arrow">👉</span> <b>电影在右边继续</b><br>点下面任意按钮，马上恢复播放</div>
+  <button class="zfeedbtn" onclick="zyOpenFeed()">📱 上滑刷视频</button>
   <button onclick="zyMode('movie')">🎬 电影模式</button>
   <button onclick="zyMode('dev')">📝 开发模式</button>
   <button onclick="zyMode('stall')">🛒 摆摊模式</button>
 </div>
+<div id="zy_toast" onclick="zyReopen()">🎬 <b>电影没关</b>，点这里继续播放 👉</div>
 <script>
 (function(){
-  var box=document.getElementById('zy_box'),panel=document.getElementById('zy_panel'),dock=document.getElementById('zy_dock');
+  var box=document.getElementById('zy_box'),panel=document.getElementById('zy_panel'),dock=document.getElementById('zy_dock'),toast=document.getElementById('zy_toast');
   function load(k){
     var map={stall:'zy_stall',order:'zy_order'};
     var f=document.getElementById(map[k]);if(!f)return;
@@ -959,22 +999,43 @@ updateState();
   var ORDER={movie:['sec_movie','sec_stall','sec_order'],
              dev:['sec_order','sec_movie','sec_stall'],
              stall:['sec_stall','sec_movie','sec_order']};
-  var TITLE={movie:'电影模式 · 上电影 中摆摊 下制作',
+  var TITLE={movie:'电影模式 · 正片/短视频 上 中摆摊 下制作',
              dev:'开发模式 · 上下单制作 中电影 下摆摊',
              stall:'摆摊模式 · 上摆摊 中电影 下制作'};
+  var lastMode='movie',toastTimer=null;
+  function hideToast(){if(!toast)return;toast.classList.remove('on');if(toastTimer){clearTimeout(toastTimer);toastTimer=null}}
+  function pauseAll(){
+    var vs=document.querySelectorAll('#zy_movie,#zy_feed video');
+    for(var i=0;i<vs.length;i++){try{vs[i].pause()}catch(e){}}
+  }
   window.zyOpen=function(k){zyMode(k||'movie')};
   window.zyMode=function(k){
+    lastMode=k||'movie';hideToast();
     load('stall');load('order');
     var ids=ORDER[k]||ORDER.movie;
     ids.forEach(function(id){var el=document.getElementById(id);if(el)box.appendChild(el)});
     document.getElementById('zy_title').textContent=TITLE[k]||TITLE.movie;
     panel.classList.add('on');dock.classList.remove('show');
     try{document.getElementById(ids[0]).scrollIntoView({block:'start'})}catch(e){}
+    setTimeout(function(){
+      var feed=document.getElementById('zy_feed');
+      if(feed&&!feed.hidden){if(window.zyFeedInit)window.zyFeedInit();if(window.zyFeedResume)window.zyFeedResume()}
+      else{if(window.zyFilmStart)window.zyFilmStart();var fv=document.getElementById('zy_movie');if(fv){var p=fv.play();if(p&&p.catch)p.catch(function(){})}}
+    },80);
   };
-  window.zyClose=function(){panel.classList.remove('on');dock.classList.add('show')};
-  /* 一进来就出现在中间；过 12 秒自动收到右边 */
+  window.zyClose=function(){
+    var wasOn=panel.classList.contains('on');
+    panel.classList.remove('on');dock.classList.add('show');pauseAll();
+    if(wasOn&&toast){toast.classList.add('on');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,6500)}
+  };
+  window.zyReopen=function(){zyMode(lastMode)};
+  window.zyOpenFeed=function(){zyMode('movie');if(window.zyTab)window.zyTab('feed')};
+  var engaged=false;
+  function mark(){engaged=true}
+  ['pointerdown','touchstart','wheel','keydown'].forEach(function(t){panel.addEventListener(t,mark,{passive:true})});
+  /* 一进来就出现在中间；过 12 秒自动收到右边（正在操作时不收） */
   setTimeout(function(){zyMode('movie')},400);
-  setTimeout(function(){zyClose()},12400);
+  setTimeout(function(){if(!engaged)zyClose()},12400);
 })();
 </script>
 <script>
@@ -984,12 +1045,14 @@ updateState();
   var list=[
     ['movie/films/sintel.mp4','Sintel · 辛特尔'],
     ['movie/films/caminandes.mp4','羊驼奇遇记'],
-    ['movie/films/bunny.mp4','大雄兔'],
-    ['movie/films/elephantsdream.mp4','大象之梦'],
-    ['demo.mp4','智影内置片头']
+    ['movie/films/bunny.mp4','大雄兔']
   ];
-  var i=0,fails=0;
+  var i=0,fails=0,demoOn=false;
+  var feedEl=document.getElementById('zy_feed');
+  function filmVisible(){return !feedEl||feedEl.hidden}
   function play(k){
+    if(demoOn)return;
+    if(!filmVisible())return;
     i=((k%list.length)+list.length)%list.length;
     v.src=list[i][0];v.load();
     var lab=document.getElementById('zy_filmname');
@@ -998,14 +1061,156 @@ updateState();
   }
   v.addEventListener('canplay',function(){fails=0});
   v.addEventListener('ended',function(){play(i+1)});
-  v.addEventListener('error',function(){if(fails++>=list.length)return;play(i+1)});
-  play(0);
+  v.addEventListener('error',function(){
+    if(demoOn)return;
+    if(++fails<list.length){play(i+1);return}
+    demoOn=true;v.src='demo.mp4';v.load();
+    var lab=document.getElementById('zy_filmname');if(lab)lab.textContent='智影内置片头';
+    var p=v.play();if(p&&p.catch)p.catch(function(){});
+  });
+  window.zyFilmStart=function(){play(i)};
+  if(filmVisible())play(0);
   var snd=document.getElementById('zy_snd');
   if(snd)snd.onclick=function(){
     v.muted=!v.muted;
     snd.textContent=v.muted?'🔊 开声音':'🔇 关声音';
     if(!v.muted){var p=v.play();if(p&&p.catch)p.catch(function(){})}
   };
+})();
+</script>
+<script>
+/* 抖音式上滑短视频：竖向翻页、滑到哪条播哪条、静音可开、无限上滑 */
+(function(){
+  var feed=document.getElementById('zy_feed'),scrollEl=document.getElementById('zy_feed_scroll'),tip=document.getElementById('zy_feed_tip');
+  if(!feed||!scrollEl)return;
+  var DATA=[
+    {src:'movie/feed/drama.mp4',poster:'movie/feed/drama.jpg',title:'一舞倾城',tag:'原创古风短剧 · 30 秒'},
+    {src:'movie/films/sintel.mp4',poster:'movie/films/sintel.jpg',title:'Sintel · 辛特尔',tag:'奇幻动画 · 52 秒'},
+    {src:'movie/films/caminandes.mp4',poster:'movie/films/caminandes.jpg',title:'羊驼奇遇记 · 上',tag:'搞笑动画 · 第 1 段',start:0,end:48},
+    {src:'movie/films/caminandes.mp4',poster:'movie/films/caminandes.jpg',title:'羊驼奇遇记 · 中',tag:'搞笑动画 · 第 2 段',start:48,end:96},
+    {src:'movie/films/caminandes.mp4',poster:'movie/films/caminandes.jpg',title:'羊驼奇遇记 · 下',tag:'搞笑动画 · 第 3 段',start:96,end:146},
+    {src:'movie/films/bunny.mp4',poster:'movie/films/bunny.jpg',title:'大雄兔',tag:'动画短片 · 33 秒'},
+    {src:'movie/films/elephantsdream.mp4',poster:'movie/films/elephantsdream.jpg',title:'大象之梦 · 上',tag:'科幻动画 · 第 1 段',start:0,end:38},
+    {src:'movie/films/elephantsdream.mp4',poster:'movie/films/elephantsdream.jpg',title:'大象之梦 · 下',tag:'科幻动画 · 第 2 段',start:38,end:75}
+  ];
+  var MAXSLIDES=24;
+  var MUTE=true,built=false,io=null,active=null,tipped=false;
+  var order=[],lastIdx=-1;
+  var filmBox=document.getElementById('zy_film'),filmBtn=document.getElementById('zytab_film'),feedBtn=document.getElementById('zytab_feed');
+  function itemOf(el){return DATA[(+el.getAttribute('data-i'))%DATA.length]}
+  /* 每轮打乱顺序，避免固定循环；不打乱会导致滑两下就看出重复 */
+  function reshuffle(){
+    var a=[],i;
+    for(i=0;i<DATA.length;i++)a.push(i);
+    for(i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+    if(a.length>1&&a[0]===lastIdx){var t2=a[0];a[0]=a[1];a[1]=t2;}
+    order=a;
+  }
+  function nextIdx(){
+    if(!order.length)reshuffle();
+    lastIdx=order.shift();
+    return lastIdx;
+  }
+  function setMute(m){
+    MUTE=m;
+    var vs=feed.querySelectorAll('video');for(var i=0;i<vs.length;i++)vs[i].muted=m;
+    var bs=feed.querySelectorAll('.zsnd');for(var j=0;j<bs.length;j++)bs[j].textContent=m?'🔇':'🔊';
+  }
+  function playSlide(el){
+    if(!el)return;
+    var d=itemOf(el),v=el.querySelector('video');
+    if(!v.getAttribute('data-loaded')){v.src=d.src;v.setAttribute('data-loaded','1')}
+    if(d.start&&(v.readyState===0||v.currentTime<d.start-1)){try{v.currentTime=d.start}catch(e){}}
+    v.muted=MUTE;
+    var p=v.play();if(p&&p.catch)p.catch(function(){});
+    active=el;
+    /* 预加载下一条，滑过去秒开 */
+    var nx=el.nextElementSibling;
+    if(nx){var nv=nx.querySelector('video');if(nv&&!nv.getAttribute('data-loaded')){try{nv.src=itemOf(nx).src;nv.setAttribute('data-loaded','1');nv.load()}catch(e){}}}
+  }
+  function mkSlide(){
+    var idx=nextIdx(),d=DATA[idx];
+    var el=document.createElement('div');
+    el.className='zslide';el.setAttribute('data-i',idx);
+    el.innerHTML='<div class="zbg" style="background-image:url('+d.poster+')"></div>'+
+      '<video muted playsinline loop preload="none" poster="'+d.poster+'"></video>'+
+      '<div class="zmeta"><b>'+d.title+'</b><span>'+d.tag+'</span></div>'+
+      '<div class="zside"><button class="zsnd" title="声音">🔇</button><button class="zreplay" title="重播">↻</button><button class="zorder">下单<br>同款</button></div>'+
+      '<div class="zprog"><i></i></div>';
+    var v=el.querySelector('video');
+    v.muted=MUTE;
+    v.addEventListener('loadedmetadata',function(){if(d.start){try{v.currentTime=d.start}catch(e){}}});
+    el.querySelector('.zsnd').onclick=function(e){e.stopPropagation();setMute(!MUTE)};
+    el.querySelector('.zreplay').onclick=function(e){e.stopPropagation();try{v.currentTime=d.start||0}catch(_){};var p=v.play();if(p&&p.catch)p.catch(function(){})};
+    el.querySelector('.zorder').onclick=function(e){
+      e.stopPropagation();
+      var msg='我在刷智影短视频，想做同款：'+d.title;
+      if(window.openChat)openChat(msg);else location.href='creator/?say='+encodeURIComponent(msg);
+    };
+    v.addEventListener('timeupdate',function(){
+      var s=d.start||0,end=d.end||v.duration||0;
+      if(d.end&&v.currentTime>=d.end-0.08){try{v.currentTime=s}catch(_){}}
+      var bar=el.querySelector('.zprog i');
+      if(bar&&end>s){bar.style.width=Math.max(0,Math.min(100,(v.currentTime-s)/(end-s)*100))+'%'}
+    });
+    v.addEventListener('click',function(){setMute(!MUTE)});
+    if(io)io.observe(el);
+    return el;
+  }
+  /* 只留最近的 24 条，滑远了回收最上面的，保证真正无限上滑 */
+  function trimTop(){
+    while(scrollEl.children.length>MAXSLIDES){
+      var f=scrollEl.firstElementChild,h=f.offsetHeight||1;
+      f.remove();scrollEl.scrollTop-=h;
+    }
+  }
+  function addCopy(n){
+    n=n||4;
+    for(var g=0;g<n;g++)scrollEl.appendChild(mkSlide());
+    trimTop();
+  }
+  function initFeed(){
+    if(built)return;built=true;
+    if(!io){
+      io=new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          var v=e.target.querySelector('video');
+          if(e.isIntersecting&&e.intersectionRatio>=0.6){playSlide(e.target)}
+          else{try{v.pause()}catch(_){}}
+        });
+      },{root:scrollEl,threshold:[0.6]});
+    }
+    addCopy(8);
+  }
+  scrollEl.addEventListener('scroll',function(){
+    if(!tipped){tipped=true;if(tip)tip.classList.add('hide')}
+    if(scrollEl.scrollTop+scrollEl.clientHeight>scrollEl.scrollHeight-600)addCopy(2);
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(feed.hidden)return;
+    if(e.key==='ArrowDown'){e.preventDefault();scrollEl.scrollBy({top:scrollEl.clientHeight,behavior:'smooth'})}
+    if(e.key==='ArrowUp'){e.preventDefault();scrollEl.scrollBy({top:-scrollEl.clientHeight,behavior:'smooth'})}
+  });
+  window.zyTab=function(k){
+    var isFeed=k==='feed';
+    filmBox.hidden=isFeed;feed.hidden=!isFeed;
+    if(filmBtn)filmBtn.classList.toggle('on',!isFeed);
+    if(feedBtn)feedBtn.classList.toggle('on',isFeed);
+    if(isFeed){
+      var fv=document.getElementById('zy_movie');if(fv){try{fv.pause()}catch(e){}}
+      initFeed();
+      if(tip)tip.classList.remove('hide');
+      scrollEl.scrollTop=0;
+      playSlide(scrollEl.querySelector('.zslide'));
+    }else{
+      var vs=feed.querySelectorAll('video');for(var i=0;i<vs.length;i++){try{vs[i].pause()}catch(e){}}
+      if(window.zyFilmStart)window.zyFilmStart();
+      var f=document.getElementById('zy_movie');
+      if(f){var p=f.play();if(p&&p.catch)p.catch(function(){})}
+    }
+  };
+  window.zyFeedInit=initFeed;
+  window.zyFeedResume=function(){if(!feed.hidden)playSlide(active||scrollEl.querySelector('.zslide'))};
 })();
 </script>
 

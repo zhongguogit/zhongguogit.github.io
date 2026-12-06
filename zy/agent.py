@@ -340,13 +340,24 @@ def template_video(oid, key, body):
 def _voice_narrate(text, outdir):
     """用 edge-tts 生成中文配音；未安装则返回 None（不影响出片）。"""
     import shutil
-    if not shutil.which("edge-tts"):
+    cmd = None
+    if shutil.which("edge-tts"):
+        cmd = ["edge-tts"]
+    else:
+        try:
+            r = subprocess.run([sys.executable, "-m", "edge_tts", "--version"],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
+            if r.returncode == 0:
+                cmd = [sys.executable, "-m", "edge_tts"]
+        except Exception:
+            cmd = None
+    if not cmd:
         print("  (未装 edge-tts，跳过配音)", flush=True)
         return None
     out = os.path.join(outdir, "zy_voice_%d.mp3" % int(time.time()))
     try:
-        subprocess.run(["edge-tts", "--voice", "zh-CN-XiaoxiaoNeural", "--text", text,
-                        "--write-media", out], check=True, timeout=180,
+        subprocess.run(cmd + ["--voice", "zh-CN-XiaoxiaoNeural", "--text", text,
+                              "--write-media", out], check=True, timeout=180,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if os.path.exists(out) and os.path.getsize(out) > 1000:
             return out

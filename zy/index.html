@@ -187,7 +187,7 @@ a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
       <button class="kind" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
       <button class="kind" data-kind="video">视频 10 元/条（约 30 分钟）</button>
       <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
-      <button class="kind" data-kind="drama" data-prefix="【快剧】">快版短剧 30 元（云自动生成·约 3-5 分钟）</button>
+      <button class="kind" data-kind="video" data-prefix="【快剧】" data-price="30">快版短剧 30 元（云自动生成·约 3-5 分钟）</button>
       <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（人工精修+贴脸·点此发邮件预约）</button>
       <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
     </div>
@@ -343,7 +343,8 @@ $("#submitBtn").onclick = async () => {
     if(!testMode && activeRef()){
       try{
         const p = JSON.parse(localStorage.getItem("zy_pending_comm") || "{}");
-        p[orderId] = { kind: kind, amount: PRICE[kind] || 2 };
+        const amt = (promptPrefix === "【快剧】") ? 30 : (PRICE[kind] || 2);
+        p[orderId] = { kind: kind, amount: amt };
         localStorage.setItem("zy_pending_comm", JSON.stringify(p));
       }catch(e){}
     }

@@ -364,19 +364,26 @@ def process(base, token, task, mock):
     if mock:
         path, ext = mock_image(oid) if kind == "image" else mock_video(oid)
     elif kind == "video":
-        tkey, tbody = parse_template(prompt)
-        r = None
-        if tkey:
-            r = template_video(oid, tkey, tbody)
+        if prompt.startswith("【快剧】"):
+            clean = prompt[len("【快剧】"):].strip() or prompt
+            r = drama_cloud(oid, clean)
             if r is None:
-                print("  模板流水线失败，落回普通视频", flush=True)
-                prompt = tbody or prompt
-        if r is None:
-            r = cloud_video(oid, prompt)
-        if r is None:
-            print("  云引擎不可用，落回本地车间", flush=True)
-            r = real_video(oid, prompt)
-        path, ext = r
+                raise RuntimeError("快版短剧云生成失败，请稍后重试，或改选慢版邮件预约")
+            path, ext = r
+        else:
+            tkey, tbody = parse_template(prompt)
+            r = None
+            if tkey:
+                r = template_video(oid, tkey, tbody)
+                if r is None:
+                    print("  模板流水线失败，落回普通视频", flush=True)
+                    prompt = tbody or prompt
+            if r is None:
+                r = cloud_video(oid, prompt)
+            if r is None:
+                print("  云引擎不可用，落回本地车间", flush=True)
+                r = real_video(oid, prompt)
+            path, ext = r
     elif kind == "drama":
         clean = prompt
         for pfx in ("【快剧】", "【慢剧】"):

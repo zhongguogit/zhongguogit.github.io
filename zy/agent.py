@@ -359,7 +359,37 @@ def drama_cloud(oid, story):
     return dst, "mp4"
 
 
+def _shrink_video(path, target=1800000):
+    """回传前压小视频：大 body 上传会被网关 reset/断管，压到 720p 再传。"""
+    try:
+        if not os.path.exists(path) or os.path.getsize(path) <= target:
+            return path
+        orig = os.path.getsize(path)
+    except Exception:
+        return path
+    base = path[:-4] if path.lower().endswith(".mp4") else path
+    out = base + "_s.mp4"
+    for crf in (28, 32, 36):
+        try:
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-i", path,
+                 "-vf", "scale=-2:720", "-c:v", "libx264",
+                 "-crf", str(crf), "-preset", "veryfast",
+                 "-an", "-movflags", "+faststart", out],
+                check=True, timeout=240)
+            if os.path.exists(out) and os.path.getsize(out) > 0:
+                sz = os.path.getsize(out)
+                print("  压缩视频 crf%d: %d -> %d 字节" % (crf, orig, sz), flush=True)
+                if sz <= target:
+                    return out
+        except Exception as e:
+            print("  压缩失败 crf%d: %s" % (crf, e), flush=True)
+    return out if os.path.exists(out) and os.path.getsize(out) > 0 else path
+
+
 def upload(base, token, order_id, file_path, ext, tries=3):
+    if ext in ("mp4", "mov", "webm", "m4v"):
+        file_path = _shrink_video(file_path)
     with open(file_path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode()
     last = None

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207g';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207h';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -180,6 +180,16 @@
     .hero-entry{padding:10px 12px;font-size:14px;margin:6px 10px}
     .hero-entry small{display:none}
     .chan{display:none}
+    .bubble{font-size:13px}
+    .tool b{font-size:11.5px}
+    .tool span{font-size:10px}
+  }
+  @media(min-width:1024px){
+    .bubble{font-size:16px}
+    .tool b{font-size:15px}
+    .tool span{font-size:12.5px}
+    #msg{font-size:16px}
+    .send{font-size:16px}
   }
   /* 窄屏（≤380px）适度收缩，避免放大按钮后溢出 */
   @media(max-width:380px){
@@ -491,16 +501,12 @@ function addTools(){
       '<b>看电影 ↗</b><span>进来就有片 · 会员免广告</span></a>' +
     '<a class="tool" href="./pc2/">' +
       '<b>手机摆摊 ↗</b><span>定位 · 举牌 · 摆摊 · 碰面</span></a>' +
-    '<button class="tool" data-do="img"><b>做图工具 →</b><span>文生图 · 修图美化</span></button>' +
-    '<button class="tool" data-do="video"><b>视频工具 →</b><span>照片说话 · 变视频</span></button>' +
+    '<button class="tool" data-do="img" onclick="zyDo(\'img\')"><b>做图工具 →</b><span>文生图 · 修图美化</span></button>' +
+    '<button class="tool" data-do="video" onclick="zyDo(\'video\')"><b>视频工具 →</b><span>照片说话 · 变视频</span></button>' +
     '<a class="tool" href="./devpros.html" target="_blank" rel="noopener"><b>开发大神 ↗</b><span>真才实学 · 直播授课</span></a>';
-  wrap.querySelector('[data-do="img"]').onclick = ()=>{
-    bubble("做图工具", true);
-    bubble("直接说想画什么，比如「古装女子站在城墙上，黄昏」，我马上画。\n有照片就点左下角 ＋ 发上来，我帮你美化。");
-  };
-  wrap.querySelector('[data-do="video"]').onclick = ()=>{
-    bubble("视频工具", true);
-    doOrder("照片变视频");
+  window.zyDo = function(k){
+    if(k==="img"){ bubble("做图工具", true); bubble("直接说想画什么，比如「古装女子站在城墙上，黄昏」，我马上画。\n有照片就点左下角 ＋ 发上来，我帮你美化。"); }
+    else if(k==="video"){ bubble("视频工具", true); doOrder("照片变视频"); }
   };
   chat.appendChild(wrap);
   lastTools = wrap;

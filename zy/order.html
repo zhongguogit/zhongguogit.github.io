@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261206n';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261206s';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -192,9 +192,10 @@ a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
       <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
     </div>
     <div class="step">① 填入提示词 ↓</div>
+    <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
     <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
     <button class="primary" id="submitBtn">输入激活码，开始制作</button>
-    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 G</span></p>
+    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 H</span></p>
   </section>
 
   <section class="card" id="orderCard" style="display:none">
@@ -302,6 +303,23 @@ let chatSeen = new Set();
 function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"), 1800); }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
+/* ---------- 总开关：config.json 可随时关站/切换是否要激活码 ---------- */
+const SITE = { open: true, require_code: true, closed_text: "暂停接单：系统升级中，请稍后再来或联系客服。" };
+function applyConfig(){
+  const btn = $("#submitBtn"), tip = $("#siteClosed");
+  if(!SITE.open){
+    if(tip){ tip.style.display = "block"; tip.textContent = SITE.closed_text || "暂停接单，请稍后再来"; }
+    if(btn){ btn.disabled = true; btn.textContent = "暂停接单"; }
+  }else{
+    if(tip) tip.style.display = "none";
+    if(btn){ btn.disabled = false; btn.textContent = SITE.require_code ? "输入激活码，开始制作" : "已付款，开始制作"; }
+  }
+}
+fetch("config.json?t=" + Date.now(), { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(c => { if(c) Object.assign(SITE, c); applyConfig(); })
+  .catch(() => applyConfig());
+
 let mailPending = false;
 document.querySelectorAll(".kind").forEach(b => {
   b.onclick = () => {
@@ -325,11 +343,14 @@ document.querySelectorAll(".kind").forEach(b => {
 
 $("#submitBtn").onclick = async () => {
   if(mailPending) return toast("这档请发邮件预约；想在线直接出单，请点上面的「快图 / 原创图 / 视频 / 快版短剧」");
+  if(!SITE.open) return toast(SITE.closed_text || "暂停接单，请稍后再来");
   let codeToUse = "";
   const m = member();
-  if(!m || m.uses <= 0) return toast("请先扫码付款，把付款截图发给客服领取激活码；输入激活码后才能制作");
-  if(m.kind !== "any" && m.kind !== kind) return toast(m.kind === "image" ? "这张激活码只能出图片" : "这张激活码只能出视频");
-  codeToUse = m.code;
+  if(SITE.require_code){
+    if(!m || m.uses <= 0) return toast("请先扫码付款，把付款截图发给客服领取激活码；输入激活码后才能制作");
+    if(m.kind !== "any" && m.kind !== kind) return toast(m.kind === "image" ? "这张激活码只能出图片" : "这张激活码只能出视频");
+    codeToUse = m.code;
+  }
   const prompt = $("#prompt").value.trim();
   if(!prompt) return toast("先写需求");
   $("#submitBtn").disabled = true;

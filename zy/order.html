@@ -96,6 +96,9 @@ button.primary:disabled{opacity:.5}
 .result img,.result video{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}
 a.dl{display:inline-block;margin-top:8px;margin-right:14px;font-size:13px;color:#1d4ed8}
 p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
+.filmintro{background:#fffdf6;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.filmintro b{display:block;font-size:14px;line-height:1.5;color:var(--text)}
+.filmintro span{font-size:12px;color:var(--muted)}
 .queue{display:flex;gap:8px}
 .qitem{flex:1;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
 .qitem b{display:block;font-size:20px}
@@ -377,6 +380,7 @@ $("#submitBtn").onclick = async () => {
     }
     orderId = r.order.id;
     localStorage.setItem("zy_order_id", orderId);
+    try{ localStorage.setItem("zy_p_" + orderId, finalPrompt); }catch(e){}
     if(activeRef()){
       try{
         const p = JSON.parse(localStorage.getItem("zy_pending_comm") || "{}");
@@ -410,7 +414,9 @@ function saveToFeed(o){
     var arr = JSON.parse(localStorage.getItem(key) || "[]");
     if(!Array.isArray(arr)) arr = [];
     var full = /^https?:/.test(o.resultUrl) ? o.resultUrl : API_BASE + o.resultUrl;
-    var title = (o.prompt || "我的作品").replace(/^【[^】]*】/, "").trim().slice(0, 14) || "我的作品";
+    var srcP = o.prompt || "";
+    try{ srcP = srcP || localStorage.getItem("zy_p_" + o.id) || ""; }catch(e){}
+    var title = (srcP || "我的作品").replace(/^【[^】]*】/, "").trim().slice(0, 20) || "我的作品";
     arr = arr.filter(function(x){ return x && x.src !== full; });
     arr.unshift({ src: full, poster: "", title: title, tag: "我生成的 · AI 视频", ts: Date.now() });
     arr = arr.slice(0, 30);
@@ -435,7 +441,11 @@ function renderOrder(o){
   if(o.status === "done" && o.resultUrl){
     if(o.resultType === "video"){
       saveToFeed(o);
-      box.innerHTML = '<video controls playsinline src="' + o.resultUrl + '"></video><a class="dl" href="' + o.resultUrl + '" download>下载视频</a><a class="dl" href="../zhiying/#feed">📱 去上滑看我生成的</a><p class="feedsaved">✅ 已自动加入上滑视频流</p>';
+      var _p = "";
+      try{ _p = localStorage.getItem("zy_p_" + o.id) || ""; }catch(e){}
+      _p = _p.replace(/^【[^】]*】/, "").trim();
+      var _intro = _p ? '<div class="filmintro"><b>' + esc(_p.slice(0, 24)) + '</b><span>AI 短剧 · 3 镜 · 约 15 秒</span></div>' : '';
+      box.innerHTML = _intro + '<video controls playsinline src="' + o.resultUrl + '"></video><a class="dl" href="' + o.resultUrl + '" download>下载视频</a><a class="dl" href="../zhiying/#feed">📱 去上滑看我生成的</a><p class="feedsaved">✅ 已自动加入上滑视频流</p>';
     } else {
       box.innerHTML = '<img src="' + o.resultUrl + '" alt="成品"><a class="dl" href="' + o.resultUrl + '" download>下载图片</a>';
     }

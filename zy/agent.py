@@ -337,6 +337,24 @@ def template_video(oid, key, body):
         return None
 
 
+def _voice_narrate(text, outdir):
+    """用 edge-tts 生成中文配音；未安装则返回 None（不影响出片）。"""
+    import shutil
+    if not shutil.which("edge-tts"):
+        print("  (未装 edge-tts，跳过配音)", flush=True)
+        return None
+    out = os.path.join(outdir, "zy_voice_%d.mp3" % int(time.time()))
+    try:
+        subprocess.run(["edge-tts", "--voice", "zh-CN-XiaoxiaoNeural", "--text", text,
+                        "--write-media", out], check=True, timeout=180,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if os.path.exists(out) and os.path.getsize(out) > 1000:
+            return out
+    except Exception as e:
+        print("  配音生成失败:", e, flush=True)
+    return None
+
+
 def drama_cloud(oid, story):
     """快版短剧：AI 拆镜 → 逐镜智谱云引擎出片 → 拼接。失败返回 None。"""
     shots = llm_split(story, 3)
@@ -356,6 +374,18 @@ def drama_cloud(oid, story):
         dst = os.path.join(TMP, "zy_%s.mp4" % oid)
         concat_clips(clips, dst)
     print("  快版短剧成片:", dst, flush=True)
+    try:
+        vpath = _voice_narrate(story, os.path.dirname(dst))
+        if vpath:
+            voiced = (dst[:-4] if dst.lower().endswith(".mp4") else dst) + "_v.mp4"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", dst, "-i", vpath,
+                            "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac",
+                            "-shortest", voiced], check=True, timeout=180)
+            if os.path.exists(voiced) and os.path.getsize(voiced) > 0:
+                dst = voiced
+                print("  已加 AI 配音", flush=True)
+    except Exception as e:
+        print("  配音跳过:", e, flush=True)
     return dst, "mp4"
 
 
@@ -375,7 +405,7 @@ def _shrink_video(path, target=1800000):
                 ["ffmpeg", "-y", "-loglevel", "error", "-i", path,
                  "-vf", "scale=-2:720", "-c:v", "libx264",
                  "-crf", str(crf), "-preset", "veryfast",
-                 "-an", "-movflags", "+faststart", out],
+                 "-c:a", "copy", "-movflags", "+faststart", out],
                 check=True, timeout=240)
             if os.path.exists(out) and os.path.getsize(out) > 0:
                 sz = os.path.getsize(out)

@@ -386,7 +386,8 @@ def drama_cloud(oid, story):
         concat_clips(clips, dst)
     print("  快版短剧成片:", dst, flush=True)
     try:
-        vpath = _voice_narrate(story, os.path.dirname(dst))
+        vtext = story if len(story) <= 60 else story[:60]
+        vpath = _voice_narrate(vtext, os.path.dirname(dst))
         if vpath:
             voiced = (dst[:-4] if dst.lower().endswith(".mp4") else dst) + "_v.mp4"
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", dst, "-i", vpath,

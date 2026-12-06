@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261206s';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261206u';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -195,7 +195,7 @@ a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
     <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
     <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
     <button class="primary" id="submitBtn">输入激活码，开始制作</button>
-    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 H</span></p>
+    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 I</span></p>
   </section>
 
   <section class="card" id="orderCard" style="display:none">
@@ -712,7 +712,6 @@ setInterval(refreshChat, 4000);
 </script>
 <button id="secretBtn" title="" aria-hidden="true" style="position:fixed;right:12px;bottom:12px;width:48px;height:48px;border-radius:50%;background:rgba(110,110,135,.22);border:1.5px solid rgba(110,110,135,.35);z-index:99"></button>
 <script>$("#secretBtn").onclick=()=>{const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");};</script>
-<script>const BIG=/跑步|奔跑|打斗|打|跳|舞|追逐|转身|武打|翻滚|开车|飞|踢|拳/;document.addEventListener("click",e=>{const go=e.target.closest("button");if(!go)return;if(!/已付款|开始制作/.test(go.textContent))return;const kind=(document.querySelector("#kind")||{}).value||"video";const ta=document.querySelector("textarea");const t=ta?ta.value:"";if(kind==="video"&&BIG.test(t)){if(!confirm("检测到大动作描述——本档为轻微动态效果，大动作落差较大。\n\n确定继续吗？（取消=先联系客服推荐方案）")){e.stopImmediatePropagation();e.preventDefault();}}},true);</script>
 <script src="https://zhongguogit.github.io/ads.js"></script>
 <script>
 (function(){

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207e';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207f';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -78,6 +78,12 @@
     cursor:pointer;font-size:22px;line-height:1;color:var(--text);display:flex;align-items:center;justify-content:center;flex:none}
   .burger:hover{background:var(--soft)}
   .asideclose{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;color:var(--text);cursor:pointer;flex:none}
+  .morebtn{width:46px;height:46px;flex:none;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:26px;line-height:1;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .morebtn:hover{background:var(--soft)}
+  .moremenu{position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:99985;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.16);min-width:196px;padding:6px;display:none}
+  .moremenu.on{display:block}
+  .moremenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;border:0;background:none;font-size:15px;color:var(--text);border-radius:10px;cursor:pointer;font-family:inherit}
+  .moremenu button:hover{background:var(--soft)}
   .who{display:flex;align-items:center;gap:8px;min-width:0}
   .avatar{width:30px;height:30px;border-radius:8px;background:var(--text);color:#fff;font-weight:700;
     font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
@@ -270,6 +276,7 @@
         </div>
       </div>
       <button class="chan" id="btnAi">通道 · 公共</button>
+      <button class="morebtn" id="btnMore" aria-label="更多功能">⋯</button>
     </div>
 
     <!-- 下单入口已收进左侧栏「排队交付」，保持聊天页清爽干净 -->
@@ -1279,6 +1286,23 @@ updateState();
   window.addEventListener("resize",setH);
   window.addEventListener("orientationchange",function(){ setTimeout(setH,120); });
   if(window.visualViewport){ window.visualViewport.addEventListener("resize",setH); }
+})();
+</script>
+<div class="moremenu" id="moreMenu">
+  <button onclick="zyCloseMore();zyOpenFeed()">🎬 上滑看电影</button>
+  <button onclick="zyCloseMore();zyMode('movie')">🛒 摆地摊</button>
+  <button onclick="zyCloseMore();zyMode('dev')">📝 下单页面</button>
+</div>
+<script>
+(function(){
+  var b=document.getElementById('btnMore'), m=document.getElementById('moreMenu');
+  if(b&&m){
+    b.onclick=function(e){e.stopPropagation();m.classList.toggle('on')};
+    document.addEventListener('click',function(e){if(!m.contains(e.target)&&e.target!==b)m.classList.remove('on')});
+    window.zyCloseMore=function(){m.classList.remove('on')};
+  }
+  /* 一进智影首页 = 上滑看电影 */
+  setTimeout(function(){try{if(window.zyOpenFeed)window.zyOpenFeed()}catch(e){}},500);
 })();
 </script>
 

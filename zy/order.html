@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261206h';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261206j';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -84,7 +84,6 @@ button.primary:disabled{opacity:.5}
 .modes button.on{background:var(--text);color:#fff;border-color:var(--text)}
 #modeTest{display:none}
 #payCard.testmode .qrwrap,#payCard.testmode .priceLines{display:none}
-#payCard:not(.testmode) .codewrap{display:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:14px}
 .badge{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .badge.waiting{color:var(--warn);border-color:#fcd34d;background:#fffbeb}
@@ -164,7 +163,7 @@ a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
       <div class="qrwrap"><img class="qr" src="https://zhongguogit.github.io/zhiying/qr-pay.png?v=20261205b" alt="微信收款码"><div class="qrcap">微信支付 · 扫码付款</div></div>
       <div class="payright">
         <div class="muted priceLines">快图 2 元/张（10 秒）· 原创图 2 元/张（6 分钟·无水印）· 视频 10 元/条 · 分身出演 15 元/条 · 快版短剧 30 元（云出·3-5 分钟）· 慢版短剧 30 元（贴脸·1-2 天）· 修图 3 元/张起</div>
-        <div class="muted priceLines">扫码付款后点下方「已付款，开始制作」直接出片，无需激活码。<br><small>效果说明：视频档为轻微动态（人物微动、镜头缓移）。跑步、打斗、跳舞等大动作请先联系客服推荐方案，避免落差。</small></div>
+        <div class="muted priceLines">扫码付款后，把付款截图发给客服领取激活码；输入激活码才能开始制作，没码不能出单。<br><small>效果说明：视频档为轻微动态（人物微动、镜头缓移）。跑步、打斗、跳舞等大动作请先联系客服推荐方案，避免落差。</small></div>
         <div class="codewrap">
           <input id="codeInput" placeholder="输入激活码" autocomplete="off">
           <button class="primary" id="btnActivate">激活</button>
@@ -188,14 +187,14 @@ a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
       <button class="kind" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
       <button class="kind" data-kind="video">视频 10 元/条（约 30 分钟）</button>
       <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
-      <button class="kind" data-kind="video" data-prefix="【快剧】" data-price="30">快版短剧 30 元（云自动生成·约 3-5 分钟）</button>
-      <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（人工精修+贴脸·点此发邮件预约）</button>
+      <button class="kind" data-kind="video" data-prefix="【快剧】" data-price="30">快版短剧 30 元（直接出单·不发电邮）</button>
+      <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（发邮件预约·不出单）</button>
       <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
     </div>
     <div class="step">① 填入提示词 ↓</div>
     <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
-    <button class="primary" id="submitBtn">已付款，开始制作</button>
-    <p class="muted" style="margin-top:8px">扫码付款后直接开始制作。<span style="color:#c8102e">页面版本 E（快版直接出单，只有慢版发邮件）</span></p>
+    <button class="primary" id="submitBtn">输入激活码，开始制作</button>
+    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 F</span></p>
   </section>
 
   <section class="card" id="orderCard" style="display:none">
@@ -312,14 +311,11 @@ document.querySelectorAll(".kind").forEach(b => {
 });
 
 $("#submitBtn").onclick = async () => {
-  const testMode = $("#payCard").classList.contains("testmode");
   let codeToUse = "";
   const m = member();
-  if(testMode){
-    if(!m || m.uses <= 0) return toast("先输入激活码，再生成");
-    if(m.kind !== "any" && m.kind !== kind) return toast(m.kind === "image" ? "这张激活码只能出图片" : "这张激活码只能出视频");
-    codeToUse = m.code;
-  }
+  if(!m || m.uses <= 0) return toast("请先扫码付款，把付款截图发给客服领取激活码；输入激活码后才能制作");
+  if(m.kind !== "any" && m.kind !== kind) return toast(m.kind === "image" ? "这张激活码只能出图片" : "这张激活码只能出视频");
+  codeToUse = m.code;
   const prompt = $("#prompt").value.trim();
   if(!prompt) return toast("先写需求");
   $("#submitBtn").disabled = true;
@@ -341,7 +337,7 @@ $("#submitBtn").onclick = async () => {
     }
     orderId = r.order.id;
     localStorage.setItem("zy_order_id", orderId);
-    if(!testMode && activeRef()){
+    if(activeRef()){
       try{
         const p = JSON.parse(localStorage.getItem("zy_pending_comm") || "{}");
         const amt = (promptPrefix === "【快剧】") ? 30 : (PRICE[kind] || 2);
@@ -497,7 +493,7 @@ function updateMemberUI(){
     el.textContent = "已激活：" + (m.kind === "any" ? "测试码（图/视频通用）" : (m.kind === "image" ? "图片" : "视频")) + " × " + m.uses + " 次";
     el.style.color = "#16a34a";
   } else {
-    el.textContent = "当前：未激活（付费用户可直接生成；测试请输码）";
+    el.textContent = "当前：未激活（先扫码付款，再找客服拿激活码）";
     el.style.color = "";
   }
 }
@@ -514,8 +510,8 @@ $("#btnActivate").onclick = async () => {
   } catch(e){ toast("激活失败：" + e.message); }
 };
 let taps=0,tT=null;document.querySelector("h1").onclick=()=>{taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");}};
-$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "已付款，开始制作"; };
-$("#modeTest").onclick = () => { $("#payCard").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "开始制作（用激活码）"; };
+$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
+$("#modeTest").onclick = () => { $("#payCard").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
 updateMemberUI();
 
 /* ---------- 灵感药铺（免费） ---------- */

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261206u';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261206x';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -191,11 +191,15 @@ a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
       <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（发邮件预约·不出单）</button>
       <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
     </div>
+    <p class="muted" style="margin:6px 0 0;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.55">
+      <b>效果规则：</b>AI 视频只能做轻微动态（人物微动、镜头缓移）。跑步、打斗、跳舞、翻滚等大动作做不出来；要这类效果请改成小动作，或选「慢版短剧」人工做。
+    </p>
     <div class="step">① 填入提示词 ↓</div>
     <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
     <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
+    <p id="bigTip" style="display:none;color:#b91c1c;font-size:12.5px;line-height:1.5;margin:6px 0 0"></p>
     <button class="primary" id="submitBtn">输入激活码，开始制作</button>
-    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 I</span></p>
+    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 J</span></p>
   </section>
 
   <section class="card" id="orderCard" style="display:none">
@@ -338,8 +342,23 @@ document.querySelectorAll(".kind").forEach(b => {
     kind = k;
     promptPrefix = b.dataset.prefix || "";
     document.querySelectorAll(".kind").forEach(x => x.classList.toggle("on", x === b));
+    updateBigTip();
   };
 });
+
+/* 大动作：只做文字提醒，不弹窗、不拦提交 */
+const BIGW = /跑步|奔跑|打斗|打|跳|舞|追逐|转身|武打|翻滚|开车|飞|踢|拳/;
+function updateBigTip(){
+  const tip = $("#bigTip"); if(!tip) return;
+  const t = ($("#prompt") || {}).value || "";
+  if(kind === "video" && BIGW.test(t)){
+    tip.style.display = "block";
+    tip.textContent = "提示：检测到大动作词。AI 只能做轻微动态，可能达不到预期；建议改成小动作，或选「慢版短剧」人工做。";
+  }else{
+    tip.style.display = "none";
+  }
+}
+$("#prompt").addEventListener("input", updateBigTip);
 
 $("#submitBtn").onclick = async () => {
   if(mailPending) return toast("这档请发邮件预约；想在线直接出单，请点上面的「快图 / 原创图 / 视频 / 快版短剧」");

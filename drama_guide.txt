@@ -221,7 +221,9 @@
 
   1. worker 更新到最新版（含快剧逻辑）：
        cd ~/vidwork
-       curl -fL https://zhongguogit.github.io/zy/agent.py -o agent.py
+       curl -fL "https://zhongguogit.github.io/zy/agent.py?v=$(date +%s)" -o agent.py
+       wc -c agent.py
+       # 上面应显示 16759 左右；如果是 16374 或更小，说明拉到旧版了，把命令重跑一遍
        go        （go = bash ~/vidwork/start_worker.sh，重启 worker）
 
   2. start_worker.sh 里要 export ZP_TOKEN，否则云出片会失败：
@@ -236,9 +238,9 @@
 0. 一次性准备（手机 Termux 里做，只需做一次）
 ============================================================
 
-# 0.1 下载两个脚本到手机
-curl -sL https://zhongguogit.github.io/zy/zy_long.sh    -o ~/vidwork/zy_long.sh
-curl -sL https://zhongguogit.github.io/zy/zhipu_t2v.py  -o ~/vidwork/zhipu_t2v.py
+# 0.1 下载两个脚本到手机（必须带 ?v= 否则会拉到旧缓存）
+curl -sL "https://zhongguogit.github.io/zy/zy_long.sh?v=$(date +%s)"   -o ~/vidwork/zy_long.sh
+curl -sL "https://zhongguogit.github.io/zy/zhipu_t2v.py?v=$(date +%s)" -o ~/vidwork/zhipu_t2v.py
 
 # 0.2 装 ffmpeg（如果还没装）
 pkg install -y ffmpeg
@@ -332,7 +334,7 @@ cat > ~/vidwork/我的钥匙.txt <<'KEYEOF'
 ZP_TOKEN=在此粘贴智谱密钥
 GitHub令牌=在此粘贴 GitHub token
 ADMIN_TOKEN=在此粘贴后台令牌
-主人码=ZY8GRU-B49R
+主人码=ZYNVHJ-5QE4
 暗号=智影大神→花瓶
 KEYEOF
 echo "已存 ~/vidwork/我的钥匙.txt（仅本机，勿转发）"

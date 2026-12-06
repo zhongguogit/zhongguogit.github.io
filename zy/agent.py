@@ -345,15 +345,24 @@ def drama_cloud(oid, story):
     return dst, "mp4"
 
 
-def upload(base, token, order_id, file_path, ext):
+def upload(base, token, order_id, file_path, ext, tries=3):
     with open(file_path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode()
-    return http_json(
-        base + "/api/tasks/%s/result" % order_id,
-        {"base64": b64, "ext": ext},
-        token=token,
-        timeout=120,
-    )
+    last = None
+    for i in range(tries):
+        try:
+            return http_json(
+                base + "/api/tasks/%s/result" % order_id,
+                {"base64": b64, "ext": ext},
+                token=token,
+                timeout=180,
+            )
+        except Exception as e:
+            last = e
+            print("  回传失败(%d/%d): %s" % (i + 1, tries, e), flush=True)
+            if i < tries - 1:
+                time.sleep(5)
+    raise last
 
 
 def process(base, token, task, mock):

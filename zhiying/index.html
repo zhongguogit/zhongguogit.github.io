@@ -960,7 +960,7 @@ updateState();
 <div id="zy_panel">
   <div id="zy_mask" onclick="zyClose()"></div>
   <div id="zy_box">
-    <div id="zy_bar"><b id="zy_title">电影模式 · 上电影 中摆摊 下制作</b>
+    <div id="zy_bar"><b id="zy_title">🎬 电影 + 🛒 手机摆摊</b>
       <button onclick="zyClose()">收到右边</button></div>
     <section id="sec_movie">
       <div class="hd"><span>🎬 一、电影 / 短视频</span>
@@ -995,9 +995,8 @@ updateState();
 <div id="zy_dock">
   <div class="tip"><span class="arrow">👉</span> <b>电影在右边继续</b><br>点下面任意按钮，马上恢复播放</div>
   <button class="zfeedbtn" onclick="zyOpenFeed()">📱 上滑刷视频</button>
-  <button onclick="zyMode('movie')">🎬 电影模式</button>
-  <button onclick="zyMode('dev')">📝 开发模式</button>
-  <button onclick="zyMode('stall')">🛒 摆摊模式</button>
+  <button onclick="zyMode('movie')">🎬 电影 + 摆摊</button>
+  <button onclick="zyMode('dev')">📝 电影 + 开发</button>
 </div>
 <div id="zy_toast" onclick="zyReopen()">🎬 <b>电影没关</b>，点这里继续播放 👉</div>
 <script>
@@ -1009,12 +1008,12 @@ updateState();
     if(!f.src)f.src=f.getAttribute('data-src');
   }
   window.zyLoad=load;
-  var ORDER={movie:['sec_movie','sec_stall','sec_order'],
-             dev:['sec_order','sec_movie','sec_stall'],
-             stall:['sec_stall','sec_movie','sec_order']};
-  var TITLE={movie:'电影模式 · 正片/短视频 上 中摆摊 下制作',
-             dev:'开发模式 · 上下单制作 中电影 下摆摊',
-             stall:'摆摊模式 · 上摆摊 中电影 下制作'};
+  var ORDER={movie:['sec_movie','sec_stall'],
+             dev:['sec_movie','sec_order'],
+             stall:['sec_movie','sec_stall']};
+  var TITLE={movie:'🎬 电影 + 🛒 手机摆摊',
+             dev:'🎬 电影 + 📝 下单开发',
+             stall:'🎬 电影 + 🛒 手机摆摊'};
   var lastMode='movie',toastTimer=null;
   function hideToast(){if(!toast)return;toast.classList.remove('on');if(toastTimer){clearTimeout(toastTimer);toastTimer=null}}
   function pauseAll(){
@@ -1026,6 +1025,10 @@ updateState();
     lastMode=k||'movie';hideToast();
     load('stall');load('order');
     var ids=ORDER[k]||ORDER.movie;
+    ['sec_movie','sec_stall','sec_order'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el && ids.indexOf(id)<0 && el.parentNode) el.parentNode.removeChild(el);
+    });
     ids.forEach(function(id){var el=document.getElementById(id);if(el)box.appendChild(el)});
     document.getElementById('zy_title').textContent=TITLE[k]||TITLE.movie;
     panel.classList.add('on');dock.classList.remove('show');

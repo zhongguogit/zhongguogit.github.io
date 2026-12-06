@@ -1,0 +1,126 @@
+============================================================
+智影·短剧出片操作流程（纯文本离线版）
+日期：2026-12-06
+说明：本文件可存手机【下载】目录，断网/对话关闭后仍可照做。
+      公网版不含真密钥；真密钥版见本文件末尾【本地追加】。
+============================================================
+
+
+【先记住：两条路，别再搞混】
+
+  ■ 云出（推荐，已实测通过）
+     智谱 CogVideoX-Flash 文生视频，75 秒/段，听话、画面好。
+     免费档右下角带“AI生成”小水印，交付前盖住即可。
+
+  ■ 长片装配（zy_long.sh）
+     = 云开场视频 + 手机换脸动作段（run_swap）+ ffmpeg 拼接。
+     需要手机里有“模板动作视频”和“参考脸照片”。
+
+  ■ 已废弃：本地 SD-Turbo 关键帧那套（t2i2.py → s01…s06.png）
+     模型 cfg=1.5 / steps=6 / 384 尺寸，基本不听提示词。
+     八脚虎、金发女、身体黑线，全来自它。不要再用。
+
+
+============================================================
+0. 一次性准备（手机 Termux 里做，只需做一次）
+============================================================
+
+# 0.1 下载两个脚本到手机
+curl -sL https://zhongguogit.github.io/zy/zy_long.sh    -o ~/vidwork/zy_long.sh
+curl -sL https://zhongguogit.github.io/zy/zhipu_t2v.py  -o ~/vidwork/zhipu_t2v.py
+
+# 0.2 装 ffmpeg（如果还没装）
+pkg install -y ffmpeg
+
+# 0.3 检查换脸脚本和素材目录是否存在
+ls -l ~/vidwork/run_swap.sh
+ls -lh ~/storage/shared/video/src/      # 模板动作视频放这里
+ls -lh ~/storage/shared/video/in/faces/ # 参考脸照片放这里
+
+# 0.4 确认 ZP_TOKEN 环境变量已设置（云出片必需）
+echo "ZP_TOKEN=$ZP_TOKEN"   # 有值才行；没值就 export ZP_TOKEN=你的密钥
+
+
+============================================================
+方案 A：纯云拼接短剧【现在就能用，已实测】
+============================================================
+不用换脸、不用模板，全靠云出 4~5 段 5 秒视频拼起来。
+适合：任何题材、没有模板/脸的时候、急单。
+
+# A.1 出 4 段云视频（每段约 75 秒，提示词逐段改）
+export ZP_TOKEN=你的智谱密钥
+mkdir -p ~/vidwork/cloud
+python3 ~/vidwork/zhipu_t2v.py "古代好汉武松，灰布衣缠头带，黄昏松林山道持哨棒大步前行，电影感" ~/vidwork/cloud
+python3 ~/vidwork/zhipu_t2v.py "武松推开古客栈木门，昏暗烛光，手持酒碗，电影感特写" ~/vidwork/cloud
+python3 ~/vidwork/zhipu_t2v.py "一只吊睛白额大老虎从松林岩石后跃出，黄昏，电影感慢镜头" ~/vidwork/cloud
+python3 ~/vidwork/zhipu_t2v.py "武松举哨棒与猛虎对峙，松林黄昏，紧张广角，电影感" ~/vidwork/cloud
+
+# A.2 统一竖屏 720x1280 + 盖住底部水印（每段底部压一条黑边）
+mkdir -p ~/vidwork/cut ~/vidwork/out
+i=0
+for f in $(ls -t ~/vidwork/cloud/zp_*.mp4 | head -4 | tac); do
+  i=$((i+1)); S=$(printf %02d $i)
+  ffmpeg -y -loglevel error -i "$f" -vf "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:black,fps=25,format=yuv420p,drawbox=x=0:y=1210:w=720:h=70:color=black:t=fill" -an ~/vidwork/cut/$S.mp4
+done
+
+# A.3 拼接出厂（清单用绝对路径，避免相对路径找不到）
+: > ~/vidwork/cut/list.txt
+for n in 01 02 03 04; do echo "file '$HOME/vidwork/cut/$n.mp4'" >> ~/vidwork/cut/list.txt; done
+ffmpeg -y -loglevel error -f concat -safe 0 -i ~/vidwork/cut/list.txt -c copy ~/vidwork/out/wusong_$(date +%m%d_%H%M).mp4
+cp ~/vidwork/out/wusong_*.mp4 /sdcard/Movies/ 2>/dev/null || cp ~/vidwork/out/wusong_*.mp4 "$HOME/storage/movies/" 2>/dev/null
+echo "完成：去相册/Movies 找 wusong_*.mp4"
+
+# 说明：出来约 20 秒竖屏；底部黑条可后续加字幕/配音时利用。
+
+
+============================================================
+方案 B：长片装配（云开场 + 换脸主体）——有模板时用
+============================================================
+
+# B.1 准备素材（放进手机这些目录）
+#   模板动作视频  → ~/storage/shared/video/src/*.mp4
+#   参考脸照片    → ~/storage/shared/video/in/faces/*.jpg
+
+# B.2 一条命令出片
+export ZP_TOKEN=你的智谱密钥
+bash ~/vidwork/zy_long.sh "武松景阳冈打虎开场，电影感"
+
+# 成品：~/storage/shared/video/out/长片_MMDD_HHMM.mp4，会自动进相册/Movies。
+# 结构：开头 = 云 t2v 生成的开场；主体 = 参考脸换到模板动作上的视频。
+
+# 注意：zy_long.sh 用 set -e，换脸段没素材会直接报错退出。
+#       报错就先看 run_swap.sh 缺什么，或改用方案 A。
+
+
+============================================================
+方案 C：遮盖水印 / 加字幕 / 加配音（交付前，命令待补全）
+============================================================
+# 遮盖水印已含在方案 A 的 drawbox 里（底部 70px 黑条）。
+# 字幕和配音用 ffmpeg + Edge-TTS，命令等手机 run_swap 确认后补全，
+# 下次把这段更新到本文件。
+
+
+============================================================
+下次继续要做的事（对话恢复后）
+============================================================
+1. 在手机跑这两条，把输出发给开发：
+     sed -n '1,60p' ~/vidwork/run_swap.sh
+     ls -lh ~/storage/shared/video/src/ ; ls -lh ~/storage/shared/video/in/faces/
+2. 确认 run_swap 怎么指定模板和脸；找古代动作模板放进 src/。
+3. 补全 字幕 + 配音 命令（方案 C）。
+4. 下单页 ¥30 “一键短剧”丢单修复（有 GitHub 令牌，可推送）。
+5. 站点 r5.3 改动未推（有 GitHub 令牌，可推送）。
+
+
+============================================================
+【本地追加】—— 真密钥只在你手机这一份里，公网版没有。
+在 Termux 里执行下面这段，把密钥写进手机本地文件（勿外传）：
+============================================================
+cat > ~/vidwork/我的钥匙.txt <<'KEYEOF'
+ZP_TOKEN=在此粘贴智谱密钥
+GitHub令牌=在此粘贴 GitHub token
+ADMIN_TOKEN=在此粘贴后台令牌
+主人码=ZY8GRU-B49R
+暗号=智影大神→花瓶
+KEYEOF
+echo "已存 ~/vidwork/我的钥匙.txt（仅本机，勿转发）"

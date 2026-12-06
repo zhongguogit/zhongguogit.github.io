@@ -323,6 +323,28 @@ def template_video(oid, key, body):
         return None
 
 
+def drama_cloud(oid, story):
+    """快版短剧：AI 拆镜 → 逐镜智谱云引擎出片 → 拼接。失败返回 None。"""
+    shots = llm_split(story, 3)
+    print("  快版短剧 %d 镜:" % len(shots), flush=True)
+    clips = []
+    for i, sp in enumerate(shots):
+        r = cloud_video("%s_kj%d" % (oid, i), sp)
+        if r is None:
+            print("  第%d镜云出片失败，中止" % (i + 1), flush=True)
+            return None
+        clips.append(r[0])
+    if not clips:
+        return None
+    if len(clips) == 1:
+        dst = clips[0]
+    else:
+        dst = os.path.join(TMP, "zy_%s.mp4" % oid)
+        concat_clips(clips, dst)
+    print("  快版短剧成片:", dst, flush=True)
+    return dst, "mp4"
+
+
 def upload(base, token, order_id, file_path, ext):
     with open(file_path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode()
@@ -354,6 +376,15 @@ def process(base, token, task, mock):
         if r is None:
             print("  云引擎不可用，落回本地车间", flush=True)
             r = real_video(oid, prompt)
+        path, ext = r
+    elif kind == "drama":
+        clean = prompt
+        for pfx in ("【快剧】", "【慢剧】"):
+            if clean.startswith(pfx):
+                clean = clean[len(pfx):].strip() or clean
+        r = drama_cloud(oid, clean)
+        if r is None:
+            raise RuntimeError("快版短剧云生成失败，请稍后重试，或改选慢版邮件预约")
         path, ext = r
     else:
         if prompt.startswith("【快图】"):

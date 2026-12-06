@@ -162,7 +162,7 @@ a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
     <div class="paygrid">
       <div class="qrwrap"><img class="qr" src="https://zhongguogit.github.io/zhiying/qr-pay.png?v=20261205b" alt="微信收款码"><div class="qrcap">微信支付 · 扫码付款</div></div>
       <div class="payright">
-        <div class="muted priceLines">快图 2 元/张（10 秒）· 原创图 2 元/张（6 分钟·无水印）· 视频 10 元/条 · 分身出演 15 元/条 · 一键短剧 30 元/部 · 修图 3 元/张起</div>
+        <div class="muted priceLines">快图 2 元/张（10 秒）· 原创图 2 元/张（6 分钟·无水印）· 视频 10 元/条 · 分身出演 15 元/条 · 快版短剧 30 元（云出·3-5 分钟）· 慢版短剧 30 元（贴脸·1-2 天）· 修图 3 元/张起</div>
         <div class="muted priceLines">扫码付款后点下方「已付款，开始制作」直接出片，无需激活码。<br><small>效果说明：视频档为轻微动态（人物微动、镜头缓移）。跑步、打斗、跳舞等大动作请先联系客服推荐方案，避免落差。</small></div>
         <div class="codewrap">
           <input id="codeInput" placeholder="输入激活码" autocomplete="off">
@@ -187,7 +187,8 @@ a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
       <button class="kind" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
       <button class="kind" data-kind="video">视频 10 元/条（约 30 分钟）</button>
       <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
-      <button class="kind" data-kind="drama">一键短剧 30 元（AI 拆分镜）</button>
+      <button class="kind" data-kind="drama" data-prefix="【快剧】">快版短剧 30 元（云自动生成·约 3-5 分钟）</button>
+      <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（人工精修+贴脸·点此发邮件预约）</button>
       <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
     </div>
     <div class="step">① 填入提示词 ↓</div>
@@ -681,18 +682,20 @@ setInterval(refreshChat, 4000);
 <script>const BIG=/跑步|奔跑|打斗|打|跳|舞|追逐|转身|武打|翻滚|开车|飞|踢|拳/;document.addEventListener("click",e=>{const go=e.target.closest("button");if(!go)return;if(!/已付款|开始制作/.test(go.textContent))return;const kind=(document.querySelector("#kind")||{}).value||"video";const ta=document.querySelector("textarea");const t=ta?ta.value:"";if(kind==="video"&&BIG.test(t)){if(!confirm("检测到大动作描述——本档为轻微动态效果，大动作落差较大。\n\n确定继续吗？（取消=先联系客服推荐方案）")){e.stopImmediatePropagation();e.preventDefault();}}},true);</script>
 <script>
 const PREM={faced:"分身出演（15元）：你的一句话+一张脸照 → AI生成真实动作镜头+逐帧贴脸 → 分身主演成片，约20-40分钟",
-drama:"一键短剧（30元）：你的一句话 → AI拆成6-8个分镜 → 逐镜AI生成 → 自动拼接成短剧成片，约40-60分钟",
+slowdrama:"慢版短剧（30元）：你的一句话 → 老板人工拆分镜 → 云开场+手机贴脸动作段精修拼接 → 长片成片，约1-2天，需先邮件预约排队",
 edit:"图片精修（3元/张起）：去多余物件 / 改颜色形状 / 老照片修复 / 海报制作——请附原图照片"};
 document.addEventListener("click",e=>{
   const b=e.target.closest("#submitBtn");if(!b)return;
   const on=document.querySelector(".kind.on");if(!on)return;
-  const k=on.dataset.kind;if(!PREM[k])return;
+  const k=on.dataset.kind;
+  const slow=(k==="drama"&&on.dataset.prem==="slow");
+  if(!(slow||k==="faced"||k==="edit"))return;
   e.stopImmediatePropagation();e.preventDefault();
   const t=(document.querySelector("textarea")||{}).value||"";
-  const nm={faced:"分身出演",drama:"一键短剧",edit:"图片精修"}[k];
-  const body=encodeURIComponent("预约类型："+nm+"\n\n我的要求："+(t||"(请在正文补充)")+"\n\n（分身出演/修图类请把照片作为附件发到本邮箱）\n\n微信号(选填)：");
+  const nm=slow?"慢版短剧":({faced:"分身出演",edit:"图片精修"}[k]||"预约");
+  const body=encodeURIComponent("预约类型："+nm+"\n\n我的要求："+(t||"(请在正文补充)")+"\n\n（分身出演/修图/慢版短剧请把照片或参考素材作为附件发到本邮箱）\n\n微信号(选填)：");
   location.href="mailto:3923833208@qq.com?subject="+encodeURIComponent("智影预约-"+nm)+"&body="+body;
-  toast("已唤起邮箱：先付款、后发送邮件，客服按排队顺序开工");
+  toast(slow?"慢版为人工精修+贴脸长片，需先邮件预约排队；想快的请选上面的【快版短剧】":"已唤起邮箱：先付款、后发送邮件，客服按排队顺序开工");
 },true);
 </script>
 <script src="https://zhongguogit.github.io/ads.js"></script>

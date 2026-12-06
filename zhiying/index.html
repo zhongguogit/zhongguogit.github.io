@@ -899,13 +899,12 @@ updateState();
 </script>
 <!-- ===== 智影一站式浮层：进来就在中间，过会收到右边 ==== -->
 <style>
-#zy_dock{position:fixed;right:10px;bottom:84px;z-index:99990;display:none;flex-direction:column;gap:8px;align-items:flex-end}
+#zy_dock{position:fixed;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:99990;display:none;flex-direction:column;gap:6px;align-items:flex-end}
 #zy_dock.show{display:flex}
-#zy_dock .tip{max-width:240px;background:#2b1a05;border:2px solid #f0c75e;border-radius:12px;padding:10px 12px;font:600 14px/1.5 -apple-system,"PingFang SC",sans-serif;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.34);margin-bottom:2px}
-#zy_dock .tip b{color:#ffd77a}
-#zy_dock .tip .arrow{color:#ffd77a;font-size:17px}
-#zy_dock button{border:0;border-radius:24px;padding:10px 14px;font-size:13px;background:#c8102e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22)}
-#zy_dock button.zfeedbtn{background:linear-gradient(135deg,#ff7a00,#c8102e);font-weight:700;font-size:14px;padding:11px 16px}
+#zy_dock .tip{display:none}
+#zy_dock button{border:0;border-radius:22px 0 0 22px;padding:9px 10px 9px 13px;font-size:12.5px;background:#c8102e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:.92}
+#zy_dock button.zfeedbtn{background:linear-gradient(135deg,#ff7a00,#c8102e);font-weight:700;font-size:13px;padding:10px 11px 10px 14px}
+#zy_dock.hidekb{display:none!important}
 #zy_toast{position:fixed;right:14px;bottom:20px;z-index:99991;max-width:270px;background:#2b1a05;color:#fff;border:2px solid #f0c75e;border-radius:14px;padding:12px 14px;font:600 14px/1.5 -apple-system,"PingFang SC",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;cursor:pointer}
 #zy_toast.on{display:block;animation:zytoast .35s ease-out}
 #zy_toast b{color:#ffd77a}
@@ -1030,6 +1029,16 @@ updateState();
     if(wasOn&&toast){toast.classList.add('on');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,6500)}
   };
   window.zyReopen=function(){zyMode(lastMode)};
+  /* 聊天输入 / 键盘弹出时，把右侧电影悬浮条收起，别挡住「发送」按钮 */
+  function kbOpen(){return !!(window.visualViewport && (window.innerHeight - window.visualViewport.height) > 140);}
+  function syncDock(){
+    if(!dock)return;
+    var msgEl=document.getElementById('msg');
+    dock.classList.toggle('hidekb', kbOpen() || document.activeElement===msgEl);
+  }
+  var msgEl0=document.getElementById('msg');
+  if(msgEl0){msgEl0.addEventListener('focus',syncDock);msgEl0.addEventListener('blur',syncDock);}
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',syncDock);window.visualViewport.addEventListener('scroll',syncDock);}
   window.zyOpenFeed=function(){zyMode('movie');if(window.zyTab)window.zyTab('feed')};
   var engaged=false;
   function mark(){engaged=true}

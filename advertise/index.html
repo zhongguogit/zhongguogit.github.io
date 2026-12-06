@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>广告合作 · 智影 AI | PARALLEL CHINA</title>
+<meta name="description" content="智影 AI 广告合作：上滑视频流、秀场窗口、电影院片头、短剧定制植入。小额也能投，按位置与周期结算。让品牌出现在正在观看的人眼前。">
+<meta property="og:title" content="广告合作 · 智影 AI">
+<meta property="og:description" content="让品牌，出现在正在看的人眼前。">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06070c;--bg2:#0a0c13;--ink:#f4efe4;--dim:#8b8778;
+  --gold:#d8b56a;--gold2:#b6944a;--line:rgba(216,181,106,.16);
+  --cyan:#6fd6e8;--red:#c8102e;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Serif SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+.serif{font-family:"Noto Serif SC",Georgia,serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* 背景光晕 */
+.bg{position:fixed;inset:0;z-index:-3;background:
+  radial-gradient(900px 500px at 80% -10%,rgba(216,181,106,.13),transparent 60%),
+  radial-gradient(700px 420px at 0% 30%,rgba(111,214,232,.07),transparent 60%),
+  linear-gradient(180deg,#06070c,#080a11 60%,#06070c)}
+.bg:after{content:"";position:absolute;inset:0;
+  background:radial-gradient(1200px 800px at 50% 120%,rgba(216,181,106,.06),transparent 70%);
+  animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* 顶栏 */
+.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+  background:rgba(6,7,12,.72);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:13px}
+.brand .mk{width:22px;height:22px;border:1.5px solid var(--gold);border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;color:var(--gold);font-size:11px}
+.brand small{display:block;font-weight:400;letter-spacing:.28em;font-size:9px;color:var(--dim)}
+.nav a.back{font-size:13px;color:var(--dim);transition:color .25s}
+.nav a.back:hover{color:var(--gold)}
+
+/* 跑马灯 */
+.marquee{overflow:hidden;border-bottom:1px solid var(--line);background:rgba(216,181,106,.03)}
+.marquee div{display:inline-flex;white-space:nowrap;gap:38px;padding:9px 0;
+  animation:slide 26s linear infinite;font-size:10.5px;letter-spacing:.34em;color:var(--dim)}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marquee b{color:var(--gold);font-weight:500}
+
+/* Hero */
+.hero{padding:92px 0 64px;text-align:center;position:relative}
+.kicker{font-size:11px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;margin-bottom:26px;
+  opacity:0;animation:up .9s .1s forwards}
+.hero h1{font-size:clamp(32px,6.4vw,64px);line-height:1.12;font-weight:800;letter-spacing:-.01em;
+  opacity:0;animation:up .9s .22s forwards}
+.hero h1 em{font-style:normal;color:var(--gold);display:inline-block}
+.hero .en{margin-top:20px;font-size:clamp(13px,1.9vw,17px);color:var(--dim);letter-spacing:.06em;font-style:italic;
+  opacity:0;animation:up .9s .34s forwards}
+.hero p.lead{max-width:620px;margin:26px auto 0;color:#c9c3b4;font-size:15.5px;
+  opacity:0;animation:up .9s .46s forwards}
+.hero .cta{margin-top:40px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
+  opacity:0;animation:up .9s .58s forwards}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:15px 30px;border-radius:40px;
+  font-size:14px;font-weight:700;letter-spacing:.04em;transition:.3s;border:1px solid transparent}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1408;
+  box-shadow:0 10px 34px rgba(216,181,106,.22)}
+.btn.gold:hover{transform:translateY(-2px);box-shadow:0 16px 42px rgba(216,181,106,.34)}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* 数据条 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:20px}
+.stats div{background:var(--bg);padding:30px 16px;text-align:center}
+.stats b{display:block;font-size:clamp(20px,3.4vw,30px);color:var(--gold);font-weight:800;letter-spacing:.02em}
+.stats span{font-size:11.5px;color:var(--dim);letter-spacing:.12em}
+
+/* 区块标题 */
+.sec{padding:74px 0}
+.sec .label{font-size:11px;letter-spacing:.4em;color:var(--gold);margin-bottom:16px}
+.sec h2{font-size:clamp(24px,4vw,38px);font-weight:800;line-height:1.2;letter-spacing:-.01em}
+.sec p.sub{color:var(--dim);margin-top:14px;max-width:600px}
+
+/* 广告位卡片 */
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:46px}
+.slot{position:relative;border:1px solid var(--line);border-radius:18px;padding:32px 30px;
+  background:linear-gradient(160deg,rgba(216,181,106,.05),rgba(255,255,255,.01));
+  transition:.35s;overflow:hidden}
+.slot:hover{border-color:rgba(216,181,106,.45);transform:translateY(-4px);
+  box-shadow:0 22px 60px rgba(0,0,0,.45)}
+.slot .no{position:absolute;right:22px;top:10px;font-size:64px;font-weight:900;color:transparent;
+  -webkit-text-stroke:1px rgba(216,181,106,.22);line-height:1}
+.slot h3{font-size:20px;font-weight:800;letter-spacing:.01em}
+.slot .en2{font-size:10.5px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;margin-top:5px}
+.slot p{margin-top:16px;font-size:14px;color:#c2bcae;line-height:1.8}
+.slot .price{margin-top:22px;display:flex;align-items:baseline;gap:8px}
+.slot .price b{font-size:25px;color:var(--gold);font-weight:800}
+.slot .price span{font-size:11.5px;color:var(--dim)}
+
+/* 流程 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px;counter-reset:s}
+.step{border-top:1px solid var(--line);padding-top:24px}
+.step:before{counter-increment:s;content:"0" counter(s);font-size:12px;letter-spacing:.2em;color:var(--gold)}
+.step h4{margin-top:12px;font-size:17px;font-weight:700}
+.step p{margin-top:8px;font-size:13.5px;color:var(--dim)}
+
+/* 表单 */
+.formwrap{border:1px solid var(--line);border-radius:22px;padding:clamp(24px,4vw,46px);
+  background:linear-gradient(170deg,rgba(216,181,106,.06),rgba(255,255,255,.015));margin-top:46px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;letter-spacing:.14em;color:var(--dim)}
+.field input,.field select,.field textarea{
+  background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:11px;
+  padding:13px 15px;color:var(--ink);font:inherit;font-size:14px;outline:none;transition:.25s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:rgba(216,181,106,.04)}
+.field textarea{resize:vertical;min-height:96px}
+.field select option{background:#0a0c13;color:var(--ink)}
+.formbtns{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.formnote{grid-column:1/-1;font-size:11.5px;color:var(--dim);margin-top:4px}
+
+/* 页脚 */
+footer{border-top:1px solid var(--line);padding:56px 0 50px;margin-top:30px;text-align:center}
+footer .lg{font-size:12px;letter-spacing:.4em;color:var(--gold);font-weight:700}
+footer .lg small{display:block;margin-top:8px;letter-spacing:.3em;color:var(--dim);font-weight:400;font-size:9.5px}
+footer .mail{margin-top:22px;font-size:13px;color:var(--dim)}
+footer .mail a{color:var(--gold)}
+footer .links{margin-top:22px;display:flex;gap:22px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+footer .links a:hover{color:var(--gold)}
+
+/* toast */
+#tst{position:fixed;left:50%;bottom:36px;transform:translate(-50%,20px);z-index:99;
+  background:var(--gold);color:#1a1408;font-weight:700;font-size:13px;padding:12px 22px;border-radius:30px;
+  opacity:0;pointer-events:none;transition:.3s}
+#tst.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:760px){
+  .slots,.steps,.formgrid{grid-template-columns:1fr}
+  .hero{padding:70px 0 50px}
+  .stats{grid-template-columns:1fr;gap:0}
+  .stats div{border-top:1px solid var(--line)}
+  .stats div:first-child{border-top:none}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../"><span class="mk">掌</span><span>PARALLEL CHINA<small>智影 AI · ADVERTISING</small></span></a>
+  <a class="back" href="../zhiying/">进入智影 AI →</a>
+</div></nav>
+
+<div class="marquee"><div>
+  <span><b>PARALLEL CHINA</b> · 广告合作</span><span>ADVERTISING · 品牌投放</span><span><b>上滑视频流</b> · 沉浸触达</span><span>秀场窗口 · 电影院片头 · 短剧植入</span><span><b>PARALLEL CHINA</b> · 广告合作</span><span>ADVERTISING · 品牌投放</span><span><b>上滑视频流</b> · 沉浸触达</span><span>秀场窗口 · 电影院片头 · 短剧植入</span>
+</div></div>
+
+<header class="hero wrap">
+  <div class="kicker">Advertising &amp; Brand Partnership</div>
+  <h1 class="serif">让你的品牌，<br>出现在<em>正在看的人</em>眼前。</h1>
+  <div class="en">Put your brand in front of people who are already watching.</div>
+  <p class="lead">智影 AI 把广告做成内容——上滑视频流、秀场窗口、电影院片头、短剧定制植入。不下载、不注册，打开即达；小额也能投，按位置与周期结算。</p>
+  <div class="cta">
+    <a class="btn gold" href="#apply">立即投放 →</a>
+    <a class="btn ghost" href="#slots">看广告位</a>
+  </div>
+</header>
+
+<div class="wrap"><div class="stats">
+  <div><b>上滑即看</b><span>沉浸式视频流 · 无跳出</span></div>
+  <div><b>7 : 3</b><span>创作者广告分账生态</span></div>
+  <div><b>0 门槛</b><span>小额试投 · 按周结算</span></div>
+</div></div>
+
+<section class="sec wrap" id="slots">
+  <div class="label">广告位 · AD SPACES</div>
+  <h2 class="serif">四种方式，把品牌放进故事里</h2>
+  <p class="sub">我们不做打扰式硬广，而是把品牌放进用户正在看的画面里。预算可小可大，位置与周期灵活组合。</p>
+  <div class="slots">
+    <div class="slot"><div class="no">01</div>
+      <h3 class="serif">秀场窗口</h3><div class="en2">Showcase Window</div>
+      <p>出现在下单等待区，用户付费前必看。轮播展示，5 秒一换，品牌与作品同框。</p>
+      <div class="price"><b>¥199</b><span>/ 周起 · 参考价可谈</span></div>
+    </div>
+    <div class="slot"><div class="no">02</div>
+      <h3 class="serif">上滑视频流</h3><div class="en2">In-Feed Video</div>
+      <p>刷视频时自然插入，全屏沉浸、可点击跳转。适合品牌短片、活动与新品曝光。</p>
+      <div class="price"><b>¥299</b><span>/ 周起 · 参考价可谈</span></div>
+    </div>
+    <div class="slot"><div class="no">03</div>
+      <h3 class="serif">电影院片头</h3><div class="en2">Cinema Pre-roll</div>
+      <p>用户进场先看，覆盖耐心最高的一群人；会员可跳过，只为真实观众买单。</p>
+      <div class="price"><b>¥499</b><span>/ 周起 · 参考价可谈</span></div>
+    </div>
+    <div class="slot"><div class="no">04</div>
+      <h3 class="serif">短剧定制植入</h3><div class="en2">Story Placement</div>
+      <p>把你的产品写进剧情，AI 短剧 30–60 秒成片，看完就是记住。适合有辨识度的品牌。</p>
+      <div class="price"><b>面议</b><span>按剧本与投放量定制</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <div class="label">合作流程 · HOW IT WORKS</div>
+  <h2 class="serif">三步，把广告费花出去</h2>
+  <div class="steps">
+    <div class="step"><h4>留下你的需求</h4><p>填写下方表单，或直接邮件。告诉我们行业、预算与想触达的人。</p></div>
+    <div class="step"><h4>1 对 1 选位报价</h4><p>我们回你可用位置、周期与真实报价，先小额试投也欢迎。</p></div>
+    <div class="step"><h4>上线，看曝光</h4><p>广告上线后按约结算，作品被相中还可进入 7:3 分成生态。</p></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="apply">
+  <div class="label">投放咨询 · GET STARTED</div>
+  <h2 class="serif">告诉我们，你想让谁看见</h2>
+  <form class="formwrap" id="adform" autocomplete="on">
+    <div class="formgrid">
+      <div class="field"><label>称呼 / 公司</label><input id="f_name" placeholder="怎么称呼你"></div>
+      <div class="field"><label>所属行业</label>
+        <select id="f_industry">
+          <option value="">请选择</option>
+          <option>餐饮 / 酒水</option><option>美妆 / 个护</option><option>服装 / 鞋包</option>
+          <option>本地服务</option><option>教育 / 培训</option><option>电商 / 零售</option>
+          <option>文旅 / 酒店</option><option>科技 / 互联网</option><option>其他</option>
+        </select>
+      </div>
+      <div class="field"><label>预算区间</label>
+        <select id="f_budget">
+          <option value="">请选择</option>
+          <option>500 元以内</option><option>500 – 2000 元</option>
+          <option>2000 – 1 万元</option><option>1 万元以上</option><option>先面议</option>
+        </select>
+      </div>
+      <div class="field"><label>联系方式（微信 / 手机）*</label><input id="f_contact" placeholder="方便我们第一时间回你"></div>
+      <div class="field full"><label>想投什么 / 想触达谁</label><textarea id="f_need" placeholder="例：本地新店开业，想投上滑视频流，预算 1000 元，触达同城 20–35 岁用户"></textarea></div>
+      <div class="formbtns">
+        <button type="button" class="btn gold" id="btnMail">生成投放邮件 →</button>
+        <button type="button" class="btn ghost" id="btnCopy">复制需求，发微信</button>
+      </div>
+      <div class="formnote">也可直接邮件至 <a href="mailto:3923833208@qq.com" style="color:var(--gold)">3923833208@qq.com</a>。我们通常在 1 个工作日内回复。</div>
+    </div>
+  </form>
+</section>
+
+<footer>
+  <div class="lg">PARALLEL CHINA<small>PINGXING ZHONGGUO · 平行中国</small></div>
+  <div class="mail">广告合作 · <a href="mailto:3923833208@qq.com">3923833208@qq.com</a></div>
+  <div class="links">
+    <a href="../">主站首页</a><a href="../zhiying/">智影 AI</a>
+    <a href="../zhiying/movie/">平行电影院</a><a href="../zhiying/creator/">创作者中心</a>
+  </div>
+</footer>
+
+<div id="tst"></div>
+
+<script>
+(function(){
+  var MAIL = "3923833208@qq.com";
+  function $(id){return document.getElementById(id)}
+  function toast(t){var e=$("tst");e.textContent=t;e.classList.add("show");setTimeout(function(){e.classList.remove("show")},1900)}
+  function collect(){
+    var name=($("f_name").value||"").trim();
+    var ind=($("f_industry").value||"").trim();
+    var bud=($("f_budget").value||"").trim();
+    var con=($("f_contact").value||"").trim();
+    var need=($("f_need").value||"").trim();
+    return {name:name,ind:ind,bud:bud,con:con,need:need};
+  }
+  function buildText(d){
+    var L=[];
+    L.push("【广告投放咨询 · 智影 AI】");
+    if(d.name)L.push("称呼/公司："+d.name);
+    if(d.ind)L.push("行业："+d.ind);
+    if(d.bud)L.push("预算："+d.bud);
+    if(d.con)L.push("联系方式："+d.con);
+    if(d.need)L.push("需求："+d.need);
+    L.push("（来自 zhongguogit.github.io/advertise/）");
+    return L.join("\n");
+  }
+  $("btnMail").onclick=function(){
+    var d=collect();
+    if(!d.con){toast("请先填联系方式");$("f_contact").focus();return}
+    var subject="广告投放咨询"+(d.ind?("-"+d.ind):"");
+    location.href="mailto:"+MAIL+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(buildText(d));
+  };
+  $("btnCopy").onclick=function(){
+    var d=collect();
+    if(!d.con){toast("请先填联系方式");$("f_contact").focus();return}
+    var txt=buildText(d);
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast("已复制，去微信粘贴给客服")})
+        .catch(function(){fallback(txt)});
+    }else{fallback(txt)}
+  };
+  function fallback(txt){
+    var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");toast("已复制，去微信粘贴给客服")}catch(e){toast("复制失败，请手动选择文本")}
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+</body>
+</html>

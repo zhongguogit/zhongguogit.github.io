@@ -37,7 +37,7 @@
   body{background:var(--bg);color:var(--text);line-height:1.7;
     font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
 
-  .app{display:flex;height:100dvh;width:100%}
+  .app{display:flex;height:100vh;height:100dvh;height:var(--app-h,100dvh);width:100%}
 
   /* ============ 左侧栏（可折叠） ============ */
   aside{width:262px;flex:none;background:var(--panel);border-right:1px solid var(--line);
@@ -73,9 +73,9 @@
 
   /* ============ 中间主区 ============ */
   main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
-  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}
-  .burger{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;
-    cursor:pointer;font-size:15px;line-height:1;color:var(--text);display:flex;align-items:center;justify-content:center}
+  .topbar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:1px solid var(--line);flex:none}
+  .burger{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    cursor:pointer;font-size:22px;line-height:1;color:var(--text);display:flex;align-items:center;justify-content:center;flex:none}
   .burger:hover{background:var(--soft)}
   .who{display:flex;align-items:center;gap:8px;min-width:0}
   .avatar{width:30px;height:30px;border-radius:8px;background:var(--text);color:#fff;font-weight:700;
@@ -125,15 +125,15 @@
     border-radius:999px;font-size:12.5px;cursor:pointer}
   .chip:hover{background:var(--soft)}
 
-  .inputbar{display:flex;gap:8px;align-items:center;padding:10px 14px 14px;border-top:1px solid var(--line);flex:none}
-  .plus{width:38px;height:38px;flex:none;border-radius:9px;border:1px solid var(--line);background:#fff;
-    color:var(--text);font-size:19px;line-height:1;cursor:pointer}
+  .inputbar{display:flex;gap:9px;align-items:center;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);flex:none}
+  .plus{width:48px;height:48px;flex:none;border-radius:12px;border:1px solid var(--line);background:#fff;
+    color:var(--text);font-size:24px;line-height:1;cursor:pointer}
   .plus:hover{background:var(--soft)}
-  #msg{flex:1;min-width:0;height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;
-    color:var(--text);padding:0 12px;font-size:14px;outline:none}
+  #msg{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    color:var(--text);padding:0 14px;font-size:15px;outline:none}
   #msg:focus{border-color:#9ca3af}
-  .send{padding:0 16px;height:38px;border-radius:9px;border:1px solid var(--text);background:var(--text);
-    color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+  .send{padding:0 24px;height:48px;border-radius:12px;border:1px solid var(--text);background:var(--text);
+    color:#fff;font-size:16px;font-weight:700;cursor:pointer;flex:none}
 
   /* ============ 右侧内容页 ============ */
   .page{overflow-y:auto;padding:20px 16px 40px}
@@ -165,8 +165,21 @@
   .foot a{color:var(--muted)}
 
   @media(max-width:760px){
-    aside{position:fixed;left:0;top:0;bottom:0;z-index:50;box-shadow:0 0 24px rgba(0,0,0,.06)}
+    aside{position:fixed;left:0;top:0;bottom:0;z-index:50;box-shadow:0 0 24px rgba(0,0,0,.06);padding-top:env(safe-area-inset-top,0px)}
     aside.hide{width:0;box-shadow:none}
+  }
+  /* 窄屏（≤380px）适度收缩，避免放大按钮后溢出 */
+  @media(max-width:380px){
+    .topbar{gap:6px;padding-left:10px;padding-right:10px}
+    .who .st{display:none}
+    .who h1{font-size:13px}
+    .burger{width:42px;height:42px;font-size:20px}
+    .chan{font-size:11px;padding:4px 8px}
+    .plus{width:42px;height:42px;font-size:21px}
+    #msg{height:44px;font-size:14px;padding:0 10px}
+    .send{height:44px;padding:0 16px;font-size:15px}
+    #zy_dock button{font-size:13px;padding:11px 11px 11px 14px}
+    #zy_dock button.zfeedbtn{font-size:14px;padding:12px 12px 12px 15px}
   }
 .hero-entry{display:block;margin:10px 14px 2px;padding:16px 14px;border-radius:14px;text-align:center;
     background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:17px;font-weight:800;
@@ -899,11 +912,11 @@ updateState();
 </script>
 <!-- ===== 智影一站式浮层：进来就在中间，过会收到右边 ==== -->
 <style>
-#zy_dock{position:fixed;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:99990;display:none;flex-direction:column;gap:6px;align-items:flex-end}
+#zy_dock{position:fixed;right:0;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:99990;display:none;flex-direction:column;gap:8px;align-items:flex-end}
 #zy_dock.show{display:flex}
 #zy_dock .tip{display:none}
-#zy_dock button{border:0;border-radius:22px 0 0 22px;padding:9px 10px 9px 13px;font-size:12.5px;background:#c8102e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:.92}
-#zy_dock button.zfeedbtn{background:linear-gradient(135deg,#ff7a00,#c8102e);font-weight:700;font-size:13px;padding:10px 11px 10px 14px}
+#zy_dock button{border:0;border-radius:24px 0 0 24px;padding:13px 14px 13px 17px;font-size:14.5px;background:#c8102e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:.94}
+#zy_dock button.zfeedbtn{background:linear-gradient(135deg,#ff7a00,#c8102e);font-weight:700;font-size:15.5px;padding:14px 15px 14px 18px}
 #zy_dock.hidekb{display:none!important}
 #zy_toast{position:fixed;right:14px;bottom:20px;z-index:99991;max-width:270px;background:#2b1a05;color:#fff;border:2px solid #f0c75e;border-radius:14px;padding:12px 14px;font:600 14px/1.5 -apple-system,"PingFang SC",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;cursor:pointer}
 #zy_toast.on{display:block;animation:zytoast .35s ease-out}
@@ -1242,6 +1255,18 @@ updateState();
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(zyAutoFeed, 350); });
   else setTimeout(zyAutoFeed, 350);
+})();
+/* 手机自适应：键盘弹出时用可视区高度撑满，避免输入栏被键盘遮挡 */
+(function(){
+  function setH(){
+    var v=window.visualViewport, base=window.innerHeight||0, h=v?v.height:base;
+    if(h>0 && base-h>120){ document.documentElement.style.setProperty("--app-h",h+"px"); }
+    else { document.documentElement.style.removeProperty("--app-h"); }
+  }
+  setH();
+  window.addEventListener("resize",setH);
+  window.addEventListener("orientationchange",function(){ setTimeout(setH,120); });
+  if(window.visualViewport){ window.visualViewport.addEventListener("resize",setH); }
 })();
 </script>
 

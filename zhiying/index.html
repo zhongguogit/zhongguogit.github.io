@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207h';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207i';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -941,6 +941,9 @@ updateState();
 </script>
 <!-- ===== 智影一站式浮层：进来就在中间，过会收到右边 ==== -->
 <style>
+#zy_add{position:absolute;right:12px;top:12px;z-index:6;width:48px;height:48px;border-radius:50%;background:#c8102e;color:#fff;font-size:28px;line-height:1;border:2px solid rgba(255,255,255,.75);box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer}
+#zy_add_tip{position:absolute;right:12px;top:68px;z-index:6;max-width:220px;background:rgba(0,0,0,.72);color:#ffd77a;font:600 12px/1.6 -apple-system,"PingFang SC",sans-serif;padding:8px 10px;border-radius:10px;text-align:right;pointer-events:none}
+#zy_add_tip.hide{display:none}
 #zy_dock{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:99990;display:none;flex-direction:column;gap:6px;align-items:flex-end}
 #zy_dock.show{display:flex}
 #zy_dock .tip{display:none}
@@ -1008,6 +1011,9 @@ updateState();
       <div id="zy_feed">
         <div id="zy_feed_scroll" class="zfeed-scroll"></div>
         <div id="zy_feed_tip" class="zfeed-tip"><b>↑ 上滑</b> 看下一条 · 点视频可开声音</div>
+        <button id="zy_add" title="添加手机里的视频">＋</button>
+        <div id="zy_add_tip">点右上角 ＋ 选手机里的视频<br>马上就能上滑刷到</div>
+        <input type="file" id="zy_add_file" accept="video/*" multiple hidden>
       </div>
     </section>
     <section id="sec_stall">
@@ -1272,6 +1278,28 @@ updateState();
       if(f){var p=f.play();if(p&&p.catch)p.catch(function(){})}
     }
   };
+  /* 一键添加本机视频：选完立刻能刷，存在本机浏览器(IndexedDB)，不用搬文件夹 */
+  var addBtn=document.getElementById('zy_add'),addFile=document.getElementById('zy_add_file'),addTip=document.getElementById('zy_add_tip');
+  function rebuild(){order=[];lastIdx=-1;scrollEl.innerHTML='';addCopy(8);scrollEl.scrollTop=0;}
+  function idb(){return new Promise(function(res,rej){try{var r=indexedDB.open('zyfeed',1);r.onupgradeneeded=function(){r.result.createObjectStore('videos',{autoIncrement:true})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+  function idbAll(){return idb().then(function(db){return new Promise(function(res){var out=[];var cur=db.transaction('videos','readonly').objectStore('videos').openCursor();cur.onsuccess=function(e){var c=e.target.result;if(c){out.push(c.value);c.continue()}else res(out)};cur.onerror=function(){res(out)}})}).catch(function(){return[]})}
+  function idbAdd(rec){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('videos','readwrite');tx.objectStore('videos').add(rec);tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error||new Error('存储失败'))}})})}
+  function toItem(r){return{src:URL.createObjectURL(r.blob),poster:'',title:r.name||'我的视频',tag:'我添加的 · 本机视频'}}
+  function prepend(items){if(!items.length)return;DATA=items.concat(DATA);if(built)rebuild()}
+  idbAll().then(function(list){list.sort(function(a,b){return (b.ts||0)-(a.ts||0)});prepend(list.map(toItem))});
+  if(addBtn&&addFile){
+    addBtn.onclick=function(e){e.stopPropagation();addFile.click()};
+    addFile.onchange=function(){
+      var files=Array.prototype.slice.call(addFile.files||[]);addFile.value='';
+      if(!files.length)return;
+      if(addTip)addTip.classList.add('hide');
+      files.forEach(function(f){
+        var name=(f.name||'我的视频').replace(/\.[^.]+$/,'');
+        var rec={name:name,blob:f,ts:Date.now()};
+        idbAdd(rec).catch(function(){}).then(function(){prepend([toItem(rec)])});
+      });
+    };
+  }
   window.zyFeedInit=initFeed;
   window.zyFeedResume=function(){if(!feed.hidden)playSlide(active||scrollEl.querySelector('.zslide'))};
 })();

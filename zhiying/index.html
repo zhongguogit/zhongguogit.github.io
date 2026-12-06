@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207d';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207e';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -365,7 +365,7 @@
 const CONFIG = {
   chat: "creator/#chat",
   adText: "分身工厂 · 手机摆摊｜把照片做成古装分身｜站内下单页可咨询",
-  adUrl: "https://zhongguogit.github.io",
+  adUrl: "https://zhongguogit.github.io/#bottom",
   email: "3923833208@qq.com",
   freeImages: 3,
   prices: [
@@ -464,7 +464,7 @@ function bubble(text, mine){ const b = addRow(mine); b.textContent = text; if(!m
 /* 每条回复底部推送广告 + 工具卡片 */
 function pushAd(b){
   const a = document.createElement("a");
-  a.className = "ad"; a.href = CONFIG.adUrl; a.target = "_blank"; a.rel = "noopener";
+  a.className = "ad"; a.href = CONFIG.adUrl; a.target = "_self"; a.rel = "noopener";
   a.textContent = CONFIG.adText;
   b.appendChild(a);
   addTools();

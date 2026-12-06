@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>(function(){var V='20261206v';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>智影 · 排队交付</title>
+<meta name="description" content="智影 AI 下单与排队交付：快图 2 元/张、原创图 2 元/张、视频 10 元/条、分身出演 15 元、短剧 30 元/部、修图 3 元起。先看效果再付钱。">
+<meta name="keywords" content="智影AI,AI出图,AI视频,老照片修复,AI短剧,下单,排队交付">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://zhongguogit.github.io/zy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="智影 AI">
+<meta property="og:title" content="智影 AI · 出图出视频 · 下单交付">
+<meta property="og:description" content="快图 2 元/张，视频 10 元/条，短剧 30 元/部。先看效果再付钱。">
+<meta property="og:url" content="https://zhongguogit.github.io/zy/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "智影 AI 出图出视频",
+  "url": "https://zhongguogit.github.io/zy/",
+  "description": "中文 AI 出图与出视频下单页，支持快图、原创图、视频、分身出演、一键短剧和修图。",
+  "provider": {"@type": "Organization", "name": "智影 AI", "url": "https://zhongguogit.github.io/zhiying/"},
+  "areaServed": {"@type": "Country", "name": "中国"},
+  "offers": {
+    "@type": "OfferCatalog",
+    "name": "智影 AI 价格",
+    "itemListElement": [
+      {"@type": "Offer", "name": "快图", "price": "2", "priceCurrency": "CNY"},
+      {"@type": "Offer", "name": "原创图", "price": "2", "priceCurrency": "CNY"},
+      {"@type": "Offer", "name": "视频", "price": "10", "priceCurrency": "CNY"},
+      {"@type": "Offer", "name": "分身出演", "price": "15", "priceCurrency": "CNY"},
+      {"@type": "Offer", "name": "一键短剧", "price": "30", "priceCurrency": "CNY"},
+      {"@type": "Offer", "name": "修图", "price": "3", "priceCurrency": "CNY"}
+    ]
+  }
+}
+</script>
+<script>
+(function(){
+  var V = "20261205b";
+  try{
+    var u = new URL(location.href);
+    if(u.searchParams.get("pv") !== V){
+      u.searchParams.set("pv", V);
+      location.replace(u.toString());
+    }
+  }catch(e){}
+})();
+</script>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:30px}
+.wrap{max-width:680px;margin:0 auto;padding:14px}
+header{padding:16px 4px 10px}
+h1{font-size:20px;letter-spacing:.5px}
+.slogan{margin-top:6px;font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+h2{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:10px;letter-spacing:.4px}
+.kinds{display:flex;gap:8px;margin-bottom:10px}
+.kind{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer;color:var(--text)}
+.kind.on{border-color:var(--text);background:var(--text);color:#fff}
+textarea{width:100%;min-height:132px;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical;background:#fff}
+button.primary{width:100%;margin-top:10px;padding:12px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.5}
+.muted{color:var(--muted);font-size:13px}
+.step{font-size:13px;font-weight:700;color:#2563eb;margin:2px 0 6px}
+.paygrid{display:flex;flex-direction:column;align-items:center;gap:12px}
+.qr{width:200px;height:200px;border:1px solid var(--line);border-radius:10px;object-fit:contain;background:#fff}
+.payright{width:100%}
+.qrwrap{text-align:center}
+.qrcap{font-size:12.5px;color:var(--muted);margin-top:6px}
+.payright input{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.payright .primary{margin-top:8px}
+.lock{font-size:12px;color:var(--muted);margin-top:8px}
+.modes{display:flex;gap:8px;margin-bottom:10px}
+.modes button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer;color:var(--text)}
+.modes button.on{background:var(--text);color:#fff;border-color:var(--text)}
+#modeTest{display:none}
+#payCard.testmode .qrwrap,#payCard.testmode .priceLines{display:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.badge{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.badge.waiting{color:var(--warn);border-color:#fcd34d;background:#fffbeb}
+.badge.processing{color:#1d4ed8;border-color:#bfdbfe;background:#eff6ff}
+.badge.done{color:var(--ok);border-color:#bbf7d0;background:#f0fdf4}
+.badge.failed{color:var(--bad);border-color:#fecaca;background:#fef2f2}
+.id{font-family:ui-monospace,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:1px}
+.eta{font-size:13px;color:var(--muted);margin-top:4px}
+.result{margin-top:10px}
+.result img,.result video{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}
+a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
+.queue{display:flex;gap:8px}
+.qitem{flex:1;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.qitem b{display:block;font-size:20px}
+.qitem span{font-size:12px;color:var(--muted)}
+.chatbox{height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fafafa}
+.msg{margin-bottom:8px;font-size:14px}
+.msg .who{font-size:12px;color:var(--muted);margin-right:6px}
+.msg.me{text-align:right}
+.msg.me .who{margin-right:0;margin-left:6px}
+.chatinput{display:flex;gap:8px;margin-top:10px}
+.chatinput input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.chatinput button{padding:0 16px;border:1px solid var(--line);border-radius:10px;background:#e5e7eb;color:#111827;font-weight:600;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(17,24,39,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.done{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.done .item{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fafafa}
+.done img,.done video{width:100%;border-radius:8px;display:block}
+.done .tag2{font-size:12px;color:var(--muted);margin-top:4px}
+.chatonly{display:none}
+#chatCard.chatopen .chatonly{display:block}
+.inspire{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px dashed #c7b299;background:#fbf7ee;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.inspire b{display:block;font-size:13.5px}
+.inspire span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.inspire button{flex:none;padding:9px 14px;border:0;border-radius:9px;background:#b23a30;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pharm-mask{position:fixed;inset:0;background:rgba(17,24,39,.55);display:none;z-index:80;padding:12px}
+.pharm-mask.show{display:flex;align-items:center;justify-content:center}
+.pharm-modal{width:100%;max-width:760px;height:100%;max-height:92vh;background:#f4ecdc;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.pharm-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#2b211b;color:#f3e6c9;font-size:13px;letter-spacing:.12em;flex:none}
+.pharm-bar button{border:1px solid #6b5b4a;background:transparent;color:#f3e6c9;border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+.pharm-modal iframe{flex:1;width:100%;border:0;background:#f4ecdc}
+.ref-banner{margin-top:8px;font-size:12px;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:9px;padding:7px 10px}
+.promo-link{display:flex;gap:8px;margin:8px 0}
+.promo-link input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:12px;background:#fafafa}
+.promo-link button{flex:none;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#e5e7eb;color:#111827;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.promo-actions button.primary{margin-top:0}
+.promo-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.promo-stats div{background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.promo-stats b{display:block;font-size:16px;color:#111827}
+.promo-stats span{font-size:11px;color:var(--muted)}
+.ref-list{margin-top:10px}
+.ref-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:7px 0;border-bottom:1px dashed var(--line);color:var(--muted)}
+.ref-row b{color:#111827}
+.ref-empty{font-size:12px;color:var(--muted);padding:8px 0}
+.btn-agent{display:block;text-align:center;text-decoration:none;padding:11px;border-radius:10px;background:#2b211b;color:#f3e6c9;font-size:14px;letter-spacing:.12em}
+.btn-agent:hover{background:#3d2f26}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="https://zhongguogit.github.io/zhiying/" style="display:inline-block;font-size:14px;color:#2563eb;text-decoration:none;margin-bottom:6px">← 返回智影智能体</a>
+    <a href="../zhiying/about.html" style="display:inline-block;font-size:14px;color:#2563eb;text-decoration:none;margin:0 0 6px 12px">智影 AI 是什么 →</a>
+    <h1>智影 · 排队交付</h1>
+    <div class="slogan">全球断网、全球无 AI？这里照样出图、出视频。</div>
+    <div class="slogan" id="queueLine">正在读取队列…</div>
+    <div class="ref-banner" id="refBanner" style="display:none"></div>
+  </header>
+
+  <section class="card" id="payCard">
+    <h2>① 付款开通</h2>
+    <div class="modes">
+      <button id="modePay" class="on">客户付费</button>
+      <button id="modeTest">我自己测试</button>
+    </div>
+    <div class="paygrid">
+      <div class="qrwrap"><img class="qr" src="https://zhongguogit.github.io/zhiying/qr-pay.png?v=20261205b" alt="微信收款码"><div class="qrcap">微信支付 · 扫码付款</div></div>
+      <div class="payright">
+        <div class="muted priceLines">快图 2 元/张（10 秒）· 原创图 2 元/张（6 分钟·无水印）· 视频 10 元/条 · 分身出演 15 元/条 · 快版短剧 30 元（云出·3-5 分钟）· 慢版短剧 30 元（贴脸·1-2 天）· 修图 3 元/张起</div>
+        <div class="muted priceLines">扫码付款后，把付款截图发给客服领取激活码；输入激活码才能开始制作，没码不能出单。<br><small>效果说明：视频档为轻微动态（人物微动、镜头缓移）。跑步、打斗、跳舞等大动作请先联系客服推荐方案，避免落差。</small></div>
+        <div class="codewrap">
+          <input id="codeInput" placeholder="输入激活码" autocomplete="off">
+          <button class="primary" id="btnActivate">激活</button>
+          <div class="lock" id="memberState">当前：未开通</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>② 提交需求</h2>
+    <div class="inspire">
+      <div>
+        <b>没灵感？去灵感药铺抓几味（免费）</b>
+        <span>九个抽屉随便抓，抓完一键填进下面的需求框</span>
+      </div>
+      <button type="button" id="openPharmacy">打开药铺</button>
+    </div>
+    <div class="kinds">
+      <button class="kind on" data-kind="image" data-prefix="【快图】">快图 2 元/张（约 10 秒·云出图）</button>
+      <button class="kind" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
+      <button class="kind" data-kind="video">视频 10 元/条（约 30 分钟）</button>
+      <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
+      <button class="kind" data-kind="video" data-prefix="【快剧】" data-price="30">快版短剧 30 元（直接出单·不发电邮）</button>
+      <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（发邮件预约·不出单）</button>
+      <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
+    </div>
+    <div class="step">① 填入提示词 ↓</div>
+    <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
+    <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
+    <button class="primary" id="submitBtn">输入激活码，开始制作</button>
+    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 I</span></p>
+  </section>
+
+  <section class="card" id="orderCard" style="display:none">
+    <h2>我的订单</h2>
+    <div class="row">
+      <div>
+        <div style="font-size:12px;color:var(--muted)">订单号（请保存）</div>
+        <div class="id" id="orderId">—</div>
+        <div class="eta" id="orderEta"></div>
+      </div>
+      <span class="badge" id="orderBadge">排队中</span>
+    </div>
+    <button class="primary" id="copyOrder" style="margin-top:8px;background:#e5e7eb;color:#111827">复制订单号</button>
+    <div class="result" id="result"></div>
+    <div id="showWindow" style="margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);display:none">
+      <div style="position:relative;padding-top:56%;background:#0a0e14;cursor:pointer" id="swScreen">
+        <span id="swBadge" style="position:absolute;top:8px;left:8px;font-size:11px;border-radius:999px;padding:2px 10px;background:rgba(88,196,220,.9);color:#0d1117;font-weight:700;z-index:2">作品</span>
+        <img id="swImg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt="秀场窗口">
+      </div>
+      <div style="padding:8px 12px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between"><b id="swTitle" style="color:inherit">等待时看看秀场</b><span id="swIdx"></span></div>
+      <p style="padding:0 12px 10px;margin:0;font-size:11.5px;color:var(--muted)">想在这里打广告或秀作品？发邮件 3923833208@qq.com —— 作品被广告客户相中授权：作者 70% · 平台 30%（以订单号为准）</p>
+    </div>
+  </section>
+
+  <section class="card" id="promoCard">
+    <h2>转发赚佣金</h2>
+    <p class="muted" style="margin:-2px 0 8px">每个人都能赚：不用申请，系统已经给你生成了专属链接。朋友通过它下单并完成，你才获得实付金额 <b style="color:#b23a30">30%</b> 的佣金——只转发不成交，不计佣。</p>
+    <div class="promo-link">
+      <input id="refLink" readonly>
+      <button type="button" id="copyRef">复制</button>
+    </div>
+    <div class="promo-actions">
+      <button type="button" class="primary" id="shareRef">转发给朋友</button>
+    </div>
+    <div class="promo-stats">
+      <div><b id="refOrders">0</b><span>订单</span></div>
+      <div><b id="refGmv">¥0</b><span>成交额</span></div>
+      <div><b id="refComm">¥0</b><span>预计佣金</span></div>
+      <div><b id="refPending">¥0</b><span>待结算</span></div>
+    </div>
+    <div class="ref-list" id="refList"><div class="ref-empty">还没有通过你链接下的单</div></div>
+    <p class="muted" style="margin-top:8px;font-size:11.5px">转发本身不计佣；通过你的链接成交、订单完成并确认收款后，才按实付金额 30% 结算，满 3 元可提。未完成或未付款订单不计。</p>
+  </section>
+
+  <section class="card" id="agentCard">
+    <h2>招代理商 · 教你怎么做短视频</h2>
+    <p class="muted" style="margin:-2px 0 8px">不用申请，你已经有专属链接和 30% 佣金。想学短视频、要素材和带教，再申请做代理——多拿培训，也拿更高等级。</p>
+    <p class="muted" style="margin:0 0 10px;font-size:12px">0 加盟费 · 3 天训练营 · 从选题、脚本、出片到发布，手把手。</p>
+    <a class="btn-agent" href="agent.html">了解代理与培训 →</a>
+  </section>
+
+  <section class="card">
+    <h2>查订单</h2>
+    <input id="lookupInput" placeholder="输入订单号，如 ZYABCDEF" autocomplete="off" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
+    <button class="primary" id="lookupBtn">查询</button>
+    <div class="result" id="lookupResult" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <h2>队伍</h2>
+    <div class="queue">
+      <div class="qitem"><b id="qWaiting">0</b><span>排队中</span></div>
+      <div class="qitem"><b id="qProcessing">0</b><span>生成中</span></div>
+      <div class="qitem"><b id="qDone">0</b><span>已完成</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>最近成品</h2>
+    <div class="done" id="doneList"><p class="muted">还没有成品</p></div>
+  </section>
+
+  <section class="card" id="chatCard">
+    <h2 id="chatToggle" style="cursor:pointer">聊天室（交流区） <span style="float:right;font-size:12px;font-weight:400">点此展开 ▾</span></h2>
+    <p class="muted" style="margin:-4px 0 8px">在这里聊想法、问进度；要下单请点上方「开始制作」。</p>
+    <div class="chatbox chatonly" id="chatbox"></div>
+    <div class="chatinput chatonly">
+      <input id="chatName" placeholder="昵称" maxlength="20">
+      <input id="chatText" placeholder="说点什么…" maxlength="500">
+      <button id="chatSend">开始聊天</button>
+    </div>
+  </section>
+</div>
+<div class="pharm-mask" id="pharmMask">
+  <div class="pharm-modal">
+    <div class="pharm-bar">
+      <span>灵感药铺 · 免费</span>
+      <button type="button" id="closePharmacy">关闭</button>
+    </div>
+    <iframe id="pharmFrame" title="灵感药铺" data-src="prompt_pharmacy.html?embed=1"></iframe>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const API_BASE = "https://37narhmsesgpa26p6gu.traesite.cn";
+const api = (path, opt) => fetch(API_BASE + path, opt).then(r => r.json());
+let kind = "image";
+let promptPrefix = "【快图】";
+let orderId = localStorage.getItem("zy_order_id") || "";
+let lastChatTs = 0;
+let chatSeen = new Set();
+
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"), 1800); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- 总开关：config.json 可随时关站/切换是否要激活码 ---------- */
+const SITE = { open: true, require_code: true, closed_text: "暂停接单：系统升级中，请稍后再来或联系客服。" };
+function applyConfig(){
+  const btn = $("#submitBtn"), tip = $("#siteClosed");
+  if(!SITE.open){
+    if(tip){ tip.style.display = "block"; tip.textContent = SITE.closed_text || "暂停接单，请稍后再来"; }
+    if(btn){ btn.disabled = true; btn.textContent = "暂停接单"; }
+  }else{
+    if(tip) tip.style.display = "none";
+    if(btn){ btn.disabled = false; btn.textContent = SITE.require_code ? "输入激活码，开始制作" : "已付款，开始制作"; }
+  }
+}
+fetch("config.json?t=" + Date.now(), { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(c => { if(c) Object.assign(SITE, c); applyConfig(); })
+  .catch(() => applyConfig());
+
+let mailPending = false;
+document.querySelectorAll(".kind").forEach(b => {
+  b.onclick = () => {
+    const k = b.dataset.kind;
+    const isSlow = (k === "drama" && b.dataset.prem === "slow");
+    if(isSlow || k === "faced" || k === "edit"){
+      const nm = isSlow ? "慢版短剧" : ({faced:"分身出演", edit:"图片精修"}[k] || "预约");
+      const t = (document.querySelector("textarea") || {}).value || "";
+      const body = encodeURIComponent("预约类型：" + nm + "\n\n我的要求：" + (t || "(请在正文补充)") + "\n\n（请把照片或参考素材作为附件发到本邮箱）\n\n微信号(选填)：");
+      mailPending = true;
+      location.href = "mailto:3923833208@qq.com?subject=" + encodeURIComponent("智影预约-" + nm) + "&body=" + body;
+      toast("已打开邮箱预约：" + nm + "（这档不走在线出单）");
+      return;
+    }
+    mailPending = false;
+    kind = k;
+    promptPrefix = b.dataset.prefix || "";
+    document.querySelectorAll(".kind").forEach(x => x.classList.toggle("on", x === b));
+  };
+});
+
+$("#submitBtn").onclick = async () => {
+  if(mailPending) return toast("这档请发邮件预约；想在线直接出单，请点上面的「快图 / 原创图 / 视频 / 快版短剧」");
+  if(!SITE.open) return toast(SITE.closed_text || "暂停接单，请稍后再来");
+  let codeToUse = "";
+  const m = member();
+  if(SITE.require_code){
+    if(!m || m.uses <= 0) return toast("请先扫码付款，把付款截图发给客服领取激活码；输入激活码后才能制作");
+    if(m.kind !== "any" && m.kind !== kind) return toast(m.kind === "image" ? "这张激活码只能出图片" : "这张激活码只能出视频");
+    codeToUse = m.code;
+  }
+  const prompt = $("#prompt").value.trim();
+  if(!prompt) return toast("先写需求");
+  $("#submitBtn").disabled = true;
+  try {
+    const finalPrompt = (promptPrefix && !prompt.startsWith(promptPrefix)) ? promptPrefix + prompt : prompt;
+    const r = await api("/api/orders", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ prompt: finalPrompt, kind, code: codeToUse })
+    });
+    if(r.error){
+      if(String(r.error).indexOf("激活码") >= 0){ localStorage.removeItem("zy_member"); updateMemberUI(); }
+      return toast(r.error);
+    }
+    if(codeToUse){
+      m.uses -= 1;
+      if(m.uses <= 0) localStorage.removeItem("zy_member"); else localStorage.setItem("zy_member", JSON.stringify(m));
+      updateMemberUI();
+    }
+    orderId = r.order.id;
+    localStorage.setItem("zy_order_id", orderId);
+    if(activeRef()){
+      try{
+        const p = JSON.parse(localStorage.getItem("zy_pending_comm") || "{}");
+        const amt = (promptPrefix === "【快剧】") ? 30 : (PRICE[kind] || 2);
+        p[orderId] = { kind: kind, amount: amt };
+        localStorage.setItem("zy_pending_comm", JSON.stringify(p));
+      }catch(e){}
+    }
+    toast("已排队：" + orderId);
+    renderOrder(r.order);
+    refreshQueue();
+  } catch(e){ toast("提交失败：" + e.message); }
+  finally { $("#submitBtn").disabled = false; }
+};
+
+function statusText(s){
+  return { waiting: "排队中", processing: "生成中", done: "已完成", failed: "失败" }[s] || s;
+}
+
+$("#copyOrder").onclick = () => {
+  const t = $("#orderId").textContent.trim();
+  if(!t || t === "—") return;
+  navigator.clipboard.writeText(t).then(()=>toast("已复制：" + t)).catch(()=>toast("复制失败，请长按选择"));
+};
+
+let lastOrderKey = "";
+function renderOrder(o){
+  if(!o){ $("#orderCard").style.display = "none"; return; }
+  const _k = JSON.stringify([o.id,o.status,o.ahead,o.resultUrl,o.error]);
+  if(_k === lastOrderKey) return;
+  lastOrderKey = _k;
+  if(o.status === "done") settleCommission(o.id);
+  $("#orderCard").style.display = "";
+  $("#orderId").textContent = o.id;
+  const badge = $("#orderBadge");
+  badge.textContent = statusText(o.status);
+  badge.className = "badge " + o.status;
+  $("#orderEta").textContent = o.status === "waiting"
+    ? "前面还有 " + o.ahead + " 单，" + (o.etaText || "稍等")
+    : (o.status === "processing" ? "正在生成，完成后自动显示" : (o.status === "failed" ? (o.error || "生成失败") : "产出已就绪"));
+  const box = $("#result");
+  if(o.status === "done" && o.resultUrl){
+    if(o.resultType === "video"){
+      box.innerHTML = '<video controls playsinline src="' + o.resultUrl + '"></video><a class="dl" href="' + o.resultUrl + '" download>下载视频</a>';
+    } else {
+      box.innerHTML = '<img src="' + o.resultUrl + '" alt="成品"><a class="dl" href="' + o.resultUrl + '" download>下载图片</a>';
+    }
+  } else {
+    box.innerHTML = "";
+  }
+}
+
+$("#lookupBtn").onclick = async () => {
+  const id = ($("#lookupInput").value || "").trim().toUpperCase();
+  if(!id) return toast("请输入订单号");
+  const box = $("#lookupResult");
+  box.innerHTML = '<p class="muted">查询中…</p>';
+  try {
+    const r = await api("/api/orders/" + encodeURIComponent(id));
+    if(!r.ok){ box.innerHTML = '<p class="muted">' + (r.error || "没有这个订单") + '</p>'; return; }
+    const o = r.order;
+    let media = "";
+    if(o.status === "done" && o.resultUrl){
+      const u = API_BASE + o.resultUrl;
+      media = o.resultType === "video"
+        ? '<video controls playsinline src="' + u + '"></video><a class="dl" href="' + u + '" download>下载视频</a>'
+        : '<img src="' + u + '" alt="成品"><a class="dl" href="' + u + '" download>下载图片</a>';
+    }
+    box.innerHTML = '<div class="row"><div><div class="id">' + o.id + '</div><div class="eta">' + statusText(o.status) + (o.status === "waiting" ? " · 前面 " + o.ahead + " 单 " + (o.etaText||"") : "") + '</div></div><span class="badge ' + o.status + '">' + statusText(o.status) + '</span></div>' + media;
+  } catch(e){ box.innerHTML = '<p class="muted">查询失败</p>'; }
+};
+
+async function refreshOrder(){
+  if(!orderId) return;
+  try {
+    const r = await api("/api/orders/" + encodeURIComponent(orderId));
+    if(r.order){ if(r.order.resultUrl) r.order.resultUrl = API_BASE + r.order.resultUrl; renderOrder(r.order); }
+  } catch(e){}
+}
+
+let lastQueueKey = "";
+async function refreshQueue(){
+  try {
+    const r = await api("/api/queue");
+    if(!r.ok) return;
+    const _qk = r.waiting + "/" + r.processing + "/" + r.done + "/" + (r.recent||[]).map(o=>o.id+o.status).slice(0,6).join(",");
+    if(_qk === lastQueueKey) return;
+    lastQueueKey = _qk;
+    $("#qWaiting").textContent = r.waiting;
+    $("#qProcessing").textContent = r.processing;
+    $("#qDone").textContent = r.done;
+    $("#queueLine").textContent = r.waiting + " 单排队中 · " + r.processing + " 单正在生成";
+    const done = (r.recent || []).filter(o => o.status === "done").slice(0, 6);
+    const list = $("#doneList");
+    if(!done.length){ list.innerHTML = '<p class="muted">还没有成品</p>'; }
+    else list.innerHTML = done.map(o => {
+      const url = API_BASE + o.resultUrl;
+      const media = o.resultType === "video"
+        ? '<video controls playsinline src="' + url + '"></video>'
+        : '<img src="' + url + '" alt="成品">';
+      return '<div class="item">' + media + '<div class="tag2">' + o.id + '</div></div>';
+    }).join("");
+  } catch(e){}
+}
+
+async function refreshChat(){
+  try {
+    const r = await api("/api/chat?after=" + lastChatTs);
+    if(!r.ok) return;
+    lastChatTs = r.serverTime || lastChatTs;
+    r.messages.forEach(m => {
+      if(chatSeen.has(m.id)) return;
+      chatSeen.add(m.id);
+      const me = m.name === ($("#chatName").value.trim() || "访客");
+      const div = document.createElement("div");
+      div.className = "msg" + (me ? " me" : "");
+      div.innerHTML = '<span class="who">' + esc(m.name) + '</span>' + esc(m.text);
+      $("#chatbox").appendChild(div);
+    });
+    const box = $("#chatbox");
+    box.scrollTop = box.scrollHeight;
+  } catch(e){}
+}
+
+async function sendChat(){
+  const text = $("#chatText").value.trim();
+  if(!text) return;
+  const name = $("#chatName").value.trim() || "访客";
+  localStorage.setItem("zy_name", name);
+  $("#chatText").value = "";
+  try {
+    await api("/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ name, text })
+    });
+    refreshChat();
+  } catch(e){ toast("发送失败"); }
+}
+
+$("#chatToggle").onclick = () => $("#chatCard").classList.toggle("chatopen");
+$("#chatSend").onclick = sendChat;
+$("#chatText").addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing){ e.preventDefault(); sendChat(); } });
+$("#chatName").value = localStorage.getItem("zy_name") || "";
+
+
+/* ---------- 付款 / 激活（一单一码，后端校验） ---------- */
+function member(){ try { return JSON.parse(localStorage.getItem("zy_member") || "null"); } catch(e){ return null; } }
+function memberOK(){ const m = member(); return !!m && m.uses > 0; }
+function updateMemberUI(){
+  const el = $("#memberState");
+  const m = member();
+  if(memberOK()){
+    el.textContent = "已激活：" + (m.kind === "any" ? "测试码（图/视频通用）" : (m.kind === "image" ? "图片" : "视频")) + " × " + m.uses + " 次";
+    el.style.color = "#16a34a";
+  } else {
+    el.textContent = "当前：未激活（先扫码付款，再找客服拿激活码）";
+    el.style.color = "";
+  }
+}
+$("#btnActivate").onclick = async () => {
+  const code = ($("#codeInput").value || "").trim().toUpperCase();
+  if(!code) return toast("请输入激活码");
+  try {
+    const r = await api("/api/activate", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ code }) });
+    if(!r.ok) return toast(r.error || "激活码无效");
+    localStorage.setItem("zy_member", JSON.stringify({ code, kind:r.kind, uses:r.uses }));
+    $("#codeInput").value = "";
+    updateMemberUI();
+    toast("激活成功：" + (r.kind === "any" ? "测试码" : (r.kind === "image" ? "图片" : "视频")) + " " + r.uses + " 次");
+  } catch(e){ toast("激活失败：" + e.message); }
+};
+let taps=0,tT=null;document.querySelector("h1").onclick=()=>{taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");}};
+$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
+$("#modeTest").onclick = () => { $("#payCard").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
+updateMemberUI();
+
+/* ---------- 灵感药铺（免费） ---------- */
+const pharmMask = $("#pharmMask"), pharmFrame = $("#pharmFrame");
+function openPharmacy(){
+  if(!pharmFrame.getAttribute("src")) pharmFrame.src = pharmFrame.dataset.src;
+  pharmMask.classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closePharmacy(){
+  pharmMask.classList.remove("show");
+  document.body.style.overflow = "";
+}
+$("#openPharmacy").onclick = openPharmacy;
+$("#closePharmacy").onclick = closePharmacy;
+pharmMask.addEventListener("click", e => { if(e.target === pharmMask) closePharmacy(); });
+window.addEventListener("message", e => {
+  if(!e.data || e.data.type !== "zy-pharmacy-fill") return;
+  $("#prompt").value = e.data.text;
+  closePharmacy();
+  toast("药方已填入需求框");
+  $("#prompt").focus();
+});
+
+/* ---------- 转发赚佣金 ---------- */
+const SB_URL = "https://dnqswjrevffwdcksnwan.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRucXN3anJldmZmd2Rja3Nud2FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NjUyMDYsImV4cCI6MjEwNjM0MTIwNn0.ZhJT9M7c6DcNG4gvTQKQEGZ7tic7XYN3eorDUpM3adk";
+const COMM_RATE = 0.3;
+const PRICE = { image: 2, video: 10, faced: 15, drama: 30, edit: 3 };
+
+function genRefCode(){
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  try {
+    const buf = new Uint8Array(6);
+    crypto.getRandomValues(buf);
+    for(let i=0;i<6;i++) s += A[buf[i] % A.length];
+  } catch(e){
+    for(let i=0;i<6;i++) s += A[Math.floor(Math.random()*A.length)];
+  }
+  return "ZY" + s;
+}
+const setRef = (new URLSearchParams(location.search).get("setref") || "").toUpperCase();
+if(/^ZY[A-Z0-9]{6}$/.test(setRef)) localStorage.setItem("zy_ref_code", setRef);
+let myRef = localStorage.getItem("zy_ref_code");
+if(!myRef || !/^ZY[A-Z0-9]{6}$/.test(myRef)){
+  myRef = genRefCode();
+  localStorage.setItem("zy_ref_code", myRef);
+}
+const incomingRef = (new URLSearchParams(location.search).get("ref") || "").toUpperCase();
+if(/^ZY[A-Z0-9]{6}$/.test(incomingRef) && incomingRef !== myRef){
+  localStorage.setItem("zy_ref", JSON.stringify({ code: incomingRef, ts: Date.now() }));
+}
+function activeRef(){
+  try{
+    const r = JSON.parse(localStorage.getItem("zy_ref") || "null");
+    if(r && r.code && Date.now() - r.ts < 30*864e5 && r.code !== myRef) return r.code;
+  }catch(e){}
+  return "";
+}
+if(activeRef()){
+  const b = $("#refBanner");
+  b.style.display = "block";
+  b.innerHTML = "你是通过好友 <b>" + esc(activeRef()) + "</b> 的推荐进入的，通过这里下单，TA 会获得佣金。";
+}
+$("#refLink").value = location.origin + "/zy/?ref=" + myRef;
+
+function sbLedger(method, qs, body){
+  const opt = { method, headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" } };
+  if(body) opt.body = JSON.stringify(body);
+  return fetch(SB_URL + "/rest/v1/referrals" + qs, opt).then(r => r.ok ? r.json().catch(() => []) : []);
+}
+function money(n){ return "¥" + (Math.round(n*100)/100).toFixed(2).replace(/\.00$/, ""); }
+
+function recordCommission(orderId, orderKind, amountIn){
+  const code = activeRef();
+  if(!code || !orderId) return;
+  const amount = amountIn || PRICE[orderKind] || 2;
+  const commission = Math.round(amount * COMM_RATE * 100) / 100;
+  const rec = { orderId: orderId, kind: orderKind, amount: amount, commission: commission, ts: Date.now(), status: "待结算" };
+  sbLedger("POST", "", { code: code, name: "ZYCOMM:" + JSON.stringify(rec), count: 1 }).catch(() => {});
+}
+
+function settleCommission(orderId){
+  if(!orderId) return;
+  let pending = {}, done = {};
+  try{ pending = JSON.parse(localStorage.getItem("zy_pending_comm") || "{}"); }catch(e){}
+  try{ done = JSON.parse(localStorage.getItem("zy_comm_done") || "{}"); }catch(e){}
+  if(done[orderId] || !pending[orderId]) return;
+  const meta = pending[orderId];
+  done[orderId] = 1;
+  delete pending[orderId];
+  localStorage.setItem("zy_comm_done", JSON.stringify(done));
+  localStorage.setItem("zy_pending_comm", JSON.stringify(pending));
+  recordCommission(orderId, meta.kind, meta.amount);
+}
+
+async function loadRefStats(){
+  let rows = [];
+  try{
+    rows = await sbLedger("GET", "?code=eq." + encodeURIComponent(myRef) + "&select=*&order=created_at.desc&limit=200");
+  }catch(e){ rows = []; }
+  const list = [], seen = {};
+  (rows || []).forEach(r => {
+    if(!r || !r.name || r.name.indexOf("ZYCOMM:") !== 0) return;
+    let d;
+    try{ d = JSON.parse(r.name.slice(7)); }catch(e){ return; }
+    if(!d || !d.orderId || seen[d.orderId]) return;
+    seen[d.orderId] = 1;
+    list.push(d);
+  });
+  let gmv = 0, comm = 0, pending = 0;
+  list.forEach(d => {
+    gmv += d.amount || 0;
+    comm += d.commission || 0;
+    if(d.status !== "已结算") pending += d.commission || 0;
+  });
+  $("#refOrders").textContent = list.length;
+  $("#refGmv").textContent = money(gmv);
+  $("#refComm").textContent = money(comm);
+  $("#refPending").textContent = money(pending);
+  const box = $("#refList");
+  if(!list.length){
+    box.innerHTML = '<div class="ref-empty">还没有通过你链接下的单</div>';
+    return;
+  }
+  box.innerHTML = list.slice(0, 20).map(d => {
+    const t = new Date(d.ts).toLocaleDateString("zh-CN");
+    return '<div class="ref-row"><span>' + t + ' · ' + (d.orderId || "") + '</span><span>' + money(d.amount) + ' → <b>' + money(d.commission) + '</b> · ' + (d.status || "待结算") + '</span></div>';
+  }).join("");
+}
+
+$("#copyRef").onclick = () => {
+  const t = $("#refLink").value;
+  const ok = () => toast("专属链接已复制");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(ok, () => { $("#refLink").select(); document.execCommand("copy"); ok(); });
+  } else {
+    $("#refLink").select();
+    document.execCommand("copy");
+    ok();
+  }
+};
+$("#shareRef").onclick = async () => {
+  const url = $("#refLink").value;
+  const data = { title: "智影 AI · 2 元出图", text: "我在这出图，2 元一张，先看效果再付钱：", url };
+  if(navigator.share){
+    try{ await navigator.share(data); return; }
+    catch(e){ if(e && e.name === "AbortError") return; }
+  }
+  $("#copyRef").onclick();
+  toast("链接已复制，去粘贴给朋友");
+};
+loadRefStats();
+setInterval(loadRefStats, 20000);
+
+refreshOrder();
+refreshQueue();
+refreshChat();
+setInterval(refreshOrder, 4000);
+setInterval(refreshQueue, 8000);
+setInterval(refreshChat, 4000);
+</script>
+<button id="secretBtn" title="" aria-hidden="true" style="position:fixed;right:12px;bottom:12px;width:48px;height:48px;border-radius:50%;background:rgba(110,110,135,.22);border:1.5px solid rgba(110,110,135,.35);z-index:99"></button>
+<script>$("#secretBtn").onclick=()=>{const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");};</script>
+<script src="https://zhongguogit.github.io/ads.js"></script>
+<script>
+(function(){
+  const win=document.getElementById("showWindow"),card=document.getElementById("orderCard");
+  if(!win||!card)return;
+  const items=(window.ZY_SHOWCASE&&window.ZY_SHOWCASE.length)?window.ZY_SHOWCASE.slice():[{type:"show",img:"https://zhongguogit.github.io/zy/poster_v1.png",title:"智影海报 · 自力更生 AI 智能体",link:"https://zhongguogit.github.io/zy/"}];
+  const ads=items.filter(x=>x.type==="ad"),shows=items.filter(x=>x.type!=="ad");
+  const queue=ads.concat(shows);
+  let i=0;
+  function go(){const it=queue[i%queue.length];document.getElementById("swImg").src=it.img;document.getElementById("swTitle").textContent=it.title;document.getElementById("swIdx").textContent=(i%queue.length+1)+"/"+queue.length;const b=document.getElementById("swBadge");b.textContent=it.type==="ad"?"广告":"作品";b.style.background=it.type==="ad"?"rgba(240,180,41,.9)":"rgba(88,196,220,.9)";document.getElementById("swScreen").onclick=()=>{if(it.link)location.href=it.link};}
+  go();
+  setInterval(()=>{i++;go()},5000);
+  const sync=()=>{win.style.display=(card.style.display==="none")?"none":"block"};
+  new MutationObserver(sync).observe(card,{attributes:true});
+  sync();
+})();
+</script></body>
+</html>

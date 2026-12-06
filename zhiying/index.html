@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207f';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207g';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -84,6 +84,8 @@
   .moremenu.on{display:block}
   .moremenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;border:0;background:none;font-size:15px;color:var(--text);border-radius:10px;cursor:pointer;font-family:inherit}
   .moremenu button:hover{background:var(--soft)}
+  .orderbubble{flex:none;display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ff7a00,#c8102e);color:#fff;font-weight:700;font-size:13px;padding:8px 12px;border-radius:16px;text-decoration:none;box-shadow:0 6px 18px rgba(200,16,46,.28);animation:wave 2.4s ease-in-out infinite;white-space:nowrap}
+  @keyframes wave{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-3deg)}}
   .who{display:flex;align-items:center;gap:8px;min-width:0}
   .avatar{width:30px;height:30px;border-radius:8px;background:var(--text);color:#fff;font-weight:700;
     font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
@@ -177,6 +179,7 @@
     .asideclose{display:inline-flex;align-items:center;justify-content:center}
     .hero-entry{padding:10px 12px;font-size:14px;margin:6px 10px}
     .hero-entry small{display:none}
+    .chan{display:none}
   }
   /* 窄屏（≤380px）适度收缩，避免放大按钮后溢出 */
   @media(max-width:380px){
@@ -276,6 +279,7 @@
         </div>
       </div>
       <button class="chan" id="btnAi">通道 · 公共</button>
+      <a class="orderbubble" href="../zy/" aria-label="去下单">👋 下单</a>
       <button class="morebtn" id="btnMore" aria-label="更多功能">⋯</button>
     </div>
 
@@ -1027,12 +1031,14 @@ updateState();
     if(!f.src)f.src=f.getAttribute('data-src');
   }
   window.zyLoad=load;
-  var ORDER={movie:['sec_movie','sec_stall'],
+  var ORDER={pure:['sec_movie'],
+             movie:['sec_movie','sec_stall'],
              dev:['sec_movie','sec_order'],
              stall:['sec_movie','sec_stall']};
-  var TITLE={movie:'🎬 电影 + 🛒 手机摆摊',
+  var TITLE={pure:'🎬 上滑看电影',
+             movie:'🎬 电影 + 🛒 摆摊',
              dev:'🎬 电影 + 📝 下单开发',
-             stall:'🎬 电影 + 🛒 手机摆摊'};
+             stall:'🎬 电影 + 🛒 摆摊'};
   var lastMode='movie',toastTimer=null;
   function hideToast(){if(!toast)return;toast.classList.remove('on');if(toastTimer){clearTimeout(toastTimer);toastTimer=null}}
   function pauseAll(){
@@ -1073,7 +1079,7 @@ updateState();
   var msgEl0=document.getElementById('msg');
   if(msgEl0){msgEl0.addEventListener('focus',syncDock);msgEl0.addEventListener('blur',syncDock);}
   if(window.visualViewport){window.visualViewport.addEventListener('resize',syncDock);window.visualViewport.addEventListener('scroll',syncDock);}
-  window.zyOpenFeed=function(){zyMode('movie');if(window.zyTab)window.zyTab('feed')};
+  window.zyOpenFeed=function(){zyMode('pure');if(window.zyTab)window.zyTab('feed')};
   var engaged=false;
   function mark(){engaged=true}
   ['pointerdown','touchstart','wheel','keydown'].forEach(function(t){panel.addEventListener(t,mark,{passive:true})});
@@ -1290,8 +1296,8 @@ updateState();
 </script>
 <div class="moremenu" id="moreMenu">
   <button onclick="zyCloseMore();zyOpenFeed()">🎬 上滑看电影</button>
-  <button onclick="zyCloseMore();zyMode('movie')">🛒 摆地摊</button>
-  <button onclick="zyCloseMore();zyMode('dev')">📝 下单页面</button>
+  <button onclick="zyCloseMore();zyMode('movie')">🛒 看电影 + 摆摊</button>
+  <button onclick="zyCloseMore();zyMode('dev')">📝 看电影 + 下单开发</button>
 </div>
 <script>
 (function(){

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207c';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207e';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -94,7 +94,8 @@ button.primary:disabled{opacity:.5}
 .eta{font-size:13px;color:var(--muted);margin-top:4px}
 .result{margin-top:10px}
 .result img,.result video{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}
-a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
+a.dl{display:inline-block;margin-top:8px;margin-right:14px;font-size:13px;color:#1d4ed8}
+p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
 .queue{display:flex;gap:8px}
 .qitem{flex:1;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
 .qitem b{display:block;font-size:20px}
@@ -402,6 +403,20 @@ $("#copyOrder").onclick = () => {
 };
 
 let lastOrderKey = "";
+/* 出片完成 → 自动写进「上滑视频流」（zhiying 首页会读 localStorage 展示自己的作品） */
+function saveToFeed(o){
+  try{
+    var key = "zy_feed_mine";
+    var arr = JSON.parse(localStorage.getItem(key) || "[]");
+    if(!Array.isArray(arr)) arr = [];
+    var full = /^https?:/.test(o.resultUrl) ? o.resultUrl : API_BASE + o.resultUrl;
+    var title = (o.prompt || "我的作品").replace(/^【[^】]*】/, "").trim().slice(0, 14) || "我的作品";
+    arr = arr.filter(function(x){ return x && x.src !== full; });
+    arr.unshift({ src: full, poster: "", title: title, tag: "我生成的 · AI 视频", ts: Date.now() });
+    arr = arr.slice(0, 30);
+    localStorage.setItem(key, JSON.stringify(arr));
+  }catch(e){}
+}
 function renderOrder(o){
   if(!o){ $("#orderCard").style.display = "none"; return; }
   const _k = JSON.stringify([o.id,o.status,o.ahead,o.resultUrl,o.error]);
@@ -419,7 +434,8 @@ function renderOrder(o){
   const box = $("#result");
   if(o.status === "done" && o.resultUrl){
     if(o.resultType === "video"){
-      box.innerHTML = '<video controls playsinline src="' + o.resultUrl + '"></video><a class="dl" href="' + o.resultUrl + '" download>下载视频</a>';
+      saveToFeed(o);
+      box.innerHTML = '<video controls playsinline src="' + o.resultUrl + '"></video><a class="dl" href="' + o.resultUrl + '" download>下载视频</a><a class="dl" href="../zhiying/#feed">📱 去上滑看我生成的</a><p class="feedsaved">✅ 已自动加入上滑视频流</p>';
     } else {
       box.innerHTML = '<img src="' + o.resultUrl + '" alt="成品"><a class="dl" href="' + o.resultUrl + '" download>下载图片</a>';
     }

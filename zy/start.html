@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207b';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207c';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -195,7 +195,7 @@ a.dl{display:inline-block;margin-top:8px;font-size:13px;color:#1d4ed8}
     <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
     <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
     <button class="primary" id="submitBtn">输入激活码，开始制作</button>
-    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 K</span></p>
+    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 L</span></p>
   </section>
 
   <section class="card" id="orderCard" style="display:none">
@@ -350,7 +350,7 @@ $("#submitBtn").onclick = async () => {
   if(SITE.require_code){
     if(!m || m.uses <= 0) return toast("请先扫码付款，把付款截图发给客服领取激活码；输入激活码后才能制作");
     if(m.kind !== "any" && m.kind !== kind) return toast(m.kind === "image" ? "这张激活码只能出图片" : "这张激活码只能出视频");
-    codeToUse = m.code;
+    codeToUse = m.local ? "" : m.code;
   }
   const prompt = $("#prompt").value.trim();
   if(!prompt) return toast("先写需求");
@@ -360,13 +360,16 @@ $("#submitBtn").onclick = async () => {
     const r = await api("/api/orders", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ prompt: finalPrompt, kind, code: codeToUse })
+      body: JSON.stringify(codeToUse ? { prompt: finalPrompt, kind, code: codeToUse } : { prompt: finalPrompt, kind })
     });
     if(r.error){
       if(String(r.error).indexOf("激活码") >= 0){ localStorage.removeItem("zy_member"); updateMemberUI(); }
       return toast(r.error);
     }
-    if(codeToUse){
+    if(m && m.local){
+      localStorage.removeItem("zy_member");
+      updateMemberUI();
+    } else if(codeToUse){
       m.uses -= 1;
       if(m.uses <= 0) localStorage.removeItem("zy_member"); else localStorage.setItem("zy_member", JSON.stringify(m));
       updateMemberUI();
@@ -519,13 +522,30 @@ $("#chatText").addEventListener("keydown", e => { if(e.key === "Enter" && !e.isC
 $("#chatName").value = localStorage.getItem("zy_name") || "";
 
 
-/* ---------- 付款 / 激活（一单一码，后端校验） ---------- */
+/* ---------- 本地码（后端码存不住，改由页面校验，永不过期） ---------- */
+const LOCAL_SALT = "ZY-LOCAL-2026-9f3kq";
+function localHash(s){
+  let x = 2166136261;
+  for(let i=0;i<s.length;i++){ x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
+  return (x >>> 0).toString(36).toUpperCase().padStart(6, "0");
+}
+function isLocalCode(c){
+  c = (c || "").trim().toUpperCase();
+  const m = c.match(/^ZY([A-Z2-9]{4})-([A-Z0-9]{4})$/);
+  if(!m) return false;
+  return localHash(LOCAL_SALT + m[1]).slice(-4) === m[2];
+}
+
+/* ---------- 付款 / 激活（本地码优先，兼容后端码） ---------- */
 function member(){ try { return JSON.parse(localStorage.getItem("zy_member") || "null"); } catch(e){ return null; } }
 function memberOK(){ const m = member(); return !!m && m.uses > 0; }
 function updateMemberUI(){
   const el = $("#memberState");
   const m = member();
-  if(memberOK()){
+  if(memberOK() && m.local){
+    el.textContent = "已激活：本地码（本单有效）";
+    el.style.color = "#16a34a";
+  } else if(memberOK()){
     el.textContent = "已激活：" + (m.kind === "any" ? "测试码（图/视频通用）" : (m.kind === "image" ? "图片" : "视频")) + " × " + m.uses + " 次";
     el.style.color = "#16a34a";
   } else {
@@ -536,6 +556,17 @@ function updateMemberUI(){
 $("#btnActivate").onclick = async () => {
   const code = ($("#codeInput").value || "").trim().toUpperCase();
   if(!code) return toast("请输入激活码");
+  if(isLocalCode(code)){
+    let used = [];
+    try { used = JSON.parse(localStorage.getItem("zy_used_codes") || "[]"); } catch(e){ used = []; }
+    if(used.indexOf(code) >= 0) return toast("这个码已经用过了，请换一个");
+    used.push(code);
+    localStorage.setItem("zy_used_codes", JSON.stringify(used));
+    localStorage.setItem("zy_member", JSON.stringify({ code, kind:"any", uses:1, local:true }));
+    $("#codeInput").value = "";
+    updateMemberUI();
+    return toast("激活成功，可以开始制作了");
+  }
   try {
     const r = await api("/api/activate", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ code }) });
     if(!r.ok) return toast(r.error || "激活码无效");

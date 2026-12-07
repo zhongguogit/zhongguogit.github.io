@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207i';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207j';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -982,6 +982,7 @@ updateState();
 .zside{position:absolute;right:10px;bottom:24px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .zside button{border:0;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;backdrop-filter:blur(4px)}
 .zside button.zorder{width:auto;height:auto;border-radius:20px;padding:8px 10px;font:600 11px/1.2 -apple-system,"PingFang SC",sans-serif;background:#c8102e}
+.zside button.zdel{background:#c8102e}
 .zprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
 .zprog i{display:block;height:100%;width:0;background:#ffd77a}
 .zfeed-tip{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);color:#fff;font:600 14px/1.4 -apple-system,"PingFang SC",sans-serif;padding:8px 14px;border-radius:20px;pointer-events:none;animation:zybob 1.6s ease-in-out infinite;white-space:nowrap}
@@ -1012,7 +1013,7 @@ updateState();
         <div id="zy_feed_scroll" class="zfeed-scroll"></div>
         <div id="zy_feed_tip" class="zfeed-tip"><b>↑ 上滑</b> 看下一条 · 点视频可开声音</div>
         <button id="zy_add" title="添加手机里的视频">＋</button>
-        <div id="zy_add_tip">点右上角 ＋ 选手机里的视频<br>马上就能上滑刷到</div>
+        <div id="zy_add_tip">点右上角 ＋ 选手机里的视频<br>马上就能上滑刷到<br><span style="color:#ff9d9d">加错了？点视频右边的 🗑 删除</span></div>
         <input type="file" id="zy_add_file" accept="video/*" multiple hidden>
       </div>
     </section>
@@ -1158,7 +1159,7 @@ updateState();
     var _mine = JSON.parse(localStorage.getItem("zy_feed_mine") || "[]");
     if(Object.prototype.toString.call(_mine) === "[object Array]" && _mine.length){
       var _ok = _mine.filter(function(x){ return x && typeof x.src === "string" && x.src; })
-                     .map(function(x){ return {src:x.src, poster:x.poster||"", title:x.title||"我的作品", tag:x.tag||"我生成的 · AI 视频"}; });
+                     .map(function(x){ return {src:x.src, poster:x.poster||"", title:x.title||"我的作品", tag:x.tag||"我生成的 · AI 视频", _mineSrc:x.src}; });
       if(_ok.length) DATA = _ok.concat(DATA);
     }
   }catch(e){}
@@ -1168,11 +1169,14 @@ updateState();
   var filmBox=document.getElementById('zy_film'),filmBtn=document.getElementById('zytab_film'),feedBtn=document.getElementById('zytab_feed');
   function itemOf(el){return DATA[(+el.getAttribute('data-i'))%DATA.length]}
   /* 每轮打乱顺序，避免固定循环；不打乱会导致滑两下就看出重复 */
+  /* 自己的视频（新加的/我生成的）始终排在最前，保证刚传完就能看到、也方便删 */
+  function isMine(d){return d&&(d._idbKey!=null||d._mineSrc)}
   function reshuffle(){
-    var a=[],i;
-    for(i=0;i<DATA.length;i++)a.push(i);
-    for(i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
-    if(a.length>1&&a[0]===lastIdx){var t2=a[0];a[0]=a[1];a[1]=t2;}
+    var a=[],first=[],rest=[],i;
+    for(i=0;i<DATA.length;i++){(isMine(DATA[i])?first:rest).push(i)}
+    for(i=rest.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=rest[i];rest[i]=rest[j];rest[j]=t;}
+    a=first.concat(rest);
+    if(a.length>1&&a[0]===lastIdx&&!isMine(DATA[a[0]])){var t2=a[0];a[0]=a[1];a[1]=t2;}
     order=a;
   }
   function nextIdx(){
@@ -1201,15 +1205,26 @@ updateState();
     var idx=nextIdx(),d=DATA[idx];
     var el=document.createElement('div');
     el.className='zslide';el.setAttribute('data-i',idx);
+    var delBtn=(d._idbKey!=null||d._mineSrc)?'<button class="zdel" title="删除这条">🗑</button>':'';
     el.innerHTML='<div class="zbg" style="background-image:url('+d.poster+')"></div>'+
       '<video muted playsinline loop preload="none" poster="'+d.poster+'"></video>'+
       '<div class="zmeta"><b>'+d.title+'</b><span>'+d.tag+'</span></div>'+
-      '<div class="zside"><button class="zsnd" title="声音">🔇</button><button class="zreplay" title="重播">↻</button><button class="zorder">下单<br>同款</button></div>'+
+      '<div class="zside"><button class="zsnd" title="声音">🔇</button>'+delBtn+'<button class="zreplay" title="重播">↻</button><button class="zorder">下单<br>同款</button></div>'+
       '<div class="zprog"><i></i></div>';
     var v=el.querySelector('video');
     v.muted=MUTE;
     v.addEventListener('loadedmetadata',function(){if(d.start){try{v.currentTime=d.start}catch(e){}}});
     el.querySelector('.zsnd').onclick=function(e){e.stopPropagation();setMute(!MUTE)};
+    if(delBtn)el.querySelector('.zdel').onclick=function(e){
+      e.stopPropagation();
+      if(!confirm('删除这条视频？删了就刷不到了。'))return;
+      var p=d._idbKey!=null?idbDel(d._idbKey):Promise.resolve(delMine(d._mineSrc));
+      p.catch(function(){}).then(function(){
+        var k=DATA.indexOf(d);if(k>=0)DATA.splice(k,1);
+        if(d._objUrl){try{URL.revokeObjectURL(d._objUrl)}catch(_){}}
+        rebuild();
+      });
+    };
     el.querySelector('.zreplay').onclick=function(e){e.stopPropagation();try{v.currentTime=d.start||0}catch(_){};var p=v.play();if(p&&p.catch)p.catch(function(){})};
     el.querySelector('.zorder').onclick=function(e){
       e.stopPropagation();
@@ -1282,11 +1297,14 @@ updateState();
   var addBtn=document.getElementById('zy_add'),addFile=document.getElementById('zy_add_file'),addTip=document.getElementById('zy_add_tip');
   function rebuild(){order=[];lastIdx=-1;scrollEl.innerHTML='';addCopy(8);scrollEl.scrollTop=0;}
   function idb(){return new Promise(function(res,rej){try{var r=indexedDB.open('zyfeed',1);r.onupgradeneeded=function(){r.result.createObjectStore('videos',{autoIncrement:true})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
-  function idbAll(){return idb().then(function(db){return new Promise(function(res){var out=[];var cur=db.transaction('videos','readonly').objectStore('videos').openCursor();cur.onsuccess=function(e){var c=e.target.result;if(c){out.push(c.value);c.continue()}else res(out)};cur.onerror=function(){res(out)}})}).catch(function(){return[]})}
-  function idbAdd(rec){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('videos','readwrite');tx.objectStore('videos').add(rec);tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error||new Error('存储失败'))}})})}
-  function toItem(r){return{src:URL.createObjectURL(r.blob),poster:'',title:r.name||'我的视频',tag:'我添加的 · 本机视频'}}
+  function idbAll(){return idb().then(function(db){return new Promise(function(res){var out=[];var cur=db.transaction('videos','readonly').objectStore('videos').openCursor();cur.onsuccess=function(e){var c=e.target.result;if(c){out.push({key:c.key,value:c.value});c.continue()}else res(out)};cur.onerror=function(){res(out)}})}).catch(function(){return[]})}
+  function idbAdd(rec){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('videos','readwrite');var rq=tx.objectStore('videos').add(rec);tx.oncomplete=function(){res(rq.result)};tx.onerror=function(){rej(tx.error||new Error('存储失败'))}})})}
+  function idbDel(key){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('videos','readwrite');tx.objectStore('videos').delete(key);tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error||new Error('删除失败'))}})})}
+  /* 删掉下单页自动写进来的「我生成的」视频（存在 localStorage） */
+  function delMine(src){try{var a=JSON.parse(localStorage.getItem("zy_feed_mine")||"[]");if(Object.prototype.toString.call(a)==="[object Array]"){a=a.filter(function(x){return x&&x.src!==src});localStorage.setItem("zy_feed_mine",JSON.stringify(a));}}catch(e){}}
+  function toItem(r,key){var u=URL.createObjectURL(r.blob);return{src:u,poster:'',title:r.name||'我的视频',tag:'我添加的 · 本机视频',_idbKey:key,_objUrl:u}}
   function prepend(items){if(!items.length)return;DATA=items.concat(DATA);if(built)rebuild()}
-  idbAll().then(function(list){list.sort(function(a,b){return (b.ts||0)-(a.ts||0)});prepend(list.map(toItem))});
+  idbAll().then(function(list){list.sort(function(a,b){return ((b.value&&b.value.ts)||0)-((a.value&&a.value.ts)||0)});prepend(list.map(function(x){return toItem(x.value,x.key)}))});
   if(addBtn&&addFile){
     addBtn.onclick=function(e){e.stopPropagation();addFile.click()};
     addFile.onchange=function(){
@@ -1296,7 +1314,7 @@ updateState();
       files.forEach(function(f){
         var name=(f.name||'我的视频').replace(/\.[^.]+$/,'');
         var rec={name:name,blob:f,ts:Date.now()};
-        idbAdd(rec).catch(function(){}).then(function(){prepend([toItem(rec)])});
+        idbAdd(rec).catch(function(){return null}).then(function(key){if(key!=null)prepend([toItem(rec,key)])});
       });
     };
   }

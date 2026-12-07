@@ -53,6 +53,25 @@ footer{padding:12px 16px;font-size:11px;color:#7d6f68;text-align:center;line-hei
 </header>
 
 <div class="wrap">
+  <div class="card" id="checkCard">
+    <div style="font-size:15px;font-weight:700">出门前提醒：带对讲机，别人才找得到你</div>
+    <div class="tip" id="checkTip">还没打卡。外出前点一下，系统会记住你带了机子。</div>
+    <button id="doCheck" class="ghost" style="margin-top:10px">我已带对讲机出门（打卡）</button>
+    <div class="tip">电池长期不用会亏电：超过 30 天没打卡，这里会提示你充电、试机。</div>
+  </div>
+
+  <h2>为什么带对讲机更容易被找到</h2>
+  <div class="card">
+    <div class="tip" style="margin-top:0;line-height:1.85">
+      1. <b>没信号也能喊</b>：山里、工地、地下室手机没信号，对讲机照样通。<br>
+      2. <b>能报精确坐标</b>：被找到的关键不是"我在山上"，而是报出地标 + 距离 + 方向（例：老桥往北 300 米，第三根电线杆旁）。<br>
+      3. <b>电量撑得住</b>：手机会自动关机省电，对讲机待机一天以上，救援队能持续喊到你。<br>
+      4. <b>队友能听见</b>：你喊一声，方圆几公里的会员都收到，比等电话快。
+    </div>
+    <button id="doShare" class="blue">把我现在的位置发给群里</button>
+    <div class="tip">点一下会自动读取定位，生成"经纬度 + 时间"的文字，复制发群，别人用地图就能直接找到你。</div>
+  </div>
+
   <h2>选机型（预约后按取货点自提）</h2>
 
   <div class="card model">
@@ -232,6 +251,44 @@ function fb(t){
   document.body.removeChild(ta);
 }
 render();
+
+/* ---- 出门打卡 & 位置共享 ---- */
+var CKEY2 = "radio_check_v1";
+function renderCheck(){
+  var last = 0;
+  try { last = +(localStorage.getItem(CKEY2) || 0); } catch(e){}
+  if (!last){
+    $("checkTip").textContent = "还没打卡。外出前点一下，系统会记住你带了机子。";
+    return;
+  }
+  var days = Math.floor((Date.now() - last) / 86400000);
+  if (days >= 30){
+    $("checkTip").textContent = "上次打卡是 " + days + " 天前。电池可能亏电：先充电 4 小时，再试喊一次。";
+  } else {
+    $("checkTip").textContent = "上次打卡：" + fmt(last) + "（" + (days === 0 ? "今天" : days + " 天前") + "）。记得开机、试喊一声。";
+  }
+}
+$("doCheck").onclick = function(){
+  try { localStorage.setItem(CKEY2, String(Date.now())); } catch(e){}
+  renderCheck();
+  toast("已打卡，注意开机试喊");
+};
+$("doShare").onclick = function(){
+  if (!navigator.geolocation){ toast("这个浏览器不支持定位"); return; }
+  toast("正在定位…");
+  navigator.geolocation.getCurrentPosition(function(p){
+    var la = p.coords.latitude.toFixed(5), lo = p.coords.longitude.toFixed(5);
+    var txt = "【我的位置】\n经纬度：" + la + ", " + lo +
+      "\n地图链接：https://maps.google.com/?q=" + la + "," + lo +
+      "\n时间：" + fmt(Date.now()) + "\n（如需救援，请拨 120 并转发此条）";
+    copy(txt);
+    var a = load(); a.push({ type: "位置", t: Date.now(), text: txt }); save(a); render();
+    toast("已复制位置，发到群里");
+  }, function(){
+    toast("定位失败：请在浏览器里允许定位权限");
+  }, { timeout: 8000, enableHighAccuracy: true });
+};
+renderCheck();
 </script>
 </body>
 </html>

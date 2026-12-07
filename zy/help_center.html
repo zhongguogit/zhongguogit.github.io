@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0d0c">
+<title>周边会员救助中心 · 生命通道</title>
+<style>
+:root{--bg:#0f0d0c;--card:#1c1917;--line:#382f2b;--txt:#f6f2ef;--dim:#b0a49c;
+--red:#d0201c;--amber:#f0a020;--green:#39a35c;--blue:#4a8fe0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:30px}
+header{padding:16px;background:linear-gradient(160deg,#26120f,#0f0d0c);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}
+header p{margin:6px 0 0;font-size:12px;color:var(--dim);line-height:1.6}
+.wrap{padding:14px}
+h2{font-size:14px;color:var(--dim);margin:20px 0 10px;letter-spacing:1px;font-weight:600}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.kind{padding:14px 6px;border-radius:13px;border:1px solid var(--line);background:var(--card);
+  text-align:center;font-size:14px;font-weight:600;line-height:1.35}
+.kind small{display:block;font-size:11px;color:var(--dim);font-weight:400;margin-top:3px}
+.kind.on{background:#3a1512;border-color:#8a2a20;color:#ffd9d3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);
+  background:#12100f;color:#fff;font-size:16px;font-family:inherit}
+textarea{min-height:58px;resize:vertical}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+button{width:100%;padding:13px;border-radius:11px;border:0;font-size:16px;font-weight:700;color:#fff;
+  background:var(--green);font-family:inherit;margin-top:10px}
+button.red{background:var(--red)}
+button.ghost{background:#2a2422;border:1px solid var(--line);color:var(--txt)}
+.tip{font-size:12px;color:var(--dim);margin-top:9px;line-height:1.65}
+.rule{background:rgba(240,160,32,.07);border:1px solid #5a4415;border-radius:13px;padding:13px;font-size:13px;line-height:1.75}
+.rule b{color:var(--amber)}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:11px;margin-bottom:9px;font-size:14px}
+.item .m{font-size:12px;color:var(--dim);margin-bottom:5px}
+.item .o{display:flex;gap:8px;margin-top:9px}
+.item .o button{margin:0;padding:9px;font-size:13px;border-radius:9px}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:9px 12px;border-radius:20px;border:1px solid var(--line);background:#12100f;font-size:14px}
+.chip.on{background:#2f4a33;border-color:#4b7d52}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:#2a2321;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:12px 16px;font-size:11px;color:#7d6f68;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>周边会员救助中心</h1>
+  <p>蛇咬、狗伤、昏迷、失温、断水断粮——一键把求助发到周边会员，走生命通道。</p>
+</header>
+
+<div class="wrap">
+  <h2>选择情况（点一下，自动带出该送什么）</h2>
+  <div class="kinds" id="kinds">
+    <div class="kind" data-k="蛇咬伤" data-need="抗蛇毒血清（送医）、绑扎带、清水、勿奔跑">蛇咬伤<small>立刻送医</small></div>
+    <div class="kind" data-k="狗咬伤" data-need="清水冲洗15分钟、碘伏、狂犬疫苗（送医）、破伤风">狗咬伤<small>冲洗手清创</small></div>
+    <div class="kind" data-k="昏迷" data-need="平躺抬腿、保暖、查呼吸、立即心肺复苏、担架">昏迷<small>生命危险</small></div>
+    <div class="kind" data-k="失温" data-need="干衣、毯子、热饮（勿酒）、避风处、车辆转运">失温<small>保暖转运</small></div>
+    <div class="kind" data-k="中暑" data-need="阴凉、补盐水、降温、勿猛灌冰水">中暑<small>快速降温</small></div>
+    <div class="kind" data-k="断水断粮" data-need="饮用水、干粮、照明、御寒衣物">断水断粮<small>生命通道</small></div>
+  </div>
+
+  <div class="card">
+    <label for="loc">在哪（越具体越好）</label>
+    <input id="loc" placeholder="例：城北老桥下河道，靠近第三个桥墩">
+    <div class="row">
+      <div>
+        <label for="num">人数</label>
+        <input id="num" type="number" min="1" value="1">
+      </div>
+      <div>
+        <label for="tel">联系电话</label>
+        <input id="tel" type="tel" placeholder="手机号">
+      </div>
+    </div>
+    <label for="extra">补充说明</label>
+    <textarea id="extra" placeholder="例：老人被蛇咬小腿，已绑扎，腿在肿，走不动路"></textarea>
+    <label for="vip">会员号（有则优先，可留空）</label>
+    <input id="vip" placeholder="会员号 / 会费已交标记">
+    <div id="needLine" class="tip">需要送：—</div>
+    <button class="red" id="doAsk">一键发出求助（生命通道）</button>
+    <button class="ghost" id="call120">先打 120 急救</button>
+    <div class="tip">发出后会生成一段文字，自动复制，可直接粘到周边会员群；同时本机留底。</div>
+  </div>
+
+  <h2>会员优先规则</h2>
+  <div class="rule">
+    <b>1. 会费会员优先：</b>已交会费的会员发生意外，优先获得最近救护点的支援，排在非会员之前。<br>
+    <b>2. 生命优先于等级：</b>生命危险的求助永远压过物资类请求，不管是不是会员。<br>
+    <b>3. 费用从广告收益出：</b>救援产生的饮用水、干粮、药品、转运等成本，从平台广告收益池列支，不向求助者收救命钱。<br>
+    <b>4. 会员义务可抵会费：</b>参与救援、提供充电点、值守救助中心，按次记义务积分，可抵扣下一年会费。
+  </div>
+
+  <h2>我是会员 · 我的救助点能提供什么</h2>
+  <div class="card">
+    <input id="svcName" placeholder="救助点名称 / 我的呼号">
+    <input id="svcLoc" placeholder="地点（例：城东便利店，24 小时）" style="margin-top:9px">
+    <div class="chips" id="supply"></div>
+    <button id="doSvc">登记我的救助点</button>
+    <div class="tip">登记后，附近有人求助时，你的物资和能力会出现在可支援名单里。</div>
+  </div>
+
+  <h2>我的记录</h2>
+  <div id="mine"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  本页不替代 120/110/119，紧急情况请先打电话。<br>
+  数据只存本机，可复制成文字转发。2026-12-07
+</footer>
+
+<script>
+var KEY = "help_center_v1";
+var SUPPLY = ["饮用水", "干粮", "急救包", "抗蛇毒血清信息", "担架", "车辆转运", "充电", "御寒衣物", "照明", "临时休息"];
+var $ = function(id){ return document.getElementById(id); };
+var cur = { k: "", need: "" };
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1800);
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function fmt(t){
+  var d = new Date(t);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
+function save(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
+
+Array.prototype.forEach.call($("kinds").querySelectorAll(".kind"), function(el){
+  el.onclick = function(){
+    Array.prototype.forEach.call($("kinds").querySelectorAll(".kind"), function(x){ x.classList.remove("on"); });
+    el.classList.add("on");
+    cur.k = el.getAttribute("data-k");
+    cur.need = el.getAttribute("data-need");
+    $("needLine").textContent = "需要送：" + cur.need;
+  };
+});
+
+$("call120").onclick = function(){ location.href = "tel:120"; };
+
+$("doAsk").onclick = function(){
+  if (!cur.k){ toast("先点一个情况（蛇咬/狗咬/昏迷…）"); return; }
+  var loc = $("loc").value.trim(), tel = $("tel").value.trim();
+  if (!loc || !tel){ toast("请填地点和电话"); return; }
+  var txt = "【生命通道求助 · " + cur.k + "】\n地点：" + loc +
+    "\n人数：" + ($("num").value || 1) + "\n电话：" + tel +
+    "\n需要送：" + cur.need +
+    ($("extra").value.trim() ? "\n补充：" + $("extra").value.trim() : "") +
+    ($("vip").value.trim() ? "\n会员号：" + $("vip").value.trim() + "（优先）" : "\n（非会员，生命优先同样受理）") +
+    "\n时间：" + fmt(Date.now());
+  add({ type: "求助·" + cur.k, t: Date.now(), text: txt });
+  copy(txt);
+  toast("已生成并复制，请发到会员群");
+};
+
+$("supply").innerHTML = SUPPLY.map(function(s){ return '<span class="chip" data-s="' + s + '">' + s + '</span>'; }).join("");
+Array.prototype.forEach.call($("supply").querySelectorAll(".chip"), function(c){
+  c.onclick = function(){ c.classList.toggle("on"); };
+});
+
+$("doSvc").onclick = function(){
+  var name = $("svcName").value.trim(), loc = $("svcLoc").value.trim();
+  if (!name || !loc){ toast("请填救助点名称和地点"); return; }
+  var has = [];
+  Array.prototype.forEach.call($("supply").querySelectorAll(".chip.on"), function(c){ has.push(c.getAttribute("data-s")); });
+  if (!has.length){ toast("至少选一项你能提供的物资/能力"); return; }
+  var txt = "【会员救助点】\n名称：" + name + "\n地点：" + loc + "\n可提供：" + has.join("、");
+  add({ type: "救助点", t: Date.now(), text: txt });
+  copy(txt);
+  toast("已登记，可发群里让周边知道");
+};
+
+function add(rec){ var a = load(); a.push(rec); save(a); render(); }
+function render(){
+  var a = load().sort(function(x,y){ return y.t - x.t; });
+  var box = $("mine");
+  if (!a.length){ box.innerHTML = '<div class="empty">还没有记录。</div>'; return; }
+  box.innerHTML = a.map(function(r, i){
+    var col = r.type.indexOf("求助") === 0 ? "#d0201c" : r.type === "救助点" ? "#39a35c" : "#f0a020";
+    return '<div class="item" style="border-left-color:' + col + '"><div class="m">' +
+      esc(r.type) + ' · ' + fmt(r.t) + '</div><div style="white-space:pre-wrap">' + esc(r.text) + '</div>' +
+      '<div class="o"><button class="ghost" data-i="' + i + '" data-a="c">复制</button>' +
+      '<button class="ghost" data-i="' + i + '" data-a="d">删除</button></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute("data-i"), act = b.getAttribute("data-a"), arr = a;
+      if (act === "c") copy(arr[i].text);
+      else { arr.splice(i, 1); save(arr); render(); }
+    };
+  });
+}
+function esc(s){
+  return String(s || "").replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+  });
+}
+function copy(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){ fb(t); });
+  else fb(t);
+}
+function fb(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+render();
+</script>
+</body>
+</html>

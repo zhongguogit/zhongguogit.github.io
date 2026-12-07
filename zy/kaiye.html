@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12100e">
+<title>开业大吉 · 打伞人</title>
+<style>
+:root{--bg:#12100e;--card:#1f1a16;--line:#3a2f26;--txt:#fbf3ea;--dim:#b7a595;
+--gold:#e0a83c;--red:#d33b2c;--green:#3f9e5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(180deg,#1a1512,#0d0b09 60%);color:var(--txt);
+  font:16px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:32px;min-height:100vh}
+header{padding:24px 16px 12px;text-align:center}
+header h1{margin:0;font-size:27px;letter-spacing:3px;color:var(--gold)}
+header p{margin:8px 0 0;font-size:13px;color:var(--dim);line-height:1.7}
+.wrap{padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);
+  background:#14100d;color:#fff;font-size:16px;font-family:inherit}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+button{width:100%;padding:15px;border-radius:12px;border:0;font-size:17px;font-weight:800;
+  font-family:inherit;margin-top:12px}
+.go{background:linear-gradient(160deg,#e0a83c,#b97c1f);color:#1a1206}
+.ghost{background:#2a231d;border:1px solid var(--line);color:var(--txt)}
+pre{white-space:pre-wrap;word-break:break-word;background:#14100d;border:1px solid var(--line);
+  border-radius:10px;padding:12px;font-size:14px;line-height:1.75;margin:12px 0 0;color:#f3e7d8;
+  font-family:inherit}
+.hint{font-size:12px;color:var(--dim);line-height:1.8;margin-top:10px}
+h2{font-size:14px;color:var(--dim);margin:20px 0 8px;letter-spacing:1px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);background:#2c241d;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:14px;font-size:11px;color:#7a6a5c;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>开业大吉</h1>
+  <p>新店开业 · 打伞人 · 全城先认识你<br>开业前 7 天，把你的名字铺满这条街。</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>店名</label>
+        <input id="shop" placeholder="例：老王牛肉面">
+      </div>
+      <div>
+        <label>开业日期</label>
+        <input id="date" type="date">
+      </div>
+    </div>
+    <label>片区 / 路线</label>
+    <input id="area" placeholder="例：城东菜市场到小学门口">
+    <label>开业优惠（印在伞上）</label>
+    <input id="offer" placeholder="例：开业 5 折 / 买一送一">
+    <label>规模</label>
+    <select id="scale">
+      <option value="10">10 把伞 × 7 天</option>
+      <option value="20" selected>20 把伞 × 7 天</option>
+      <option value="40">40 把伞 × 7 天</option>
+    </select>
+    <button class="go" id="make">生成开业方案</button>
+    <button class="ghost" id="copy">复制方案（发给老板）</button>
+  </div>
+
+  <div class="card" id="outCard" style="display:none">
+    <pre id="out"></pre>
+  </div>
+
+  <div class="card">
+    <div class="hint" style="margin:0">
+      <b style="color:#e0a83c">开业为什么必须打伞：</b><br>
+      ① 新店在这个城市没人认识，开业前一周是唯一的黄金窗口；<br>
+      ② 打伞人走一整天，比发传单便宜，比广告牌活；<br>
+      ③ 同一条街的对手还没反应过来，你先铺满。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hint" style="margin:0">
+      <b style="color:#e0a83c">交付清单：</b><br>
+      · 开业前 7 天，每天按路线绕圈，伞一直撑着；<br>
+      · 每天 1 张在岗照（伞 + 秒表）+ 1 张圈照；<br>
+      · 开业当天，全城打卡照；<br>
+      · 打伞人戴口罩、只拍伞背、不搭话。
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>开业大吉 · 打伞人 · 全款预付 · 2026-12-07</footer>
+
+<script>
+var PRICE = { 10: 1500, 20: 2800, 40: 5000 };
+var $ = function(id){ return document.getElementById(id); };
+var last = "";
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1700);
+}
+
+$("make").onclick = function(){
+  var shop = $("shop").value.trim();
+  var date = $("date").value;
+  var area = $("area").value.trim();
+  var offer = $("offer").value.trim();
+  var scale = $("scale").value;
+  if (!shop){ toast("先填店名"); return; }
+  if (!date){ toast("选开业日期"); return; }
+
+  var price = PRICE[scale] || 0;
+  last =
+    "【开业大吉 · 打伞人】\n" +
+    "店名：" + shop + "\n" +
+    "开业：" + date + "\n" +
+    "片区：" + area + "\n" +
+    "规模：" + scale + " 把伞 × 7 天\n" +
+    "伞上写：" + (offer || "开业大吉") + "\n" +
+    "服务：开业前 7 天，打伞人每天按路线绕圈，伞一直撑着。\n" +
+    "交付：每天 1 张在岗照（伞+秒表）+ 1 张圈照，开业当天全城打卡照。\n" +
+    "报价：" + price + " 元（全款预付）\n" +
+    "备注：打伞人戴口罩，只拍伞背，不拍脸、不搭话。";
+
+  $("out").textContent = last;
+  $("outCard").style.display = "block";
+  toast("方案生成好了");
+};
+
+$("copy").onclick = function(){
+  if (!last){ toast("先生成方案"); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(last).catch(function(){ fb(last); });
+  else fb(last);
+  toast("已复制，发给老板");
+};
+function fb(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>

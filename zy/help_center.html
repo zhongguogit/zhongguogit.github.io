@@ -63,9 +63,14 @@ footer{padding:12px 16px;font-size:11px;color:#7d6f68;text-align:center;line-hei
     <div class="kind" data-k="失温" data-need="干衣、毯子、热饮（勿酒）、避风处、车辆转运">失温<small>保暖转运</small></div>
     <div class="kind" data-k="中暑" data-need="阴凉、补盐水、降温、勿猛灌冰水">中暑<small>快速降温</small></div>
     <div class="kind" data-k="断水断粮" data-need="饮用水、干粮、照明、御寒衣物">断水断粮<small>生命通道</small></div>
+    <div class="kind" data-k="高处坠落/砸伤" data-need="无菌敷料、止血带、三角巾、颈托、夹板、担架" data-guide="1) 别急着搬动，怀疑颈椎/脊柱伤时原地固定；2) 头部出血用无菌敷料加压止血，不要按碎骨处；3) 昏迷侧卧防窒息，清口鼻异物；4) 立即 120，说明高处坠落+昏迷">高处砸伤<small>路人可代求助</small></div>
+    <div class="kind" data-k="大出血" data-need="止血带、无菌纱布、加压绷带、手套" data-guide="1) 直接加压伤口 10 分钟不松手；2) 四肢大出血才用止血带，扎在伤口上方 5–7cm，记住时间；3) 抬高肢体、保暖；4) 立即 120">大出血<small>止血优先</small></div>
+    <div class="kind" data-k="骨折/不能动" data-need="夹板、绷带、担架、止痛药（听医嘱）" data-guide="1) 就地固定，不要复位；2) 夹板超过上下两个关节；3) 疑似脊柱伤用硬担架平抬；4) 立即 120">骨折<small>固定勿动</small></div>
   </div>
 
   <div class="card">
+    <div class="tip" style="margin-top:0">非当事人也可以代求助：会员号留空即可，生命优先同样受理。</div>
+    <div id="guide" class="rule" style="display:none;margin-top:10px"></div>
     <label for="loc">在哪（越具体越好）</label>
     <input id="loc" placeholder="例：城北老桥下河道，靠近第三个桥墩">
     <div class="row">
@@ -140,6 +145,14 @@ Array.prototype.forEach.call($("kinds").querySelectorAll(".kind"), function(el){
     cur.k = el.getAttribute("data-k");
     cur.need = el.getAttribute("data-need");
     $("needLine").textContent = "需要送：" + cur.need;
+    var g = el.getAttribute("data-guide");
+    cur.guide = g || "";
+    if (g){
+      $("guide").style.display = "block";
+      $("guide").innerHTML = "<b>现场处置（照做，别乱来）：</b><br>" + g;
+    } else {
+      $("guide").style.display = "none";
+    }
   };
 });
 
@@ -152,6 +165,7 @@ $("doAsk").onclick = function(){
   var txt = "【生命通道求助 · " + cur.k + "】\n地点：" + loc +
     "\n人数：" + ($("num").value || 1) + "\n电话：" + tel +
     "\n需要送：" + cur.need +
+    (cur.guide ? "\n现场处置：" + cur.guide : "") +
     ($("extra").value.trim() ? "\n补充：" + $("extra").value.trim() : "") +
     ($("vip").value.trim() ? "\n会员号：" + $("vip").value.trim() + "（优先）" : "\n（非会员，生命优先同样受理）") +
     "\n时间：" + fmt(Date.now());

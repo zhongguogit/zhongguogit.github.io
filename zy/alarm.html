@@ -72,6 +72,13 @@ footer{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px
   </div>
 
   <div class="card">
+    <label for="lvl">紧急程度（决定地图上的颜色）</label>
+    <select id="lvl" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#150f0e;color:#fff;font-size:15px;font-family:inherit">
+      <option value="1">1 生命危险（红）</option>
+      <option value="2">2 有人受伤（橙）</option>
+      <option value="3">3 被困待援（黄）</option>
+      <option value="4">4 缺物资（蓝）</option>
+    </select>
     <label for="loc">所在位置（可选，方便救援）</label>
     <input id="loc" placeholder="例：XX路口西北角，红色雨棚下">
     <label for="who">联系人/电话（可选）</label>
@@ -174,7 +181,9 @@ function stopAlarm(){
 $("safe").onclick = stopAlarm;
 
 function broadcast(t, loc, who){
-  var prompt = "【快图】【警报】" + fmt(t) + (loc ? " 地点=" + loc : "") + (who ? " 联系人=" + who : "");
+  var lv = $("lvl") ? $("lvl").value : "1";
+  var prompt = "【快图】【警报】" + fmt(t) + " 等级=" + lv
+    + (loc ? " 地点=" + loc : "") + (who ? " 联系人=" + who : "");
   var body = JSON.stringify({ prompt: prompt, kind: "image" });
   fetch(API + "/api/orders", {
     method: "POST",

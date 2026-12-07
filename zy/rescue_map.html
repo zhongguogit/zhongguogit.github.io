@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0c0b">
+<title>救援热区 · 谁需要帮助 / 谁能去</title>
+<style>
+:root{--bg:#0e0c0b;--card:#1c1917;--line:#382f2b;--txt:#f6f2ef;--dim:#b0a49c;
+--lv1:#d0201c;--lv2:#e8791c;--lv3:#d8b21a;--lv4:#3f7fd0;--green:#39a35c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:28px}
+header{padding:16px;background:linear-gradient(160deg,#241b18,#0e0c0b);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}
+header p{margin:6px 0 0;font-size:12px;color:var(--dim)}
+.wrap{padding:14px}
+h2{font-size:14px;color:var(--dim);margin:18px 0 10px;letter-spacing:1px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.zone{border-radius:13px;padding:12px;border:1px solid var(--line);background:var(--card);position:relative;overflow:hidden}
+.zone .bar{position:absolute;left:0;top:0;bottom:0;width:6px}
+.zone h3{margin:0 0 4px;font-size:15px;padding-left:4px}
+.zone .n{font-size:12px;color:var(--dim);padding-left:4px}
+.zone .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;margin:6px 4px 0 4px;background:#2a2422}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:9px 12px;border-radius:20px;border:1px solid var(--line);background:#12100f;font-size:14px}
+.chip.on{background:#2f4a33;border-color:#4b7d52;color:#dff5e2}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#12100f;color:#fff;font-size:16px;font-family:inherit}
+button{width:100%;padding:13px;border-radius:11px;border:0;font-size:16px;font-weight:700;color:#fff;background:var(--green);font-family:inherit;margin-top:10px}
+button.ghost{background:#2a2422;border:1px solid var(--line)}
+input[type=checkbox]{width:auto;transform:scale(1.25);margin-right:8px}
+.alert{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--lv1);border-radius:13px;padding:12px;margin-bottom:10px}
+.alert .m{font-size:12px;color:var(--dim);margin-bottom:6px}
+.alert .b{font-size:15px;font-weight:600;word-break:break-word}
+.alert .fit{font-size:12px;margin-top:8px;color:#9fd6ab}
+.alert .fit.bad{color:var(--dim)}
+.hint{font-size:12px;color:var(--dim);line-height:1.65;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:#2a2321;border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:12px 16px;font-size:11px;color:#7d6f68;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>救援热区</h1>
+  <p>颜色越红越急。没听到响铃的附近人员，看颜色就知道哪里需要人。</p>
+</header>
+
+<div class="wrap">
+  <h2>当前需要帮助的区域</h2>
+  <div class="grid" id="zones"></div>
+
+  <h2>我的救援能力（登记后可被匹配）</h2>
+  <div class="card">
+    <input id="nick" placeholder="我的名字 / 呼号">
+    <div class="skills" id="skills"></div>
+    <label style="display:flex;align-items:center;margin-top:12px;font-size:14px;color:var(--dim)">
+      <input type="checkbox" id="gear"> 我有专业装备（绳索/担架/照明/急救包）
+    </label>
+    <button id="saveMe">保存我的能力</button>
+    <div class="hint">技能会被用来给警报"配人"：登高、绳索、急救、野外生存、车辆、无人机、担架搬运。</div>
+  </div>
+
+  <h2>警报明细（按紧急度排序）</h2>
+  <div id="alerts"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>数据来自拉响警报的广播 · 本页每 12 秒自动刷新 · 2026-12-07</footer>
+
+<script>
+var API = "https://37narhmsesgpa26p6gu.traesite.cn";
+var MEKEY = "rescue_me_v1";
+var SKILLS = ["登高", "绳索", "急救", "野外生存", "车辆", "无人机", "担架搬运", "水上"];
+var LV = { "1": { name: "生命危险", color: "#d0201c" },
+           "2": { name: "有人受伤", color: "#e8791c" },
+           "3": { name: "被困待援", color: "#d8b21a" },
+           "4": { name: "缺物资",   color: "#3f7fd0" } };
+var $ = function(id){ return document.getElementById(id); };
+var me = { nick: "", skills: [], gear: false };
+try { me = JSON.parse(localStorage.getItem(MEKEY) || "null") || me; } catch(e){}
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1700);
+}
+
+/* 技能勾选 */
+$("skills").innerHTML = SKILLS.map(function(s){
+  var on = me.skills.indexOf(s) >= 0;
+  return '<span class="chip' + (on ? " on" : "") + '" data-s="' + s + '">' + s + '</span>';
+}).join("");
+Array.prototype.forEach.call($("skills").querySelectorAll(".chip"), function(c){
+  c.onclick = function(){ c.classList.toggle("on"); };
+});
+$("nick").value = me.nick || "";
+$("gear").checked = !!me.gear;
+
+$("saveMe").onclick = function(){
+  var arr = [];
+  Array.prototype.forEach.call($("skills").querySelectorAll(".chip.on"), function(c){ arr.push(c.getAttribute("data-s")); });
+  me = { nick: $("nick").value.trim(), skills: arr, gear: $("gear").checked };
+  try { localStorage.setItem(MEKEY, JSON.stringify(me)); } catch(e){}
+  toast("已保存，会被优先匹配");
+  renderAll();
+};
+
+function parseAlarm(o){
+  var p = o.prompt || "";
+  if (p.indexOf("【警报】") < 0) return null;
+  var s = p.replace("【快图】【警报】", "");
+  var lv = (s.match(/等级=(\d)/) || [])[1] || "1";
+  var loc = (s.match(/地点=([^ ]+)/) || [])[1] || "未填地点";
+  var who = (s.match(/联系人=([^ ]+)/) || [])[1] || "";
+  var tm = s.split(" ")[0] || "";
+  return { id: o.id, t: o.createdAt, lv: lv, loc: loc, who: who, tm: tm, text: s };
+}
+
+var cur = [];
+function renderAll(){
+  fetch(API + "/api/queue", { cache: "no-store" }).then(function(r){ return r.json(); })
+    .then(function(d){
+      var list = (d && d.recent) || [];
+      var arr = [];
+      list.forEach(function(o){ var a = parseAlarm(o); if (a) arr.push(a); });
+      arr.sort(function(a,b){ return (+a.lv - +b.lv) || (b.t - a.t); });
+      cur = arr;
+      renderZones(arr);
+      renderAlerts(arr);
+    }).catch(function(){ });
+}
+
+function renderZones(arr){
+  var box = $("zones");
+  if (!arr.length){
+    box.innerHTML = '<div class="empty" style="grid-column:1/-1">目前没有警报，区域正常。</div>';
+    return;
+  }
+  /* 按地点归并，同地点取最紧急等级 */
+  var map = {};
+  arr.forEach(function(a){
+    var k = a.loc;
+    if (!map[k] || +a.lv < +map[k].lv) map[k] = a;
+    map[k].count = (map[k].count || 0) + 1;
+  });
+  var keys = Object.keys(map).sort(function(x,y){ return +map[x].lv - +map[y].lv; });
+  box.innerHTML = keys.map(function(k){
+    var a = map[k], l = LV[a.lv] || LV["1"];
+    return '<div class="zone"><div class="bar" style="background:' + l.color + '"></div>' +
+      '<h3>' + esc(a.loc) + '</h3>' +
+      '<div class="n">' + l.name + ' · ' + a.count + ' 条</div>' +
+      '<span class="tag" style="color:' + l.color + '">' + a.tm + '</span>' +
+      '</div>';
+  }).join("");
+}
+
+function renderAlerts(arr){
+  var box = $("alerts");
+  if (!arr.length){ box.innerHTML = '<div class="empty">暂无警报。</div>'; return; }
+  box.innerHTML = arr.slice(0, 20).map(function(a){
+    var l = LV[a.lv] || LV["1"];
+    var hit = matchSkills(a);
+    return '<div class="alert" style="border-left-color:' + l.color + '">' +
+      '<div class="m">' + a.tm + ' · ' + l.name + ' · ' + a.id + '</div>' +
+      '<div class="b">' + esc(a.loc) + (a.who ? ' · ' + esc(a.who) : '') + '</div>' +
+      (hit.length
+        ? '<div class="fit">你具备：' + hit.join("、") + '（可前往）</div>'
+        : '<div class="fit bad">' + (me.skills.length ? '你的技能与这条不完全匹配，仍可支援' : '先登记能力，才能自动匹配') + '</div>') +
+      '</div>';
+  }).join("");
+}
+
+function matchSkills(a){
+  if (!me.skills || !me.skills.length) return [];
+  var txt = a.text;
+  var hit = [];
+  me.skills.forEach(function(s){
+    var key = s.replace("搬运", "");
+    if (s === "登高" && /(楼|屋顶|高处|树上|山|崖|窗)/.test(txt)) hit.push(s);
+    else if (s === "绳索" && /(悬崖|坠落|井|绳|深坑)/.test(txt)) hit.push(s);
+    else if (s === "急救" && /(伤|血|昏迷|呼吸|骨折)/.test(txt)) hit.push(s);
+    else if (s === "野外生存" && /(山|林|野外|失联|迷路)/.test(txt)) hit.push(s);
+    else if (s === "车辆" && /(转运|送医|车|接送)/.test(txt)) hit.push(s);
+    else if (s === "水上" && /(水|淹|河|洪|溺水)/.test(txt)) hit.push(s);
+    else if (s.indexOf("无人机") >= 0 && /(搜|找不到|失联|山)/.test(txt)) hit.push(s);
+    else if (s.indexOf("担架") >= 0 && /(伤|骨折|不能走|抬)/.test(txt)) hit.push(s);
+  });
+  return hit;
+}
+function esc(s){
+  return String(s || "").replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+  });
+}
+
+renderAll();
+setInterval(renderAll, 12000);
+</script>
+</body>
+</html>

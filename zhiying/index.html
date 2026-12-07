@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207t';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207v';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -308,7 +308,7 @@
           <button class="plus" id="btnImg" aria-label="上传照片">＋</button>
           <input id="file" type="file" accept="image/*" hidden>
           <input id="msg" placeholder="问点什么，或说「画一只古装猫」" autocomplete="off">
-          <button class="mic" id="mic" aria-label="语音对话">🎤</button>
+          <button class="mic" id="mic" aria-label="语音对话" title="点一下开始说话">🎤</button>
           <button class="send" id="send">发送</button>
         </div>
       </section>
@@ -895,7 +895,7 @@ function startRec(){
     if(!rec){
       rec = new SR();
       rec.lang = "zh-CN"; rec.interimResults = false; rec.continuous = false;
-      rec.onstart = () => { recBusy = true; if(micBtn) micBtn.classList.add("on"); };
+      rec.onstart = () => { recBusy = true; if(micBtn) micBtn.classList.add("on"); msgInput.placeholder = "正在听…请说话"; };
       rec.onresult = e => {
         let t = "";
         for(let i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript;
@@ -904,14 +904,16 @@ function startRec(){
       };
       rec.onerror = ev => {
         recBusy = false;
+        msgInput.placeholder = "问点什么，或说「画一只古装猫」";
         if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){
           window.__zyVoiceOn = false;
           if(micBtn) micBtn.classList.remove("on");
-          bubble("麦克风被拒绝了：请在浏览器设置里允许这个网站用麦克风，再点 🎤。");
+          alert("麦克风没开或不可用。更好的办法：点输入框，用手机输入法的麦克风键说话，说完点发送即可。");
         }
       };
       rec.onend = () => {
         recBusy = false;
+        msgInput.placeholder = "问点什么，或说「画一只古装猫」";
         if(window.__zyVoiceOn && !ttsOn) setTimeout(startRec, 500);
       };
     }
@@ -921,7 +923,7 @@ function startRec(){
 
 if(micBtn){
   if(!SR){
-    micBtn.onclick = () => bubble("这个浏览器不支持语音。请用 Chrome 浏览器打开本站，点 🎤 就能说话。");
+    micBtn.onclick = () => alert("这个浏览器用不了网页语音（国内常被墙）。最简单的办法：点输入框，用手机输入法的麦克风键说话，文字会自动填进来，再点发送。");
   }else{
     micBtn.onclick = () => {
       window.__zyVoiceOn = !window.__zyVoiceOn;

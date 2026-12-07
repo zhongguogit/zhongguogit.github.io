@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140f0d">
+<title>会员守则 · 白求恩精神与防骗自保</title>
+<style>
+:root{--bg:#100d0c;--card:#1c1917;--line:#3a2f2b;--txt:#f7f2ef;--dim:#b1a49c;
+--red:#d0201c;--amber:#f0a020;--green:#3f9e5c;--blue:#4a8fe0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.75 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:32px}
+header{padding:18px 16px;background:linear-gradient(160deg,#2a1a14,#100d0c);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px}
+header p{margin:7px 0 0;font-size:12px;color:var(--dim);line-height:1.65}
+.wrap{padding:14px}
+h2{font-size:15px;margin:22px 0 10px;color:var(--amber);letter-spacing:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+.card h3{margin:0 0 8px;font-size:16px;color:var(--txt)}
+.card p{margin:0 0 8px;font-size:14px;line-height:1.8;color:#ddd6d0}
+.card p:last-child{margin-bottom:0}
+.quote{border-left:4px solid var(--red);padding:4px 0 4px 12px;font-size:14px;color:#e8dcd4;line-height:1.85;margin:0}
+.num{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;
+  background:#3a2a1a;color:var(--amber);font-size:13px;font-weight:700;margin-right:7px}
+.risk{border-left:4px solid #7a5a10;padding-left:12px;margin:0 0 12px}
+.risk b{color:#f0c060}
+.risk span{display:block;font-size:13px;color:var(--dim);line-height:1.7;margin-top:3px}
+.checks{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.chk{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:#ded6d0;line-height:1.6}
+.chk input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}
+button{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;font-weight:700;color:#fff;
+  background:var(--red);font-family:inherit;margin-top:12px}
+button.ghost{background:#2a2422;border:1px solid var(--line);color:var(--txt)}
+.tip{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.7}
+.sign{background:rgba(63,158,92,.08);border:1px solid #356b45;border-radius:13px;padding:13px;margin-top:12px;font-size:13px;line-height:1.8;display:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:#2a2321;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:12px 16px;font-size:11px;color:#7d6f68;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>会员守则</h1>
+  <p>一半学救人（白求恩精神），一半学保命（社会险恶面）。两条都过，才算合格会员。</p>
+</header>
+
+<div class="wrap">
+  <h2>第一部分 · 白求恩精神四条</h2>
+
+  <div class="card">
+    <h3><span class="num">1</span>救人不问身份</h3>
+    <p class="quote">"我是一个医生，凡是伤者，就是我的病人。"<br>—— 不问你穷富、是不是会员、认不认识，先救。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">2</span>先救命，后算账</h3>
+    <p>救人的时候不考虑钱、不考虑责任、不考虑会不会被讹。费用由平台广告收益池兜底，不向伤者收救命钱。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">3</span>不图回报，但记账</h3>
+    <p>帮人不图回报，但义务必须记下来：每次救援、每次提供充电点，都记积分。这不是交易，是让好人被看见。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">4</span>教会下一个人</h3>
+    <p>救人只救一次，教人自救能救一辈子。带一个新人学会止血、蛇咬处置、报坐标，比自己多跑一次更有价值。</p>
+  </div>
+
+  <h2>第二部分 · 社会险恶面（八条必学）</h2>
+
+  <div class="card">
+    <div class="risk"><b>一、碰瓷与假伤</b>
+      <span>停车、扶人、挪动之前先开手机录像，口述时间地点；找见证人；不要先付钱私了。有录像，一切都好说。</span></div>
+
+    <div class="risk"><b>二、假求助真抢劫</b>
+      <span>深夜、偏僻处、陌生人说"帮我搬东西/送我回家"——不要单独进入陌生车辆或屋内。原地帮，叫他等警察。</span></div>
+
+    <div class="risk"><b>三、被反咬"是你弄的"</b>
+      <span>出手前先说明："我是志愿者，现在为你止血，全程录像。"动作前讲一句，事后有据可查。</span></div>
+
+    <div class="risk"><b>四、单人夜间救援</b>
+      <span>夜里出勤至少两人同行，先在群里报备"我去哪、和谁、几点回"，超过时间没回，群里立刻找人。</span></div>
+
+    <div class="risk"><b>五、冒充公职人员</b>
+      <span>穿制服不等于真警察。可以要求出示证件并录像，不接受"跟我上车再说"。</span></div>
+
+    <div class="risk"><b>六、以救援名义拉人头</b>
+      <span>凡是要你先交钱、发展下线、买"设备包"才能当会员的，一律是传销。我们不收设备包，不存在拉人头返利。</span></div>
+
+    <div class="risk"><b>七、群内假募捐</b>
+      <span>群里发收款码的一律先核实：向发起人单独打电话，确认是本人在发。只认官方公示的账户。</span></div>
+
+    <div class="risk"><b>八、善心被当麻烦</b>
+      <span>有些地方救人会被家属、包工头施压"别管"。这时只做两件事：打 120、录像留证，然后交给警方。</span></div>
+  </div>
+
+  <h2>第三部分 · 出勤自保动作（照做）</h2>
+  <div class="card">
+    <div class="checks" id="acts">
+      <label class="chk"><input type="checkbox" data-a="v"> 出发前在群里报备：去哪、和谁、预计几点回</label>
+      <label class="chk"><input type="checkbox" data-a="v"> 全程录像，开口先说"我是志愿者，现在开始救援"</label>
+      <label class="chk"><input type="checkbox" data-a="v"> 不单独进入陌生屋内、不单独上陌生车辆</label>
+      <label class="chk"><input type="checkbox" data-a="v"> 不先垫钱、不私下和解，一切走平台与警方</label>
+      <label class="chk"><input type="checkbox" data-a="v"> 带对讲机并开机，报一次自己的位置</label>
+      <label class="chk"><input type="checkbox" data-a="v"> 手套、口罩、手电：保护自己也是保护伤者</label>
+    </div>
+  </div>
+
+  <h2>第四部分 · 会员培训清单</h2>
+  <div class="card">
+    <div class="checks" id="learn">
+      <label class="chk"><input type="checkbox" data-a="l"> 止血包扎（加压、止血带、时间记录）</label>
+      <label class="chk"><input type="checkbox" data-a="l"> 昏迷处置（侧卧、清口鼻、查呼吸、心肺复苏）</label>
+      <label class="chk"><input type="checkbox" data-a="l"> 蛇咬与狗咬（绑扎、冲洗、送医时效）</label>
+      <label class="chk"><input type="checkbox" data-a="l"> 骨折固定与脊柱伤搬运</label>
+      <label class="chk"><input type="checkbox" data-a="l"> 报坐标与搜救配合（地标+距离+方向）</label>
+      <label class="chk"><input type="checkbox" data-a="l"> 防骗与取证（录像、见证人、话术）</label>
+    </div>
+    <button id="sign">我承诺遵守守则（生成会员守则卡）</button>
+    <div class="tip">勾完再点。生成的文字可复制发到会员群，作为你的入会记录。</div>
+    <div class="sign" id="signBox"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  白求恩精神 · 会员守则 v1 · 2026-12-07<br>
+  本页只存本机，不上传任何数据
+</footer>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var KEY = "oath_v1";
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1700);
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function fmt(t){
+  var d = new Date(t);
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function saved(){
+  try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ return {}; }
+}
+function persist(){
+  var o = { act: [], learn: [] };
+  Array.prototype.forEach.call(document.querySelectorAll('#acts input:checked'), function(i){ o.act.push(i.getAttribute("data-a") + ":" + i.parentNode.textContent.trim()); });
+  Array.prototype.forEach.call(document.querySelectorAll('#learn input:checked'), function(i){ o.learn.push(i.parentNode.textContent.trim()); });
+  try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){}
+}
+Array.prototype.forEach.call(document.querySelectorAll('input[type=checkbox]'), function(i){
+  i.onchange = persist;
+});
+
+$("sign").onclick = function(){
+  var actDone = document.querySelectorAll('#acts input:checked').length;
+  var learnDone = document.querySelectorAll('#learn input:checked').length;
+  if (actDone < 6){ toast("出勤自保 6 条要全部勾上"); return; }
+  if (learnDone < 4){ toast("培训清单至少勾 4 项再承诺"); return; }
+  var txt = "【会员守则承诺卡】\n承诺人：（填你的名字）\n时间：" + fmt(Date.now()) +
+    "\n自保动作：已全部确认（6/6）\n培训完成：" + learnDone + "/6 项" +
+    "\n承诺：救人不问身份，先救命后算账，不图回报但记义务，教会下一个人。\n—— 白求恩精神 · 会员守则";
+  $("signBox").style.display = "block";
+  $("signBox").innerHTML = txt.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>") +
+    '<div style="margin-top:10px"><button class="ghost" id="cp" style="margin:0">复制承诺卡</button></div>';
+  $("cp").onclick = function(){ copy(txt); toast("已复制，发到会员群"); };
+  copy(txt);
+  toast("已生成承诺卡，已复制");
+};
+function copy(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){ fb(t); });
+  else fb(t);
+}
+function fb(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>

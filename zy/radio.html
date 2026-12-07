@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141210">
+<title>对讲机预约 · 会员充电服务</title>
+<style>
+:root{--bg:#100e0d;--card:#1c1917;--line:#382f2b;--txt:#f6f2ef;--dim:#b0a49c;--amber:#f0a020;--green:#39a35c;--blue:#4a8fe0;--red:#d0201c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:30px}
+header{padding:16px;background:linear-gradient(160deg,#241b16,#100e0d);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}
+header p{margin:6px 0 0;font-size:12px;color:var(--dim);line-height:1.6}
+.wrap{padding:14px}
+h2{font-size:14px;color:var(--dim);margin:20px 0 10px;letter-spacing:1px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+.model{display:flex;gap:12px;align-items:flex-start}
+.model .ico{width:52px;height:52px;border-radius:12px;background:#2a2422;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim);flex:0 0 auto}
+.model .info{flex:1}
+.model h3{margin:0 0 3px;font-size:16px}
+.model .spec{font-size:12px;color:var(--dim);line-height:1.55}
+.model .price{font-size:16px;font-weight:800;color:var(--amber);margin-top:6px}
+.model button{width:auto;padding:9px 14px;font-size:14px;margin:10px 0 0;background:var(--green)}
+label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);
+  background:#12100f;color:#fff;font-size:16px;font-family:inherit}
+textarea{min-height:56px;resize:vertical}
+button{width:100%;padding:13px;border-radius:11px;border:0;font-size:16px;font-weight:700;color:#fff;
+  background:var(--green);font-family:inherit;margin-top:10px}
+button.amber{background:#8a5a10}
+button.blue{background:#2c5a8a}
+button.ghost{background:#2a2422;border:1px solid var(--line);color:var(--txt)}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+.tip{font-size:12px;color:var(--dim);margin-top:9px;line-height:1.65}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:11px;margin-bottom:9px;font-size:14px}
+.item .m{font-size:12px;color:var(--dim);margin-bottom:5px}
+.item .o{display:flex;gap:8px;margin-top:9px}
+.item .o button{margin:0;padding:9px;font-size:13px;border-radius:9px}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:#2a2321;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:12px 16px;font-size:11px;color:#7d6f68;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>对讲机预约 · 会员充电</h1>
+  <p>出门前先把对讲机订好；电池不够用，就近找会员充——可付费，也可走会员义务（记积分）。</p>
+</header>
+
+<div class="wrap">
+  <h2>选机型（预约后按取货点自提）</h2>
+
+  <div class="card model">
+    <div class="ico">基础</div>
+    <div class="info">
+      <h3>基础手持机 · 409MHz 免照</h3>
+      <div class="spec">续航约 10 小时 · 空旷 1–3 公里 · 免执照、上手即用<br>适合：摆摊、接送、社区巡逻</div>
+      <div class="price">¥99 / 台</div>
+      <button data-m="基础手持机(409MHz) ¥99">预约这台</button>
+    </div>
+  </div>
+
+  <div class="card model">
+    <div class="ico">长续航</div>
+    <div class="info">
+      <h3>长续航款 · 双电池套装</h3>
+      <div class="spec">续航约 24 小时（含备用电池）· 空旷 3–5 公里<br>适合：野外、夜间值守、长时间外出</div>
+      <div class="price">¥199 / 套</div>
+      <button data-m="长续航双电池套装 ¥199">预约这套</button>
+    </div>
+  </div>
+
+  <div class="card model">
+    <div class="ico">中继</div>
+    <div class="info">
+      <h3>中继/车载套装（团队用）</h3>
+      <div class="spec">覆盖 8–15 公里 · 适合车队、救援队、跨区联络<br>需登记使用人，提供调试</div>
+      <div class="price">¥699 起 / 套</div>
+      <button data-m="中继车载套装 ¥699起">预约这套</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="buyer">预约人 / 电话</label>
+    <div class="row">
+      <input id="buyer" placeholder="姓名">
+      <input id="btel" type="tel" placeholder="手机号">
+    </div>
+    <label for="pick">取货点 / 希望时间</label>
+    <input id="pick" placeholder="例：城东菜市场，明天上午">
+    <label for="bnum">数量</label>
+    <input id="bnum" type="number" min="1" value="1">
+    <div class="tip">预约不付钱，先锁货；到点自提再付款。想批量（10 台以上）走团购价，备注里写清楚。</div>
+    <div id="selModel" class="tip">已选：未选机型（点上面按钮）</div>
+    <button id="doBook" class="amber">提交预约（生成预约单）</button>
+  </div>
+
+  <h2>电池没电了 · 找会员充电</h2>
+
+  <div class="card">
+    <label for="needLoc">你在哪 / 什么机型</label>
+    <input id="needLoc" placeholder="例：城西公园东门，基础手持机 2 块电池">
+    <label for="needWhen">什么时候要</label>
+    <input id="needWhen" placeholder="例：今晚 7 点前">
+    <button id="doNeed" class="blue">发布充电需求</button>
+    <div class="tip">发布后附近会员可以接单。付费按次（一般 5–10 元/块），也可以走会员义务：免费充，记一次义务积分。</div>
+  </div>
+
+  <div class="card">
+    <label for="svcLoc">我是会员，我能提供充电（填地点）</label>
+    <input id="svcLoc" placeholder="例：城东便利店（可同时充 4 块）">
+    <label for="svcFee">收费方式</label>
+    <select id="svcFee">
+      <option value="免费·记义务积分">免费（记会员义务积分）</option>
+      <option value="5 元/块">5 元/块（收费）</option>
+      <option value="10 元/块">10 元/块（收费，含快充）</option>
+    </select>
+    <button id="doSvc">登记我的充电点</button>
+  </div>
+
+  <h2>我的记录</h2>
+  <div id="mine"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  对讲机使用请遵守当地无线电规定：409MHz 公众频段免执照；大功率机型需持证使用，本页仅做预约登记。<br>
+  订单与记录只存在本机，可复制成文字发到群里。2026-12-07
+</footer>
+
+<script>
+var KEY = "radio_v1";
+var $ = function(id){ return document.getElementById(id); };
+var picked = "";
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1800);
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function fmt(t){
+  var d = new Date(t);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; }
+}
+function save(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
+
+Array.prototype.forEach.call(document.querySelectorAll("button[data-m]"), function(b){
+  b.onclick = function(){
+    picked = b.getAttribute("data-m");
+    $("selModel").textContent = "已选：" + picked;
+    toast("已选 " + picked);
+  };
+});
+
+$("doBook").onclick = function(){
+  if (!picked){ toast("先点上面的机型选一台"); return; }
+  var name = $("buyer").value.trim(), tel = $("btel").value.trim();
+  if (!name || !tel){ toast("请填姓名和电话"); return; }
+  var text = "【对讲机预约】\n机型：" + picked + "\n数量：" + ($("bnum").value || 1) +
+    "\n预约人：" + name + " " + tel + "\n取货：" + ($("pick").value.trim() || "待定");
+  add({ type: "预约", t: Date.now(), text: text });
+  copy(text);
+  toast("预约已生成，可粘贴发群里");
+};
+
+$("doNeed").onclick = function(){
+  var loc = $("needLoc").value.trim();
+  if (!loc){ toast("请填地点和机型"); return; }
+  var text = "【求充电】\n情况：" + loc + "\n时间：" + ($("needWhen").value.trim() || "尽快") +
+    "\n（付费 5–10 元/块，或走会员义务）";
+  add({ type: "充电需求", t: Date.now(), text: text });
+  copy(text);
+  toast("已发布，可发群里找会员");
+};
+
+$("doSvc").onclick = function(){
+  var loc = $("svcLoc").value.trim();
+  if (!loc){ toast("请填你能提供充电的地点"); return; }
+  var text = "【会员充电点】\n地点：" + loc + "\n收费方式：" + $("svcFee").value;
+  add({ type: "充电点", t: Date.now(), text: text });
+  copy(text);
+  toast("已登记你的充电点");
+};
+
+function add(rec){
+  var a = load(); a.push(rec); save(a); render();
+}
+function render(){
+  var a = load().sort(function(x,y){ return y.t - x.t; });
+  var box = $("mine");
+  if (!a.length){ box.innerHTML = '<div class="empty">还没有记录。</div>'; return; }
+  box.innerHTML = a.map(function(r, i){
+    return '<div class="item" style="border-left-color:' +
+      (r.type === "预约" ? "#f0a020" : r.type === "充电需求" ? "#4a8fe0" : "#39a35c") + '">' +
+      '<div class="m">' + r.type + ' · ' + fmt(r.t) + '</div>' +
+      '<div style="white-space:pre-wrap">' + esc(r.text) + '</div>' +
+      '<div class="o"><button class="ghost" data-i="' + i + '" data-a="c">复制</button>' +
+      '<button class="ghost" data-i="' + i + '" data-a="d">删除</button></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute("data-i"), act = b.getAttribute("data-a");
+      var arr = a;
+      if (act === "c") copy(arr[i].text);
+      else { arr.splice(i,1); save(arr); render(); }
+    };
+  });
+}
+function esc(s){
+  return String(s || "").replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+  });
+}
+function copy(t){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).catch(function(){ fb(t); });
+  } else fb(t);
+}
+function fb(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+render();
+</script>
+</body>
+</html>

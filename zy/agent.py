@@ -349,38 +349,120 @@ def _media_duration(path):
         return None
 
 
-def _voice_narrate(text, outdir, rate="+15%"):
-    """用 edge-tts 生成中文配音；rate 调快基础语速。未安装返回 None。"""
+# 中文配音角色音色：旁白/男/女/青年（edge-tts 免费）
+TTS_VOICES = {
+    "narrator": "zh-CN-XiaoxiaoNeural",
+    "male": "zh-CN-YunxiNeural",
+    "female": "zh-CN-XiaoyiNeural",
+    "young": "zh-CN-YunyangNeural",
+}
+
+
+def _edge_cmd():
+    """返回 edge-tts 命令前缀（优先 edge-tts，其次 python -m edge_tts）；没有则 None。"""
     import shutil
-    cmd = None
     if shutil.which("edge-tts"):
-        cmd = ["edge-tts"]
-    else:
-        try:
-            r = subprocess.run([sys.executable, "-m", "edge_tts", "--version"],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
-            if r.returncode == 0:
-                cmd = [sys.executable, "-m", "edge_tts"]
-        except Exception:
-            cmd = None
+        return ["edge-tts"]
+    try:
+        r = subprocess.run([sys.executable, "-m", "edge_tts", "--version"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
+        if r.returncode == 0:
+            return [sys.executable, "-m", "edge_tts"]
+    except Exception:
+        pass
+    return None
+
+
+def _tts_one(text, voice, outpath, rate="+0%"):
+    """单句 TTS 写到 outpath；成功返回 True。"""
+    cmd = _edge_cmd()
     if not cmd:
+        return False
+    try:
+        subprocess.run(cmd + ["--voice", voice, "--text", text, "--rate", rate,
+                              "--write-media", outpath], check=True, timeout=120,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return os.path.exists(outpath) and os.path.getsize(outpath) > 1000
+    except Exception:
+        return False
+
+
+def _voice_narrate(text, outdir, rate="+15%"):
+    """单旁白配音（退化路径）。未装 edge-tts 返回 None。"""
+    if not _edge_cmd():
         print("  (未装 edge-tts，跳过配音)", flush=True)
         return None
     out = os.path.join(outdir, "zy_voice_%d.mp3" % int(time.time()))
+    if _tts_one(text, TTS_VOICES["narrator"], out, rate):
+        return out
+    print("  配音生成失败", flush=True)
+    return None
+
+
+def _build_dubbing(story, vdur, outdir):
+    """生成「人物对白 + 极简旁白」配音：字数贴合视频时长，多角色音色。失败返回 None。"""
+    if not vdur or vdur <= 0:
+        return None
+    budget = max(18, int(vdur * 3.6))   # 中文自然语速约 3.6 字/秒，留余量不踩满
+    src = story[:140]
+    lines = None
     try:
-        subprocess.run(cmd + ["--voice", "zh-CN-XiaoxiaoNeural", "--text", text,
-                              "--rate", rate, "--write-media", out], check=True,
-                       timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        body = json.dumps({"model": "openai", "messages": [{"role": "user", "content":
+            "你是短剧配音编剧。把剧情改成配音脚本，让人物自己说对白，旁白只补最少必要信息。"
+            "硬性要求：1)只输出JSON数组，元素形如 {\"v\":\"narrator|male|female|young\",\"t\":\"台词\"}；"
+            "2)必须含至少1句人物对白；3)所有台词总字数(不含标点)不超过%d字；"
+            "4)台词口语化、短促有力，适合%d秒短视频；5)只输出JSON，不要解释。剧情：%s"
+            % (budget, int(vdur), src)}]}).encode()
+        req = urllib.request.Request("https://text.pollinations.ai/openai",
+                                     data=body, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            text = json.loads(r.read().decode())["choices"][0]["message"]["content"]
+        m = re.search(r"\[.*\]", text, re.S)
+        items = json.loads(m.group(0))
+        lines = []
+        for it in items:
+            v = (it.get("v") if isinstance(it, dict) else "narrator") or "narrator"
+            t = (it.get("t") if isinstance(it, dict) else "") or ""
+            t = t.strip()
+            if t and v in TTS_VOICES:
+                lines.append((v, t))
+    except Exception as e:
+        print("  配音脚本生成失败(退化旁白):", e, flush=True)
+        return None
+    if not lines:
+        return None
+    # 逐句 TTS
+    segs = []
+    base = int(time.time())
+    for i, (v, t) in enumerate(lines):
+        seg = os.path.join(outdir, "zy_seg_%d_%d.mp3" % (base, i))
+        if not _tts_one(t, TTS_VOICES[v], seg):
+            return None
+        segs.append(seg)
+        print("  对白[%s]: %s" % (v, t[:30]), flush=True)
+    if len(segs) == 1:
+        return segs[0]
+    # 多句拼接
+    out = os.path.join(outdir, "zy_dub_%d.mp3" % base)
+    lst = out + ".txt"
+    with open(lst, "w") as f:
+        for s in segs:
+            f.write("file '%s'\n" % s)
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+                        "-i", lst, "-c", "copy", out], check=True, timeout=120)
         if os.path.exists(out) and os.path.getsize(out) > 1000:
             return out
-    except Exception as e:
-        print("  配音生成失败:", e, flush=True)
+    except Exception:
+        pass
     return None
 
 
 def drama_cloud(oid, story):
     """快版短剧：AI 拆镜 → 逐镜智谱云引擎出片 → 拼接。失败返回 None。"""
     shots = llm_split(story, 3)
+    # 让画面出现人物说话神态 + 拉近镜头（中近景/特写），配合人物对白配音
+    shots = [s.rstrip("，。. ") + "，人物中近景或特写，开口说话神态，表情生动" for s in shots]
     print("  快版短剧 %d 镜:" % len(shots), flush=True)
     clips = []
     for i, sp in enumerate(shots):
@@ -398,11 +480,16 @@ def drama_cloud(oid, story):
         concat_clips(clips, dst)
     print("  快版短剧成片:", dst, flush=True)
     try:
-        vtext = story if len(story) <= 80 else story[:80]
-        vpath = _voice_narrate(vtext, os.path.dirname(dst))
+        vdur = _media_duration(dst)
+        # 优先：人物对白 + 极简旁白（字数贴合时长，多角色音色，不啰嗦）
+        vpath = _build_dubbing(story, vdur, os.path.dirname(dst))
+        # 退化：单旁白，字数按时长收紧，避免配音拖尾被切
+        if not vpath:
+            budget = max(18, int((vdur or 15) * 3.6))
+            vtext = story if len(story) <= budget else story[:budget]
+            vpath = _voice_narrate(vtext, os.path.dirname(dst))
         if vpath:
             # 让配音自动贴合视频时长：音频比视频长就加速，保证视频结束前念完
-            vdur = _media_duration(dst)
             adur = _media_duration(vpath)
             atempo = 1.0
             if vdur and adur and adur > vdur:

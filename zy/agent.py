@@ -337,8 +337,20 @@ def template_video(oid, key, body):
         return None
 
 
-def _voice_narrate(text, outdir):
-    """用 edge-tts 生成中文配音；未安装则返回 None（不影响出片）。"""
+def _media_duration(path):
+    """用 ffprobe 取媒体时长（秒），失败返回 None。"""
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
+                            "format=duration", "-of",
+                            "default=noprint_wrappers=1:nokey=1", path],
+                           capture_output=True, text=True, timeout=30)
+        return float(r.stdout.strip())
+    except Exception:
+        return None
+
+
+def _voice_narrate(text, outdir, rate="+15%"):
+    """用 edge-tts 生成中文配音；rate 调快基础语速。未安装返回 None。"""
     import shutil
     cmd = None
     if shutil.which("edge-tts"):
@@ -357,8 +369,8 @@ def _voice_narrate(text, outdir):
     out = os.path.join(outdir, "zy_voice_%d.mp3" % int(time.time()))
     try:
         subprocess.run(cmd + ["--voice", "zh-CN-XiaoxiaoNeural", "--text", text,
-                              "--write-media", out], check=True, timeout=180,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                              "--rate", rate, "--write-media", out], check=True,
+                       timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if os.path.exists(out) and os.path.getsize(out) > 1000:
             return out
     except Exception as e:
@@ -386,13 +398,27 @@ def drama_cloud(oid, story):
         concat_clips(clips, dst)
     print("  快版短剧成片:", dst, flush=True)
     try:
-        vtext = story if len(story) <= 60 else story[:60]
+        vtext = story if len(story) <= 80 else story[:80]
         vpath = _voice_narrate(vtext, os.path.dirname(dst))
         if vpath:
+            # 让配音自动贴合视频时长：音频比视频长就加速，保证视频结束前念完
+            vdur = _media_duration(dst)
+            adur = _media_duration(vpath)
+            atempo = 1.0
+            if vdur and adur and adur > vdur:
+                atempo = min(adur / vdur, 2.0)   # 最多 2 倍速，避免太失真
             voiced = (dst[:-4] if dst.lower().endswith(".mp4") else dst) + "_v.mp4"
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", dst, "-i", vpath,
-                            "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac",
-                            "-shortest", voiced], check=True, timeout=180)
+            if atempo > 1.0:
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", dst, "-i", vpath,
+                                "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                                "-filter:a", "atempo=%.4f" % atempo, "-c:a", "aac",
+                                "-shortest", voiced], check=True, timeout=180)
+                print("  配音加速 x%.2f 贴合视频（视频 %.1fs / 音频 %.1fs）"
+                      % (atempo, vdur, adur), flush=True)
+            else:
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", dst, "-i", vpath,
+                                "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac",
+                                "-shortest", voiced], check=True, timeout=180)
             if os.path.exists(voiced) and os.path.getsize(voiced) > 0:
                 dst = voiced
                 print("  已加 AI 配音", flush=True)

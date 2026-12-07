@@ -45,6 +45,11 @@ footer{padding:1.4vmin 3vmin 2.2vmin;display:flex;align-items:center;justify-con
 .ops{display:flex;gap:1vmin;flex-shrink:0}
 .ops button{background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:1.8vmin;padding:.8vmin 1.6vmin;border-radius:99px;font-family:inherit}
 .ops button.on{border-color:var(--acc);color:var(--acc)}
+/* 投影模式：投到伞面 / 白墙时用 */
+body.proj .ops{display:none}
+body.proj .tip{font-size:2.8vmin}
+body.proj .stat b{font-size:11vmin}
+body.proj .card .p{font-size:3.2vmin;-webkit-line-clamp:1}
 </style>
 </head>
 <body>
@@ -222,6 +227,11 @@ $("btnDemo").onclick = function(){
 document.addEventListener("visibilitychange", function(){
   if (!document.hidden) poll();
 });
+
+if (location.search.indexOf("proj=1") >= 0){
+  document.body.classList.add("lite", "proj");
+  $("btnLite").className = "on";
+}
 
 paint({ waiting: 0, processing: 0, done: 0, recent: [] });
 poll();

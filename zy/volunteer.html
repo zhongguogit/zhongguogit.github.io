@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111">
+<title>志愿者会员 · 警报接收</title>
+<style>
+:root{--bg:#0e0c0b;--card:#1c1917;--line:#382f2b;--txt:#f6f2ef;--dim:#b0a49c;--red:#d0201c;--green:#39a35c;--amber:#f0a020}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:30px}
+header{background:linear-gradient(160deg,#1d1a18,#0f0d0c);border-bottom:1px solid var(--line);padding:16px}
+header h1{margin:0;font-size:19px}
+header p{margin:6px 0 0;font-size:12px;color:var(--dim)}
+.wrap{padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.state{display:flex;align-items:center;gap:10px;font-size:15px}
+.dot{width:11px;height:11px;border-radius:50%;background:#666}
+.dot.on{background:var(--green);box-shadow:0 0 0 6px rgba(57,163,92,.18)}
+.dot.off{background:var(--red);box-shadow:0 0 0 6px rgba(208,32,28,.2)}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#12100f;color:#fff;font-size:16px;font-family:inherit}
+button{width:100%;padding:14px;border-radius:11px;border:0;font-size:16px;font-weight:700;color:#fff;background:var(--red);font-family:inherit;margin-top:10px}
+button.ghost{background:#2a2422;border:1px solid var(--line);color:var(--txt)}
+button:active{transform:scale(.99)}
+label{font-size:12px;color:var(--dim);display:block;margin-bottom:5px}
+.hint{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.65}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;padding:12px;margin-bottom:10px}
+.item .m{font-size:12px;color:var(--dim);margin-bottom:6px}
+.item .b{font-size:15px;font-weight:600;word-break:break-word}
+.item .o{display:flex;gap:8px;margin-top:10px}
+.item .o button{margin:0;padding:9px;font-size:13px}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:16px}
+#alarm{position:fixed;inset:0;background:#c1121f;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:999;animation:bl .5s infinite alternate}
+@keyframes bl{from{background:#c1121f}to{background:#6d0806}}
+#alarm h2{font-size:34px;margin:0 0 12px;letter-spacing:3px}
+#alarm .who{font-size:17px;font-weight:700;margin-bottom:8px}
+#alarm .tp{font-size:13px;opacity:.92}
+#alarm button{margin-top:24px;background:#fff;color:#8a0c0a;border-radius:40px;padding:15px 30px;font-size:17px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:#2a2321;border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:1000}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:10px 16px;font-size:11px;color:#7d6f68;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>志愿者会员 · 警报接收</h1>
+  <p>保持本页在前台，附近有人拉响警报，这里会全屏响铃 + 震动。</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="state"><span class="dot" id="dot"></span><span id="stxt">未开启</span></div>
+    <label style="margin-top:12px">会员口令（组织统一发的）</label>
+    <input id="code" placeholder="输入会员口令" value="">
+    <label style="margin-top:10px">我是谁（方便现场找人）</label>
+    <input id="nick" placeholder="例：老李 / 志愿者A">
+    <button id="on">加入会员并开始接收</button>
+    <button class="ghost" id="off">停止接收</button>
+    <div class="hint">口令只是入门标记，存在本机；真正收到警报靠每 8 秒自动检查一次。页面切到后台可能被系统暂停，建议保持前台、屏幕常亮。</div>
+  </div>
+
+  <div class="card">
+    <div class="hint" style="margin-top:0">收到的警报</div>
+    <div id="list" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="alarm">
+  <h2>警报</h2>
+  <div class="who" id="aWho"></div>
+  <div class="tp" id="aTime"></div>
+  <div class="tp" id="aLoc"></div>
+  <button id="ack">我已收到，去查看</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>只为会员志愿者服务 · 口令由组织发放 · 2026-12-07</footer>
+
+<script>
+var API = "https://37narhmsesgpa26p6gu.traesite.cn";
+var PASS = "VOL2026";                 // 会员口令，改这里就能换
+var $ = function(id){ return document.getElementById(id); };
+var LKEY = "vol_alerts_v1", CKEY = "vol_code_v1", NKEY = "vol_nick_v1";
+var timer = 0, lastSeen = 0, running = false;
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1700);
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function fmt(t){
+  var d = new Date(t);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+function state(txt, cls){
+  $("stxt").textContent = txt;
+  $("dot").className = "dot " + (cls || "");
+}
+
+var alerts = [];
+try { alerts = JSON.parse(localStorage.getItem(LKEY) || "[]"); } catch(e){ alerts = []; }
+function saveAlerts(){
+  try { localStorage.setItem(LKEY, JSON.stringify(alerts.slice(-50))); } catch(e){}
+}
+
+function start(){
+  var code = $("code").value.trim().toUpperCase();
+  if (code !== PASS){ toast("口令不对，请向组织索取"); return; }
+  try { localStorage.setItem(CKEY, code); localStorage.setItem(NKEY, $("nick").value.trim()); } catch(e){}
+  running = true;
+  lastSeen = Date.now();
+  state("接收中（每 8 秒检查一次）", "on");
+  $("on").textContent = "正在接收…";
+  poll();
+  timer = setInterval(poll, 8000);
+}
+function stop(){
+  running = false;
+  clearInterval(timer);
+  state("已停止", "off");
+  $("on").textContent = "加入会员并开始接收";
+}
+$("on").onclick = start;
+$("off").onclick = stop;
+
+function poll(){
+  if (!running) return;
+  fetch(API + "/api/queue", { cache: "no-store" }).then(function(r){ return r.json(); })
+    .then(function(d){
+      var list = (d && d.recent) || [];
+      var fresh = [];
+      list.forEach(function(o){
+        var p = o.prompt || "";
+        if (p.indexOf("【警报】") < 0) return;
+        if (+o.createdAt <= lastSeen) return;
+        fresh.push(o);
+      });
+      if (fresh.length){
+        fresh.sort(function(a,b){ return a.createdAt - b.createdAt; });
+        fresh.forEach(function(o){
+          if (+o.createdAt > lastSeen) lastSeen = +o.createdAt;
+          var rec = { t: o.createdAt, id: o.id, text: o.prompt.replace("【快图】【警报】", "") };
+          alerts.push(rec);
+        });
+        saveAlerts(); render();
+        var last = fresh[fresh.length - 1];
+        showAlarm(last.prompt.replace("【快图】【警报】", ""), last.createdAt);
+      }
+    }).catch(function(){
+      state("网络异常，稍后自动重试", "off");
+    });
+}
+
+function showAlarm(text, t){
+  $("aWho").textContent = text;
+  $("aTime").textContent = fmt(t) + " 拉响";
+  $("aLoc").textContent = "请尽快联系现场或前往查看";
+  $("alarm").style.display = "flex";
+  siren(true); vib();
+}
+$("ack").onclick = function(){
+  $("alarm").style.display = "none";
+  siren(false);
+  if (navigator.vibrate) navigator.vibrate(0);
+};
+
+var nodes = null;
+function siren(on){
+  if (!on){
+    if (nodes){
+      try { nodes.osc.stop(); nodes.ctx.close(); } catch(e){}
+      nodes = null;
+    }
+    return;
+  }
+  if (nodes) return;
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var c = new Ctx();
+    var osc = c.createOscillator(), gain = c.createGain();
+    osc.type = "sawtooth";
+    gain.gain.value = 0.2;
+    osc.connect(gain); gain.connect(c.destination);
+    var t0 = c.currentTime;
+    for (var i = 0; i < 80; i++){
+      osc.frequency.setValueAtTime(760, t0 + i * 0.5);
+      osc.frequency.linearRampToValueAtTime(1320, t0 + i * 0.5 + 0.36);
+    }
+    osc.start();
+    nodes = { osc: osc, ctx: c };
+  } catch(e){}
+}
+function vib(){
+  if (navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 900]);
+}
+
+function render(){
+  var box = $("list");
+  if (!alerts.length){ box.innerHTML = '<div class="empty">还没有收到警报。</div>'; return; }
+  box.innerHTML = alerts.slice().reverse().map(function(a){
+    return '<div class="item"><div class="m">' + fmt(a.t) + ' · ' + a.id + '</div>' +
+      '<div class="b">' + esc(a.text) + '</div></div>';
+  }).join("");
+}
+function esc(s){
+  return String(s || "").replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+  });
+}
+
+/* 回填上次的口令与昵称 */
+try {
+  $("code").value = localStorage.getItem(CKEY) || "";
+  $("nick").value = localStorage.getItem(NKEY) || "";
+} catch(e){}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a0b0b">
+<title>一拉就响 · 紧急警报器</title>
+<style>
+:root{--red:#d0201c;--red2:#8a0c0a;--bg:#0d0b0b;--txt:#fff;--dim:#c9bdb6;--line:#3a2b28}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 30%,#2a0b0a,#0b0808 70%);color:var(--txt);
+  font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow:hidden}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+h1{font-size:20px;margin:0 0 4px;letter-spacing:1px}
+.sub{font-size:13px;color:var(--dim);margin:0 0 18px;text-align:center}
+
+/* 拉铃区 */
+.pull{position:relative;width:100%;max-width:360px;height:330px;touch-action:none}
+.eyelet{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);
+  width:34px;height:34px;border-radius:50%;border:4px solid #6a5a54;background:#161010}
+.rope{position:absolute;left:50%;top:60%;width:6px;background:linear-gradient(#8a7a70,#4a3f3a);
+  transform:translateX(-50%);border-radius:3px;height:60px}
+.handle{position:absolute;left:50%;top:calc(60% + 54px);transform:translateX(-50%);
+  width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#ff5a4a,#c11a16 55%,#7a0b09);
+  border:6px solid #ffb3a8;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 -8px 18px rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  font-size:19px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.handle small{font-size:11px;font-weight:400;letter-spacing:0;opacity:.9;margin-top:6px}
+.handle.dragging{box-shadow:0 18px 40px rgba(255,60,40,.45),inset 0 -8px 18px rgba(0,0,0,.35)}
+.ring{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);
+  width:210px;height:210px;border-radius:50%;border:2px dashed rgba(255,120,100,.35);
+  animation:pulse 2.2s infinite ease-out}
+@keyframes pulse{0%{width:170px;height:170px;opacity:.55}100%{width:300px;height:300px;opacity:0}}
+.card{width:100%;max-width:420px;background:rgba(255,255,255,.05);border:1px solid var(--line);
+  border-radius:14px;padding:12px;margin-top:14px}
+label{font-size:12px;color:var(--dim);display:block;margin:8px 0 4px}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);
+  background:#150f0e;color:#fff;font-size:15px;font-family:inherit}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.tip{font-size:11px;color:var(--dim);margin-top:8px;line-height:1.6}
+
+/* 警报全屏 */
+#alarm{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--red);z-index:999;padding:24px;text-align:center;animation:bl .5s infinite alternate}
+@keyframes bl{from{background:#d0201c}to{background:#6d0806}}
+#alarm h2{font-size:38px;margin:0 0 10px;letter-spacing:4px}
+#alarm .t{font-size:15px;opacity:.95}
+#alarm button{margin-top:26px;background:#fff;color:#8a0c0a;border:0;border-radius:40px;
+  padding:16px 34px;font-size:18px;font-weight:800;font-family:inherit}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);
+  background:#2a2321;border:1px solid var(--line);padding:10px 16px;border-radius:24px;
+  font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:1000}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:#7d6f68}
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <h1>紧急警报器</h1>
+  <p class="sub">把圆环往下拉到底，立刻拉响<br>拉响后本机警笛+震动，会员志愿者同时收到</p>
+
+  <div class="pull" id="pull">
+    <div class="ring"></div>
+    <div class="eyelet"></div>
+    <div class="rope" id="rope"></div>
+    <div class="handle" id="handle">向下拉<small>拉到底就响</small></div>
+  </div>
+
+  <div class="card">
+    <label for="loc">所在位置（可选，方便救援）</label>
+    <input id="loc" placeholder="例：XX路口西北角，红色雨棚下">
+    <label for="who">联系人/电话（可选）</label>
+    <input id="who" placeholder="例：老李 138xxxx0000">
+    <div class="tip">拉响时会把地点发到会员频道；没填也能响，只是别人不知道你在哪。</div>
+  </div>
+</div>
+
+<div id="alarm">
+  <h2>警报已拉响</h2>
+  <div class="t" id="alarmInfo"></div>
+  <button id="safe">我安全了，停止警报</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>数据只存在本机浏览器 · 警报通过队列广播给会员</footer>
+
+<script>
+var API = "https://37narhmsesgpa26p6gu.traesite.cn";
+var $ = function(id){ return document.getElementById(id); };
+var HKEY = "alarm_hist_v1";
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1800);
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function fmt(t){
+  var d = new Date(t);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+}
+
+/* ---------- 拖拽 / 长按 ---------- */
+var handle = $("handle"), rope = $("rope"), dragging = false, startY = 0, offset = 0, fired = false;
+var MAXPULL = 110;
+
+function setPull(dy){
+  offset = Math.max(0, Math.min(MAXPULL, dy));
+  handle.style.top = "calc(60% + " + (54 + offset) + "px)";
+  rope.style.height = (60 + offset) + "px";
+}
+handle.addEventListener("pointerdown", function(e){
+  dragging = true; startY = e.clientY; fired = false;
+  handle.classList.add("dragging");
+  handle.setPointerCapture(e.pointerId);
+});
+handle.addEventListener("pointermove", function(e){
+  if (!dragging) return;
+  setPull(e.clientY - startY);
+  if (offset >= MAXPULL && !fired){ fired = true; ring(); }
+});
+handle.addEventListener("pointerup", function(){
+  dragging = false; handle.classList.remove("dragging");
+  if (!fired) setPull(0);
+});
+handle.addEventListener("pointercancel", function(){
+  dragging = false; handle.classList.remove("dragging"); if (!fired) setPull(0);
+});
+/* 兜底：长按 1.2 秒也能响 */
+var pressTimer = 0;
+handle.addEventListener("pointerdown", function(){
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(function(){ if (!fired){ fired = true; ring(); } }, 1200);
+});
+handle.addEventListener("pointerup", function(){ clearTimeout(pressTimer); });
+
+/* ---------- 拉响 ---------- */
+var alarmTimer = 0, sirenNodes = null, lastRing = 0;
+
+function ring(){
+  var now = Date.now();
+  if (now - lastRing < 5000){ return; }
+  lastRing = now;
+
+  var loc = $("loc").value.trim();
+  var who = $("who").value.trim();
+  var info = fmt(now) + (loc ? " · " + loc : "") + (who ? " · " + who : "");
+
+  $("alarm").style.display = "flex";
+  $("alarmInfo").textContent = info;
+  siren(true);
+  vib();
+
+  var rec = { t: now, loc: loc, who: who };
+  try {
+    var arr = JSON.parse(localStorage.getItem(HKEY) || "[]");
+    arr.push(rec); localStorage.setItem(HKEY, JSON.stringify(arr));
+  } catch(e){}
+
+  broadcast(now, loc, who);
+}
+
+function stopAlarm(){
+  $("alarm").style.display = "none";
+  siren(false);
+  setPull(0);
+  fired = false;
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+$("safe").onclick = stopAlarm;
+
+function broadcast(t, loc, who){
+  var prompt = "【快图】【警报】" + fmt(t) + (loc ? " 地点=" + loc : "") + (who ? " 联系人=" + who : "");
+  var body = JSON.stringify({ prompt: prompt, kind: "image" });
+  fetch(API + "/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: body
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.ok) toast("已广播给会员");
+    else toast("广播失败，但本机已响");
+  }).catch(function(){
+    toast("网络不通，本机已响（会员收不到）");
+  });
+}
+
+/* ---------- 声音与震动 ---------- */
+function siren(on){
+  if (!on){
+    if (sirenNodes){
+      try { sirenNodes.osc.stop(); sirenNodes.ctx.close(); } catch(e){}
+      sirenNodes = null;
+    }
+    clearInterval(alarmTimer);
+    return;
+  }
+  if (sirenNodes) return;
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var c = new Ctx();
+    var osc = c.createOscillator();
+    var gain = c.createGain();
+    osc.type = "sawtooth";
+    gain.gain.value = 0.2;
+    osc.connect(gain); gain.connect(c.destination);
+    var t0 = c.currentTime;
+    for (var i = 0; i < 60; i++){
+      osc.frequency.setValueAtTime(760, t0 + i * 0.5);
+      osc.frequency.linearRampToValueAtTime(1320, t0 + i * 0.5 + 0.36);
+    }
+    osc.start();
+    sirenNodes = { osc: osc, ctx: c };
+  } catch(e){}
+  alarmTimer = setInterval(vib, 1600);
+}
+function vib(){
+  if (navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 900]);
+}
+
+/* 首次点击时激活音频上下文（iOS 需要用户手势） */
+document.body.addEventListener("pointerdown", function once(){
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var c = new Ctx(); c.resume();
+  } catch(e){}
+  document.body.removeEventListener("pointerdown", once);
+});
+</script>
+</body>
+</html>

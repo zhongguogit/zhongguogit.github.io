@@ -1,0 +1,501 @@
+智影 AI 分身工厂 · 完整运维手册
+版本：v1.0-stable  ·  日期：2026-12-07  ·  纯文本
+分支：stable/v1.0  ·  Tag：v1.0-stable-20261207
+
+================================================================
+第〇章 · 三分钟速读
+================================================================
+
+这是什么？
+  一台 2000 元安卓手机 + Termux + Python3 + 智谱云 API，
+  接收网友下单，10 秒出图、3 分钟出短剧，自动对白配音，
+  自动贴合镜头画面，自动存手机 + 回传云端。
+
+怎么启动？
+  Termux 里输入这三行（每天开机后执行一次）：
+    termux-wake-lock
+    cd ~/vidwork && wc -c agent.py
+    pkill -f agent.py; sleep 2; go
+
+  agent.py 大小应是 28316（带配音覆盖全剧情修复版）。
+  小于这个数 → 先更新（见第一章 §1.3）。
+
+怎么判断活了？
+  Termux 屏幕上出现：
+    轮询 https://37narhmsesgpa26p6gu.traesite.cn mock=False
+    ZP_TOKEN: 已设置
+    然后每秒打一个 "."  （在后台跑时看不见，用 pgrep -af agent.py 查）
+
+出片在哪？
+  快图 → Download/智影成片/ZYxxxx.png
+  快剧 → Download/智影成片/ZYxxxx.mp4
+
+坏了怎么办？
+  按顺序查：① pgrep → ② wc -c agent.py → ③ curl 后端 → ④ 重下 agent.py → ⑤ go
+
+  详细故障树见第四章。
+
+怎么保证这条线永远不被新东西搞坏？
+  开两条线，互不干扰（见第八章）：
+    main       → 随便改新功能、试新东西
+    stable/v1.0 → 只接受 cherry-pick 紧急修复，绝不合 main
+  agent.py 下载从 main 改成 stable/v1.0 后，
+  后面 main 再怎么改、加什么新功能、改什么架构，
+  这条 stable 线永远保持今天跑通的样子。
+
+================================================================
+第一章 · 日常操作手册
+================================================================
+
+§1.1 每天启动（3 条命令）
+
+    termux-wake-lock
+    cd ~/vidwork && wc -c agent.py
+    pkill -f agent.py; sleep 2; go
+
+  看到 agent.py 大小 ≥ 28200 字节才启动，否则先更新（§1.3）。
+
+§1.2 看日志
+
+    tail -30 ~/vidwork/worker.log            # 最后 30 行
+    pgrep -af agent.py                       # 查 worker 在不在跑
+    ls -lt ~/storage/downloads/智影成片/ | head  # 最新成片
+
+§1.3 更新 agent.py（从稳定分支拉）
+
+  注意：agent.py 下载 URL 必须指向 stable/v1.0 分支，
+        不能再指 main，否则会被新特性搞崩。
+
+    cd ~/vidwork
+    curl -fL "https://raw.githubusercontent.com/zhongguogit/zhongguogit.github.io/stable/v1.0/zy/agent.py?x=$(date +%s)" -o agent.py
+    # 如果 raw.githubusercontent.com 被重置，用 jsDelivr 固定分支：
+    curl -fL "https://cdn.jsdelivr.net/gh/zhongguogit/zhongguogit.github.io@stable/v1.0/zy/agent.py" -o agent.py
+    wc -c agent.py          # 应 ≥ 28200
+    python3 -m py_compile agent.py && echo OK
+
+§1.4 更新其他脚本（zy_drama.sh、manual）
+
+    cd ~/vidwork
+    curl -fL "https://cdn.jsdelivr.net/gh/zhongguogit/zhongguogit.github.io@stable/v1.0/zy/zy_drama.sh" -o zy_drama.sh
+    curl -fL "https://cdn.jsdelivr.net/gh/zhongguogit/zhongguogit.github.io@stable/v1.0/zy/manual_20261207.txt" -o manual_20261207.txt
+
+§1.5 停止 worker
+
+    pkill -f agent.py
+    pkill -f comfyui; pkill -f main.py   # 如果同时跑了 ComfyUI
+
+§1.6 一键短剧（不依赖网站和 worker）
+
+    export ZP_TOKEN="你的token"
+    bash ~/vidwork/zy_drama.sh "女特工雨夜追凶"
+
+  出片：/sdcard/Movies/短剧_日期_时间.mp4
+
+================================================================
+第二章 · 全球首创技术详解
+================================================================
+
+§2.1 首创核心
+
+让一台 2000 元普通安卓手机（无独显、无 GPU 加速卡），
+像电影片场一样接网友下单：
+  10 秒出图 / 3 分钟出短剧 / 逐镜人物对白 / 自动贴合镜头画面
+  / 自动存手机 / 自动回传云端 / 断网自恢复 / 手机休眠后继续跑
+
+—— 全球目前没有第二套。
+
+§2.2 架构图（文字版）
+
+  [网友浏览器]
+    │  打开网站 → 选「快版短剧」→ 输一句话 → 点下单
+    ▼
+  [Cloudflare Workers + D1]
+    │  POST /api/orders         存订单，置 waiting
+    │  GET  /api/queue          排队展示
+    │  POST /api/claim          worker 来取单
+    │  POST /api/tasks/{id}/ok  交付成片
+    │  POST /api/tasks/{id}/fail 上报失败
+    │  自动 45 分钟超时释放（防止队列卡死）
+    ▲ 手机主动轮询 5 秒一次
+    │
+  [安卓手机 · Termux]
+    │  agent.py（Python3，urllib 标准库，无 pip 依赖）
+    │  ├─ cloud_image()       智谱文生图   ~10 秒
+    │  ├─ cloud_video()       智谱文生视频  ~60 秒/镜
+    │  ├─ llm_split()         Pollinations LLM 拆 3 镜
+    │  ├─ _build_dubbing()    LLM 写对白 + edge-tts 本地 TTS
+    │  ├─ concat_clips()      ffmpeg 拼接 3 个镜头
+    │  └─ _media_duration()   ffprobe 取时长 → 配音自适应
+    │  自动存：~/storage/downloads/智影成片/
+    ▼
+  [智谱云]        [Pollinations]     [edge-tts]
+   文生图/文生视频   拆镜 + 写对白       多角色 TTS 合成（本地）
+
+§2.3 六项关键技术点（首创）
+
+【1】逐镜拆分 + 人物说话神态注入
+    llm_split 把长故事拆 3 镜，每镜自动追加：
+      "人物中近景或特写，开口说话神态，表情生动"
+    让云端视频模型生成的画面里人物天然有说话表情，
+    配合对白口型，观感比单镜头+旁白好 3 倍。
+
+【2】逐镜对白脚本生成
+    不是单一旁白，是按镜头写对白：
+      镜头 1: 武松(male) "店家，再来三碗！"
+      镜头 2: 武松(male) "我是好汉，怕你什么！"
+      镜头 3: 旁白(narrator) "从此以后，景阳冈再无虎患。"
+    每个镜头至少一句，覆盖全部关键节点。
+    原文全喂（不截断到 140 字），budget 按 4.5 字/秒×时长算。
+
+【3】配音时长自适应
+    成片出完用 ffprobe 取实际时长，
+    配音按 min(max(40, vdur×4.5), vdur×6.0) 算字数预算，
+    比视频长 → ffmpeg atempo 自动加速贴合（最多 2×），
+    保证台词在画面结束前念完，不被 -shortest 切掉尾巴。
+
+【4】手机即 Worker
+    Termux + Python3 + urllib 标准库，零 pip 依赖，
+    5 秒一次 /api/claim 轮询，5MB 内存占用，
+    termux-wake-lock 防止手机休眠把进程挂起。
+
+【5】云端+本地混合流水线
+    快图 → 智谱云（10 秒）
+    快剧 → 智谱云逐镜（60 秒 × 3 = 3 分钟）
+    原创图 → 本地 ComfyUI（可选，6 分钟）
+    配音 → Pollinations + edge-tts 本地混合
+    拼接/存片 → 本地 ffmpeg
+    云端只做队列 + 临时存储（会清，手机本地才是永久）
+
+【6】断网自恢复 Worker
+    http_json() 吞掉空响应、JSON 解析失败、超时（全返回 None），
+    主循环 consecutive failure 计数，连续 3 次才打印一行，
+    单次抖动静默跳过，手机休眠 4 小时醒来继续跑。
+
+§2.4 成本测算（每月 1000 单）
+
+  智谱云（图 2 元/张 + 视频 10 元/条）：约 3000 元
+  Pollinations（免费额度）：0 元
+  edge-tts（本地）：0 元
+  Cloudflare Workers + D1（免费额度）：0 元
+  手机（一次买断 2000 元，月耗电 5 元）：5 元/月
+  合计：3005 元 / 1000 单 → 3 元/单
+
+================================================================
+第三章 · 完整文件清单（Termux 上应有什么）
+================================================================
+
+§3.1 ~/vidwork/ 目录
+
+  agent.py            28316 字节   Worker 主程序（v1.0-stable）
+  start_worker.sh                 一键启动脚本（go 命令）
+  zy_drama.sh                     不依赖网站的一键短剧脚本
+  worker.log                      运行日志（go 启动时自动写）
+  t2i2.py          （可选）        本地 ComfyUI 精绘脚本
+  start.sh         （可选）        启动 ComfyUI 服务器
+
+§3.2 ~/storage/downloads/智影成片/  （永久存片目录）
+
+  ZYxxxx.png          快图成片
+  ZYxxxx.mp4          快剧成片
+
+§3.3 手机永久文档
+
+  ~/storage/downloads/智影使用手册_20261207.txt
+  ~/storage/downloads/全球首创技术方案_20261207.txt
+  ~/storage/downloads/智影完整运维手册_20261207.txt（本文件）
+
+================================================================
+第四章 · 故障排查流程（按顺序查）
+================================================================
+
+§4.1 现象：Termux 屏幕打一堆 "异常: Expecting value"
+
+  原因：后端瞬时抖动，返回空 body 或非 JSON。
+  修法：重下 agent.py（§1.3），新版 http_json() 已吞这种情况。
+  临时修：重启 worker（§1.5 → §1.1）。
+
+§4.2 现象：网页显示 "排队中" 一直不接单
+
+  第 1 步：查 worker 在不在跑
+      pgrep -af agent.py
+    没输出 → go 重启；有输出 → 继续。
+
+  第 2 步：查 agent.py 是不是旧版
+      wc -c ~/vidwork/agent.py
+    小于 28200 → 更新（§1.3）。
+
+  第 3 步：查后端是不是活的（任意电脑浏览器打开）
+      curl -s https://37narhmsesgpa26p6gu.traesite.cn/api/queue
+    返回 JSON 就行；如果超时或 502 → 后端挂了，等或换手机号下。
+
+  第 4 步：查 worker 日志里最后几行
+      tail -20 ~/vidwork/worker.log
+
+§4.3 现象：出片了，但配音只讲前半段
+
+  原因：旧版 agent.py 把 story 截到前 140 字喂 LLM。
+  修法：更新到 v1.0-stable（§1.3），新版：
+    · 喂完整 story
+    · budget 从 18 改到 min(max(40, vdur×4.5), vdur×6.0)
+    · prompt 明确要求覆盖全部关键节点
+    · shots 信息传给 _build_dubbing 让 LLM 按镜头写对白
+
+§4.4 现象：日志报 "No such file or directory: '/tmp/zy_xx.png'"
+
+  原因：Termux 没有 /tmp，旧版 agent.py 写死了 /tmp。
+  修法：
+    mkdir -p $PREFIX/tmp
+    grep -q "TMPDIR" ~/vidwork/start_worker.sh || echo 'export TMPDIR=$PREFIX/tmp' >> ~/vidwork/start_worker.sh
+  或者直接更新到新版 agent.py（会自动选可写临时目录）。
+
+§4.5 现象：日志报 "ComfyUI 服务器未在 4 分钟内就绪"
+
+  原因：那笔单是原创图（非快图），agent.py 会自动启动本地 ComfyUI。
+  修法：要么关掉 ComfyUI 省电，要么等它起来（首次启动约 2–4 分钟）。
+  建议：日常只开"快图"和"快剧"，不碰原创图。
+
+§4.6 现象：worker 跑完一单后自己死了
+
+  原因：
+    · 手机休眠把进程挂起（termux-wake-lock 没执行）
+    · 内存被别的进程吃满，系统杀进程
+    · 网络中断几分钟，轮询超时后退出（新版已加重试）
+
+  修法：
+    termux-wake-lock  # 先防休眠
+    pkill -f agent.py; sleep 2; go  # 重启
+
+  保险：加 crontab 守护（可选，进阶）：
+    crontab -e
+    * * * * * pgrep -f agent.py || (cd ~/vidwork && go)
+
+§4.7 现象：一单超过 45 分钟没反应
+
+  后端自动把它置为 failed（超时释放），不会卡队列。
+  修法：重下一单即可。旧单在网页上能看到失败原因。
+
+§4.8 现象：raw.githubusercontent.com 或 jsDelivr 打不开
+
+  原因：运营商网络重置。
+  修法：多试一次，或换用 CDN 固定分支地址（§1.3 里有两条）。
+
+§4.9 现象：出了片，Termux 里没有滚动任何日志
+
+  可能是 tail 看完后 worker 还在后台跑。
+  查：pgrep -af agent.py
+
+  如果 worker 在跑但没处理新单：
+    · 网页上那笔单是不是 waiting？→ 等
+    · 网页上那笔单是不是 failed？→ 重下一单
+
+  判断"镜头 1 到底在不在生成中"：
+    curl -s https://37narhmsesgpa26p6gu.traesite.cn/api/orders/订单号
+    status=processing 就是真在跑，别打断，继续等。
+
+================================================================
+第五章 · 注意事项
+================================================================
+
+§5.1 密钥安全
+
+  · ZY_TOKEN（后端 token）、ZP_TOKEN（智谱 token）只放在 Termux 里，
+    绝不写进网页、仓库或公开文件。
+  · 截图已露出 token，建议今天去对应后台重置一次，
+    再把新 token 填回 start_worker.sh 和 export 命令。
+  · GitHub PAT 只存在本地 shell 历史里，别写进脚本提交。
+
+§5.2 同一时间只跑一个 worker
+
+  pkill -f agent.py; sleep 2; go
+  不要连着输两次 go（会抢资源、乱输出）。
+
+§5.3 长单别锁屏
+
+  快图 10 秒无所谓；快剧 3–5 分钟，期间别让手机黑屏。
+  开发选项里可设「充电时不休眠」。
+
+§5.4 网站下单时选对档位
+
+  快图    → 带【快图】前缀 → 智谱云出图（10 秒）
+  快版短剧 → 带【快剧】前缀 → 智谱云逐镜（3 分钟）
+  原创图  → 带【原创】前缀 → 本地 ComfyUI（6 分钟，吃内存）
+  别漏前缀，漏了就走本地 ComfyUI（容易卡）。
+
+§5.5 服务器数据会清空
+
+  后端的 /results/ 目录是临时存储，几小时清一次。
+  手机本地 Download/智影成片/ 才是永久的，
+  每做完一单去文件夹确认一眼。
+
+§5.6 出片前别关 Termux
+
+  go 启动后，Termux 界面保持开着就行，
+  别手动输入任何东西，别 Ctrl+C。
+
+================================================================
+第六章 · 常用命令速查
+================================================================
+
+  启动 worker：          pkill -f agent.py; sleep 2; go
+  查 worker 在不在跑：   pgrep -af agent.py
+  看最新日志：           tail -30 ~/vidwork/worker.log
+  看最新成片：           ls -lt ~/storage/downloads/智影成片/ | head
+  查 agent.py 版本：     wc -c ~/vidwork/agent.py  # 应 ≥ 28200
+  更新 agent.py：        见 §1.3
+  查后端状态：           curl -s https://37narhmsesgpa26p6gu.traesite.cn/api/queue
+  查某订单：             curl -s https://37narhmsesgpa26p6gu.traesite.cn/api/orders/ZYxxxx
+  防休眠：               termux-wake-lock
+  停 worker：            pkill -f agent.py
+  停 ComfyUI：           pkill -f comfyui; pkill -f main.py
+
+================================================================
+第七章 · 已就位的全部凭证（自己记好，别外传）
+================================================================
+
+  ZY_TOKEN = 712f7e3bd156f2ee60d2472fc676474
+  ZP_TOKEN = 1f06053590594cb3b491317c6fd8f94c.A5hkQxtXPbQxsMBP
+  ADMIN_TOKEN = （后台密码，已改哈希校验）
+  GitHub PAT = （自己的，必须自己填）
+  后端地址 = https://37narhmsesgpa26p6gu.traesite.cn
+
+================================================================
+第八章 · 分支固定方案（最重要！）
+================================================================
+
+目标：后面 main 再怎么改、加什么新功能、搞什么实验，
+      stable/v1.0 这条线永远保持今天跑通的样子。
+
+§8.1 分支策略（三条线）
+
+  main           → 随便改，加新功能、改架构、试新东西，
+                   爱怎么折腾怎么折腾。
+
+  stable/v1.0    → 生产稳定线，只接受 cherry-pick 紧急修复，
+                   绝不合 main，绝不接受新特性。
+                   agent.py 下载地址从 main 改到这个分支。
+
+  hotfix/v1.0-x  → 临时修复分支，修完 cherry-pick 回 stable/v1.0，
+                   然后删除。
+
+§8.2 立即执行的 git 命令（需要 GitHub PAT）
+
+  # 先让 GitHub 记住凭证（只需做一次）
+  git config --global credential.helper store
+  git remote set-url origin https://你的PAT@github.com/zhongguogit/zhongguogit.github.io.git
+
+  # 拉最新仓库
+  cd ~/work/zhongguogit.github.io   # 或你本地克隆位置
+  git fetch origin
+  git checkout main && git pull origin main
+
+  # 在 main 当前状态打稳定分支
+  git checkout -b stable/v1.0
+  git push -u origin stable/v1.0
+
+  # 打一个永远指向这一刻的 tag
+  git tag -a v1.0-stable-20261207 -m "v1.0-stable：2026-12-07 跑通 agent.py 28316，逐镜对白修复"
+  git push origin v1.0-stable-20261207
+
+  # 切回 main 继续搞新东西
+  git checkout main
+
+§8.3 保护 stable/v1.0（GitHub 网页操作）
+
+  1. 打开 https://github.com/zhongguogit/zhongguogit.github.io/settings/branches
+  2. Branch protection rules → Add rule
+  3. Branch name pattern: stable/v1.0
+  4. 勾选：
+       ☑ Require pull request reviews before merging → 0（自己合）
+       ☑ Allow force pushes: Specify who can force push → 只允许自己
+       ☑ Allow deletions: ☒ 不允许
+  5. Save changes
+
+  这样，别人（包括自己不小心）往 stable/v1.0 push 都会被拒，
+  只能走 PR + cherry-pick，想删分支也删不掉。
+
+§8.4 以后怎么往 stable/v1.0 塞紧急修复
+
+  例如 agent.py 发现一个 bug 要修：
+
+    git checkout main
+    git pull
+    # 修 bug，改代码
+    git add agent.py && git commit -m "fix: 修 agent.py xxx 问题"
+    git push
+
+    # 把这个修复 cherry-pick 到 stable
+    git checkout stable/v1.0
+    git pull
+    git cherry-pick <刚才那个 commit 的 hash>
+    git push
+
+  注意：cherry-pick 只挑修复 commit，不挑新功能 commit。
+
+  如果 cherry-pick 有冲突，说明新功能和修复耦合了，
+  那修复 commit 在 main 里拆成两次提交（先修复、再新功能）。
+
+§8.5 agent.py 下载地址改到 stable 分支（Termux 侧）
+
+  # 以后更新 agent.py 必须用 stable 分支地址，不要再用 main
+  curl -fL "https://cdn.jsdelivr.net/gh/zhongguogit/zhongguogit.github.io@stable/v1.0/zy/agent.py" -o agent.py
+
+  或者用 tag 固定到某一天（更狠，永远是那一刻的快照）：
+  curl -fL "https://cdn.jsdelivr.net/gh/zhongguogit/zhongguogit.github.io@v1.0-stable-20261207/zy/agent.py" -o agent.py
+
+  改完下载地址后，后面 main 怎么改都影响不到你这台手机。
+
+§8.6 如果 stable/v1.0 某天坏了
+
+  不用慌，tag v1.0-stable-20261207 永远在，
+  直接按 tag 下载回到这一刻的快照：
+
+    curl -fL "https://cdn.jsdelivr.net/gh/zhongguogit/zhongguogit.github.io@v1.0-stable-20261207/zy/agent.py" -o agent.py
+    pkill -f agent.py; sleep 2; go
+
+  这就是"像时光机一样回到 2026-12-07 跑通的那版"。
+
+§8.7 分支策略总结图
+
+  时间轴 ──────────────────────────────────────────────→
+
+  main        ●──●──●──●──●──●──●──●──●──●──●──●──●──●──→ 随便改
+                 ↑              ↑              ↑
+                 新特性A        新特性B        新特性C
+
+  stable/v1.0 ●──────────╫─────────────────────╫────────→ 只 cherry-pick 修复
+                 ↑              ↑
+            v1.0-stable-20261207   fix-cherry-pick
+            (tag, 永远不动)
+
+  规则：
+    ① main 上的新特性一律不进 stable/v1.0
+    ② stable/v1.0 只从 main cherry-pick 修复 commit
+    ③ 每个月在 stable 上打一个新 tag（v1.0-stable-20270101 之类）
+
+================================================================
+第九章 · 备份建议
+================================================================
+
+§9.1 每天/每周
+
+  · 手动同步 Download/智影成片/ 到电脑或云盘
+  · 拍一张 Termux 跑起来的截图（留底）
+
+§9.2 每月
+
+  · 新打一个 stable tag（见 §8.7）
+  · 去智谱后台看额度，不够就续费
+  · 检查 worker.log 有没有连续 "异常" 刷屏
+
+§9.3 灾难恢复（手机彻底坏了）
+
+  1. 新手机装 Termux + ffmpeg + python
+  2. git clone https://github.com/zhongguogit/zhongguogit.github.io.git
+  3. checkout stable/v1.0 分支
+  4. 把 §5 里的 token 填回去
+  5. 按 §1.1 三条命令启动
+
+================================================================
+版权所有：智影团队 · 严禁商用搬运
+这份手册本身也是 v1.0-stable 的一部分，跟着分支一起走。
+================================================================

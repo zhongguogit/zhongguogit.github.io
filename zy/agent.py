@@ -75,8 +75,14 @@ def http_json(url, payload=None, token=None, timeout=30):
     if payload is not None:
         data = json.dumps(payload).encode()
     req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            raw = r.read().decode()
+            if not raw or not raw.strip():
+                return None
+            return json.loads(raw)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
+        return None
 
 
 def run(cmd, cwd=None, check=True):
@@ -399,20 +405,26 @@ def _voice_narrate(text, outdir, rate="+15%"):
     return None
 
 
-def _build_dubbing(story, vdur, outdir):
-    """生成「人物对白 + 极简旁白」配音：字数贴合视频时长，多角色音色。失败返回 None。"""
+def _build_dubbing(story, vdur, outdir, shots=None):
+    """生成「人物对白 + 极简旁白」配音：逐镜写对白、覆盖剧情全部关键节点，多角色音色。失败返回 None。"""
     if not vdur or vdur <= 0:
         return None
-    budget = max(18, int(vdur * 3.6))   # 中文自然语速约 3.6 字/秒，留余量不踩满
-    src = story[:140]
+    # 放大到 4.5 字/秒给足覆盖空间；最多不超 6 字/秒避免念太快
+    budget = min(max(40, int(vdur * 4.5)), int(vdur * 6.0))
     lines = None
+    shot_hint = ""
+    if shots:
+        shot_hint = "剧情分为以下 %d 个镜头，每个镜头至少要有一句对白或解说：\n" % len(shots)
+        for i, sh in enumerate(shots):
+            shot_hint += "  镜头%d: %s\n" % (i + 1, sh[:60])
     try:
         body = json.dumps({"model": "openai", "messages": [{"role": "user", "content":
             "你是短剧配音编剧。把剧情改成配音脚本，让人物自己说对白，旁白只补最少必要信息。"
             "硬性要求：1)只输出JSON数组，元素形如 {\"v\":\"narrator|male|female|young\",\"t\":\"台词\"}；"
             "2)必须含至少1句人物对白；3)所有台词总字数(不含标点)不超过%d字；"
-            "4)台词口语化、短促有力，适合%d秒短视频；5)只输出JSON，不要解释。剧情：%s"
-            % (budget, int(vdur), src)}]}).encode()
+            "4)台词口语化、短促有力，适合%d秒短视频；5)必须覆盖剧情全部关键节点，不得只讲开头；"
+            "6)只输出JSON，不要解释。\n%s剧情全文：%s"
+            % (budget, int(vdur), shot_hint, story)}]}).encode()
         req = urllib.request.Request("https://text.pollinations.ai/openai",
                                      data=body, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -486,7 +498,7 @@ def drama_cloud(oid, story):
     try:
         vdur = _media_duration(dst)
         # 优先：人物对白 + 极简旁白（字数贴合时长，多角色音色，不啰嗦）
-        vpath = _build_dubbing(story, vdur, os.path.dirname(dst))
+        vpath = _build_dubbing(story, vdur, os.path.dirname(dst), shots=shots)
         # 退化：单旁白，字数按时长收紧，避免配音拖尾被切
         if not vpath:
             budget = max(18, int((vdur or 15) * 3.6))
@@ -671,6 +683,9 @@ def main():
     while True:
         try:
             r = http_json(base + "/api/claim", {}, token=args.token)
+            if r is None:
+                time.sleep(args.interval)
+                continue
             task = r.get("task")
             if task:
                 try:

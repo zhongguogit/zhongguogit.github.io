@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0b">
+<title>会员墙 · 谁已经加入了</title>
+<style>
+:root{--bg:#0d0c0b;--card:#1b1816;--line:#3a2f2b;--txt:#f7f2ef;--dim:#b1a49c;
+--gold:#e0b050;--green:#3f9e5c;--blue:#4a8fe0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:32px}
+header{padding:22px 16px 16px;text-align:center;background:radial-gradient(circle at 50% 0%,#2a2013,#0d0c0b 70%);border-bottom:1px solid var(--line)}
+header .num{font-size:52px;font-weight:900;color:var(--gold);line-height:1.05}
+header .lab{font-size:13px;color:var(--dim);margin-top:2px}
+header h1{margin:12px 0 0;font-size:18px;font-weight:700}
+.wrap{padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);
+  background:#12100f;color:#fff;font-size:16px;font-family:inherit}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:9px 12px;border-radius:20px;border:1px solid var(--line);background:#12100f;font-size:14px}
+.chip.on{background:#33260f;border-color:#8a6a20;color:#ffe2a8}
+button{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;font-weight:800;color:#111;
+  background:var(--gold);font-family:inherit;margin-top:12px}
+button.ghost{background:#2a2422;border:1px solid var(--line);color:var(--txt);font-weight:600}
+h2{font-size:14px;color:var(--dim);margin:20px 0 8px;letter-spacing:1px}
+.wall{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;overflow:hidden}
+.mb i{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--green)}
+.mb b{display:block;font-size:15px}
+.mb small{color:var(--dim);font-size:11px;display:block;margin-top:2px}
+.mb .sp{font-size:11px;color:#9fd6ab;margin-top:6px;line-height:1.5}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:18px;grid-column:1/-1}
+.tip{font-size:12px;color:var(--dim);line-height:1.7;margin-top:9px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);background:#2a2321;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:12px;font-size:11px;color:#7d6f68;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <div class="num" id="cnt">0</div>
+  <div class="lab">位会员已加入</div>
+  <h1>加入的人，都是愿意帮别人的人</h1>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <label for="name">我叫什么（群里怎么称呼）</label>
+    <input id="name" placeholder="例：老李 / 王姐">
+    <label for="area">我在哪一片</label>
+    <input id="area" placeholder="例：城东 / 城北桥头">
+    <label for="tel">电话（可选，方便就近喊你）</label>
+    <input id="tel" type="tel" placeholder="手机号">
+    <div style="font-size:12px;color:#b1a49c;margin-top:12px">我能帮什么（可多选）</div>
+    <div class="chips" id="chips">
+      <span class="chip" data-s="送雨伞">送雨伞</span>
+      <span class="chip on" data-s="送电池">送对讲机电池</span>
+      <span class="chip" data-s="充电">帮充电</span>
+      <span class="chip" data-s="捎带">顺路捎东西</span>
+    </div>
+    <button id="join">我要加入</button>
+    <div class="tip">加入是免费的，不交钱。帮一次记一分，攒着换别人的帮忙。</div>
+  </div>
+
+  <h2>会员墙</h2>
+  <div class="wall" id="wall"></div>
+  <div class="tip" style="text-align:center;margin-top:12px">名单来自所有人提交的加入记录，每 15 秒自动刷新。</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  会员墙 · 只显示名字/片区/能帮什么，不要填身份证和住址<br>
+  2026-12-07
+</footer>
+
+<script>
+var API = "https://37narhmsesgpa26p6gu.traesite.cn";
+var LKEY = "wall_me_v1";
+var $ = function(id){ return document.getElementById(id); };
+var picked = ["送电池"];
+var seen = {};
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1800);
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function fmt(t){
+  var d = new Date(+t);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+Array.prototype.forEach.call($("chips").querySelectorAll(".chip"), function(c){
+  c.onclick = function(){
+    c.classList.toggle("on");
+    picked = [];
+    Array.prototype.forEach.call($("chips").querySelectorAll(".chip.on"), function(x){
+      picked.push(x.getAttribute("data-s"));
+    });
+  };
+});
+
+$("join").onclick = function(){
+  var name = $("name").value.trim();
+  var area = $("area").value.trim();
+  if (!name || !area){ toast("填一下名字和片区"); return; }
+  if (!picked.length){ toast("至少选一项能帮的"); return; }
+  var tel = $("tel").value.trim();
+  var line = "【快图】【会员】" + name + "|" + area + "|" + picked.join("、") + (tel ? "|" + tel : "");
+  fetch(API + "/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt: line, kind: "image" })
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.ok){
+      try { localStorage.setItem(LKEY, JSON.stringify({ name: name, area: area, tel: tel, sp: picked.join("、"), t: Date.now() })); } catch(e){}
+      toast("已加入，正在刷新会员墙");
+      setTimeout(load, 1500);
+    } else {
+      toast("提交失败，稍后再试");
+    }
+  }).catch(function(){ toast("网络不通，稍后再试"); });
+  var txt = "【我加入了互助会】\n名字：" + name + "\n片区：" + area + "\n能帮：" + picked.join("、") +
+    (tel ? "\n电话：" + tel : "");
+  copy(txt);
+};
+
+function load(){
+  fetch(API + "/api/queue", { cache: "no-store" }).then(function(r){ return r.json(); })
+    .then(function(d){
+      var list = (d && d.recent) || [];
+      var members = [];
+      list.forEach(function(o){
+        var p = o.prompt || "";
+        if (p.indexOf("【会员】") < 0) return;
+        var body = p.replace("【快图】【会员】", "");
+        var parts = body.split("|");
+        if (parts.length < 3) return;
+        var key = parts[0] + "@" + parts[1];
+        if (seen[key]) return;
+        seen[key] = 1;
+        members.push({ name: parts[0], area: parts[1], sp: parts[2], tel: parts[3] || "", t: o.createdAt });
+      });
+      /* 本机自己那条也算上 */
+      try {
+        var me = JSON.parse(localStorage.getItem(LKEY) || "null");
+        if (me && !seen[me.name + "@" + me.area]){
+          seen[me.name + "@" + me.area] = 1;
+          members.push({ name: me.name, area: me.area, sp: me.sp, tel: me.tel, t: me.t });
+        }
+      } catch(e){}
+      render(members);
+    }).catch(function(){});
+}
+
+function render(members){
+  members.sort(function(a,b){ return b.t - a.t; });
+  var base = 0;
+  try { base = +(localStorage.getItem("wall_base") || 0); } catch(e){}
+  $("cnt").textContent = members.length + base;
+  var box = $("wall");
+  if (!members.length){
+    box.innerHTML = '<div class="empty">还没有人加入。第一个加入的人，名字会一直在最上面。</div>';
+    return;
+  }
+  box.innerHTML = members.map(function(m){
+    return '<div class="mb"><i></i><b>' + esc(m.name) + '</b>' +
+      '<small>' + esc(m.area) + ' · ' + fmt(m.t) + '</small>' +
+      '<div class="sp">能帮：' + esc(m.sp) + '</div></div>';
+  }).join("");
+}
+function esc(s){
+  return String(s || "").replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+  });
+}
+function copy(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){});
+}
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

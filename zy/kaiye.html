@@ -59,6 +59,34 @@ footer{padding:14px;font-size:11px;color:#7a6a5c;text-align:center;line-height:1
     <input id="area" placeholder="例：城东菜市场到小学门口">
     <label>开业优惠（印在伞上）</label>
     <input id="offer" placeholder="例：开业 5 折 / 买一送一">
+    <label>做哪种</label>
+    <select id="biz">
+      <option value="open">开业造势（只打广告）</option>
+      <option value="pre">开业预售（帮卖预售卡）</option>
+    </select>
+    <div id="preBox" style="display:none">
+      <div class="row">
+        <div>
+          <label>预售价（元）</label>
+          <input id="pPrice" type="number" value="99">
+        </div>
+        <div>
+          <label>可抵（元）</label>
+          <input id="pOff" type="number" value="150">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>目标张数</label>
+          <input id="pNum" type="number" value="100">
+        </div>
+        <div>
+          <label>服务费 %</label>
+          <input id="pRate" type="number" value="10">
+        </div>
+      </div>
+      <div class="hint">预售款直接扫店家自己的收款码，我们不碰钱，只收服务费。</div>
+    </div>
     <label>规模</label>
     <select id="scale">
       <option value="10">10 把伞 × 7 天</option>
@@ -106,27 +134,54 @@ function toast(m){
   clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1700);
 }
 
+$("biz").onchange = function(){
+  $("preBox").style.display = this.value === "pre" ? "block" : "none";
+};
+
 $("make").onclick = function(){
   var shop = $("shop").value.trim();
   var date = $("date").value;
   var area = $("area").value.trim();
   var offer = $("offer").value.trim();
   var scale = $("scale").value;
+  var biz = $("biz").value;
   if (!shop){ toast("先填店名"); return; }
   if (!date){ toast("选开业日期"); return; }
 
   var price = PRICE[scale] || 0;
-  last =
-    "【开业大吉 · 打伞人】\n" +
-    "店名：" + shop + "\n" +
-    "开业：" + date + "\n" +
-    "片区：" + area + "\n" +
-    "规模：" + scale + " 把伞 × 7 天\n" +
-    "伞上写：" + (offer || "开业大吉") + "\n" +
-    "服务：开业前 7 天，打伞人每天按路线绕圈，伞一直撑着。\n" +
-    "交付：每天 1 张在岗照（伞+秒表）+ 1 张圈照，开业当天全城打卡照。\n" +
-    "报价：" + price + " 元（全款预付）\n" +
-    "备注：打伞人戴口罩，只拍伞背，不拍脸、不搭话。";
+
+  if (biz === "pre"){
+    var pPrice = +$("pPrice").value || 0;
+    var pOff = +$("pOff").value || 0;
+    var pNum = +$("pNum").value || 0;
+    var pRate = +$("pRate").value || 0;
+    var gross = pPrice * pNum;
+    var fee = Math.round(gross * pRate / 100);
+    last =
+      "【开业预售 · 打伞人】\n" +
+      "店名：" + shop + "\n" +
+      "开业：" + date + "\n" +
+      "片区：" + area + "\n" +
+      "预售：" + pPrice + " 元抵 " + pOff + " 元\n" +
+      "目标：" + pNum + " 张\n" +
+      "规模：" + scale + " 把伞 × 7 天\n" +
+      "收款：预售款直接扫店家自己的收款码，我们不碰钱。\n" +
+      "服务费：" + pRate + "%，约 " + fee + " 元（按实收张数结算）\n" +
+      "交付：每天在岗照+圈照，预售张数每天报一次。\n" +
+      "备注：打伞人戴口罩，只拍伞背，不拍脸、不搭话。";
+  } else {
+    last =
+      "【开业大吉 · 打伞人】\n" +
+      "店名：" + shop + "\n" +
+      "开业：" + date + "\n" +
+      "片区：" + area + "\n" +
+      "规模：" + scale + " 把伞 × 7 天\n" +
+      "伞上写：" + (offer || "开业大吉") + "\n" +
+      "服务：开业前 7 天，打伞人每天按路线绕圈，伞一直撑着。\n" +
+      "交付：每天 1 张在岗照（伞+秒表）+ 1 张圈照，开业当天全城打卡照。\n" +
+      "报价：" + price + " 元（全款预付）\n" +
+      "备注：打伞人戴口罩，只拍伞背，不拍脸、不搭话。";
+  }
 
   $("out").textContent = last;
   $("outCard").style.display = "block";

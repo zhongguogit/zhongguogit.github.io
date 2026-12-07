@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d10">
+<title>智影 · 现场出片大屏</title>
+<style>
+:root{--bg:#0a0d10;--card:#141a20;--line:#243040;--txt:#f2f6fa;--dim:#8fa3b8;--acc:#39d98a;--hot:#ffb020;--red:#ff4d4f}
+body.lite{--bg:#f7f9fb;--card:#ffffff;--line:#d8e0e8;--txt:#0b0f14;--dim:#5a6b7b;--acc:#0a8f4f;--hot:#b87400;--red:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow:hidden}
+.app{height:100%;display:flex;flex-direction:column}
+header{padding:2.2vmin 3vmin 1vmin;display:flex;align-items:baseline;gap:2vmin;flex-wrap:wrap}
+.brand{font-size:5.2vmin;font-weight:900;letter-spacing:.2vmin;line-height:1.1}
+.brand .dot{color:var(--acc);margin:0 .9vmin}
+.slogan{font-size:2.4vmin;color:var(--dim)}
+.stats{display:flex;gap:2vmin;padding:1vmin 3vmin 1.4vmin}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:1.6vmin;padding:1.4vmin 2vmin;display:flex;align-items:baseline;gap:1.2vmin;overflow:hidden}
+.stat b{font-size:9vmin;line-height:1;font-weight:900}
+.stat span{font-size:2.2vmin;color:var(--dim)}
+.stat.hot{border-color:var(--hot);box-shadow:0 0 0 .3vmin rgba(255,176,32,.12) inset}
+.stat.hot b{color:var(--hot)}
+.feed{flex:1;overflow:hidden;padding:1vmin 3vmin;display:grid;grid-template-columns:1fr;gap:1.4vmin;align-content:start}
+@media(min-aspect-ratio:1/1){.feed{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-left:.9vmin solid var(--dim);border-radius:1.4vmin;padding:1.3vmin 1.8vmin;overflow:hidden}
+.card.done{border-left-color:var(--acc)}
+.card.processing{border-left-color:var(--hot)}
+.card.fail{border-left-color:var(--red)}
+.card .top{display:flex;align-items:center;gap:1.1vmin;font-size:2vmin;color:var(--dim)}
+.badge{font-size:1.8vmin;padding:.2vmin 1vmin;border-radius:99px;background:var(--line);color:var(--txt);white-space:nowrap}
+.badge.processing{background:var(--hot);color:#111}
+.badge.done{background:var(--acc);color:#04140b}
+.badge.fail{background:var(--red);color:#fff}
+.card .p{font-size:2.8vmin;font-weight:600;margin-top:.7vmin;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.card .thumb{width:100%;height:15vmin;object-fit:cover;border-radius:1vmin;margin-top:1vmin;display:block;background:#000}
+.card .bar{height:.8vmin;background:var(--line);border-radius:99px;margin-top:1.1vmin;overflow:hidden}
+.card .bar i{display:block;height:100%;width:38%;background:var(--hot);animation:run 1.2s linear infinite}
+@keyframes run{0%{margin-left:-40%}100%{margin-left:100%}}
+.card.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 .7vmin var(--acc)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+footer{padding:1.4vmin 3vmin 2.2vmin;display:flex;align-items:center;justify-content:space-between;gap:2vmin;border-top:1px solid var(--line)}
+.tip{font-size:2.3vmin;color:var(--dim)}
+.ops{display:flex;gap:1vmin;flex-shrink:0}
+.ops button{background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:1.8vmin;padding:.8vmin 1.6vmin;border-radius:99px;font-family:inherit}
+.ops button.on{border-color:var(--acc);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">智影<span class="dot">·</span>现场出片</div>
+    <div class="slogan">说一句话，30 秒出片</div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><b id="nWait">0</b><span>排队</span></div>
+    <div class="stat hot"><b id="nProc">0</b><span>生成中</span></div>
+    <div class="stat"><b id="nDone">0</b><span>已完成</span></div>
+  </section>
+
+  <section class="feed" id="feed"></section>
+
+  <footer>
+    <div class="tip" id="tip">扫码下单 · 现场看 AI 出片 · 不满意重做</div>
+    <div class="ops">
+      <button id="btnSnd">声音关</button>
+      <button id="btnLite">亮色</button>
+      <button id="btnDemo">演示</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+var API = "https://37narhmsesgpa26p6gu.traesite.cn";
+var $ = function(id){ return document.getElementById(id); };
+var lastIds = {}, seenInit = false, soundOn = false, demoOn = false, flashIds = {}, dtimer = 0;
+
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function hm(t){ var d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+  });
+}
+function isBroadcast(p){ return /【(警报|会员|求送|我能送|我捐旧伞)】/.test(p || ""); }
+function clean(p){
+  return String(p || "").replace(/^【快图】|^【快剧】/, "").replace(/【(警报|会员|求送|我能送|我捐旧伞)】/g, "").trim();
+}
+function statusOf(s){
+  s = String(s || "").toLowerCase();
+  if (s.indexOf("fail") >= 0 || s.indexOf("error") >= 0) return "fail";
+  if (s.indexOf("process") >= 0 || s.indexOf("running") >= 0) return "processing";
+  if (s.indexOf("success") >= 0 || s.indexOf("done") >= 0 || s.indexOf("ok") >= 0) return "done";
+  return "pending";
+}
+function isImg(u){ return /\.(png|jpe?g|webp|gif)(\?|$)/i.test(u || ""); }
+
+function paint(st){
+  $("nWait").textContent = st.waiting || 0;
+  $("nProc").textContent = st.processing || 0;
+  $("nDone").textContent = st.done || 0;
+
+  var feed = $("feed");
+  var list = (st.recent || []).slice();
+  list.sort(function(a, b){ return (+b.createdAt || 0) - (+a.createdAt || 0); });
+  list = list.slice(0, 8);
+
+  if (!list.length){
+    feed.innerHTML = '<div class="card"><div class="top"><span class="badge">等待</span><span>第一单马上来</span></div>' +
+      '<div class="p">扫码下单，现场看 AI 出片</div></div>';
+    return;
+  }
+
+  feed.innerHTML = list.map(function(o){
+    var stt = statusOf(o.status);
+    var cls = stt === "done" ? "done" : stt === "processing" ? "processing" : stt === "fail" ? "fail" : "";
+    var badge = stt === "done" ? "完成" : stt === "processing" ? "生成中" : stt === "fail" ? "失败" : "排队";
+    var thumb = (stt === "done" && isImg(o.resultUrl)) ? '<img class="thumb" src="' + esc(o.resultUrl) + '" alt="" loading="lazy">' : "";
+    var bar = stt === "processing" ? '<div class="bar"><i></i></div>' : "";
+    var flash = flashIds[o.id] ? " flash" : "";
+    return '<div class="card ' + cls + flash + '">' +
+      '<div class="top"><span>#' + esc(o.id) + '</span><span class="badge ' + stt + '">' + badge + '</span><span>' + hm(o.createdAt) + '</span></div>' +
+      '<div class="p">' + esc(clean(o.prompt)) + '</div>' + thumb + bar + '</div>';
+  }).join("");
+
+  setTimeout(function(){ flashIds = {}; }, 900);
+}
+
+function detectNew(list){
+  var fresh = [];
+  list.forEach(function(o){
+    if (!lastIds[o.id]) fresh.push(o.id);
+    lastIds[o.id] = 1;
+  });
+  if (!seenInit){ seenInit = true; return; }
+  if (fresh.length){
+    fresh.forEach(function(id){ flashIds[id] = 1; });
+    beep();
+  }
+}
+
+var ac = null;
+function beep(){
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = 880;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + 0.12);
+  } catch(e){}
+}
+
+function online(ok){ $("tip").style.color = ok ? "" : "var(--red)"; }
+
+function poll(){
+  if (demoOn) return;
+  fetch(API + "/api/queue", { cache: "no-store" }).then(function(r){ return r.json(); })
+    .then(function(d){
+      var recent = (d.recent || []).filter(function(o){ return !isBroadcast(o.prompt); });
+      detectNew(recent);
+      paint({ waiting: d.waiting, processing: d.processing, done: d.done, recent: recent });
+      online(true);
+    })
+    .catch(function(){ online(false); });
+}
+
+/* 演示模式：没人下单时，屏幕也活着 */
+var dprompts = [
+  "把这张老照片修复成彩色，再放大",
+  "给小吃摊做一张开业海报，要红火",
+  "生成一段 15 秒的探店短视频",
+  "把我的猫画成国潮插画，挂墙上",
+  "把全家福做成新年贺卡，带祝福语",
+  "给五金店做一张促销图，写清地址"
+];
+var dlist = [], dseq = 9200;
+
+function demoTick(){
+  dlist.forEach(function(o){
+    if (o.status === "pending" && Math.random() < 0.55) o.status = "processing";
+    else if (o.status === "processing" && Math.random() < 0.5) o.status = "done";
+  });
+  if (dlist.length < 4 && Math.random() < 0.55){
+    dlist.push({ id: "ZY" + (++dseq), prompt: dprompts[Math.floor(Math.random() * dprompts.length)], createdAt: Date.now(), status: "pending" });
+  }
+  if (dlist.length > 8) dlist = dlist.slice(-8);
+
+  var w = 0, p = 0, d = 0;
+  dlist.forEach(function(o){
+    var s = statusOf(o.status);
+    if (s === "pending") w++; else if (s === "processing") p++; else if (s === "done") d++;
+  });
+  paint({ waiting: w, processing: p, done: d, recent: dlist.slice() });
+}
+
+$("btnSnd").onclick = function(){
+  soundOn = !soundOn;
+  this.className = soundOn ? "on" : "";
+  this.textContent = soundOn ? "声音开" : "声音关";
+  beep();
+};
+$("btnLite").onclick = function(){
+  document.body.classList.toggle("lite");
+  this.className = document.body.classList.contains("lite") ? "on" : "";
+};
+$("btnDemo").onclick = function(){
+  demoOn = !demoOn;
+  this.className = demoOn ? "on" : "";
+  clearInterval(dtimer);
+  if (demoOn){
+    dlist = []; dseq = 9200; demoTick();
+    dtimer = setInterval(demoTick, 2500);
+  } else {
+    lastIds = {}; seenInit = false; poll();
+  }
+};
+
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden) poll();
+});
+
+paint({ waiting: 0, processing: 0, done: 0, recent: [] });
+poll();
+setInterval(poll, 3000);
+</script>
+</body>
+</html>

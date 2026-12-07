@@ -47,6 +47,8 @@ input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);
   background:var(--red);z-index:999;padding:24px;text-align:center;animation:bl .5s infinite alternate}
 @keyframes bl{from{background:#d0201c}to{background:#6d0806}}
 #alarm h2{font-size:38px;margin:0 0 10px;letter-spacing:4px}
+#cd{font-size:118px;font-weight:900;line-height:.95;letter-spacing:-2px;
+  text-shadow:0 6px 26px rgba(0,0,0,.45);margin:4px 0 8px}
 #alarm .t{font-size:15px;opacity:.95}
 #alarm button{margin-top:26px;background:#fff;color:#8a0c0a;border:0;border-radius:40px;
   padding:16px 34px;font-size:18px;font-weight:800;font-family:inherit}
@@ -88,9 +90,12 @@ footer{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px
 </div>
 
 <div id="alarm">
-  <h2>警报已拉响</h2>
+  <h2 id="alarmTitle">警报已拉响</h2>
+  <div id="cd">60</div>
   <div class="t" id="alarmInfo"></div>
-  <button id="safe">我安全了，停止警报</button>
+  <div class="t" id="alarmTip">秒内无人响应将自动升级</div>
+  <button id="safe">有人来了 / 我安全了</button>
+  <button id="callNow" style="display:none;background:#fff;color:#8a0c0a">立即拨打 120</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -169,9 +174,84 @@ function ring(){
   } catch(e){}
 
   broadcast(now, loc, who);
+  startCountdown(now, loc, who);
+}
+
+/* ---- 60 秒倒计时：无人响应自动升级 ---- */
+var cdTimer = 0, cdLeft = 0, escalated = false;
+function startCountdown(t, loc, who){
+  clearInterval(cdTimer);
+  escalated = false;
+  cdLeft = 60;
+  $("alarmTitle").textContent = "警报已拉响";
+  $("cd").style.display = "block";
+  $("cd").textContent = "60";
+  $("alarmTip").textContent = "秒内无人响应将自动升级";
+  $("callNow").style.display = "none";
+  cdTimer = setInterval(function(){
+    cdLeft--;
+    if (cdLeft > 0){
+      $("cd").textContent = cdLeft;
+      if (cdLeft <= 10){ beepCd(); if (navigator.vibrate) navigator.vibrate(60); }
+    } else {
+      clearInterval(cdTimer);
+      escalate(t, loc, who);
+    }
+  }, 1000);
+}
+
+function beepCd(){
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var c = new Ctx();
+    var o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 1400; g.gain.value = 0.12;
+    o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime + 0.12);
+  } catch(e){}
+}
+
+function escalate(t, loc, who){
+  if (escalated) return;
+  escalated = true;
+  $("alarmTitle").textContent = "已自动升级";
+  $("cd").textContent = "SOS";
+  $("alarmTip").textContent = "60 秒无人接单：已通知全部会员，请现在直接拨 120";
+  $("callNow").style.display = "block";
+  vib();
+  var txt = "【紧急升级 · 60秒无人接单】\n时间：" + fmt(t) +
+    "\n地点：" + (loc || "未填（请立即拨打电话确认）") +
+    "\n联系人：" + (who || "未填") +
+    "\n状态：警报发出后 60 秒无人响应，请立刻处置或直接拨 120 / 110。";
+  copyText(txt);
+  broadcast(t + 1, "（升级）" + (loc || "地点未填"), who);
+}
+
+$("callNow").onclick = function(){
+  var t = Date.now(), loc = $("loc").value.trim(), who = $("who").value.trim();
+  var txt = "【紧急升级 · 60秒无人接单】\n时间：" + fmt(t) +
+    "\n地点：" + (loc || "未填") + "\n联系人：" + (who || "未填") +
+    "\n请立刻处置或直接拨 120 / 110。";
+  copyText(txt);
+  toast("升级话术已复制，请立即拨 120");
+};
+
+
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).catch(function(){ fbCopy(t); });
+  } else fbCopy(t);
+}
+function fbCopy(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
 }
 
 function stopAlarm(){
+  clearInterval(cdTimer);
   $("alarm").style.display = "none";
   siren(false);
   setPull(0);

@@ -117,6 +117,8 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
 .done .item{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fafafa}
 .done img,.done video{width:100%;border-radius:8px;display:block}
 .done .tag2{font-size:12px;color:var(--muted);margin-top:4px}
+.done .dlitem{display:block;margin-top:6px;padding:7px 0;text-align:center;font-size:12.5px;font-weight:700;color:#fff;background:#2563eb;border-radius:8px;text-decoration:none}
+.done .dlitem:active{opacity:.8}
 .chatonly{display:none}
 #chatCard.chatopen .chatonly{display:block}
 .inspire{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px dashed #c7b299;background:#fbf7ee;border-radius:12px;padding:10px 12px;margin-bottom:12px}
@@ -380,6 +382,7 @@ $("#submitBtn").onclick = async () => {
     }
     orderId = r.order.id;
     localStorage.setItem("zy_order_id", orderId);
+    addMyOrder(orderId);
     try{ localStorage.setItem("zy_p_" + orderId, finalPrompt); }catch(e){}
     if(activeRef()){
       try{
@@ -407,6 +410,10 @@ $("#copyOrder").onclick = () => {
 };
 
 let lastOrderKey = "";
+let currentTopId = "";     // 顶部「我的订单」当前展示的订单号
+let currentTopStatus = ""; // 当前展示状态：waiting/processing/done/failed/空
+function myOrders(){ try{ const a=JSON.parse(localStorage.getItem("zy_my_orders")||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function addMyOrder(id){ try{ const a=myOrders(); if(a.indexOf(id)<0){ a.unshift(id); localStorage.setItem("zy_my_orders",JSON.stringify(a.slice(0,50))); } }catch(e){} }
 /* 出片完成 → 自动写进「上滑视频流」（zhiying 首页会读 localStorage 展示自己的作品） */
 function saveToFeed(o){
   try{
@@ -424,10 +431,11 @@ function saveToFeed(o){
   }catch(e){}
 }
 function renderOrder(o){
-  if(!o){ $("#orderCard").style.display = "none"; return; }
+  if(!o){ $("#orderCard").style.display = "none"; currentTopId=""; currentTopStatus=""; return; }
   const _k = JSON.stringify([o.id,o.status,o.ahead,o.resultUrl,o.error]);
   if(_k === lastOrderKey) return;
   lastOrderKey = _k;
+  currentTopId = o.id || ""; currentTopStatus = o.status || "";
   if(o.status === "done") settleCommission(o.id);
   $("#orderCard").style.display = "";
   $("#orderId").textContent = o.id;
@@ -495,14 +503,27 @@ async function refreshQueue(){
     $("#qDone").textContent = r.done;
     $("#queueLine").textContent = r.waiting + " 单排队中 · " + r.processing + " 单正在生成";
     const done = (r.recent || []).filter(o => o.status === "done").slice(0, 6);
+    const mine = myOrders();
+    const newestMine = done.find(o => mine.indexOf(o.id) >= 0);
+    // 顶部「我的订单」若停在旧成片（或空着），自动切到我最新完成的一单；不打断生成中/排队中的单
+    if(newestMine && newestMine.id !== currentTopId && (currentTopStatus === "done" || currentTopStatus === "")){
+      orderId = newestMine.id;
+      try{ localStorage.setItem("zy_order_id", newestMine.id); }catch(e){}
+      renderOrder({ id:newestMine.id, status:"done", resultUrl:newestMine.resultUrl, resultType:newestMine.resultType, ahead:0 });
+    }
     const list = $("#doneList");
     if(!done.length){ list.innerHTML = '<p class="muted">还没有成品</p>'; }
     else list.innerHTML = done.map(o => {
       const url = API_BASE + o.resultUrl;
-      const media = o.resultType === "video"
+      const isVid = o.resultType === "video";
+      const media = isVid
         ? '<video controls playsinline src="' + url + '"></video>'
         : '<img src="' + url + '" alt="成品">';
-      return '<div class="item">' + media + '<div class="tag2">' + o.id + '</div></div>';
+      const mineMark = mine.indexOf(o.id) >= 0 ? ' · 我' : '';
+      return '<div class="item">' + media
+        + '<div class="tag2">' + o.id + mineMark + '</div>'
+        + '<a class="dlitem" href="' + url + '" download>⬇ 下载' + (isVid ? '视频' : '图片') + '</a>'
+        + '</div>';
     }).join("");
   } catch(e){}
 }

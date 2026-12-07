@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207j';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207k';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -1013,7 +1013,7 @@ updateState();
         <div id="zy_feed_scroll" class="zfeed-scroll"></div>
         <div id="zy_feed_tip" class="zfeed-tip"><b>↑ 上滑</b> 看下一条 · 点视频可开声音</div>
         <button id="zy_add" title="添加手机里的视频">＋</button>
-        <div id="zy_add_tip">点右上角 ＋ 选手机里的视频<br>马上就能上滑刷到<br><span style="color:#ff9d9d">加错了？点视频右边的 🗑 删除</span></div>
+        <div id="zy_add_tip">点右上角 ＋ 选手机里的视频<br>马上就能上滑刷到<br><span style="color:#ff9d9d">只存在这台手机，换手机看不到</span><br><span style="color:#ff9d9d">加错了？点视频右边的 🗑 删除</span></div>
         <input type="file" id="zy_add_file" accept="video/*" multiple hidden>
       </div>
     </section>
@@ -1302,7 +1302,7 @@ updateState();
   function idbDel(key){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('videos','readwrite');tx.objectStore('videos').delete(key);tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error||new Error('删除失败'))}})})}
   /* 删掉下单页自动写进来的「我生成的」视频（存在 localStorage） */
   function delMine(src){try{var a=JSON.parse(localStorage.getItem("zy_feed_mine")||"[]");if(Object.prototype.toString.call(a)==="[object Array]"){a=a.filter(function(x){return x&&x.src!==src});localStorage.setItem("zy_feed_mine",JSON.stringify(a));}}catch(e){}}
-  function toItem(r,key){var u=URL.createObjectURL(r.blob);return{src:u,poster:'',title:r.name||'我的视频',tag:'我添加的 · 本机视频',_idbKey:key,_objUrl:u}}
+  function toItem(r,key){var u=URL.createObjectURL(r.blob);return{src:u,poster:'',title:r.name||'我的视频',tag:'我添加的 · 仅本机可见',_idbKey:key,_objUrl:u}}
   function prepend(items){if(!items.length)return;DATA=items.concat(DATA);if(built)rebuild()}
   idbAll().then(function(list){list.sort(function(a,b){return ((b.value&&b.value.ts)||0)-((a.value&&a.value.ts)||0)});prepend(list.map(function(x){return toItem(x.value,x.key)}))});
   if(addBtn&&addFile){

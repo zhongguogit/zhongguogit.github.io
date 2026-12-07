@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207s';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207t';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -144,6 +144,10 @@
   #msg:focus{border-color:#9ca3af}
   .send{padding:0 24px;height:48px;border-radius:12px;border:1px solid var(--text);background:var(--text);
     color:#fff;font-size:16px;font-weight:700;cursor:pointer;flex:none}
+  .mic{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--text);
+    font-size:20px;line-height:1;flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .mic.on{background:#c8102e;border-color:#c8102e;color:#fff;animation:micpulse 1.3s infinite}
+  @keyframes micpulse{50%{box-shadow:0 0 0 7px rgba(200,16,46,.16)}}
 
   /* ============ 右侧内容页 ============ */
   .page{overflow-y:auto;padding:20px 16px 40px}
@@ -304,6 +308,7 @@
           <button class="plus" id="btnImg" aria-label="上传照片">＋</button>
           <input id="file" type="file" accept="image/*" hidden>
           <input id="msg" placeholder="问点什么，或说「画一只古装猫」" autocomplete="off">
+          <button class="mic" id="mic" aria-label="语音对话">🎤</button>
           <button class="send" id="send">发送</button>
         </div>
       </section>
@@ -481,7 +486,7 @@ function addRow(mine){
   row.appendChild(b); chat.appendChild(row); scrollDown();
   return b;
 }
-function bubble(text, mine){ const b = addRow(mine); b.textContent = text; if(!mine) pushAd(b); scrollDown(); return b; }
+function bubble(text, mine){ const b = addRow(mine); b.textContent = text; if(!mine){ pushAd(b); if(window.__zyVoiceOn && typeof speak==="function") speak(text); } scrollDown(); return b; }
 
 /* 每条回复底部推送广告 + 工具卡片 */
 function pushAd(b){
@@ -862,6 +867,75 @@ function send(){
 }
 $("#send").onclick = send;
 msgInput.addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing){ e.preventDefault(); send(); } });
+
+/* ---------- 语音对话：手机放旁边，直接说话就能问答 ---------- */
+window.__zyVoiceOn = false;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const micBtn = document.getElementById("mic");
+let rec = null, recBusy = false, ttsOn = false;
+
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text || "").replace(/\s+/g, " ").slice(0, 300));
+    u.lang = "zh-CN"; u.rate = 1.05;
+    const vs = speechSynthesis.getVoices() || [];
+    const zh = vs.filter(v => /zh/i.test(v.lang));
+    if(zh.length) u.voice = zh[0];
+    u.onstart = () => { ttsOn = true; try{ rec && rec.stop(); }catch(e){} };
+    u.onend = () => { ttsOn = false; if(window.__zyVoiceOn) setTimeout(startRec, 300); };
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function startRec(){
+  if(!SR || !window.__zyVoiceOn || ttsOn || recBusy) return;
+  try{
+    if(!rec){
+      rec = new SR();
+      rec.lang = "zh-CN"; rec.interimResults = false; rec.continuous = false;
+      rec.onstart = () => { recBusy = true; if(micBtn) micBtn.classList.add("on"); };
+      rec.onresult = e => {
+        let t = "";
+        for(let i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript;
+        t = t.trim();
+        if(t){ msgInput.value = t; send(); }
+      };
+      rec.onerror = ev => {
+        recBusy = false;
+        if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+          window.__zyVoiceOn = false;
+          if(micBtn) micBtn.classList.remove("on");
+          bubble("麦克风被拒绝了：请在浏览器设置里允许这个网站用麦克风，再点 🎤。");
+        }
+      };
+      rec.onend = () => {
+        recBusy = false;
+        if(window.__zyVoiceOn && !ttsOn) setTimeout(startRec, 500);
+      };
+    }
+    rec.start();
+  }catch(e){}
+}
+
+if(micBtn){
+  if(!SR){
+    micBtn.onclick = () => bubble("这个浏览器不支持语音。请用 Chrome 浏览器打开本站，点 🎤 就能说话。");
+  }else{
+    micBtn.onclick = () => {
+      window.__zyVoiceOn = !window.__zyVoiceOn;
+      micBtn.classList.toggle("on", window.__zyVoiceOn);
+      if(window.__zyVoiceOn){
+        bubble("语音已打开，说完我会自动回答。再点 🎤 关闭。");
+        startRec();
+      }else{
+        try{ rec && rec.stop(); }catch(e){}
+        try{ speechSynthesis.cancel(); }catch(e){}
+      }
+    };
+  }
+}
 
 /* ---------- 上传照片 ---------- */
 $("#btnImg").onclick = ()=> $("#file").click();

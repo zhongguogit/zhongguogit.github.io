@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b3261e">
+<title>紧急救灾求助 · 无人值守版</title>
+<style>
+:root{
+  --bg:#12100f; --card:#1e1a18; --line:#3a322e; --txt:#f5f1ee; --dim:#b9aea6;
+  --red:#e8503a; --amber:#f0a020; --green:#3fa45b; --blue:#4a8fe0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+  padding:0 0 40px}
+header{background:linear-gradient(160deg,#b3261e,#7a1712);padding:18px 16px 16px}
+header h1{margin:0;font-size:21px;letter-spacing:.5px}
+header p{margin:6px 0 0;font-size:13px;color:#ffd9d3;line-height:1.5}
+.wrap{padding:0 14px}
+h2{font-size:15px;margin:22px 0 10px;color:var(--dim);font-weight:600;letter-spacing:1px}
+.calls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calls a{display:block;text-align:center;padding:14px 4px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line);color:var(--txt);
+  text-decoration:none;font-weight:700;font-size:15px}
+.calls a span{display:block;font-size:11px;color:var(--dim);font-weight:400;margin-top:3px}
+.calls a.pol{background:#2a1f1c;border-color:#5a3b34}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;
+  border:1px solid var(--line);background:#151211;color:var(--txt);font-size:16px;font-family:inherit}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.btns{display:flex;gap:10px;margin-top:14px}
+button{flex:1;padding:14px 10px;border-radius:12px;border:0;font-size:16px;font-weight:700;
+  font-family:inherit;color:#fff;background:#333;letter-spacing:.5px}
+button.primary{background:var(--red)}
+button.ghost{background:#2a2422;color:var(--txt);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.tip{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.6}
+.list{margin-top:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;
+  border-left:5px solid var(--amber)}
+.item.lv1{border-left-color:var(--red)}
+.item.lv2{border-left-color:var(--amber)}
+.item.lv3{border-left-color:var(--blue)}
+.item.lv4{border-left-color:var(--green)}
+.item.done{opacity:.45}
+.item h3{margin:0 0 6px;font-size:16px}
+.item .meta{font-size:12px;color:var(--dim);margin-bottom:8px}
+.item .body{font-size:14px;white-space:pre-wrap;word-break:break-word}
+.item .ops{display:flex;gap:8px;margin-top:10px}
+.item .ops button{padding:9px 8px;font-size:13px;border-radius:9px}
+.empty{text-align:center;color:var(--dim);font-size:13px;padding:22px 0}
+footer{margin-top:26px;padding:14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);line-height:1.7}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:#2f2825;border:1px solid var(--line);color:var(--txt);padding:11px 18px;border-radius:30px;
+  font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>紧急救灾求助</h1>
+  <p>无人值守也能用：本页不连后台，断网可开，求助直接存本机并生成可转发的信息卡。<br>有生命危险请先拨打 110 / 119 / 120，再登记。</p>
+</header>
+
+<div class="wrap">
+  <h2>一键拨号</h2>
+  <div class="calls">
+    <a class="pol" href="tel:110">110<span>报警</span></a>
+    <a class="pol" href="tel:119">119<span>消防救险</span></a>
+    <a class="pol" href="tel:120">120<span>急救</span></a>
+    <a href="tel:122">122<span>交通事故</span></a>
+  </div>
+
+  <h2>登记求助（必填：地点 + 情况 + 联系电话）</h2>
+  <div class="card">
+    <label for="loc">在哪里（越具体越好：省市区+街道+标志物）</label>
+    <input id="loc" placeholder="例：XX县XX镇XX村XX组，村口小卖部旁二楼">
+
+    <div class="row">
+      <div>
+        <label for="level">紧急程度</label>
+        <select id="level">
+          <option value="1">1 生命危险（优先）</option>
+          <option value="2">2 有人受伤</option>
+          <option value="3">3 被困待援</option>
+          <option value="4">4 缺物资/缺水食物</option>
+        </select>
+      </div>
+      <div>
+        <label for="num">涉及人数</label>
+        <input id="num" type="number" min="0" placeholder="例：6">
+      </div>
+    </div>
+
+    <label for="need">需要什么支援</label>
+    <textarea id="need" placeholder="例：2名老人无法行走，需要担架和车辆转运；缺饮用水和常用药"></textarea>
+
+    <div class="row">
+      <div>
+        <label for="who">联系人</label>
+        <input id="who" placeholder="姓名">
+      </div>
+      <div>
+        <label for="tel">联系电话</label>
+        <input id="tel" type="tel" placeholder="手机号">
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="save">保存并生成信息卡</button>
+      <button class="ghost" id="clear">清空</button>
+    </div>
+    <div class="tip">保存后本页会自动按「紧急程度 + 时间」排序，最危险的在最上面。生成的文字可一键复制，发到微信群、短信或对讲群。</div>
+  </div>
+
+  <h2>待处理清单</h2>
+  <div class="list" id="list"></div>
+</div>
+
+<footer>
+  本页数据只存在这台手机的浏览器里，不会上传到任何服务器；清理浏览器数据会一并清除。<br>
+  建议「添加到主屏幕」，救灾现场可当离线登记本使用。<br>
+  智影 · 紧急救灾通道（静态离线段） · 2026-12-07
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY = "sos_list_v1";
+var $ = function(id){ return document.getElementById(id); };
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; }
+}
+function save(list){
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){}
+}
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.className = "toast on";
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.className = "toast"; }, 1800);
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function ts(t){
+  var d = new Date(t);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+var LV = { 1:"生命危险", 2:"有人受伤", 3:"被困待援", 4:"缺物资" };
+
+function card(it){
+  var lines = [
+    "【紧急救灾求助 · " + LV[it.level] + "】",
+    "地点：" + it.loc,
+    "人数：" + (it.num || "不详"),
+    "需求：" + (it.need || "未填写"),
+    "联系人：" + (it.who || "未填写") + " " + it.tel,
+    "登记时间：" + ts(it.t)
+  ];
+  return lines.join("\n");
+}
+
+function render(){
+  var list = load().sort(function(a,b){
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    if (+a.level !== +b.level) return +a.level - +b.level;
+    return b.t - a.t;
+  });
+  var box = $("list");
+  if (!list.length){
+    box.innerHTML = '<div class="empty">还没有登记。填写上面的表单，点「保存并生成信息卡」。</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(it, i){
+    return '<div class="item lv' + it.level + (it.done ? ' done' : '') + '">' +
+      '<h3>' + LV[it.level] + ' · ' + esc(it.loc) + '</h3>' +
+      '<div class="meta">' + ts(it.t) + ' · ' + (it.num || "人数不详") + ' · ' + esc(it.tel) + '</div>' +
+      '<div class="body">' + esc(it.need || "（未填写需求）") + '</div>' +
+      '<div class="ops">' +
+        '<button class="ghost" data-i="' + i + '" data-a="copy">复制信息卡</button>' +
+        '<button class="ghost" data-i="' + i + '" data-a="call">打电话</button>' +
+        '<button class="ghost" data-i="' + i + '" data-a="done">' + (it.done ? '恢复待处理' : '标记已处理') + '</button>' +
+        '<button class="ghost" data-i="' + i + '" data-a="del">删除</button>' +
+      '</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute("data-i"), a = b.getAttribute("data-a");
+      var arr = list;
+      var it = arr[i];
+      if (a === "copy") copyText(card(it));
+      else if (a === "call") location.href = "tel:" + String(it.tel).replace(/[^\d+]/g, "");
+      else if (a === "done"){ it.done = !it.done; save(arr); render(); }
+      else if (a === "del"){
+        if (confirm("确定删除这条求助记录？")){ arr.splice(i,1); save(arr); render(); }
+      }
+    };
+  });
+}
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+  });
+}
+
+function copyText(txt){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast("已复制，可粘贴到微信/短信"); })
+      .catch(function(){ fallbackCopy(txt); });
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  var ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed";
+  ta.style.top = "-1000px";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); toast("已复制，可粘贴到微信/短信"); }
+  catch(e){ prompt("长按复制下面内容：", txt); }
+  document.body.removeChild(ta);
+}
+
+$("save").onclick = function(){
+  var loc = $("loc").value.trim();
+  var tel = $("tel").value.trim();
+  if (!loc){ toast("请先填「在哪里」"); return; }
+  if (!tel){ toast("请先填联系电话"); return; }
+  var it = {
+    loc: loc,
+    level: $("level").value,
+    num: $("num").value.trim(),
+    need: $("need").value.trim(),
+    who: $("who").value.trim(),
+    tel: tel,
+    t: Date.now(),
+    done: false
+  };
+  var arr = load();
+  arr.push(it);
+  save(arr);
+  render();
+  copyText(card(it));
+  ["loc","num","need","who","tel"].forEach(function(k){ $(k).value = ""; });
+  $("level").value = "1";
+};
+$("clear").onclick = function(){
+  ["loc","num","need","who","tel"].forEach(function(k){ $(k).value = ""; });
+};
+render();
+</script>
+</body>
+</html>

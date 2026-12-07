@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b0a">
+<title>现场急救卡 · 断网可用</title>
+<style>
+:root{--bg:#0c0b0a;--card:#1b1816;--line:#3a2f2b;--txt:#f7f2ef;--dim:#b1a49c;
+--red:#d0201c;--amber:#f0a020;--green:#3f9e5c;--blue:#4a8fe0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:34px}
+header{padding:16px;background:linear-gradient(160deg,#2a1210,#0c0b0a);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}
+header p{margin:6px 0 0;font-size:12px;color:var(--dim);line-height:1.6}
+.wrap{padding:14px}
+.calls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.calls a{display:block;text-align:center;padding:12px 4px;border-radius:12px;background:var(--card);
+  border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:800;font-size:16px}
+.calls a small{display:block;font-size:11px;color:var(--dim);font-weight:400;margin-top:2px}
+h2{font-size:14px;color:var(--dim);margin:20px 0 10px;letter-spacing:1px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.tab{flex:0 0 auto;padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:#151211;
+  font-size:14px;white-space:nowrap}
+.tab.on{background:#3a1512;border-color:#8a2a20;color:#ffd9d3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:11px}
+.step{display:flex;gap:11px;margin-bottom:13px;align-items:flex-start}
+.step .n{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#3a2018;color:var(--amber);
+  font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step .t{font-size:15px;line-height:1.7}
+.step .t b{color:#ffd9d3}
+.warn{background:rgba(208,32,28,.1);border:1px solid #6a2018;border-radius:12px;padding:11px;
+  font-size:13px;line-height:1.7;margin-top:10px;color:#ffcfc7}
+button{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;font-weight:800;color:#fff;
+  background:var(--red);font-family:inherit;margin-top:12px}
+button.ghost{background:#2a2422;border:1px solid var(--line);color:var(--txt);font-weight:600}
+.cpr{text-align:center;margin-top:6px}
+.cpr .big{font-size:52px;font-weight:900;letter-spacing:2px;line-height:1.1;color:var(--amber)}
+.cpr .sub{font-size:13px;color:var(--dim);margin-bottom:6px}
+.beat{height:12px;border-radius:8px;background:#241d1a;overflow:hidden;margin:12px 0}
+.beat i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3f9e5c,#f0a020,#d0201c)}
+.timer{font-size:30px;font-weight:800;text-align:center;margin-top:8px;color:#ff9b8f;letter-spacing:1px}
+.tip{font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);background:#2a2321;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:12px 16px;font-size:11px;color:#7d6f68;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>现场急救卡</h1>
+  <p>断网、没信号、没人教也能照做。手在忙，就开语音朗读。</p>
+</header>
+
+<div class="wrap">
+  <div class="calls">
+    <a href="tel:120">120<small>急救</small></a>
+    <a href="tel:119">119<small>消防</small></a>
+    <a href="tel:110">110<small>报警</small></a>
+  </div>
+
+  <h2>选情况</h2>
+  <div class="tabs" id="tabs">
+    <div class="tab on" data-k="cpr">心跳呼吸停</div>
+    <div class="tab" data-k="bleed">大出血</div>
+    <div class="tab" data-k="head">砸伤/坠落</div>
+    <div class="tab" data-k="snake">蛇咬</div>
+    <div class="tab" data-k="dog">狗咬</div>
+    <div class="tab" data-k="coma">昏迷</div>
+    <div class="tab" data-k="burn">烫伤</div>
+    <div class="tab" data-k="drown">溺水</div>
+    <div class="tab" data-k="shock">触电</div>
+  </div>
+
+  <div class="card" id="panel"></div>
+
+  <div class="card">
+    <div class="tip" style="margin-top:0">语音朗读：点一下，把当前步骤读出来，手不闲着也能听。</div>
+    <button class="ghost" id="speak">朗读当前步骤</button>
+    <button class="ghost" id="stopSpeak">停止朗读</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  本卡为急救知识速查，不替代专业医疗。做完就拨 120。<br>
+  离线可用 · 数据只在本机 · 2026-12-07
+</footer>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var DATA = {
+  cpr: { title: "心跳呼吸停止 · 心肺复苏", steps: [
+    ["先拍肩、大声喊，看有没有反应；看胸口有没有起伏（不超过 10 秒）。", ""],
+    ["没有反应、没有呼吸：立刻喊人打 120，并让人找 AED（自动体外除颤器）。", "b"],
+    ["把人放平在硬地面，双手交叠压在两乳头连线中点（胸骨下半段）。", ""],
+    ["手臂伸直，用上身重量压，深度 5–6 厘米，频率 110 次/分（跟着下面的节拍器）。", "b"],
+    ["每压 30 次，做 2 次人工呼吸（仰头抬下巴，捏鼻，吹到胸口起伏）。", ""],
+    ["不会人工呼吸就只做持续按压，不要停。", "b"],
+    ["AED 到了立刻开机，按语音提示贴片、离开病人、按电击。", ""]
+  ], warn: "不要按压肋骨下方、不要压到剑突；按压不要中断超过 10 秒。",
+  tool: "cpr" },
+
+  bleed: { title: "大出血 · 先止住再送", steps: [
+    ["戴手套（塑料袋也行），直接用手掌或纱布压在出血点上，持续压 10 分钟不松手。", "b"],
+    ["血浸透了不要换，直接在上面再加一层继续压。", ""],
+    ["四肢大出血压不住：用止血带扎在伤口上方 5–7 厘米（关节以上），拧紧到出血停止。", "b"],
+    ["记住扎止血带的时间，写在伤者额头或纸上，告诉医生。", "b"],
+    ["抬高受伤肢体（骨折除外），保暖，别给吃喝。", ""]
+  ], warn: "止血带不要中途松开；非四肢大出血不要用止血带。",
+  tool: "timer" },
+
+  head: { title: "砸伤/高处坠落", steps: [
+    ["先别搬动。怀疑颈椎、脊柱受伤时，搬动可能造成瘫痪。", "b"],
+    ["头部出血：用干净布或纱布加压止血，不要按压凹陷的碎骨处。", ""],
+    ["昏迷但有呼吸：侧卧，清掉口鼻里的血块和异物，防止窒息。", "b"],
+    ["没有呼吸：立即心肺复苏（见第一页）。", ""],
+    ["打 120，说清「高处坠落 + 昏迷 + 头部出血」。", ""]
+  ], warn: "不要摇晃、不要喂水、不要扶起来坐。等人来时给伤者遮挡保暖。", tool: "" },
+
+  snake: { title: "蛇咬伤", steps: [
+    ["立刻远离，别再靠近蛇；尽量记住蛇的样子（拍照但别追）。", ""],
+    ["让伤者安静躺下，伤肢放低，减少活动——跑动会加速毒液扩散。", "b"],
+    ["在伤口上方 5–10 厘米用布条绑扎，松紧以能塞进一根手指为度，每 30 分钟松 1 分钟。", ""],
+    ["用清水冲洗伤口，不要用刀切开、不要用嘴吸毒。", "b"],
+    ["立刻送有抗蛇毒血清的医院，说明咬伤时间与部位。", "b"]
+  ], warn: "不要喝酒、不要剧烈运动、不要冰敷或热敷。", tool: "timer" },
+
+  dog: { title: "狗咬伤", steps: [
+    ["立刻用流动清水和肥皂冲洗伤口至少 15 分钟，这是最关键的一步。", "b"],
+    ["冲洗后用碘伏或酒精消毒，不要包扎太紧。", ""],
+    ["尽快去医院打狂犬疫苗，越早越好（24 小时内最佳）。", "b"],
+    ["伤口深、出血多：先加压止血，再送医。", ""],
+    ["记下狗的样子和主人信息，便于后续观察。", ""]
+  ], warn: "不要用嘴吸伤口、不要涂抹药膏、不要缝合太早。", tool: "timer" },
+
+  coma: { title: "昏迷", steps: [
+    ["拍肩喊人，看有无反应；同时看胸口有没有呼吸。", ""],
+    ["有呼吸：侧卧位（恢复体位），头后仰，清口鼻异物。", "b"],
+    ["没呼吸：立刻心肺复苏。", "b"],
+    ["松开衣领腰带，注意保暖，不要喂水喂药。", ""],
+    ["打 120，说清地点、昏迷时间、有无外伤。", ""]
+  ], warn: "不要摇晃、不要掐人中当治疗、不要让他仰卧仰头呕吐窒息。", tool: "" },
+
+  burn: { title: "烫伤/烧伤", steps: [
+    ["立刻用流动凉水冲 15–20 分钟，越快越好。", "b"],
+    ["轻轻脱掉或剪开覆盖的衣物，粘住就不要硬扯。", ""],
+    ["用干净纱布或保鲜膜覆盖，别涂牙膏、酱油、香油。", "b"],
+    ["面积大、起大水泡、面部或关节：立即送医。", ""]
+  ], warn: "不要用冰块直接敷，会加重损伤。", tool: "timer" },
+
+  drown: { title: "溺水", steps: [
+    ["先确保自己安全，用杆子、绳子、漂浮物拉人，别盲目下水。", "b"],
+    ["上岸后清理口鼻，检查呼吸。", ""],
+    ["没呼吸：立刻心肺复苏，先做 2 次人工呼吸再按压。", "b"],
+    ["有呼吸：侧卧保暖，等急救。", ""],
+    ["所有溺水者都要送医，哪怕看起来没事（可能二次溺水）。", "b"]
+  ], warn: "不要控水倒挂、不要压肚子排水。", tool: "" },
+
+  shock: { title: "触电", steps: [
+    ["第一件事：断电！拉闸或拔插头，不能用手直接拉人。", "b"],
+    ["用干燥木棍、塑料物把电线挑开。", ""],
+    ["断电后检查呼吸心跳，没呼吸立刻心肺复苏。", "b"],
+    ["电击伤表面小、内部重，都要送医。", ""]
+  ], warn: "高压电（电线杆、变电站）不要靠近，等专业人员断电。", tool: "" }
+};
+
+var cur = "cpr", beatTimer = 0, beatCount = 0, timerInt = 0, timerSec = 0, audioCtx = null;
+
+function render(){
+  var d = DATA[cur];
+  var html = '<div style="font-size:17px;font-weight:800;margin-bottom:12px">' + d.title + '</div>';
+  d.steps.forEach(function(s, i){
+    html += '<div class="step"><div class="n">' + (i+1) + '</div><div class="t">' +
+      (s[1] ? "<b>" + s[0] + "</b>" : s[0]) + '</div></div>';
+  });
+  if (d.warn) html += '<div class="warn">注意：' + d.warn + '</div>';
+
+  if (d.tool === "cpr"){
+    html += '<div class="cpr"><div class="sub">按压节拍 110 次/分</div>' +
+      '<div class="big" id="beatNum">30</div>' +
+      '<div class="beat"><i id="beatBar"></i></div>' +
+      '<button id="cprOn">开始节拍</button><button class="ghost" id="cprOff">停止</button>' +
+      '<div class="tip">跟着"滴"声压：滴一下压一次，压 30 下做 2 次吹气。</div></div>';
+  }
+  if (d.tool === "timer"){
+    html += '<div class="tip" style="margin-top:6px">计时器（记下关键时间，告诉医生）</div>' +
+      '<div class="timer" id="tShow">00:00</div>' +
+      '<button id="tOn">开始计时</button><button class="ghost" id="tOff">清零</button>';
+  }
+  $("panel").innerHTML = html;
+  bindTool(d.tool);
+  stopSpeak();
+}
+
+function bindTool(tool){
+  if (tool === "cpr"){
+    $("cprOn").onclick = startBeat;
+    $("cprOff").onclick = stopBeat;
+  }
+  if (tool === "timer"){
+    $("tOn").onclick = startTimer;
+    $("tOff").onclick = function(){ clearInterval(timerInt); timerSec = 0; $("tShow").textContent = "00:00"; };
+  }
+}
+
+function startBeat(){
+  stopBeat();
+  beatCount = 0;
+  var period = 60000 / 110;
+  beatTimer = setInterval(function(){
+    beatCount++;
+    var left = 30 - (beatCount % 30);
+    $("beatNum").textContent = left === 30 ? "30" : left;
+    $("beatBar").style.width = ((beatCount % 30) / 30 * 100) + "%";
+    beep();
+    if (navigator.vibrate) navigator.vibrate(35);
+    if (beatCount % 30 === 0) { $("beatNum").textContent = "吹2次"; }
+  }, period);
+}
+function stopBeat(){ clearInterval(beatTimer); beatTimer = 0; $("beatBar").style.width = "0%"; }
+function beep(){
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new Ctx();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 1000; g.gain.value = 0.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.05);
+  } catch(e){}
+}
+function startTimer(){
+  clearInterval(timerInt);
+  timerInt = setInterval(function(){
+    timerSec++;
+    var m = Math.floor(timerSec / 60), s = timerSec % 60;
+    $("tShow").textContent = (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+  }, 1000);
+}
+
+Array.prototype.forEach.call($("tabs").querySelectorAll(".tab"), function(t){
+  t.onclick = function(){
+    Array.prototype.forEach.call($("tabs").querySelectorAll(".tab"), function(x){ x.classList.remove("on"); });
+    t.classList.add("on");
+    cur = t.getAttribute("data-k");
+    stopBeat(); clearInterval(timerInt);
+    render();
+  };
+});
+
+function speak(){
+  if (!("speechSynthesis" in window)){ toast("这个浏览器不支持朗读"); return; }
+  var d = DATA[cur];
+  var txt = d.title + "。" + d.steps.map(function(s, i){ return "第" + (i+1) + "步，" + s[0]; }).join("。") +
+    (d.warn ? "。注意：" + d.warn : "");
+  stopSpeak();
+  var u = new SpeechSynthesisUtterance(txt);
+  u.lang = "zh-CN";
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+function stopSpeak(){
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+$("speak").onclick = speak;
+$("stopSpeak").onclick = stopSpeak;
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1600);
+}
+
+render();
+</script>
+</body>
+</html>

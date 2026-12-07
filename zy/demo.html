@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b0a">
+<title>生命通道 · 两分钟演示</title>
+<style>
+:root{--bg:#0c0b0a;--card:#1b1816;--line:#3a2f2b;--txt:#f7f2ef;--dim:#b1a49c;
+--red:#d0201c;--amber:#f0a020;--green:#3f9e5c;--blue:#4a8fe0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:34px}
+header{padding:20px 16px 16px;background:radial-gradient(circle at 30% 0%,#3a1210,#0c0b0a 70%);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:22px;letter-spacing:1px}
+header p{margin:8px 0 0;font-size:13px;color:var(--dim);line-height:1.65}
+.tag{display:inline-block;margin-top:10px;font-size:11px;padding:3px 9px;border-radius:20px;background:#3a2018;color:var(--amber)}
+.wrap{padding:14px}
+h2{font-size:14px;color:var(--dim);margin:20px 0 10px;letter-spacing:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.step .n{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#3a2018;color:var(--amber);
+  font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.step .t{flex:1;font-size:14px;line-height:1.65}
+.step .t b{color:#ffd9d3}
+.step.done .n{background:#1d3d26;color:#9fe0b0}
+button{width:100%;padding:15px;border-radius:12px;border:0;font-size:16px;font-weight:800;color:#fff;
+  background:var(--red);font-family:inherit;margin-top:6px}
+button.gold{background:var(--amber);color:#241a08}
+button.ghost{background:#2a2422;border:1px solid var(--line);color:var(--txt);font-weight:600}
+button:disabled{opacity:.45}
+.mini{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.65}
+.phone{background:#12100f;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.phone .bar{font-size:11px;color:var(--dim);display:flex;justify-content:space-between;margin-bottom:8px}
+.buzz{background:#c1121f;border-radius:12px;padding:16px;text-align:center;font-weight:800;font-size:18px;
+  animation:bl .5s infinite alternate}
+@keyframes bl{from{background:#c1121f}to{background:#6d0806}}
+.zones{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
+.zone{border-radius:12px;padding:11px;border:1px solid var(--line);position:relative;overflow:hidden}
+.zone i{position:absolute;left:0;top:0;bottom:0;width:6px}
+.zone b{font-size:14px;display:block}
+.zone small{color:var(--dim);font-size:11px}
+.links{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
+.links a{display:block;padding:13px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--txt);text-decoration:none;font-size:14px;font-weight:600;line-height:1.4}
+.links a small{display:block;font-size:11px;color:var(--dim);font-weight:400;margin-top:3px}
+#demoAlarm{position:fixed;inset:0;background:#c1121f;display:none;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:24px;z-index:999}
+#demoAlarm h2{font-size:30px;color:#fff;margin:0 0 8px}
+#cd2{font-size:110px;font-weight:900;color:#fff;line-height:1}
+#demoAlarm p{color:#ffe0da;font-size:14px;margin:6px 0 0}
+#demoAlarm button{max-width:320px;background:#fff;color:#8a0c0a;margin-top:20px}
+footer{padding:14px 16px;font-size:11px;color:#7d6f68;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>生命通道</h1>
+  <p>一个人在路边倒下，最近的"白求恩"可能在万里之外。<br>我们要做的，是让现场那个人立刻知道该做什么，让附近的人立刻知道该去哪。</p>
+  <span class="tag">演示版 · 全流程可点 · 约 2 分钟</span>
+</header>
+
+<div class="wrap">
+  <h2>走一遍（按顺序点）</h2>
+  <div class="card">
+    <div class="step" id="s1">
+      <div class="n">1</div>
+      <div class="t"><b>举牌人拉响警报</b><br>手机放兜里，往下拉到底就响。不用登录、不用填表。</div>
+    </div>
+    <button id="doRing">模拟：拉响警报</button>
+
+    <div class="step" id="s2" style="margin-top:16px">
+      <div class="n">2</div>
+      <div class="t"><b>附近会员的手机同时响</b><br>全屏红、警笛、震动，不用打开任何网页去找。</div>
+    </div>
+    <div class="phone" id="phoneBox" style="display:none">
+      <div class="bar"><span>志愿者 · 城东小队</span><span>刚刚</span></div>
+      <div class="buzz" id="buzz">警报：城北桥下 · 生命危险</div>
+      <div class="mini" id="phoneTip">点一下「我已收到」就会记一次出勤。</div>
+      <button class="ghost" id="ack" style="margin-top:10px">我已收到，赶过去</button>
+    </div>
+
+    <div class="step" id="s3" style="margin-top:16px">
+      <div class="n">3</div>
+      <div class="t"><b>指挥屏按颜色显示谁需要人</b><br>红=生命危险，橙=受伤，黄=被困，蓝=缺物资。没听到响铃的人，看颜色就知道往哪去。</div>
+    </div>
+    <div class="zones" id="zones" style="display:none">
+      <div class="zone"><i style="background:#d0201c"></i><b>城北桥下</b><small>生命危险 · 1 条 · 21:31</small></div>
+      <div class="zone"><i style="background:#e8791c"></i><b>城东工地</b><small>有人受伤 · 2 条 · 21:18</small></div>
+      <div class="zone"><i style="background:#d8b21a"></i><b>老山林场</b><small>被困待援 · 1 条 · 20:52</small></div>
+      <div class="zone"><i style="background:#3f7fd0"></i><b>河堤值守点</b><small>缺物资 · 1 条 · 20:10</small></div>
+    </div>
+
+    <div class="step" id="s4" style="margin-top:16px">
+      <div class="n">4</div>
+      <div class="t"><b>出勤前验明身份</b><br>每人一张独一无二的徽标，图案由编号算出，输编号就能验真假——不联网也能验。</div>
+    </div>
+    <div class="mini" id="verifyBox" style="display:none">编号 BL-2026-3F7A-91C2 · 校验码 <b id="ck">K7Q2</b> ｜ 验证结果：<span id="vres">通过</span></div>
+    <button class="ghost" id="doVerify">模拟：验证会员徽标</button>
+  </div>
+
+  <h2>60 秒无人接会怎样</h2>
+  <div class="card">
+    <div class="mini" style="margin-top:0">拉响后屏幕上有大倒计时。60 秒没人接单，自动升级：再广播一次、报警笛不停、把「立即拨 120」顶到最上面。</div>
+    <button class="gold" id="doCount">模拟：60 秒倒计时（加速演示）</button>
+  </div>
+
+  <h2>真实页面入口</h2>
+  <div class="links">
+    <a href="alarm.html">一拉就响警报器<small>现场拉铃 · 60 秒倒计时</small></a>
+    <a href="volunteer.html">志愿者接收端<small>全屏响铃 · 口令 VOL2026</small></a>
+    <a href="first_aid.html">现场急救卡<small>9 类伤情 · CPR 节拍 · 离线</small></a>
+    <a href="rescue_map.html">救援热区<small>颜色分区 · 能力匹配</small></a>
+    <a href="help_center.html">会员救助中心<small>蛇咬/砸伤/大出血</small></a>
+    <a href="member_card.html">会员徽标<small>图像身份 · 离线验真</small></a>
+    <a href="radio.html">对讲机与充电<small>预约 · 会员服务</small></a>
+    <a href="oath.html">会员守则<small>白求恩精神 · 防骗自保</small></a>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="mini" style="margin-top:0">本页所有数字与警报均为演示数据，点按钮只是演示界面变化，不会真的报警、不会打扰任何人。</div>
+  </div>
+</div>
+
+<div id="demoAlarm">
+  <h2 id="dtitle">警报已拉响</h2>
+  <div id="cd2">60</div>
+  <p id="dtip">秒内无人响应将自动升级</p>
+  <button id="closeDemo">关闭演示</button>
+</div>
+
+<footer>
+  生命通道 · 演示版 · 2026-12-07<br>
+  真正紧急请拨 120 / 110 / 119
+</footer>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var t = 0, timer = 0;
+
+function done(id){ var e = $(id); if (e) e.classList.add("done"); }
+
+$("doRing").onclick = function(){
+  done("s1");
+  $("phoneBox").style.display = "block";
+  $("zones").style.display = "grid";
+  $("doVerify").style.display = "block";
+  buzzOnce();
+  showDemo(60);
+};
+
+$("ack").onclick = function(){
+  done("s2");
+  $("buzz").textContent = "已接单：城北桥下 · 出勤 1 人";
+  $("buzz").style.background = "#1d3d26";
+  $("buzz").style.animation = "none";
+  $("phoneTip").textContent = "已记一次出勤，计入义务积分。";
+  t = 0;
+};
+
+$("doCount").onclick = function(){
+  showDemo(6);
+};
+
+$("doVerify").onclick = function(){
+  done("s4");
+  $("verifyBox").style.display = "block";
+  $("vres").style.color = "#9fe0b0";
+  $("vres").textContent = "通过（编号与校验码匹配，图案一致）";
+};
+
+function showDemo(sec){
+  var left = sec, total = sec;
+  $("demoAlarm").style.display = "flex";
+  $("dtitle").textContent = "警报已拉响";
+  $("cd2").textContent = left;
+  $("dtip").textContent = "秒内无人响应将自动升级（演示" + total + "秒）";
+  clearInterval(timer);
+  timer = setInterval(function(){
+    left--;
+    if (left > 0){
+      $("cd2").textContent = left;
+      if (navigator.vibrate) navigator.vibrate(40);
+    } else {
+      clearInterval(timer);
+      $("dtitle").textContent = "已自动升级";
+      $("cd2").textContent = "SOS";
+      $("dtip").textContent = "已通知全部会员，请现在直接拨 120";
+      done("s3");
+    }
+  }, 1000);
+}
+$("closeDemo").onclick = function(){
+  clearInterval(timer);
+  $("demoAlarm").style.display = "none";
+};
+
+function buzzOnce(){
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var c = new Ctx();
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = "sawtooth"; o.frequency.value = 900; g.gain.value = 0.12;
+    o.connect(g); g.connect(c.destination);
+    var t0 = c.currentTime;
+    for (var i = 0; i < 4; i++){
+      o.frequency.setValueAtTime(760, t0 + i * 0.5);
+      o.frequency.linearRampToValueAtTime(1300, t0 + i * 0.5 + 0.3);
+    }
+    o.start(); o.stop(t0 + 2);
+  } catch(e){}
+  if (navigator.vibrate) navigator.vibrate([400, 120, 400, 120, 700]);
+}
+</script>
+</body>
+</html>

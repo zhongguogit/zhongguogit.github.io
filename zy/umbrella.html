@@ -50,7 +50,7 @@ footer{padding:14px;font-size:11px;color:#6f7d8a;text-align:center;line-height:1
 <body>
 <header>
   <h1>送伞</h1>
-  <p>出门不用带伞。下了雨，喊一声，附近有人顺路给你送。<br>不收集手机号，不用见面，放好就走。<br>送的人记 1 分，攒够能换别人的帮忙。</p>
+  <p>出门不用带伞。下了雨，喊一声，附近有人顺路给你送。<br>不收集手机号，不用见面，放好就走。<br>只在白天送，天黑收工——晚上不接单。<br>送的人记 1 分，攒够能换别人的帮忙。</p>
 </header>
 
 <div class="wrap">
@@ -102,7 +102,8 @@ footer{padding:14px;font-size:11px;color:#6f7d8a;text-align:center;line-height:1
       ③ 一把伞十几块，丢了不心疼，送的人也没负担；<br>
       ④ 摊主走不开，伞送到就是"有人惦记我"——这比广告管用；<br>
       ⑤ 最需要的是病痛缠身、身上背着大包行李的老人——下雨天两只手都不空，连伞都撑不开。伞放到他歇脚的地方，他一步都不用挪。<br>
-      <span style="color:#e0b050">老人、病人优先，顺路先送他们。</span>
+      <span style="color:#e0b050">老人、病人优先，顺路先送他们。</span><br><br>
+      <span style="color:#3f8fd0">只在白天送，天黑收工。</span>晚上看不清路，也管不住送伞人走哪条道，所以晚上不接单、不派单。
     </div>
   </div>
 </div>
@@ -129,10 +130,17 @@ function fmt(t){
 function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
 function save(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
 
-$("need").onclick = function(){ mode = "need"; $("form").style.display = "block"; toast("填一下位置就能发"); };
-$("give").onclick = function(){ mode = "give"; $("form").style.display = "block"; toast("填一下你在哪，别人来找你"); };
+function isOpen(){
+  var h = new Date().getHours();
+  return h >= 6 && h < 18;
+}
+function closedTip(){ toast("现在天黑，已歇业。明天白天再送。"); }
+
+$("need").onclick = function(){ if (!isOpen()) return closedTip(); mode = "need"; $("form").style.display = "block"; toast("填一下位置就能发"); };
+$("give").onclick = function(){ if (!isOpen()) return closedTip(); mode = "give"; $("form").style.display = "block"; toast("填一下你在哪，别人来找你"); };
 
 $("send").onclick = function(){
+  if (!isOpen()) return closedTip();
   var loc = $("loc").value.trim();
   if (!loc){ toast("填一下位置"); return; }
   var n = $("num").value || 1;

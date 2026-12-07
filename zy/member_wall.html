@@ -65,6 +65,10 @@ footer{padding:12px;font-size:11px;color:#7d6f68;text-align:center;line-height:1
       <span class="chip" data-s="充电">帮充电</span>
       <span class="chip" data-s="捎带">顺路捎东西</span>
     </div>
+    <label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:14px;color:#e6dccf">
+      <input type="checkbox" id="bought" style="width:20px;height:20px;flex:0 0 auto">
+      我已经买过对讲机（老兄弟优先处理）
+    </label>
     <button id="join">我要加入</button>
     <div class="tip">加入是免费的，不交钱。帮一次记一分，攒着换别人的帮忙。</div>
   </div>
@@ -113,7 +117,8 @@ $("join").onclick = function(){
   if (!name || !area){ toast("填一下名字和片区"); return; }
   if (!picked.length){ toast("至少选一项能帮的"); return; }
   var tel = $("tel").value.trim();
-  var line = "【快图】【会员】" + name + "|" + area + "|" + picked.join("、") + (tel ? "|" + tel : "");
+  var bought = $("bought").checked ? "1" : "";
+  var line = "【快图】【会员】" + name + "|" + area + "|" + picked.join("、") + "|" + tel + "|" + bought;
   fetch(API + "/api/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -146,7 +151,7 @@ function load(){
         var key = parts[0] + "@" + parts[1];
         if (seen[key]) return;
         seen[key] = 1;
-        members.push({ name: parts[0], area: parts[1], sp: parts[2], tel: parts[3] || "", t: o.createdAt });
+        members.push({ name: parts[0], area: parts[1], sp: parts[2], tel: parts[3] || "", bought: parts[4] === "1", t: o.createdAt });
       });
       /* 本机自己那条也算上 */
       try {
@@ -161,7 +166,11 @@ function load(){
 }
 
 function render(members){
-  members.sort(function(a,b){ return b.t - a.t; });
+  /* 买过对讲机的老兄弟排最前，其余按时间倒序 */
+  members.sort(function(a,b){
+    if (!!b.bought !== !!a.bought) return b.bought ? 1 : -1;
+    return b.t - a.t;
+  });
   var base = 0;
   try { base = +(localStorage.getItem("wall_base") || 0); } catch(e){}
   $("cnt").textContent = members.length + base;
@@ -171,7 +180,8 @@ function render(members){
     return;
   }
   box.innerHTML = members.map(function(m){
-    return '<div class="mb"><i></i><b>' + esc(m.name) + '</b>' +
+    return '<div class="mb"><i style="background:' + (m.bought ? "#e0b050" : "#3f9e5c") + '"></i><b>' +
+      esc(m.name) + (m.bought ? ' <span style="font-size:11px;color:#e0b050">老兄弟</span>' : '') + '</b>' +
       '<small>' + esc(m.area) + ' · ' + fmt(m.t) + '</small>' +
       '<div class="sp">能帮：' + esc(m.sp) + '</div></div>';
   }).join("");

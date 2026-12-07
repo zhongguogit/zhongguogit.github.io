@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207p';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207q';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -500,16 +500,21 @@ function addTools(){
   wrap.innerHTML =
     '<a class="tool" href="./movie/"><span class="ic">🎬</span><b>看电影</b></a>' +
     '<a class="tool" href="./pc2/"><span class="ic">🛒</span><b>摆摊</b></a>' +
-    '<button class="tool" data-do="img"><span class="ic">🎨</span><b>做图</b></button>' +
-    '<button class="tool" data-do="video"><span class="ic">🎞️</span><b>视频</b></button>' +
+    '<button class="tool" data-do="img"><span class="ic">🏭</span><b>做图</b></button>' +
+    '<button class="tool" data-do="video"><span class="ic">🏭</span><b>视频</b></button>' +
     '<a class="tool" href="./devpros.html" target="_blank" rel="noopener"><span class="ic">💻</span><b>开发</b></a>';
   chat.appendChild(wrap);
   lastTools = wrap;
   scrollDown();
 }
 window.zyDo = function(k){
-  if(k==="img"){ bubble("做图工具", true); bubble("直接说想画什么，比如「古装女子站在城墙上，黄昏」，我马上画。\n有照片就点左下角 ＋ 发上来，我帮你美化。"); }
-  else if(k==="video"){ bubble("视频工具", true); doOrder("照片变视频"); }
+  const t = (msgInput && msgInput.value || "").trim();
+  if(k==="img"){
+    if(t){ msgInput.value = ""; doImage(t); }
+    else{ bubble("工厂做图", true); bubble("先写一句想画什么，发给我就开画。比如：古装女子站在城墙上，黄昏。"); }
+  } else {
+    doOrder("照片变视频");
+  }
 };
 /* 事件委托：卡片重建也不会点不动 */
 chat.addEventListener("click", function(e){

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a1010">
+<title>举牌人守护铃 · 拉铃呼救</title>
+<style>
+:root{--bg:#0f0d0c;--card:#1d1917;--line:#3a322e;--txt:#f6f2ef;--dim:#b3a89f;--red:#e2402c;--green:#39a35c;--amber:#f0a020}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:40px}
+header{background:linear-gradient(160deg,#a11d13,#6b0f0a);padding:18px 16px}
+header h1{margin:0;font-size:20px}
+header p{margin:6px 0 0;font-size:13px;color:#ffd6cf;line-height:1.55}
+.wrap{padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.state{display:flex;align-items:center;gap:10px;font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;background:#666;flex:0 0 auto}
+.dot.on{background:var(--green);box-shadow:0 0 0 6px rgba(57,163,92,.18)}
+.dot.hot{background:var(--red);box-shadow:0 0 0 6px rgba(226,64,44,.25)}
+.meter{height:18px;background:#0a0908;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#39a35c,#f0a020 65%,#e2402c);transition:width .06s linear}
+.hint{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.6}
+button{width:100%;padding:15px;border-radius:12px;border:0;font-size:17px;font-weight:700;color:#fff;background:#332c29;font-family:inherit;margin-top:12px}
+button.main{background:var(--red)}
+button.stop{background:#2a2422;color:var(--txt);border:1px solid var(--line)}
+button:active{transform:scale(.99)}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+label{font-size:13px;color:var(--dim);display:block;margin:14px 0 6px}
+input[type=range]{width:100%}
+.hist{margin-top:10px}
+.hi{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;padding:11px;margin-bottom:9px;font-size:14px}
+.hi .m{font-size:12px;color:var(--dim);margin-bottom:5px}
+.hi .o{display:flex;gap:8px;margin-top:9px}
+.hi .o button{margin:0;padding:9px;font-size:13px;border-radius:9px}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:18px 0}
+#alarm{position:fixed;inset:0;background:#c1121f;color:#fff;display:none;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:26px;z-index:999;animation:blink .55s infinite alternate}
+@keyframes blink{from{background:#c1121f}to{background:#7a0a12}}
+#alarm h2{font-size:30px;margin:0 0 8px}
+#alarm p{font-size:15px;margin:0 0 6px;opacity:.95}
+#alarm button{margin-top:20px;background:#fff;color:#8a1010;max-width:320px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:#2f2825;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:1000}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:16px 14px;font-size:12px;color:var(--dim);line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>举牌人守护铃</h1>
+  <p>手机放兜里或挂胸前，听到铃声/喊叫就报警：全屏闪红 + 警笛 + 震动，并记一条求救记录。<br>页面必须保持在前台、屏幕常亮，才能一直听。</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="state"><span class="dot" id="dot"></span><span id="stateTxt">未开启</span></div>
+    <div class="meter"><i id="bar"></i></div>
+    <label for="sens">灵敏度（往右更灵敏，容易误触）</label>
+    <input id="sens" type="range" min="1" max="10" value="6">
+    <div class="hint" id="sensTxt">当前：中（推荐）</div>
+    <button class="main" id="start">开始守候（开麦克风）</button>
+    <button class="stop" id="stop">停止守候</button>
+    <div class="hint">第一次点会弹「允许使用麦克风」，必须点允许。触发后有 3 秒倒计时，点「我没事」可取消，防止误触。</div>
+  </div>
+
+  <div class="card">
+    <div class="hint" style="margin-top:0">呼救记录（存在本机，不上传）</div>
+    <div class="hist" id="hist"></div>
+  </div>
+</div>
+
+<footer>
+  本页不连任何服务器，声音只在本机计算，不会录音上传。<br>
+  建议：添加到主屏幕 → 打开 → 允许麦克风 → 开始守候，然后锁屏前把屏幕常亮打开。<br>
+  智影 · 举牌人守护铃 · 2026-12-07
+</footer>
+
+<div id="alarm">
+  <h2>呼救已触发</h2>
+  <p id="alarmTime"></p>
+  <p id="alarmLoc">位置：未获取</p>
+  <button id="cancel">我没事，取消</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var KEY = "sos_bell_v1";
+var ac = null, stream = null, analyser = null, buf = null, raf = 0, running = false;
+var base = 0.02, cool = 0, lastAlarm = 0;
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1700);
+}
+function threshold(){
+  var s = +$("sens").value;             // 1..10
+  return 0.055 - (s - 1) * 0.0045;      // 1 → 0.055 ; 10 → 0.0145
+}
+function sensLabel(){
+  var s = +$("sens").value;
+  return s <= 3 ? "低（环境很吵时用）" : (s <= 7 ? "中（推荐）" : "高（安静环境）");
+}
+$("sens").oninput = function(){ $("sensTxt").textContent = "当前：" + sensLabel(); };
+
+function setState(txt, cls){
+  $("stateTxt").textContent = txt;
+  $("dot").className = "dot " + (cls || "");
+}
+
+function start(){
+  if (running) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast("这个浏览器不支持麦克风，请用手机自带浏览器或 Chrome"); return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: {
+    echoCancellation: false, noiseSuppression: false, autoGainControl: false
+  }}).then(function(s){
+    stream = s;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    ac = new Ctx();
+    var src = ac.createMediaStreamSource(stream);
+    analyser = ac.createAnalyser();
+    analyser.fftSize = 1024;
+    src.connect(analyser);
+    buf = new Float32Array(analyser.fftSize);
+    running = true;
+    setState("守候中（在听）", "on");
+    $("start").textContent = "守候中…";
+    loop();
+  }).catch(function(e){
+    toast("麦克风打不开：" + (e && e.name ? e.name : "被拒绝"));
+    setState("未开启", "");
+  });
+}
+
+function stop(){
+  running = false;
+  cancelAnimationFrame(raf);
+  if (stream) { stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+  if (ac) { try { ac.close(); } catch(e){} ac = null; }
+  $("bar").style.width = "0%";
+  setState("未开启", "");
+  $("start").textContent = "开始守候（开麦克风）";
+}
+
+function loop(){
+  if (!running) return;
+  analyser.getFloatTimeDomainData(buf);
+  var sum = 0, peak = 0;
+  for (var i = 0; i < buf.length; i++){
+    var v = buf[i];
+    sum += v * v;
+    if (Math.abs(v) > peak) peak = Math.abs(v);
+  }
+  var rms = Math.sqrt(sum / buf.length);
+  var level = Math.max(rms, peak * 0.6);
+  var th = threshold();
+
+  $("bar").style.width = Math.min(100, level / Math.max(th, 0.02) * 70) + "%";
+
+  var now = Date.now();
+  if (level > th && now > cool){
+    cool = now + 260;                    // 防止一声触发多次
+    if (now - lastAlarm > 4000) trigger(level);
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+function trigger(level){
+  lastAlarm = Date.now();
+  setState("检测到响声，准备呼救", "hot");
+  var keep = false;
+  showAlarm(3, function(){
+    // 倒计时结束 = 确认呼救
+    fire(level);
+  });
+}
+
+var countdownTimer = 0;
+function showAlarm(sec, onDone){
+  var left = sec;
+  var a = $("alarm");
+  a.style.display = "flex";
+  $("alarmTime").textContent = "3 秒后自动呼救…";
+  $("alarmLoc").textContent = "位置：获取中…";
+  getLoc(function(txt){ $("alarmLoc").textContent = "位置：" + txt; });
+  siren(true);
+  vib();
+  countdownTimer = setInterval(function(){
+    left--;
+    if (left > 0){
+      $("alarmTime").textContent = left + " 秒后自动呼救…";
+      vib();
+    } else {
+      clearInterval(countdownTimer);
+      a.style.display = "none";
+      siren(false);
+      onDone();
+    }
+  }, 1000);
+}
+
+$("cancel").onclick = function(){
+  clearInterval(countdownTimer);
+  $("alarm").style.display = "none";
+  siren(false);
+  setState("守候中（在听）", "on");
+  toast("已取消");
+};
+
+var locTxt = "";
+function getLoc(cb){
+  if (locTxt) { cb(locTxt); return; }
+  if (!navigator.geolocation) { locTxt = "本机不支持定位"; cb(locTxt); return; }
+  navigator.geolocation.getCurrentPosition(function(p){
+    locTxt = p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5) + "（谷歌地图可查）";
+    cb(locTxt);
+  }, function(){ locTxt = "定位失败或未授权"; cb(locTxt); }, { timeout: 6000, maximumAge: 60000 });
+}
+
+var sirenNodes = null;
+function siren(on){
+  if (!on){
+    if (sirenNodes){
+      try { sirenNodes.osc.stop(); sirenNodes.gain.disconnect(); } catch(e){}
+      sirenNodes = null;
+    }
+    return;
+  }
+  if (sirenNodes) return;
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var c = new Ctx();
+    var osc = c.createOscillator();
+    var gain = c.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.value = 880;
+    gain.gain.value = 0.16;
+    osc.connect(gain); gain.connect(c.destination);
+    // 上下扫频，像警笛
+    var t0 = c.currentTime;
+    for (var i = 0; i < 40; i++){
+      osc.frequency.setValueAtTime(880, t0 + i * 0.5);
+      osc.frequency.linearRampToValueAtTime(1250, t0 + i * 0.5 + 0.35);
+    }
+    osc.start();
+    sirenNodes = { osc: osc, gain: gain, ctx: c };
+  } catch(e){}
+}
+function vib(){
+  if (navigator.vibrate) navigator.vibrate([400, 120, 400, 120, 700]);
+}
+
+function fire(level){
+  var t = Date.now();
+  var arr = hist();
+  var it = {
+    t: t,
+    loc: "拉铃呼救（未填地点）",
+    level: "1",
+    num: "",
+    need: "举牌人拉铃呼救：麦克风检测到响声（强度 " + level.toFixed(3) + "）",
+    who: "举牌人",
+    tel: "",
+    lnglat: locTxt || "未获取",
+    done: false
+  };
+  arr.push(it);
+  try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch(e){}
+  render();
+  vib();
+  toast("已记录呼救，请立刻回拨或联系现场");
+  setState("守候中（在听）", "on");
+}
+
+function hist(){
+  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; }
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function fmt(t){
+  var d = new Date(t);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+}
+function card(it){
+  return "【举牌人拉铃呼救】\n时间：" + fmt(it.t) + "\n位置：" + (it.lnglat || "未获取") +
+    "\n说明：" + it.need + "\n请尽快联系现场人员。";
+}
+function render(){
+  var arr = hist().sort(function(a,b){ return b.t - a.t; });
+  var box = $("hist");
+  if (!arr.length){ box.innerHTML = '<div class="empty">还没有呼救记录。</div>'; return; }
+  box.innerHTML = arr.map(function(it, i){
+    return '<div class="hi"><div class="m">' + fmt(it.t) + ' · ' + (it.lnglat || "位置未获取") + '</div>' +
+      '<div>' + it.need + '</div><div class="o">' +
+      '<button class="stop" data-i="' + i + '" data-a="copy">复制呼救卡</button>' +
+      '<button class="stop" data-i="' + i + '" data-a="del">删除</button></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute("data-i"), a = b.getAttribute("data-a");
+      var list = arr;
+      if (a === "copy") copyText(card(list[i]));
+      if (a === "del"){
+        var all = hist().filter(function(x){ return x.t !== list[i].t; });
+        try { localStorage.setItem(KEY, JSON.stringify(all)); } catch(e){}
+        render();
+      }
+    };
+  });
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ toast("已复制"); }, function(){ fb(t); });
+  } else fb(t);
+}
+function fb(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("已复制"); } catch(e){ prompt("长按复制：", t); }
+  document.body.removeChild(ta);
+}
+
+$("start").onclick = start;
+$("stop").onclick = stop;
+$("sensTxt").textContent = "当前：" + sensLabel();
+render();
+</script>
+</body>
+</html>

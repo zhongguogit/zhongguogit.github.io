@@ -50,7 +50,7 @@ footer{padding:14px;font-size:11px;color:#6f7d8a;text-align:center;line-height:1
 <body>
 <header>
   <h1>送伞</h1>
-  <p>出门不用带伞。下了雨，喊一声，附近有人顺路给你送。<br>送的人记 1 分，攒够能换别人的帮忙。</p>
+  <p>出门不用带伞。下了雨，喊一声，附近有人顺路给你送。<br>不收集手机号，不用见面，放好就走。<br>送的人记 1 分，攒够能换别人的帮忙。</p>
 </header>
 
 <div class="wrap">
@@ -69,18 +69,23 @@ footer{padding:14px;font-size:11px;color:#6f7d8a;text-align:center;line-height:1
     <input id="loc" placeholder="例：城东菜市场北门，蓝色遮阳棚下">
     <div class="row">
       <div>
-        <label for="num">几把</label>
+        <label for="num">几把 / 几份</label>
         <input id="num" type="number" min="1" value="1">
       </div>
       <div>
-        <label for="tel">电话（方便喊你）</label>
-        <input id="tel" type="tel" placeholder="手机号">
+        <label for="deliver">怎么交接</label>
+        <select id="deliver">
+          <option value="放摊边，不见面">放摊边，不见面</option>
+          <option value="放门口，不见面">放门口，不见面</option>
+          <option value="挂在车把上">挂在车把上</option>
+          <option value="当面给">当面给</option>
+        </select>
       </div>
     </div>
     <label for="note">说明（可选）</label>
     <input id="note" placeholder="例：我走不开，摊子没人看，麻烦送过来">
     <button class="go" id="send">发出去（复制到群里）</button>
-    <div class="hint">发出去会自动复制一段话，粘到互助群就行。送伞的人到了给你，记 1 分。</div>
+    <div class="hint">全程不收集手机号——送到就放好，群里说一声，不用见面、不用交换号码。发出去会自动复制一段话，粘到互助群就行。</div>
   </div>
 
   <h2>谁能送（我这有伞 / 有电池的人）</h2>
@@ -95,7 +100,9 @@ footer{padding:14px;font-size:11px;color:#6f7d8a;text-align:center;line-height:1
       ① 门槛最低，谁都能干，不用培训；<br>
       ② 天气一来就是刚需，一天能用好几次；<br>
       ③ 一把伞十几块，丢了不心疼，送的人也没负担；<br>
-      ④ 摊主走不开，伞送到就是"有人惦记我"——这比广告管用。
+      ④ 摊主走不开，伞送到就是"有人惦记我"——这比广告管用；<br>
+      ⑤ 最需要的是病痛缠身、身上背着大包行李的老人——下雨天两只手都不空，连伞都撑不开。伞放到他歇脚的地方，他一步都不用挪。<br>
+      <span style="color:#e0b050">老人、病人优先，顺路先送他们。</span>
     </div>
   </div>
 </div>
@@ -130,14 +137,14 @@ $("send").onclick = function(){
   if (!loc){ toast("填一下位置"); return; }
   var n = $("num").value || 1;
   var item = $("item") ? $("item").value : "雨伞";
-  var tel = $("tel").value.trim();
+  var deliver = $("deliver") ? $("deliver").value : "放摊边，不见面";
   var note = $("note").value.trim();
   var txt = mode === "need"
-    ? "【求送" + item + "】\n位置：" + loc + "\n要 " + n + " 份" + (tel ? "\n电话：" + tel : "") +
-      (note ? "\n说明：" + note : "") + "\n时间：" + fmt(Date.now())
-    : "【我能送" + item + "】\n我在这：" + loc + "\n能送 " + n + " 份" + (tel ? "\n电话：" + tel : "") +
-      (note ? "\n说明：" + note : "") + "\n时间：" + fmt(Date.now());
-  var a = load(); a.push({ t: Date.now(), mode: mode, item: item, loc: loc, n: n, tel: tel, note: note, text: txt });
+    ? "【求送" + item + "】\n位置：" + loc + "\n要 " + n + " 份\n交接：" + deliver +
+      "（不用交换手机号，到了群里说一声）" + (note ? "\n说明：" + note : "") + "\n时间：" + fmt(Date.now())
+    : "【我能送" + item + "】\n我在这：" + loc + "\n能送 " + n + " 份\n交接：" + deliver +
+      "（不用交换手机号，到了群里说一声）" + (note ? "\n说明：" + note : "") + "\n时间：" + fmt(Date.now());
+  var a = load(); a.push({ t: Date.now(), mode: mode, item: item, loc: loc, n: n, deliver: deliver, note: note, text: txt });
   save(a); render(); copy(txt);
   toast("已复制，粘到互助群就行");
 };
@@ -150,7 +157,7 @@ function render(){
     var idx = a.length - 1 - i;
     return '<div class="item ' + (r.mode === "give" ? "give" : "") + '">' +
       '<div class="m">' + (r.mode === "need" ? "求伞" : "给伞") + ' · ' + fmt(r.t) + '</div>' +
-      '<div>' + esc(r.loc) + ' · ' + r.n + ' 把</div>' +
+      '<div>' + esc(r.loc) + ' · ' + r.n + ' 份 · ' + esc(r.deliver || "放摊边，不见面") + '</div>' +
       (r.note ? '<div style="color:#9fb0c0;font-size:13px;margin-top:3px">' + esc(r.note) + '</div>' : '') +
       '<div class="o"><button data-i="' + idx + '" data-a="c">复制</button>' +
       '<button data-i="' + idx + '" data-a="d">删除</button></div></div>';
@@ -169,7 +176,7 @@ function render(){
     gbox.innerHTML = gv.length
       ? gv.map(function(r){
           return '<div class="item give"><div class="m">能送' + esc(r.item || "雨伞") + ' · ' + fmt(r.t) + '</div>' +
-            '<div>' + esc(r.loc) + ' · ' + r.n + ' 份' + (r.tel ? ' · ' + esc(r.tel) : '') + '</div></div>';
+            '<div>' + esc(r.loc) + ' · ' + r.n + ' 份 · ' + esc(r.deliver || "放摊边，不见面") + '</div></div>';
         }).join("")
       : '<div class="empty">还没有人登记"我能送"。点上面「我这有伞」登记一次。</div>';
   }

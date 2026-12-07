@@ -464,12 +464,16 @@ def drama_cloud(oid, story):
     # 让画面出现人物说话神态 + 拉近镜头（中近景/特写），配合人物对白配音
     shots = [s.rstrip("，。. ") + "，人物中近景或特写，开口说话神态，表情生动" for s in shots]
     print("  快版短剧 %d 镜:" % len(shots), flush=True)
+    for i, sp in enumerate(shots):
+        print("  镜头%d/%d: %s" % (i + 1, len(shots), sp[:80]), flush=True)
     clips = []
     for i, sp in enumerate(shots):
+        print("  镜头%d/%d 出片..." % (i + 1, len(shots)), flush=True)
         r = cloud_video("%s_kj%d" % (oid, i), sp)
         if r is None:
             print("  第%d镜云出片失败，中止" % (i + 1), flush=True)
             return None
+        print("  镜头%d/%d 完成" % (i + 1, len(shots)), flush=True)
         clips.append(r[0])
     if not clips:
         return None

@@ -60,6 +60,11 @@ footer{padding:14px;font-size:11px;color:#6f7d8a;text-align:center;line-height:1
   </div>
 
   <div class="card" id="form" style="display:none">
+    <label for="item">要送什么</label>
+    <select id="item">
+      <option value="雨伞">雨伞</option>
+      <option value="对讲机电池">对讲机电池</option>
+    </select>
     <label for="loc">你在哪 / 要送到哪</label>
     <input id="loc" placeholder="例：城东菜市场北门，蓝色遮阳棚下">
     <div class="row">
@@ -77,6 +82,9 @@ footer{padding:14px;font-size:11px;color:#6f7d8a;text-align:center;line-height:1
     <button class="go" id="send">发出去（复制到群里）</button>
     <div class="hint">发出去会自动复制一段话，粘到互助群就行。送伞的人到了给你，记 1 分。</div>
   </div>
+
+  <h2>谁能送（我这有伞 / 有电池的人）</h2>
+  <div id="givers"></div>
 
   <h2>我的记录</h2>
   <div id="list"></div>
@@ -121,14 +129,15 @@ $("send").onclick = function(){
   var loc = $("loc").value.trim();
   if (!loc){ toast("填一下位置"); return; }
   var n = $("num").value || 1;
+  var item = $("item") ? $("item").value : "雨伞";
   var tel = $("tel").value.trim();
   var note = $("note").value.trim();
   var txt = mode === "need"
-    ? "【求送伞】\n位置：" + loc + "\n要 " + n + " 把" + (tel ? "\n电话：" + tel : "") +
+    ? "【求送" + item + "】\n位置：" + loc + "\n要 " + n + " 份" + (tel ? "\n电话：" + tel : "") +
       (note ? "\n说明：" + note : "") + "\n时间：" + fmt(Date.now())
-    : "【我这有伞可以送】\n我在这：" + loc + "\n可送 " + n + " 把" + (tel ? "\n电话：" + tel : "") +
+    : "【我能送" + item + "】\n我在这：" + loc + "\n能送 " + n + " 份" + (tel ? "\n电话：" + tel : "") +
       (note ? "\n说明：" + note : "") + "\n时间：" + fmt(Date.now());
-  var a = load(); a.push({ t: Date.now(), mode: mode, loc: loc, n: n, tel: tel, note: note, text: txt });
+  var a = load(); a.push({ t: Date.now(), mode: mode, item: item, loc: loc, n: n, tel: tel, note: note, text: txt });
   save(a); render(); copy(txt);
   toast("已复制，粘到互助群就行");
 };
@@ -153,6 +162,17 @@ function render(){
       else { arr.splice(i, 1); save(arr); render(); }
     };
   });
+
+  var gv = a.filter(function(r){ return r.mode === "give"; }).slice(-6).reverse();
+  var gbox = $("givers");
+  if (gbox){
+    gbox.innerHTML = gv.length
+      ? gv.map(function(r){
+          return '<div class="item give"><div class="m">能送' + esc(r.item || "雨伞") + ' · ' + fmt(r.t) + '</div>' +
+            '<div>' + esc(r.loc) + ' · ' + r.n + ' 份' + (r.tel ? ' · ' + esc(r.tel) : '') + '</div></div>';
+        }).join("")
+      : '<div class="empty">还没有人登记"我能送"。点上面「我这有伞」登记一次。</div>';
+  }
 }
 function esc(s){
   return String(s || "").replace(/[&<>"]/g, function(c){

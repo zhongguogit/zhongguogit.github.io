@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<title>送伞 · 出门不用带伞</title>
+<style>
+:root{--bg:#0f1216;--card:#191d22;--line:#2e3742;--txt:#f2f6fa;--dim:#9fb0c0;
+--blue:#3f8fd0;--gold:#e0b050;--green:#3f9e5c;--red:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(180deg,#121820,#0b0e12 60%);color:var(--txt);
+  font:16px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:32px;min-height:100vh}
+header{padding:20px 16px 14px;text-align:center}
+header h1{margin:0;font-size:22px;letter-spacing:1px}
+header p{margin:8px 0 0;font-size:13px;color:var(--dim);line-height:1.6}
+.wrap{padding:0 14px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:6px}
+.big button{padding:26px 10px;border-radius:16px;border:0;font-family:inherit;font-size:17px;font-weight:800;
+  color:#fff;line-height:1.4}
+.big button small{display:block;font-size:11px;font-weight:400;opacity:.85;margin-top:6px}
+#need{background:linear-gradient(160deg,#3f8fd0,#245a88)}
+#give{background:linear-gradient(160deg,#3f9e5c,#25603a)}
+.big button:active{transform:scale(.98)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);
+  background:#12161b;color:#fff;font-size:16px;font-family:inherit}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+button.go{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;font-weight:800;
+  color:#111;background:var(--gold);font-family:inherit;margin-top:12px}
+.hint{font-size:12px;color:var(--dim);line-height:1.7;margin-top:9px}
+h2{font-size:14px;color:var(--dim);margin:20px 0 8px;letter-spacing:1px}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);
+  border-radius:12px;padding:11px;margin-bottom:9px;font-size:14px}
+.item.give{border-left-color:var(--green)}
+.item .m{font-size:12px;color:var(--dim);margin-bottom:4px}
+.item .o{display:flex;gap:8px;margin-top:9px}
+.item .o button{margin:0;padding:9px;font-size:13px;border-radius:9px;background:#2a323b;
+  border:1px solid var(--line);color:var(--txt);font-weight:600}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);background:#26303a;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:14px;font-size:11px;color:#6f7d8a;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>送伞</h1>
+  <p>出门不用带伞。下了雨，喊一声，附近有人顺路给你送。<br>送的人记 1 分，攒够能换别人的帮忙。</p>
+</header>
+
+<div class="wrap">
+  <div class="big">
+    <button id="need">我要伞<small>雨来了，我没带</small></button>
+    <button id="give">我这有伞<small>可以给人送一把</small></button>
+  </div>
+
+  <div class="card" id="form" style="display:none">
+    <label for="loc">你在哪 / 要送到哪</label>
+    <input id="loc" placeholder="例：城东菜市场北门，蓝色遮阳棚下">
+    <div class="row">
+      <div>
+        <label for="num">几把</label>
+        <input id="num" type="number" min="1" value="1">
+      </div>
+      <div>
+        <label for="tel">电话（方便喊你）</label>
+        <input id="tel" type="tel" placeholder="手机号">
+      </div>
+    </div>
+    <label for="note">说明（可选）</label>
+    <input id="note" placeholder="例：我走不开，摊子没人看，麻烦送过来">
+    <button class="go" id="send">发出去（复制到群里）</button>
+    <div class="hint">发出去会自动复制一段话，粘到互助群就行。送伞的人到了给你，记 1 分。</div>
+  </div>
+
+  <h2>我的记录</h2>
+  <div id="list"></div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="hint" style="margin-top:0">
+      为什么只做送伞：<br>
+      ① 门槛最低，谁都能干，不用培训；<br>
+      ② 天气一来就是刚需，一天能用好几次；<br>
+      ③ 一把伞十几块，丢了不心疼，送的人也没负担；<br>
+      ④ 摊主走不开，伞送到就是"有人惦记我"——这比广告管用。
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  送伞互助 · 只记分不计钱 · 数据只在本机 · 2026-12-07
+</footer>
+
+<script>
+var KEY = "umbrella_v1";
+var $ = function(id){ return document.getElementById(id); };
+var mode = "need";
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1700);
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function fmt(t){
+  var d = new Date(t);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
+function save(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
+
+$("need").onclick = function(){ mode = "need"; $("form").style.display = "block"; toast("填一下位置就能发"); };
+$("give").onclick = function(){ mode = "give"; $("form").style.display = "block"; toast("填一下你在哪，别人来找你"); };
+
+$("send").onclick = function(){
+  var loc = $("loc").value.trim();
+  if (!loc){ toast("填一下位置"); return; }
+  var n = $("num").value || 1;
+  var tel = $("tel").value.trim();
+  var note = $("note").value.trim();
+  var txt = mode === "need"
+    ? "【求送伞】\n位置：" + loc + "\n要 " + n + " 把" + (tel ? "\n电话：" + tel : "") +
+      (note ? "\n说明：" + note : "") + "\n时间：" + fmt(Date.now())
+    : "【我这有伞可以送】\n我在这：" + loc + "\n可送 " + n + " 把" + (tel ? "\n电话：" + tel : "") +
+      (note ? "\n说明：" + note : "") + "\n时间：" + fmt(Date.now());
+  var a = load(); a.push({ t: Date.now(), mode: mode, loc: loc, n: n, tel: tel, note: note, text: txt });
+  save(a); render(); copy(txt);
+  toast("已复制，粘到互助群就行");
+};
+
+function render(){
+  var a = load();
+  var box = $("list");
+  if (!a.length){ box.innerHTML = '<div class="empty">还没有记录。下了雨就点上面。</div>'; return; }
+  box.innerHTML = a.slice().reverse().map(function(r, i){
+    var idx = a.length - 1 - i;
+    return '<div class="item ' + (r.mode === "give" ? "give" : "") + '">' +
+      '<div class="m">' + (r.mode === "need" ? "求伞" : "给伞") + ' · ' + fmt(r.t) + '</div>' +
+      '<div>' + esc(r.loc) + ' · ' + r.n + ' 把</div>' +
+      (r.note ? '<div style="color:#9fb0c0;font-size:13px;margin-top:3px">' + esc(r.note) + '</div>' : '') +
+      '<div class="o"><button data-i="' + idx + '" data-a="c">复制</button>' +
+      '<button data-i="' + idx + '" data-a="d">删除</button></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute("data-i"), act = b.getAttribute("data-a"), arr = a;
+      if (act === "c") copy(arr[i].text);
+      else { arr.splice(i, 1); save(arr); render(); }
+    };
+  });
+}
+function esc(s){
+  return String(s || "").replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+  });
+}
+function copy(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){ fb(t); });
+  else fb(t);
+}
+function fb(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+render();
+</script>
+</body>
+</html>

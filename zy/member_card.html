@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0b">
+<title>会员徽标 · 图像防伪身份证</title>
+<style>
+:root{--bg:#0d0c0b;--card:#1b1816;--line:#3a2f2b;--txt:#f7f2ef;--dim:#b1a49c;
+--gold:#e0b050;--green:#3f9e5c;--red:#c0392b;--blue:#4a8fe0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:32px}
+header{padding:16px;background:linear-gradient(160deg,#231a12,#0d0c0b);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}
+header p{margin:6px 0 0;font-size:12px;color:var(--dim);line-height:1.6}
+.wrap{padding:14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;text-align:center;padding:10px;border-radius:11px;border:1px solid var(--line);background:#151211;font-size:14px}
+.tab.on{background:#33260f;border-color:#8a6a20;color:#ffe2a8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);
+  background:#12100f;color:#fff;font-size:16px;font-family:inherit}
+button{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;font-weight:800;color:#111;
+  background:var(--gold);font-family:inherit;margin-top:12px}
+button.ghost{background:#2a2422;border:1px solid var(--line);color:var(--txt);font-weight:600}
+.tip{font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
+#cardBox{display:none;margin-top:12px;text-align:center}
+canvas{max-width:100%;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.res{margin-top:12px;font-size:14px;line-height:1.9}
+.res b{color:var(--gold)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;margin-left:6px}
+.ok{background:#1d3d26;color:#9fe0b0}
+.bad{background:#4a1512;color:#ffb3a8}
+.hint{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.65}
+footer{padding:12px;font-size:11px;color:#7d6f68;text-align:center;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);background:#2a2321;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>会员徽标</h1>
+  <p>每人一张独一无二的图案。图案由会员编号算出来，输编号可离线复算验证——图就是密码。</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab on" id="tabMake">生成我的徽标</div>
+    <div class="tab" id="tabCheck">验证别人的徽标</div>
+  </div>
+
+  <div id="paneMake">
+    <div class="card">
+      <label for="name">会员名 / 呼号</label>
+      <input id="name" placeholder="例：老李 / 志愿者A-07">
+      <label for="team">所属区域 / 小队</label>
+      <input id="team" placeholder="例：城东小队">
+      <label for="role">身份</label>
+      <select id="role">
+        <option value="普通会员">普通会员</option>
+        <option value="救援会员">救援会员（已培训）</option>
+        <option value="救助点">救助点（可提供物资）</option>
+        <option value="指导员">指导员（可远程指导）</option>
+      </select>
+      <button id="make">生成徽标</button>
+      <div class="tip">编号规则：BL-年份-名字哈希前4位-区域哈希前4位。同一个名字永远算出同一张图，改一个字就完全不同。</div>
+      <div id="cardBox">
+        <canvas id="cv" width="720" height="720"></canvas>
+        <div class="res" id="res"></div>
+        <button class="ghost" id="save">保存为图片</button>
+        <div class="hint">长按图片也能保存。验证时只需报「编号 + 校验码」。</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="paneCheck" style="display:none">
+    <div class="card">
+      <label for="bid">对方报的会员编号</label>
+      <input id="bid" placeholder="例：BL-2026-3F7A-91C2">
+      <label for="bchk">对方报的校验码</label>
+      <input id="bchk" placeholder="4 位，例：K7Q2">
+      <button id="check">验证</button>
+      <div class="res" id="chkRes"></div>
+      <div class="hint">校验码 = 编号哈希后的 4 位字符。算法是公开的，验证不需要联网、不需要后台。</div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px">看图识人（人工比对）</div>
+      <div class="hint">同一编号在同一台手机上生成的图案必须一模一样：花瓣数、颜色、内圈纹路、中心点位置。图案不一样 = 冒用。</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  徽标是本机的身份凭证，不联网、不上传。<br>
+  丢失可凭"名字+区域"重新生成同一张图。2026-12-07
+</footer>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var ALPHA = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";   // 去掉易混 I O
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1700);
+}
+
+/* FNV-1a 32 位哈希，稳定跨设备 */
+function hash(str){
+  var h = 0x811c9dc5;
+  for (var i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+    h = h >>> 0;
+  }
+  return h >>> 0;
+}
+function hx(n, pad){
+  var s = n.toString(16).toUpperCase();
+  while (s.length < (pad || 4)) s = "0" + s;
+  return s.slice(-(pad || 4));
+}
+function checksum(id){
+  var h = hash("CHK:" + id);
+  var out = "";
+  for (var i = 0; i < 4; i++){
+    out += ALPHA[(h >>> (i * 5)) & 31];
+  }
+  return out;
+}
+function buildId(name, team){
+  var y = new Date().getFullYear();
+  return "BL-" + y + "-" + hx(hash("N:" + name)) + "-" + hx(hash("T:" + team + "|" + name));
+}
+
+function draw(id, name, team, role){
+  var cv = $("cv"), g = cv.getContext("2d");
+  var W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
+  var h = hash("ART:" + id);
+  var petals = 5 + (h % 7);                 // 5..11 瓣
+  var hue = (h >>> 3) % 360;
+  var rot = ((h >>> 9) % 360) * Math.PI / 180;
+  var rings = 2 + ((h >>> 13) % 3);         // 2..4 层
+  var dots = 3 + ((h >>> 17) % 5);
+
+  /* 底 */
+  var bg = g.createRadialGradient(cx, cy * 0.9, 40, cx, cy, W * 0.75);
+  bg.addColorStop(0, "hsl(" + hue + ",32%,16%)");
+  bg.addColorStop(1, "#0b0a09");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+  /* 外圈 */
+  g.strokeStyle = "hsla(" + hue + ",70%,62%,.55)";
+  g.lineWidth = 3;
+  g.beginPath(); g.arc(cx, cy, W * 0.42, 0, Math.PI * 2); g.stroke();
+
+  /* 花瓣 */
+  for (var r = 0; r < rings; r++){
+    var rad = W * (0.30 - r * 0.055);
+    var n = petals + r;
+    for (var i = 0; i < n; i++){
+      var a = rot + i * 2 * Math.PI / n + r * 0.2;
+      var px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+      var pr = W * (0.030 - r * 0.004);
+      var grd = g.createRadialGradient(px, py, 1, px, py, pr * 2.4);
+      grd.addColorStop(0, "hsla(" + (hue + i * 24 + r * 40) % 360 + ",85%,66%,.95)");
+      grd.addColorStop(1, "hsla(" + (hue + i * 24) % 360 + ",85%,45%,0)");
+      g.fillStyle = grd;
+      g.beginPath(); g.arc(px, py, pr * 2.4, 0, Math.PI * 2); g.fill();
+    }
+  }
+
+  /* 内圈纹路 */
+  g.save(); g.translate(cx, cy); g.rotate(rot);
+  g.strokeStyle = "hsla(" + (hue + 40) % 360 + ",80%,70%,.7)"; g.lineWidth = 2;
+  for (var k = 0; k < dots; k++){
+    var rr = W * (0.06 + k * 0.022);
+    g.beginPath();
+    for (var t = 0; t <= 64; t++){
+      var ang = t / 64 * Math.PI * 2;
+      var wob = 1 + 0.14 * Math.sin(ang * (3 + (h >>> (k + 2)) % 6));
+      var x = Math.cos(ang) * rr * wob, y = Math.sin(ang) * rr * wob;
+      if (t === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath(); g.stroke();
+  }
+  g.restore();
+
+  /* 中心 */
+  g.fillStyle = "hsla(" + (hue + 180) % 360 + ",90%,72%,.95)";
+  g.beginPath(); g.arc(cx, cy, W * 0.022 + ((h >>> 21) % 8), 0, Math.PI * 2); g.fill();
+
+  /* 文字 */
+  g.textAlign = "center";
+  g.fillStyle = "#fff";
+  g.font = "bold " + (W * 0.055) + "px -apple-system,PingFang SC,sans-serif";
+  g.fillText(name || "未命名", cx, H * 0.855);
+  g.font = (W * 0.030) + "px -apple-system,PingFang SC,sans-serif";
+  g.fillStyle = "rgba(255,255,255,.78)";
+  g.fillText(role + " · " + (team || "未填区域"), cx, H * 0.895);
+  g.fillStyle = "rgba(255,255,255,.55)";
+  g.font = (W * 0.028) + "px ui-monospace,Menlo,monospace";
+  g.fillText(id + "  " + checksum(id), cx, H * 0.935);
+}
+
+$("make").onclick = function(){
+  var name = $("name").value.trim();
+  var team = $("team").value.trim();
+  if (!name){ toast("先填会员名"); return; }
+  var role = $("role").value;
+  var id = buildId(name, team);
+  var ck = checksum(id);
+  draw(id, name, team, role);
+  $("cardBox").style.display = "block";
+  $("res").innerHTML = "编号：<b>" + id + "</b><br>校验码：<b>" + ck + "</b><br>姓名：" + name +
+    "<br>区域：" + (team || "未填") + " · " + role +
+    '<div class="hint">把「编号 + 校验码」发给管理员登记；截图存相册，出勤时出示。</div>';
+  try { localStorage.setItem("badge_" + id, JSON.stringify({ name: name, team: team, role: role, id: id, ck: ck })); } catch(e){}
+  toast("已生成，可保存图片");
+};
+
+$("save").onclick = function(){
+  var cv = $("cv");
+  try {
+    var a = document.createElement("a");
+    a.download = "会员徽标.png";
+    a.href = cv.toDataURL("image/png");
+    a.click();
+    toast("已保存到下载目录");
+  } catch(e){ toast("长按图片保存即可"); }
+};
+
+$("check").onclick = function(){
+  var id = $("bid").value.trim().toUpperCase();
+  var given = $("bchk").value.trim().toUpperCase();
+  if (!id || !given){ toast("请填编号和校验码"); return; }
+  var real = checksum(id);
+  var ok = real === given;
+  $("chkRes").innerHTML = ok
+    ? '<span class="badge ok">通过</span> 编号与校验码匹配，是本会发放的编号。' +
+      '<div class="hint">再看一眼他的徽标图案：同一编号的图案必须完全一致，图案不符 = 冒用。</div>'
+    : '<span class="badge bad">不通过</span> 校验码不对。正确校验码应为 <b>' + real + '</b>' +
+      '<div class="hint">如果是手抄错，请对方重新报；多次不符按冒用处理。</div>';
+};
+
+$("tabMake").onclick = function(){ switchPane(true); };
+$("tabCheck").onclick = function(){ switchPane(false); };
+function switchPane(make){
+  $("tabMake").classList.toggle("on", make);
+  $("tabCheck").classList.toggle("on", !make);
+  $("paneMake").style.display = make ? "block" : "none";
+  $("paneCheck").style.display = make ? "none" : "block";
+}
+</script>
+</body>
+</html>

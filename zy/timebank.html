@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0b">
+<title>互助记账本 · 时间银行</title>
+<style>
+:root{--bg:#0d0c0b;--card:#1b1816;--line:#3a2f2b;--txt:#f7f2ef;--dim:#b1a49c;
+--gold:#e0b050;--green:#3f9e5c;--red:#c0392b;--blue:#4a8fe0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding-bottom:32px}
+header{padding:18px 16px;background:linear-gradient(160deg,#1f1a12,#0d0c0b);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px}
+header p{margin:6px 0 0;font-size:12px;color:var(--dim);line-height:1.6}
+.wrap{padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--gold);line-height:1.2}
+.stat small{font-size:11px;color:var(--dim)}
+h2{font-size:14px;color:var(--dim);margin:18px 0 10px;letter-spacing:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);
+  background:#12100f;color:#fff;font-size:16px;font-family:inherit}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+.segs{display:flex;gap:8px;margin-bottom:4px}
+.seg{flex:1;text-align:center;padding:10px;border-radius:11px;border:1px solid var(--line);background:#151211;font-size:14px}
+.seg.on{background:#33260f;border-color:#8a6a20;color:#ffe2a8}
+button{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;font-weight:800;color:#111;
+  background:var(--gold);font-family:inherit;margin-top:12px}
+button.ghost{background:#2a2422;border:1px solid var(--line);color:var(--txt);font-weight:600}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:11px;margin-bottom:9px;font-size:14px}
+.item.out{border-left-color:var(--blue)}
+.item .m{font-size:12px;color:var(--dim);margin-bottom:4px}
+.item .o{display:flex;gap:8px;margin-top:9px}
+.item .o button{margin:0;padding:9px;font-size:13px;border-radius:9px}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:16px}
+.rules{font-size:13px;line-height:1.9;color:#ddd6d0}
+.rules b{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);background:#2a2321;
+  border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:12px;font-size:11px;color:#7d6f68;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>互助记账本</h1>
+  <p>帮忙不付钱，只记工时。今天你帮别人，将来别人帮你——账记在本机，人情记在心里。</p>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="sGive">0</b><small>我帮出去(小时)</small></div>
+    <div class="stat"><b id="sGet">0</b><small>我收到(小时)</small></div>
+    <div class="stat"><b id="sBal">0</b><small>结余(分)</small></div>
+  </div>
+
+  <h2>记一笔</h2>
+  <div class="card">
+    <div class="segs">
+      <div class="seg on" data-d="give">我帮了别人</div>
+      <div class="seg" data-d="get">别人帮了我</div>
+    </div>
+
+    <label for="what">帮了什么</label>
+    <select id="what">
+      <option>送医 / 陪去医院</option>
+      <option>搬东西 / 修东西</option>
+      <option>夜间值守 / 巡逻</option>
+      <option>对讲机充电</option>
+      <option>做饭 / 送饭</option>
+      <option>照看老人小孩</option>
+      <option>带路 / 送一段</option>
+      <option>其他</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label for="hrs">时长(小时)</label>
+        <input id="hrs" type="number" min="0.5" step="0.5" value="1">
+      </div>
+      <div>
+        <label for="who">对象</label>
+        <input id="who" placeholder="名字/呼号">
+      </div>
+    </div>
+
+    <label for="note">备注（可选）</label>
+    <textarea id="note" placeholder="例：夜里三点送老陈去县医院，来回两小时"></textarea>
+
+    <button id="add">记这一笔</button>
+    <div class="hint" style="font-size:12px;color:#b1a49c;margin-top:9px;line-height:1.65">
+      工时只在本机保存，可复制成文字发到群里公示。1 小时 = 1 互助分，不折现。
+    </div>
+  </div>
+
+  <h2>账本</h2>
+  <div id="list"></div>
+
+  <h2>怎么用这些分</h2>
+  <div class="card">
+    <div class="rules">
+      <b>1 小时 = 1 分</b>，只记时间，不算钱。<br>
+      <b>能换什么：</b>借对讲机 1 天 2 分 · 对讲机充电 1 次 0.5 分 · 陪诊半天 2 分 · 帮忙搬家 3 分 · 老人陪护 1 小时 1 分。<br>
+      <b>三条规矩：</b><br>
+      ① 分不折现、不买卖；<br>
+      ② 可以转给家人用（父母、子女）；<br>
+      ③ 年底不清零，跨年累计。
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  互助记账 · 只记人情不记钱 · 本机存储 · 2026-12-07<br>
+  紧急情况请先拨 120 / 110 / 119
+</footer>
+
+<script>
+var KEY = "timebank_v1";
+var $ = function(id){ return document.getElementById(id); };
+var dir = "give";
+
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.className = "toast on";
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.className = "toast"; }, 1700);
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function fmt(t){
+  var d = new Date(t);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
+function save(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
+
+Array.prototype.forEach.call(document.querySelectorAll(".seg"), function(s){
+  s.onclick = function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".seg"), function(x){ x.classList.remove("on"); });
+    s.classList.add("on");
+    dir = s.getAttribute("data-d");
+  };
+});
+
+$("add").onclick = function(){
+  var hrs = parseFloat($("hrs").value);
+  if (!hrs || hrs <= 0){ toast("填一下时长"); return; }
+  var who = $("who").value.trim();
+  if (!who){ toast("填一下对方名字"); return; }
+  var rec = {
+    t: Date.now(), d: dir, what: $("what").value, hrs: hrs, who: who,
+    note: $("note").value.trim()
+  };
+  var a = load(); a.push(rec); save(a); render();
+  var txt = "【互助记账】" + fmt(rec.t) + "\n" + (dir === "give" ? "我帮了 " : "我收到 ") + who +
+    " 的帮助：" + rec.what + " · " + hrs + " 小时" + (rec.note ? "\n备注：" + rec.note : "");
+  copy(txt);
+  $("who").value = ""; $("note").value = "";
+  toast("已记一笔，已复制");
+};
+
+function render(){
+  var a = load();
+  var give = 0, get = 0;
+  a.forEach(function(r){ if (r.d === "give") give += r.hrs; else get += r.hrs; });
+  $("sGive").textContent = give.toFixed(1).replace(".0", "");
+  $("sGet").textContent = get.toFixed(1).replace(".0", "");
+  $("sBal").textContent = (give - get).toFixed(1).replace(".0", "");
+
+  var box = $("list");
+  if (!a.length){ box.innerHTML = '<div class="empty">还没有记录。帮一次，记一笔。</div>'; return; }
+  box.innerHTML = a.slice().reverse().map(function(r, i){
+    var idx = a.length - 1 - i;
+    return '<div class="item ' + (r.d === "get" ? "out" : "") + '">' +
+      '<div class="m">' + fmt(r.t) + ' · ' + (r.d === "give" ? "我帮别人" : "别人帮我") + '</div>' +
+      '<div><b>' + esc(r.who) + '</b> · ' + esc(r.what) + ' · ' + r.hrs + ' 小时</div>' +
+      (r.note ? '<div style="color:#b1a49c;font-size:13px;margin-top:4px">' + esc(r.note) + '</div>' : '') +
+      '<div class="o"><button class="ghost" data-i="' + idx + '" data-a="c">复制</button>' +
+      '<button class="ghost" data-i="' + idx + '" data-a="d">删除</button></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute("data-i"), act = b.getAttribute("data-a"), arr = a;
+      if (act === "c"){
+        var r = arr[i];
+        copy("【互助记账】" + fmt(r.t) + "\n" + (r.d === "give" ? "我帮了 " : "我收到 ") + r.who +
+          "：" + r.what + " · " + r.hrs + " 小时" + (r.note ? "\n备注：" + r.note : ""));
+      } else {
+        arr.splice(i, 1); save(arr); render();
+      }
+    };
+  });
+}
+function esc(s){
+  return String(s || "").replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+  });
+}
+function copy(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){ fb(t); });
+  else fb(t);
+}
+function fb(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+render();
+</script>
+</body>
+</html>

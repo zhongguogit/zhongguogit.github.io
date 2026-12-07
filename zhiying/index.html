@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207o';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261207p';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -117,12 +117,13 @@
   .bubble .ad{display:block;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);
     font-size:11.5px;color:var(--muted);text-decoration:none;letter-spacing:.2px}
   .bubble .ad:hover{color:var(--text)}
-  .tools{display:flex;gap:7px;padding-left:34px;flex-wrap:wrap}
-  .tool{flex:1;min-width:96px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;
-    background:#fff;text-align:left;cursor:pointer;text-decoration:none;color:var(--text);font-family:inherit}
+  .tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+  .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    border:1px solid var(--line);border-radius:9px;padding:7px 2px;min-width:0;
+    background:#fff;text-align:center;cursor:pointer;text-decoration:none;color:var(--text);font-family:inherit}
   .tool:hover{background:var(--soft)}
-  .tool b{display:block;font-size:12.5px;font-weight:600}
-  .tool span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+  .tool b{display:block;font-size:11px;font-weight:600;white-space:nowrap}
+  .tool .ic{display:block;font-size:19px;line-height:1.2}
   .typing{display:inline-flex;gap:4px}
   .typing i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
   .typing i:nth-child(2){animation-delay:.15s}
@@ -181,13 +182,13 @@
     .hero-entry small{display:none}
     .chan{display:none}
     .bubble{font-size:13px}
-    .tool b{font-size:11.5px}
-    .tool span{font-size:10px}
+    .tool b{font-size:10.5px}
+    .tool .ic{font-size:18px}
   }
   @media(min-width:1024px){
     .bubble{font-size:16px}
-    .tool b{font-size:15px}
-    .tool span{font-size:12.5px}
+    .tool b{font-size:12.5px}
+    .tool .ic{font-size:21px}
     #msg{font-size:16px}
     .send{font-size:16px}
   }
@@ -497,21 +498,26 @@ function addTools(){
   const wrap = document.createElement("div");
   wrap.className = "tools";
   wrap.innerHTML =
-    '<a class="tool" href="./movie/">' +
-      '<b>看电影 ↗</b><span>进来就有片 · 会员免广告</span></a>' +
-    '<a class="tool" href="./pc2/">' +
-      '<b>手机摆摊 ↗</b><span>定位 · 举牌 · 摆摊 · 碰面</span></a>' +
-    '<button class="tool" data-do="img" onclick="zyDo(\'img\')"><b>做图工具 →</b><span>文生图 · 修图美化</span></button>' +
-    '<button class="tool" data-do="video" onclick="zyDo(\'video\')"><b>视频工具 →</b><span>照片说话 · 变视频</span></button>' +
-    '<a class="tool" href="./devpros.html" target="_blank" rel="noopener"><b>开发大神 ↗</b><span>真才实学 · 直播授课</span></a>';
-  window.zyDo = function(k){
-    if(k==="img"){ bubble("做图工具", true); bubble("直接说想画什么，比如「古装女子站在城墙上，黄昏」，我马上画。\n有照片就点左下角 ＋ 发上来，我帮你美化。"); }
-    else if(k==="video"){ bubble("视频工具", true); doOrder("照片变视频"); }
-  };
+    '<a class="tool" href="./movie/"><span class="ic">🎬</span><b>看电影</b></a>' +
+    '<a class="tool" href="./pc2/"><span class="ic">🛒</span><b>摆摊</b></a>' +
+    '<button class="tool" data-do="img"><span class="ic">🎨</span><b>做图</b></button>' +
+    '<button class="tool" data-do="video"><span class="ic">🎞️</span><b>视频</b></button>' +
+    '<a class="tool" href="./devpros.html" target="_blank" rel="noopener"><span class="ic">💻</span><b>开发</b></a>';
   chat.appendChild(wrap);
   lastTools = wrap;
   scrollDown();
 }
+window.zyDo = function(k){
+  if(k==="img"){ bubble("做图工具", true); bubble("直接说想画什么，比如「古装女子站在城墙上，黄昏」，我马上画。\n有照片就点左下角 ＋ 发上来，我帮你美化。"); }
+  else if(k==="video"){ bubble("视频工具", true); doOrder("照片变视频"); }
+};
+/* 事件委托：卡片重建也不会点不动 */
+chat.addEventListener("click", function(e){
+  const el = e.target.closest && e.target.closest(".tool[data-do]");
+  if(!el) return;
+  e.preventDefault();
+  window.zyDo(el.getAttribute("data-do"));
+});
 function imageBubble(src, hint){
   const b = addRow(true);
   const img = document.createElement("img"); img.src = src;

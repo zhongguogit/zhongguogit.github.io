@@ -127,6 +127,7 @@ body{font-size:18px}
 </div></div></header>
 <div class="layout">
 <aside>
+<a href="#state1209">⏱ 当前状态（2026-12-09）</a>
 <a href="#sd15handoff">① SD1.5 手机出图交接表（对话框死了先读这个）</a>
 <a href="#swaphandoff">换脸视频（交接）</a>
 <a href="#wanvideo">② Wan 文生视频（2026-12-02 无黑线）</a>
@@ -1072,5 +1073,37 @@ fillForms();renderAll();saveState();renderBackupStatus();
 })();
 </script>
 
+
+
+<section class="card" id="state1209">
+<h2>⏱ 当前状态 · 2026-12-09（新对话先读这里）</h2>
+<div class="mini"><b>一句话</b><span>智影已切「纯本地慢版」：原创图 2 元 / 慢版短剧 30 元 / 视频 10 元 / 分身 15 元 / 修图 3 元；快图入口已删除；快版短剧改为 59 元、3 分镜以内、预约制。付费云通道默认关闭，不再产生智谱费用。</span></div>
+<div class="mini"><b>关键开关</b><span><code>ZY_ALLOW_PAID=1</code> 才允许调智谱（默认关）；<code>zy/config.json</code> 的 <code>fast_open</code> 控制快版可见；<code>fast_key</code>=ZYFAST-2026，专属链接 <code>/zy/?fast=ZYFAST-2026</code>。</span></div>
+<div class="mini"><b>总命令（复制即用）</b>
+<pre>cd ~/zhongguogit.github.io &amp;&amp; git pull
+cp zy/agent.py ~/vidwork/agent.py
+go
+echo "闸=[$ZY_ALLOW_PAID] key=[${ZP_TOKEN:0:3}]"; ps aux | grep -c "[a]gent.py"
+pkill -f agent.py</pre></div>
+<div class="mini"><b>导出全部数据</b><span>导出 localStorage 全部键值 + 线上 config.json，生成 JSON 文件。</span>
+<button class="btn primary" id="dumpAll">导出全部数据（JSON）</button>
+<pre id="dumpPreview" style="max-height:180px;overflow:auto"></pre></div>
+<script>
+(function(){
+  var b=document.getElementById("dumpAll");
+  if(!b) return;
+  b.onclick=async function(){
+    var d={exportedAt:new Date().toISOString(),url:location.href,ua:navigator.userAgent,config:null,storage:{}};
+    try{ var r=await fetch("config.json?t="+Date.now(),{cache:"no-store"}); d.config=await r.json(); }catch(e){ d.config="读取失败: "+e.message; }
+    for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); d.storage[k]=localStorage.getItem(k); }
+    var blob=new Blob([JSON.stringify(d,null,2)],{type:"application/json"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download="智影状态导出_"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    document.getElementById("dumpPreview").textContent=JSON.stringify(d,null,2).slice(0,1500);
+  };
+})();
+</script>
+</section>
 
 </body></html>

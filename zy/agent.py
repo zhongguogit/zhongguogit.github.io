@@ -25,7 +25,7 @@ import tempfile
 import time
 import urllib.request
 import urllib.error
-import urllib.request
+import urllib.parse
 
 HOME = os.path.expanduser("~")
 VIDWORK = os.path.join(HOME, "vidwork")
@@ -199,7 +199,13 @@ def real_video(order_id, prompt):
 
 
 def cloud_video(order_id, prompt):
-    """智谱云引擎（60秒/条，1792x1024）。失败返回 None，由本地车间兜底。"""
+    """智谱云引擎（60秒/条，1792x1024）。失败返回 None，由本地车间兜底。
+
+    默认关闭：智谱出片按条计费（约 10 元/条），欠费会自动扣到负数。
+    确需启用时在手机上 export ZY_ALLOW_PAID=1。
+    """
+    if os.environ.get("ZY_ALLOW_PAID", "0") != "1":
+        return None
     if not ZP_TOKEN:
         return None
     script = os.path.join(VIDWORK, "zhipu_t2v.py")
@@ -228,7 +234,31 @@ def cloud_video(order_id, prompt):
 
 
 def cloud_image(order_id, prompt):
-    """智谱云引擎 cogview-3-flash（免费档，带水印）。失败返回 None，由本地车间兜底。"""
+    """免费云出图（Pollinations，零费用、无需令牌）。失败返回 None，由本地车间兜底。
+
+    原来的智谱 cogview 按张计费（约 2 元/张），欠费会扣成负数，已停用。
+    """
+    if os.environ.get("ZY_ALLOW_PAID", "0") == "1":
+        r = _zhipu_image(order_id, prompt)
+        if r is not None:
+            return r
+    try:
+        url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt)
+               + "?width=1024&height=1024&nologo=true&seed=%d" % int(time.time()))
+        out = os.path.join(TMP, "zy_%s.png" % order_id)
+        urllib.request.urlretrieve(url, out)
+        if not os.path.exists(out) or os.path.getsize(out) < 1000:
+            print("  免费出图失败：文件为空", flush=True)
+            return None
+        print("  免费云出图:", out, flush=True)
+        return out, "png"
+    except Exception as e:
+        print("  免费出图异常:", e, flush=True)
+        return None
+
+
+def _zhipu_image(order_id, prompt):
+    """旧付费通道（cogview，约 2 元/张），仅在 ZY_ALLOW_PAID=1 时使用。"""
     if not ZP_TOKEN:
         return None
     try:

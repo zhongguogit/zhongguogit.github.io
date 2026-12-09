@@ -6,6 +6,8 @@ T="${ZP_TOKEN:-}"
 P="$1"
 [ -z "$P" ] && { echo "用法: ZP_TOKEN=xxx bash zy_drama.sh \"一句话故事\""; exit 1; }
 command -v ffmpeg >/dev/null || { echo "缺 ffmpeg（pkg install ffmpeg）"; exit 1; }
+# 云出片按条计费（约 10 元/条），默认关闭，避免扣成负数
+[ "${ZY_ALLOW_PAID:-0}" = "1" ] || { echo "付费云出片已关闭（单条约 10 元）。确需启用：export ZY_ALLOW_PAID=1"; exit 1; }
 W="$HOME/vidwork/drama_$(date +%m%d_%H%M)"
 mkdir -p "$W"
 

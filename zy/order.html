@@ -168,7 +168,7 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
     <div class="paygrid">
       <div class="qrwrap"><img class="qr" src="https://zhongguogit.github.io/zhiying/qr-pay.png?v=20261205b" alt="微信收款码"><div class="qrcap">微信支付 · 扫码付款</div></div>
       <div class="payright">
-        <div class="muted priceLines">快图 2 元/张（10 秒）· 原创图 2 元/张（6 分钟·无水印）· 视频 10 元/条 · 分身出演 15 元/条 · 快版短剧 30 元（云出·3-5 分钟）· 慢版短剧 30 元（贴脸·1-2 天）· 修图 3 元/张起</div>
+        <div class="muted priceLines">原创图 2 元/张（6 分钟·无水印）· 视频 10 元/条 · 分身出演 15 元/条 · 慢版短剧 30 元（贴脸·1-2 天）· 修图 3 元/张起<br><small>快版（快图 2 元/张 · 快版短剧 30 元）为售后开通项，付款后联系客服开通。</small></div>
         <div class="muted priceLines">扫码付款后，把付款截图发给客服领取激活码；输入激活码才能开始制作，没码不能出单。<br><small>效果说明：视频档为轻微动态（人物微动、镜头缓移）。跑步、打斗、跳舞等大动作请先联系客服推荐方案，避免落差。</small></div>
         <div class="codewrap">
           <input id="codeInput" placeholder="输入激活码" autocomplete="off">
@@ -189,11 +189,11 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
       <button type="button" id="openPharmacy">打开药铺</button>
     </div>
     <div class="kinds">
-      <button class="kind on" data-kind="image" data-prefix="【快图】">快图 2 元/张（约 10 秒·云出图）</button>
-      <button class="kind" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
+      <button class="kind fastOnly" style="display:none" data-kind="image" data-prefix="【快图】">快图 2 元/张（约 10 秒·云出图）</button>
+      <button class="kind on" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
       <button class="kind" data-kind="video">视频 10 元/条（约 30 分钟）</button>
       <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
-      <button class="kind" data-kind="video" data-prefix="【快剧】" data-price="30">快版短剧 30 元（直接出单·不发电邮）</button>
+      <button class="kind fastOnly" style="display:none" data-kind="video" data-prefix="【快剧】" data-price="30">快版短剧 30 元（直接出单·不发电邮）</button>
       <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（发邮件预约·不出单）</button>
       <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
     </div>
@@ -301,7 +301,7 @@ const $ = s => document.querySelector(s);
 const API_BASE = "https://37narhmsesgpa26p6gu.traesite.cn";
 const api = (path, opt) => fetch(API_BASE + path, opt).then(r => r.json());
 let kind = "image";
-let promptPrefix = "【快图】";
+let promptPrefix = "【原创】";
 let orderId = localStorage.getItem("zy_order_id") || "";
 let lastChatTs = 0;
 let chatSeen = new Set();
@@ -323,8 +323,28 @@ function applyConfig(){
 }
 fetch("config.json?t=" + Date.now(), { cache: "no-store" })
   .then(r => r.ok ? r.json() : null)
-  .then(c => { if(c) Object.assign(SITE, c); applyConfig(); })
-  .catch(() => applyConfig());
+  .then(c => { if(c) Object.assign(SITE, c); applyConfig(); syncFast(c); })
+  .catch(() => { applyConfig(); syncFast(null); });
+
+/* ---------- 快版开关：默认隐藏，付款客户由客服开通 ---------- */
+function applyFast(){
+  const on = SITE.fast_open === true || localStorage.getItem("zy_fast") === "1";
+  document.querySelectorAll(".fastOnly").forEach(b => { b.style.display = on ? "" : "none"; });
+}
+(function(){
+  try{
+    const k = new URLSearchParams(location.search).get("fast");
+    if(k) localStorage.setItem("zy_fast_key", k);
+  }catch(e){}
+})();
+function syncFast(c){
+  if(c) SITE.fast_open = !!c.fast_open;
+  try{
+    const k = localStorage.getItem("zy_fast_key") || "";
+    if(k && c && c.fast_key && k === String(c.fast_key)) localStorage.setItem("zy_fast", "1");
+  }catch(e){}
+  applyFast();
+}
 
 let mailPending = false;
 document.querySelectorAll(".kind").forEach(b => {
@@ -349,7 +369,7 @@ document.querySelectorAll(".kind").forEach(b => {
 
 
 $("#submitBtn").onclick = async () => {
-  if(mailPending) return toast("这档请发邮件预约；想在线直接出单，请点上面的「快图 / 原创图 / 视频 / 快版短剧」");
+  if(mailPending) return toast("这档请发邮件预约；想在线直接出单，请点上面的「原创图 / 视频」");
   if(!SITE.open) return toast(SITE.closed_text || "暂停接单，请稍后再来");
   let codeToUse = "";
   const m = member();

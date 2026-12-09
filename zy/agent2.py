@@ -151,7 +151,7 @@ def real_image(order_id, prompt):
 
 
 def wait_server(timeout=240):
-    url = "http://127.0.0.1:8188/"
+    url = "http://127.0.0.1:8088/"
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:

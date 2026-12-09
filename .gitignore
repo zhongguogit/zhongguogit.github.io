@@ -5,16 +5,17 @@ node_modules/
 *.json
 !package.json
 !manifest.webmanifest
-
 # Python 缓存
 __pycache__/
 *.pyc
-
 # 日志与缓存
 *.log
 .cache/
 .DS_Store
-
 # 本地临时文件
 tmp/
 *.tmp
+# 2026-12-09: 作战台源码（含内部命令），绝不进公开仓库
+trae_deploy/
+local_docs/
+*.local.html

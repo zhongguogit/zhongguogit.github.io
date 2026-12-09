@@ -6,7 +6,7 @@
 import os, sys, time, json, urllib.request, urllib.error, pathlib
 
 API   = "https://open.bigmodel.cn/api/paas/v4"
-MODEL = os.environ.get("ZP_MODEL", "cogvideox-flash")  # 最便宜档
+MODEL = "cogvideox-flash"  # 硬锁免费档，绝不误选付费模型
 
 def _req(method, path, token, data=None):
     req = urllib.request.Request(

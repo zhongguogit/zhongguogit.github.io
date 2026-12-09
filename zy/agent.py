@@ -199,13 +199,11 @@ def real_video(order_id, prompt):
 
 
 def cloud_video(order_id, prompt):
-    """智谱云引擎（60秒/条，1792x1024）。失败返回 None，由本地车间兜底。
+    """智谱 Flash 免费云视频（cogvideox-flash，永久 0 元）。失败返回 None，由本地车间兜底。
 
-    默认关闭：智谱出片按条计费（约 10 元/条），欠费会自动扣到负数。
-    确需启用时在手机上 export ZY_ALLOW_PAID=1。
+    默认启用：Flash 官方定价 $0，不消耗赠送额度、不扣余额。
+    只要手机上 export 了 ZP_TOKEN 就能调。
     """
-    if os.environ.get("ZY_ALLOW_PAID", "0") != "1":
-        return None
     if not ZP_TOKEN:
         return None
     script = os.path.join(VIDWORK, "zhipu_t2v.py")

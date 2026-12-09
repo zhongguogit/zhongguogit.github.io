@@ -168,7 +168,7 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
     <div class="paygrid">
       <div class="qrwrap"><img class="qr" src="https://zhongguogit.github.io/zhiying/qr-pay.png?v=20261205b" alt="微信收款码"><div class="qrcap">微信支付 · 扫码付款</div></div>
       <div class="payright">
-        <div class="muted priceLines">原创图 2 元/张（约 6 分钟·无水印）· 视频 10 元/条（本地生成·约 30-60 分钟）· 分身出演 15 元/条 · 慢版短剧 30 元（贴脸·1-2 天）· 修图 3 元/张起<br><small>全部为本地生成，不经过云端加速。</small></div>
+        <div class="muted priceLines">原创图 2 元/张（约 6 分钟·无水印）· 视频 10 元/条（本地生成·约 30-60 分钟）· 分身出演 15 元/条 · 慢版短剧 30 元（贴脸·1-2 天）· 修图 3 元/张起<br><small>全部为本地生成，不经过云端加速；快版短剧 59 元（3 分镜以内）为提前预约，付款后由客服开通并排期。</small></div>
         <div class="muted priceLines">扫码付款后，把付款截图发给客服领取激活码；输入激活码才能开始制作，没码不能出单。<br><small>效果说明：视频档为轻微动态（人物微动、镜头缓移）。跑步、打斗、跳舞等大动作请先联系客服推荐方案，避免落差。</small></div>
         <div class="codewrap">
           <input id="codeInput" placeholder="输入激活码" autocomplete="off">
@@ -193,7 +193,7 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
       <button class="kind on" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
       <button class="kind" data-kind="video">视频 10 元/条（本地生成·约 30-60 分钟）</button>
       <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
-      <button class="kind fastOnly" style="display:none" data-kind="video" data-prefix="【快剧】" data-price="30">快版短剧 30 元（直接出单·不发电邮）</button>
+      <button class="kind" data-kind="drama" data-prem="fast" data-price="59">快版短剧 59 元（3 分镜以内·提前预约）</button>
       <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（发邮件预约·不出单）</button>
       <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
     </div>
@@ -351,10 +351,12 @@ document.querySelectorAll(".kind").forEach(b => {
   b.onclick = () => {
     const k = b.dataset.kind;
     const isSlow = (k === "drama" && b.dataset.prem === "slow");
-    if(isSlow || k === "faced" || k === "edit"){
-      const nm = isSlow ? "慢版短剧" : ({faced:"分身出演", edit:"图片精修"}[k] || "预约");
+    const isFast = (k === "drama" && b.dataset.prem === "fast");
+    if(isSlow || isFast || k === "faced" || k === "edit"){
+      const nm = isSlow ? "慢版短剧" : (isFast ? "快版短剧 59 元（3 分镜以内）" : ({faced:"分身出演", edit:"图片精修"}[k] || "预约"));
       const t = (document.querySelector("textarea") || {}).value || "";
-      const body = encodeURIComponent("预约类型：" + nm + "\n\n我的要求：" + (t || "(请在正文补充)") + "\n\n（请把照片或参考素材作为附件发到本邮箱）\n\n微信号(选填)：");
+      const extra = isFast ? "\n\n（快版：59 元，3 个分镜以内；收到付款后客服开通并排期）" : "";
+      const body = encodeURIComponent("预约类型：" + nm + extra + "\n\n我的要求：" + (t || "(请在正文补充)") + "\n\n（请把照片或参考素材作为附件发到本邮箱）\n\n微信号(选填)：");
       mailPending = true;
       location.href = "mailto:3923833208@qq.com?subject=" + encodeURIComponent("智影预约-" + nm) + "&body=" + body;
       toast("已打开邮箱预约：" + nm + "（这档不走在线出单）");
@@ -407,7 +409,7 @@ $("#submitBtn").onclick = async () => {
     if(activeRef()){
       try{
         const p = JSON.parse(localStorage.getItem("zy_pending_comm") || "{}");
-        const amt = (promptPrefix === "【快剧】") ? 30 : (PRICE[kind] || 2);
+        const amt = (promptPrefix === "【快剧】") ? 59 : (PRICE[kind] || 2);
         p[orderId] = { kind: kind, amount: amt };
         localStorage.setItem("zy_pending_comm", JSON.stringify(p));
       }catch(e){}

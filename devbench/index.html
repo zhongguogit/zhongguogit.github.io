@@ -952,7 +952,18 @@ $('addNote').onclick=()=>{const text=$('noteInput').value.trim();if(!text){toast
 $('addOrder').onclick=addOrderFromForm;$('orderFilter').onchange=renderOrders;
 $('downloadCmdTxt').onclick=async()=>{try{const t=await loadCmdText();const fn='termux-commands-'+stamp()+'.txt';download('\uFEFF'+t,fn,'text/plain;charset=utf-8');toast('已存到「下载」文件夹：'+fn);}catch(e){toast('读取失败：'+(e.message||'请刷新页面后重试'));}};
 $('copyCmdTxt').onclick=()=>{const t=collectCmdText();if(!t.trim()){toast('没有找到命令，请刷新页面');return;}copyText(t);};
-$('quickCopyCmd').onclick=()=>{const t=collectCmdText();if(!t.trim()){toast('没有找到命令，请刷新页面');return;}copyText(t);};
+$('quickCopyCmd').onclick=()=>{
+  let t='';
+  try{ t=collectCmdText()||''; }catch(e){ t=''; }
+  if(t.trim()){ copyText(t); return; }
+  const fb=document.getElementById('cmdFallback');
+  if(fb){ copyText(fb.innerText); return; }
+  toast('没有找到命令，请刷新页面');
+};
+(function(){
+  const b=document.getElementById('copyStateCmd');
+  if(b) b.onclick=()=>{ const el=document.getElementById('cmdFallback'); copyText(el?el.innerText:''); };
+})();
 $('orderList').addEventListener('change',e=>{const sel=e.target.closest('[data-order-status]');if(!sel)return;const o=state.orders.find(x=>x.id===sel.dataset.orderStatus);if(!o)return;o.status=sel.value;o.updatedAt=Date.now();commit('订单状态更新：'+o.customer+' → '+o.status);});
 $('orderList').addEventListener('click',e=>{const del=e.target.closest('[data-order-delete]');if(!del)return;const o=state.orders.find(x=>x.id===del.dataset.orderDelete);if(!o||!confirm('确定删除「'+o.customer+'」的订单？'))return;state.orders=state.orders.filter(x=>x.id!==o.id);commit('删除订单：'+o.customer);});
 $('exportHtml').onclick=exportFull;$('exportHtmlBottom').onclick=exportFull;
@@ -1079,8 +1090,8 @@ fillForms();renderAll();saveState();renderBackupStatus();
 <h2>⏱ 当前状态 · 2026-12-09（新对话先读这里）</h2>
 <div class="mini"><b>一句话</b><span>智影已切「纯本地慢版」：原创图 2 元 / 慢版短剧 30 元 / 视频 10 元 / 分身 15 元 / 修图 3 元；快图入口已删除；快版短剧改为 59 元、3 分镜以内、预约制。付费云通道默认关闭，不再产生智谱费用。</span></div>
 <div class="mini"><b>关键开关</b><span><code>ZY_ALLOW_PAID=1</code> 才允许调智谱（默认关）；<code>zy/config.json</code> 的 <code>fast_open</code> 控制快版可见；<code>fast_key</code>=ZYFAST-2026，专属链接 <code>/zy/?fast=ZYFAST-2026</code>。</span></div>
-<div class="mini"><b>总命令（复制即用）</b>
-<pre>cd ~/zhongguogit.github.io &amp;&amp; git pull
+<div class="mini"><b>总命令（复制即用）</b> <button class="btn" id="copyStateCmd">复制总命令</button>
+<pre id="cmdFallback">cd ~/zhongguogit.github.io &amp;&amp; git pull
 cp zy/agent.py ~/vidwork/agent.py
 go
 echo "闸=[$ZY_ALLOW_PAID] key=[${ZP_TOKEN:0:3}]"; ps aux | grep -c "[a]gent.py"

@@ -317,8 +317,69 @@ def _fallback_split(story, n):
     return [(jb[i % len(jb)] + "，" + s + "，电影感") for i, s in enumerate(shots)]
 
 
+ZY_GATEWAY = True  # 备用拆镜通道标记（FreeLLMAPI 等 OpenAI 兼容网关）
+
+
+def _zy_llm_conf():
+    """读取备用通道配置：环境变量优先，其次 ~/vidwork/.llm（base/key/model）。"""
+    base = (os.environ.get("ZY_LLM_BASE") or "").strip()
+    key = (os.environ.get("ZY_LLM_KEY") or "").strip()
+    model = (os.environ.get("ZY_LLM_MODEL") or "").strip()
+    if not (base and key):
+        try:
+            p = os.path.expanduser("~/vidwork/.llm")
+            if os.path.exists(p):
+                d = {}
+                for ln in open(p, encoding="utf-8"):
+                    if "=" in ln:
+                        k, v = ln.split("=", 1)
+                        d[k.strip()] = v.strip()
+                base = base or d.get("base", "")
+                key = key or d.get("key", "")
+                model = model or d.get("model", "")
+        except Exception:
+            pass
+    return base.rstrip("/"), key, model or "auto"
+
+
+def _llm_gateway_split(story, n=3):
+    """另开一条路：OpenAI 兼容网关拆镜。没配置就返回 None，原通道完全不受影响。"""
+    base, key, model = _zy_llm_conf()
+    if not base or not key:
+        return None
+    try:
+        body = json.dumps({
+            "model": model,
+            "messages": [{"role": "user", "content":
+                          "你是影视分镜师。把剧情拆成%d个连续镜头，只输出JSON字符串数组，不要解释。硬性要求：1)每个镜头的地点场景必须明显不同，禁止同一场景重复；2)景别交替变化（远景/中景/近景/特写）；3)每句必须含地点+人物+具体动作+光影氛围，画面感强；4)保留原文核心人物和关键物品；5)只输出数组。剧情：%s" % (n, story)}],
+            "temperature": 0.7,
+        }).encode()
+        req = urllib.request.Request(base + "/chat/completions", data=body,
+                                     headers={"Content-Type": "application/json",
+                                              "Authorization": "Bearer " + key})
+        with urllib.request.urlopen(req, timeout=45) as r:
+            text = json.loads(r.read().decode())["choices"][0]["message"]["content"]
+        m = re.search(r"\[.*\]", text, re.S)
+        items = json.loads(m.group(0))
+        shots = []
+        for it in items:
+            v = it if isinstance(it, str) else next(
+                (x for x in it.values() if isinstance(x, str)), "")
+            v = v.strip()
+            if v:
+                shots.append(v)
+        if len(shots) >= 2:
+            return shots[:n]
+    except Exception as e:
+        print("  备用拆镜未用(继续原通道):", e, flush=True)
+    return None
+
+
 def llm_split(story, n=3):
     """Pollinations 拆剧情为 n 个镜头（场景/景别各异）；失败退化为本地切分。"""
+    _alt = _llm_gateway_split(story, n)
+    if _alt:
+        return _alt
     try:
         body = json.dumps({
             "model": "openai",

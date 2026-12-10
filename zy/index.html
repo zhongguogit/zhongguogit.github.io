@@ -396,7 +396,7 @@ $("#submitBtn").onclick = async () => {
     const r = await api("/api/orders", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(codeToUse ? { prompt: finalPrompt, kind, code: codeToUse } : { prompt: finalPrompt, kind })
+      body: JSON.stringify(Object.assign({ prompt: finalPrompt, kind: (kind === "drama" ? "video" : kind) }, codeToUse ? { code: codeToUse } : {}))
     });
     if(r.error){
       if(String(r.error).indexOf("激活码") >= 0){ localStorage.removeItem("zy_member"); updateMemberUI(); }

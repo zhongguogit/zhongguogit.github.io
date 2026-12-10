@@ -661,11 +661,14 @@ def process(base, token, task, mock):
     if mock:
         path, ext = mock_image(oid) if kind == "image" else mock_video(oid)
     elif kind == "video":
-        if prompt.startswith("【快剧】"):
-            clean = prompt[len("【快剧】"):].strip() or prompt
+        if prompt.startswith(("【快剧】", "【慢剧】")):
+            clean = prompt
+            for _pfx in ("【快剧】", "【慢剧】"):
+                if clean.startswith(_pfx):
+                    clean = clean[len(_pfx):].strip() or clean
             r = drama_cloud(oid, clean)
             if r is None:
-                raise RuntimeError("快版短剧云生成失败，请稍后重试，或改选慢版邮件预约")
+                raise RuntimeError("短剧云生成失败，请稍后重试或联系客服")
             path, ext = r
         else:
             tkey, tbody = parse_template(prompt)
@@ -688,7 +691,7 @@ def process(base, token, task, mock):
                 clean = clean[len(pfx):].strip() or clean
         r = drama_cloud(oid, clean)
         if r is None:
-            raise RuntimeError("快版短剧云生成失败，请稍后重试，或改选慢版邮件预约")
+            raise RuntimeError("短剧云生成失败，请稍后重试或联系客服")
         path, ext = r
     else:
         if prompt.startswith("【快图】"):

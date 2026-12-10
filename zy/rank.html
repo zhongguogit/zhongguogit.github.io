@@ -44,6 +44,13 @@ th{color:var(--muted);font-weight:600;font-size:11.5px}
 .tg.mid{background:#f3f4f6;color:#4b5563}
 .flow{border:1px solid #bbd7fe;background:#eff6ff;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.7;color:#1e3a8a}
 .flow b{color:#1d4ed8}
+.rt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.rti{background:#fff8e6;border:1px solid #f3d19c;border-radius:10px;padding:8px 4px;text-align:center}
+.rti b{display:block;font-size:15px;color:#b23a30;word-break:break-all}
+.rti span{font-size:10.5px;color:#92400e}
+.spark{display:inline-flex;align-items:flex-end;gap:2px;height:16px}
+.spark i{width:4px;background:#f3d19c;border-radius:1px}
+.spark i.on{background:#b23a30}
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .calc label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .calc input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px}
@@ -78,6 +85,15 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
 
   <div id="mineBox"></div>
 
+  <div class="card" id="todayCard" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="font-size:15px">📊 今日战报</h2>
+      <span class="muted" id="todayDate"></span>
+    </div>
+    <div class="rt" id="todayRow"></div>
+    <p class="muted" style="margin-top:8px">每打开一次就重算一次；成交一单，这里立刻变。</p>
+  </div>
+
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
       <h2 style="font-size:15px">实时榜单</h2>
@@ -85,7 +101,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     </div>
     <div style="overflow-x:auto">
       <table id="tbl">
-        <tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>月增量</th><th>分成50%</th><th>回本</th><th>资金温度</th></tr>
+        <tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>趋势</th><th>月增量</th><th>分成50%</th><th>回本</th><th>资金温度</th></tr>
       </table>
     </div>
     <div class="hint" id="empty" style="display:none">榜单开放中：首批邀请码正在发放，第一笔成交后就会出现在这里。</div>
@@ -142,7 +158,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
         list = build(rows || []);
         compute();
         render();
-        document.getElementById('updAt').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+        document.getElementById('updAt').textContent = '第 ' + periodNo() + ' 期 · ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
       });
   }
 
@@ -150,6 +166,10 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     var START = new Date(2026, 11, 10).getTime();
     var tier = Math.max(0, Math.floor((Date.now() - START) / (7 * 864e5)));
     return Math.min(19 + 10 * tier, 99);
+  }
+  function periodNo(){
+    var START = new Date(2026, 11, 10).getTime();
+    return Math.max(1, Math.floor((Date.now() - START) / 864e5) + 1);
   }
   function tempCls(t){ return t === '洼地' ? 'low' : (t === '加速' ? 'hot' : (t === '过热' ? 'lead' : 'mid')); }
 
@@ -162,11 +182,16 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       if(n > map[c].count) map[c].count = n;
       var t = r.created_at ? Date.parse(r.created_at) : 0;
       if(t >= since) map[c].recent++;
-      if(t){ var d = new Date(t); map[c].days[d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate()] = 1; }
+      if(t){ var d = new Date(t); var dk = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); map[c].days[dk] = (map[c].days[dk] || 0) + 1; }
     });
     return Object.keys(map).map(function(k){
       var x = map[k];
       x.active = Object.keys(x.days).length;
+      x.series = [];
+      for(var k = 6; k >= 0; k--){
+        var dd = new Date(Date.now() - k * 864e5);
+        x.series.push(x.days[dd.getFullYear() + '-' + dd.getMonth() + '-' + dd.getDate()] || 0);
+      }
       x.amount = x.count * perOrder();
       x.share = x.amount * 0.5;
       x.growth = x.count > 0 ? x.recent / x.count : 0;
@@ -223,11 +248,11 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   function render(){
     var sorted = sortBy(dim);
     var tbl = document.getElementById('tbl');
-    var head = '<tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>月增量</th><th>分成50%</th><th>回本</th><th>资金温度</th></tr>';
+    var head = '<tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>趋势</th><th>月增量</th><th>分成50%</th><th>回本</th><th>资金温度</th></tr>';
     var empty = document.getElementById('empty');
     if(!list.length){
       tbl.innerHTML = head; empty.style.display = 'block'; document.getElementById('podium').innerHTML = '';
-      document.getElementById('mineBox').style.display = 'none'; renderFlow(); return;
+      document.getElementById('mineBox').style.display = 'none'; renderToday(); renderFlow(); return;
     }
     empty.style.display = 'none';
 
@@ -245,6 +270,9 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
         '<td class="code">' + esc(x.code) + (isMine ? ' <span class="up">(我)</span>' : '') + '</td>' +
         '<td>' + x.score.toFixed(1) + '</td><td>' + x.count + '</td>' +
         '<td>' + (x.recent > 0 ? '<span class="up">+' + x.recent + '</span>' : '—') + '</td>' +
+        '<td><span class="spark">' + x.series.map(function(v){
+          return '<i class="' + (v ? 'on' : '') + '" style="height:' + (3 + Math.min(13, v * 3)) + 'px"></i>';
+        }).join('') + '</span></td>' +
         '<td>' + money(x.amount) + '</td><td>' + money(x.share) + '</td>' +
         '<td>' + (x.payback ? x.payback + '天' : '—') + '</td>' +
         '<td><span class="tg ' + tempCls(x.temp) + '">' + x.temp + '</span></td></tr>';
@@ -272,7 +300,27 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     } else {
       box.style.display = 'none';
     }
+    renderToday();
     renderFlow();
+  }
+
+  function renderToday(){
+    var card = document.getElementById('todayCard');
+    if(!list.length){ card.style.display = 'none'; return; }
+    var today = 0, fastest = list[0];
+    list.forEach(function(x){
+      var v = x.series[6] || 0;
+      today += v;
+      if(v > (fastest.series[6] || 0)) fastest = x;
+    });
+    var p = perOrder();
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('zh-CN');
+    document.getElementById('todayRow').innerHTML =
+      '<div class="rti"><b>' + today + '</b><span>今日新增单</span></div>' +
+      '<div class="rti"><b>' + money(today * p) + '</b><span>今日新增月增量</span></div>' +
+      '<div class="rti"><b>' + money(today * p * 0.5) + '</b><span>今日分成</span></div>' +
+      '<div class="rti"><b>' + esc(fastest.code) + '</b><span>今日最猛</span></div>';
+    card.style.display = 'block';
   }
 
   function renderFlow(){
@@ -325,7 +373,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   });
   document.getElementById('perOrder').addEventListener('input', function(){
     list.forEach(function(x){ x.amount = x.count * perOrder(); x.share = x.amount * 0.5; });
-    compute(); render(); calc();
+    compute(); render(); calc(); renderToday();
   });
   document.getElementById('cBefore').addEventListener('input', calc);
 

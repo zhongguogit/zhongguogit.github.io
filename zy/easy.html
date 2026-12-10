@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>总有一种你看得懂 · 三种下单方式</title>
+<meta name="description" content="看不懂第一种就换第二种，再看不懂就换第三种。三种方式讲同一个下单流程，并向全球征集第四种、第五种。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f6f3ee;color:#221a15;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;padding:18px 14px 44px;max-width:600px;margin:0 auto;line-height:1.6}
+h1{font-size:22px;margin:2px 0 6px}
+.sub{font-size:13px;color:#8a7b74;margin-bottom:16px}
+.why{background:#fffbe8;border:1px solid #f0e0a8;border-radius:14px;padding:12px 14px;font-size:12.5px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;position:sticky;top:0;background:#f6f3ee;padding:8px 0;z-index:5}
+.tabs button{flex:1;font:inherit;font-size:13px;font-weight:800;padding:10px 4px;border-radius:12px;border:1px solid #e2d6c8;background:#fff;color:#5b4b40;cursor:pointer}
+.tabs button.on{background:#c8102e;border-color:#c8102e;color:#fff}
+.pane{display:none}
+.pane.on{display:block}
+.big{background:#fff;border:1px solid #ebe3da;border-radius:18px;padding:18px 14px;margin-bottom:12px;text-align:center;box-shadow:0 8px 22px rgba(140,110,90,.07)}
+.big .ico{font-size:44px;line-height:1.1}
+.big .t{font-size:19px;font-weight:900;margin:8px 0 4px}
+.big .d{font-size:12.5px;color:#7c6a5f}
+.big .n{display:inline-block;font-size:11px;font-weight:800;color:#c8102e;background:#fff2f2;border-radius:20px;padding:2px 10px;margin-bottom:6px}
+.arrow{text-align:center;color:#c9b8ab;font-size:22px;margin:-6px 0 6px}
+ol.biglist{list-style:none;margin:0;padding:0}
+ol.biglist li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #ebe3da;border-radius:14px;padding:14px;margin-bottom:10px;font-size:14.5px}
+ol.biglist b.no{flex:none;width:26px;height:26px;border-radius:50%;background:#221a15;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.tap{display:inline-block;background:#221a15;color:#fff;border-radius:7px;padding:1px 7px;font-size:12.5px;font-weight:800}
+.red{color:#c8102e;font-weight:800}
+.copybox{background:#0f1a17;color:#d8ece2;border-radius:14px;padding:14px;font-size:13px;white-space:pre-wrap;line-height:1.7}
+.copybox b{color:#7ee0b0}
+.btn{display:block;width:100%;text-align:center;font:inherit;font-weight:800;font-size:15px;padding:13px;border-radius:13px;border:0;background:#c8102e;color:#fff;margin-top:10px;cursor:pointer}
+.btn.ghost{background:#fff;color:#221a15;border:1px solid #e2d6c8}
+.hint{font-size:11.5px;color:#8a7b74;margin-top:8px;text-align:center}
+.zone{background:#fff;border:1px solid #ebe3da;border-radius:16px;padding:16px;margin-top:20px}
+.zone h3{font-size:15px;margin:0 0 4px}
+.zone p.s{font-size:12px;color:#8a7b74;margin:0 0 10px}
+.zone input,.zone textarea{width:100%;font:inherit;font-size:14px;border:1px solid #e2d6c8;border-radius:10px;padding:10px;margin-bottom:8px;background:#fffdf8;resize:vertical}
+.zone textarea{min-height:76px}
+.mlist{list-style:none;margin:12px 0 0;padding:0}
+.mlist li{border-top:1px dashed #eee4d8;padding:9px 0;font-size:13px}
+.mlist .tag{font-size:10.5px;color:#fff;background:#c8102e;border-radius:20px;padding:1px 7px;margin-right:6px;font-weight:800}
+.mlist .tag.x{background:#8a7b74}
+.foot{text-align:center;font-size:11px;color:#a08d82;margin-top:18px}
+</style>
+</head>
+<body>
+
+<h1>总有一种你看得懂</h1>
+<div class="sub">同一个下单流程，三种讲法。第一种看不懂就点第二种，第二种看不懂就点第三种。</div>
+
+<div class="why">
+  <b>为什么做三个版本：</b>人和人不一样，有人看图就懂，有人要一步一步念，有人只想照着抄一句话。不是谁笨，是讲法不对。
+</div>
+
+<div class="tabs">
+  <button class="on" data-p="0">① 看图版</button>
+  <button data-p="1">② 逐步版</button>
+  <button data-p="2">③ 照抄版</button>
+</div>
+
+<!-- 方式一 -->
+<div class="pane on" id="p0">
+  <div class="big">
+    <div class="n">第 1 步</div>
+    <div class="ico">🎬</div>
+    <div class="t">点一个格子</div>
+    <div class="d">寿宴 / 生日 / 大片 / 祝福，随便点一个</div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="big">
+    <div class="n">第 2 步</div>
+    <div class="ico">🔑</div>
+    <div class="t">输入激活码</div>
+    <div class="d">客服发给你的那串码，粘进去，点「激活」</div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="big">
+    <div class="n">第 3 步</div>
+    <div class="ico">🔴</div>
+    <div class="t">点红色大按钮</div>
+    <div class="d">「输入激活码，开始制作」——点完就等，不用再点</div>
+  </div>
+  <a class="btn" href="https://zhongguogit.github.io/zy/order.html">我会了，去点 →</a>
+</div>
+
+<!-- 方式二 -->
+<div class="pane" id="p1">
+  <ol class="biglist">
+    <li><b class="no">1</b><span>打开下单页，往下滑，找到写着「⚡ 极速下单」的四个格子</span></li>
+    <li><b class="no">2</b><span>用手指点一下 <span class="tap">🎂 寿宴祝福</span>（或任意一个），格子变绿就对了</span></li>
+    <li><b class="no">3</b><span>点下面出现的 <span class="tap">预览分镜</span>，等 3 秒，出现 3 条文字</span></li>
+    <li><b class="no">4</b><span>文字不满意？直接在里面改字，改完不用保存</span></li>
+    <li><b class="no">5</b><span>往上看「① 付款开通」，把激活码粘进框，点 <span class="tap">激活</span></span></li>
+    <li><b class="no">6</b><span class="red">点最下面红色大按钮「输入激活码，开始制作」</span></li>
+    <li><b class="no">7</b><span>看到「排队中 → 生成中」就放下手机，别关页面</span></li>
+    <li><b class="no">8</b><span>变成「已完成」后，点 <span class="tap">下载视频</span>，结束</span></li>
+  </ol>
+  <a class="btn" href="https://zhongguogit.github.io/zy/guide.html">看得懂，打开操作图 →</a>
+</div>
+
+<!-- 方式三 -->
+<div class="pane" id="p2">
+  <div style="font-size:13px;margin-bottom:8px">看不懂上面两种？不用自己点。下面这段话，<b>复制发给客服</b>，客服替你下单。</div>
+  <div class="copybox" id="copyText"><b>你好，我要做一条快版短剧：</b>
+模板：寿宴祝福
+名字/称呼：姥姥
+一句祝福：身体健康，天天开心
+落款：全家敬上
+我的激活码：（把客服给的码填这里）</div>
+  <button class="btn" id="copyBtn">📋 复制这段话，发给客服</button>
+  <div class="hint">复制后打开微信，粘贴到客服对话框，发出去就行。</div>
+  <a class="btn ghost" href="https://zhongguogit.github.io/zy/order.html">我自己再试一次 →</a>
+</div>
+
+<!-- 征集 -->
+<div class="zone">
+  <h3>🌍 全球征集第 4 种、第 5 种讲法</h3>
+  <p class="s">三种还是看不懂？把你希望我们怎么讲写下来。我们会一直加，直到所有人都一看就懂。</p>
+  <input id="zn" maxlength="16" placeholder="你的称呼（可不填）">
+  <textarea id="zm" maxlength="120" placeholder="比如：能不能拍成 30 秒视频？/ 能不能在微信里直接点？/ 能不能打电话教我？"></textarea>
+  <button class="btn ghost" id="zbtn">提交我的讲法</button>
+  <ul class="mlist" id="zlist"></ul>
+  <div class="hint">本页为演示：提交内容只保存在你自己手机上。</div>
+</div>
+
+<div class="foot">三种讲法，同一个流程 · 依实际页面按钮为准</div>
+
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.tabs button');
+  tabs.forEach(function(b){
+    b.onclick=function(){
+      tabs.forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      document.querySelectorAll('.pane').forEach(function(p){p.classList.remove('on');});
+      document.getElementById('p'+b.getAttribute('data-p')).classList.add('on');
+      window.scrollTo({top:0,behavior:'smooth'});
+    };
+  });
+
+  var cb=document.getElementById('copyBtn');
+  if(cb) cb.onclick=function(){
+    var t=document.getElementById('copyText').innerText;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){cb.textContent='✅ 已复制，去微信粘贴给客服';},function(){cb.textContent='复制失败，请长按文字手动复制';});
+    }else{ cb.textContent='请长按上面文字手动复制'; }
+  };
+
+  var KEY='zy_easy_methods';
+  function seeds(){
+    return [
+      {n:'路过的客户',m:'能不能直接拍成 30 秒的视频教我？看视频比看字快。',x:1},
+      {n:'张阿姨',m:'能不能在微信聊天里发个链接，点开就下单，不用跳来跳去？',x:1},
+      {n:'打工的小李',m:'能不能打电话一步一步念给我听，我照着做？',x:1}
+    ];
+  }
+  function load(){
+    try{ var a=JSON.parse(localStorage.getItem(KEY)||'null'); return Array.isArray(a)?a:seeds(); }catch(e){ return seeds(); }
+  }
+  function save(a){ try{ localStorage.setItem(KEY,JSON.stringify(a)); }catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function render(){
+    var a=load(), el=document.getElementById('zlist');
+    el.innerHTML=a.slice(0,8).map(function(it){
+      return '<li><span class="tag'+(it.x?' x':'')+'">'+(it.x?'已有':'新增')+'</span>'+esc(it.m)+'<div style="font-size:11px;color:#a08d82;margin-top:3px">—— '+esc(it.n||'匿名')+'</div></li>';
+    }).join('');
+  }
+  document.getElementById('zbtn').onclick=function(){
+    var n=document.getElementById('zn').value.trim();
+    var m=document.getElementById('zm').value.trim();
+    if(!m){ alert('先写一句你的想法'); return; }
+    var a=load(); a.unshift({n:n,m:m,x:0}); save(a); render();
+    document.getElementById('zm').value='';
+    this.textContent='✅ 已提交，谢谢！';
+    var self=this; setTimeout(function(){self.textContent='提交我的讲法';},1600);
+  };
+  render();
+})();
+</script>
+
+</body>
+</html>

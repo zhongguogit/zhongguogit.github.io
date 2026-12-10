@@ -630,6 +630,7 @@ $("#btnActivate").onclick = async () => {
     used.push(code);
     localStorage.setItem("zy_used_codes", JSON.stringify(used));
     localStorage.setItem("zy_member", JSON.stringify({ code, kind:"any", uses:1, local:true }));
+    localStorage.setItem("zy_fast", "1"); applyFast();
     $("#codeInput").value = "";
     updateMemberUI();
     return toast("激活成功，可以开始制作了");
@@ -638,6 +639,7 @@ $("#btnActivate").onclick = async () => {
     const r = await api("/api/activate", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ code }) });
     if(!r.ok) return toast(r.error || "激活码无效");
     localStorage.setItem("zy_member", JSON.stringify({ code, kind:r.kind, uses:r.uses }));
+    localStorage.setItem("zy_fast", "1"); applyFast();
     $("#codeInput").value = "";
     updateMemberUI();
     toast("激活成功：" + (r.kind === "any" ? "测试码" : (r.kind === "image" ? "图片" : "视频")) + " " + r.uses + " 次");

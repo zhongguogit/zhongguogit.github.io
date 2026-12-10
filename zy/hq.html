@@ -74,6 +74,23 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
   </div>
 
   <div class="card">
+    <h2>🪪 我的码 · 买得越早越值</h2>
+    <div class="now">
+      <div><b id="mcNo">—</b><span>我的编号</span></div>
+      <div><b id="mcBuy">—</b><span>买入价</span></div>
+      <div><b id="mcNow">—</b><span>当前发行价</span></div>
+    </div>
+    <div class="cd" id="mcGain">最早花最少钱买的那张码，和以后最贵的码，是同一张码。</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">
+      <input id="mcBatch" maxlength="3" placeholder="批次，如 1" style="border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;background:#fff">
+      <input id="mcSerial" maxlength="4" placeholder="编号，如 87" style="border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;background:#fff">
+      <input id="mcPrice" maxlength="6" inputmode="decimal" placeholder="买入价，如 19" style="border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;background:#fff">
+    </div>
+    <button class="btn ghost" id="mcSave" style="margin-top:8px">记下我的码</button>
+    <div style="font-size:11.5px;color:#6b7280;margin-top:6px">只在本机保存，用来给你看账面差额；不是产权凭证，不承诺收益，也不可转让炒作。</div>
+  </div>
+
+  <div class="card">
     <h2>📜 批次档案</h2>
     <table>
       <tr><th>批次</th><th>发行价</th><th>数量</th><th>状态</th></tr>
@@ -226,6 +243,32 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
     if(bd.logs.length > 8) bd.logs.pop();
     bdRender();
   }, 1800);
+
+  /* 我的码：买入价 vs 当前发行价 */
+  var MCKEY = 'zy_my_code_v1';
+  function mcLoad(){ try{ return JSON.parse(localStorage.getItem(MCKEY) || 'null'); }catch(e){ return null; } }
+  function mcRender(){
+    var m = mcLoad(), now = priceOf(st.batch);
+    document.getElementById('mcNow').textContent = '¥' + now;
+    if(!m){
+      document.getElementById('mcGain').textContent = '最早花最少钱买的那张码，和以后最贵的码，是同一张码。';
+      return;
+    }
+    document.getElementById('mcNo').textContent = '第 ' + m.batch + ' 批 · ' + m.serial + ' 号';
+    document.getElementById('mcBuy').textContent = '¥' + m.price;
+    var gain = now - Number(m.price);
+    document.getElementById('mcGain').innerHTML = gain > 0
+      ? ('账面已升值 <b style="color:#16a34a">+¥' + gain + '</b> · 你当时拿的是最便宜的价')
+      : '你拿的是最早的一批，价格已经锁死，后面再涨也不用补。';
+  }
+  document.getElementById('mcSave').onclick = function(){
+    var b = document.getElementById('mcBatch').value.trim() || '1';
+    var s = document.getElementById('mcSerial').value.trim() || '—';
+    var p = Number(document.getElementById('mcPrice').value) || priceOf(Number(b));
+    try{ localStorage.setItem(MCKEY, JSON.stringify({batch:b, serial:s, price:p, at:Date.now()})); }catch(e){}
+    mcRender();
+  };
+  mcRender();
 })();
 </script>
 </body>

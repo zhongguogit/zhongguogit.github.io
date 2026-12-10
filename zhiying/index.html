@@ -1198,8 +1198,9 @@ updateState();
     var d=itemOf(el),v=el.querySelector('video');
     if(!v.getAttribute('data-loaded')){v.src=d.src;v.setAttribute('data-loaded','1')}
     if(d.start&&(v.readyState===0||v.currentTime<d.start-1)){try{v.currentTime=d.start}catch(e){}}
-    v.muted=MUTE;
-    var p=v.play();if(p&&p.catch)p.catch(function(){});
+    v.muted=true;
+    var p=v.play();
+    if(p&&p.then){p.then(function(){if(!MUTE)v.muted=false}).catch(function(){})}
     active=el;
     /* 预加载下一条，滑过去秒开 */
     var nx=el.nextElementSibling;
@@ -1404,7 +1405,7 @@ updateState();
       if(!el) return;
       var v=el.querySelector('video'); if(!v) return;
       var on=false; try{on=localStorage.getItem('zy_mute')==='0'}catch(e){}
-      if(on){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){})}
+      if(on){v.muted=true;var p=v.play();if(p&&p.then)p.then(function(){v.muted=false}).catch(function(){})}
     },300);
   },{passive:true});
 })();

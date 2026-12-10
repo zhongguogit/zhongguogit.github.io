@@ -205,6 +205,13 @@ def cloud_video(order_id, prompt):
     只要手机上 export 了 ZP_TOKEN 就能调。
     """
     agnes = os.environ.get("AGNES_API_KEY", "").strip()
+    if not agnes:
+        try:
+            _kp = os.path.expanduser("~/vidwork/.agnes_key")
+            if os.path.exists(_kp):
+                agnes = open(_kp, encoding="utf-8").read().strip()
+        except Exception:
+            pass
     if agnes:
         script = os.path.join(VIDWORK, "agnes_t2v.py")
         token_env = {"AGNES_API_KEY": agnes}

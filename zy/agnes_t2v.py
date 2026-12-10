@@ -24,12 +24,18 @@ def _req(method, url, token, data=None):
 def main():
     prompt = sys.argv[1] if len(sys.argv) > 1 else "雨后的未来城市街道，电影级运镜"
     outdir = sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser("~/vidwork/cloud")
-    token = os.environ.get("AGNES_API_KEY") or input("粘贴 Agnes API Key: ").strip()
+    tok = (os.environ.get("AGNES_API_KEY") or "").strip()
+    if not tok:
+        kp = os.path.expanduser("~/vidwork/.agnes_key")
+        if os.path.exists(kp):
+            tok = open(kp, encoding="utf-8").read().strip()
+    if not tok:
+        tok = input("粘贴 Agnes API Key: ").strip()
     pathlib.Path(outdir).mkdir(parents=True, exist_ok=True)
 
     print(f"[云引擎] 提交: {MODEL} | {prompt[:40]}...", flush=True)
     try:
-        r = _req("POST", BASE + "/v1/videos", token, {
+        r = _req("POST", BASE + "/v1/videos", tok, {
             "model": MODEL,
             "prompt": prompt,
             "seconds": "5",
@@ -51,7 +57,7 @@ def main():
     while time.time() - t0 < 900:
         time.sleep(2)
         try:
-            s = _req("GET", query, token)
+            s = _req("GET", query, tok)
         except Exception as e:
             print(f"[{int(time.time()-t0)}s] 轮询出错: {e}", flush=True)
             continue

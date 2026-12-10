@@ -290,7 +290,7 @@
         </div>
       </div>
       <button class="chan" id="btnAi">通道 · 公共</button>
-      <a class="orderbubble" href="../zy/" aria-label="去下单">👋 下单</a>
+      <a class="orderbubble" href="../zy/" aria-label="去下单">👑 下单交付</a>
       <button class="morebtn" id="btnMore" aria-label="更多功能">⋯</button>
     </div>
 
@@ -1479,5 +1479,44 @@ updateState();
   },{passive:true});
 })();
 </script>
+<style id="zy-premium-shell">
+:root{--bg:#060911;--panel:#0a0f1c;--card:#0c1322;--line:rgba(255,255,255,.12);--text:#eef2ff;--muted:#94a3c4;--soft:rgba(255,255,255,.06);--ok:#34d399}
+html,body{background:#060911;color:var(--text)}
+body{background:
+  radial-gradient(1100px 560px at 6% -10%,rgba(109,94,252,.26),transparent 60%),
+  radial-gradient(900px 520px at 104% 4%,rgba(34,211,238,.14),transparent 62%),
+  #060911}
+aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));border-right:1px solid var(--line);backdrop-filter:blur(14px)}
+.brand{color:#fff}
+.brand small{color:var(--muted)}
+.dots,.burger,.asideclose,.morebtn,.newchat,.menu,.moremenu,.status,.chan,.sel,.chip,.plus,.tool,.card,.box,.nav button.on,.nav button:hover{background:rgba(255,255,255,.05)!important;color:var(--text)!important;border-color:var(--line)!important}
+.menu button,.moremenu button{color:var(--text);background:transparent}
+.menu button:hover,.moremenu button:hover{background:var(--soft)!important}
+.nav button{color:#dbe3ff}
+.nav .lab{color:var(--muted)}
+.nav .ic{color:var(--muted)}
+.status{color:var(--muted)}
+.status b{color:#fff}
+.topbar{border-bottom:1px solid var(--line);background:rgba(6,9,17,.72);backdrop-filter:blur(16px)}
+.who h1{color:#fff;letter-spacing:.04em}
+.who .st{color:var(--muted)}
+.avatar{background:linear-gradient(135deg,#f6cb83,#e9a459);color:#231402;box-shadow:0 0 18px rgba(246,203,131,.35)}
+.orderbubble{background:linear-gradient(135deg,#f6cb83,#e9a459)!important;color:#231402!important;box-shadow:0 10px 26px -10px rgba(246,203,131,.85)!important;letter-spacing:.04em}
+#chat{scrollbar-width:thin}
+.bubble{background:rgba(255,255,255,.055)!important;border:1px solid var(--line)!important;color:var(--text)!important;backdrop-filter:blur(8px)}
+.me .bubble{background:linear-gradient(135deg,#5b4bf5,#22d3ee)!important;border:0!important;color:#fff!important}
+.mini{background:linear-gradient(135deg,#f6cb83,#e9a459);color:#231402}
+.bubble .hint{color:var(--muted)}
+.bubble .ad{color:var(--muted)}
+.chip{background:rgba(255,255,255,.05)!important}
+.chip:hover{background:rgba(255,255,255,.1)!important}
+.inputbar{border-top:1px solid var(--line);background:rgba(6,9,17,.6);backdrop-filter:blur(14px)}
+#msg{background:rgba(255,255,255,.05)!important;color:var(--text)!important;border-color:var(--line)!important}
+#msg::placeholder{color:rgba(148,163,196,.7)}
+.send{background:linear-gradient(120deg,#5b4bf5,#22d3ee)!important;border:0!important;color:#fff!important;box-shadow:0 12px 26px -12px rgba(109,94,252,.95)}
+.view.page h2{color:#fff;letter-spacing:.06em}
+.view.page .sub{color:var(--muted)}
+.views{background:transparent}
+</style>
 </body>
 </html>

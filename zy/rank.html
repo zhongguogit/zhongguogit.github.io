@@ -81,6 +81,10 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       <button data-dim="growth">7 天增速</button>
     </div>
     <div class="podium" id="podium"></div>
+    <div style="margin-top:10px;font-size:12.5px;color:#92400e">
+      期数：<select id="periodSel" style="border:1px solid #e5c48a;border-radius:8px;padding:4px 8px;font:inherit;background:#fff"></select>
+      <div id="champLine" class="hint" style="margin-top:6px"></div>
+    </div>
   </div>
 
   <div id="mineBox"></div>
@@ -145,6 +149,8 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   var mine = decodeURIComponent((location.search.match(/[?&]code=([^&#]+)/) || [])[1] || '').toUpperCase();
   var dim = 'score';
   var list = [];
+  var raw = [], asOf = 0;
+  var START_MS = new Date(2026, 11, 10).getTime();
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function money(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); }
@@ -155,10 +161,11 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       .then(function(r){ return r.ok ? r.json() : []; })
       .catch(function(){ return []; })
       .then(function(rows){
-        list = build(rows || []);
-        compute();
-        render();
-        document.getElementById('updAt').textContent = '第 ' + periodNo() + ' 期 · ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+        raw = rows || [];
+        initPeriods();
+        renderFromRaw();
+        document.getElementById('updAt').textContent = '第 ' + (asOf ? selectedPeriod() : periodNo()) + ' 期 · ' +
+          new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
       });
   }
 
@@ -173,8 +180,56 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   }
   function tempCls(t){ return t === '洼地' ? 'low' : (t === '加速' ? 'hot' : (t === '过热' ? 'lead' : 'mid')); }
 
+  function dayEnd(pi){ return START_MS + pi * 864e5 - 1; }
+  function selectedPeriod(){
+    var s = document.getElementById('periodSel');
+    return s ? (Number(s.value) || periodNo()) : periodNo();
+  }
+  function initPeriods(){
+    var sel = document.getElementById('periodSel');
+    var last = periodNo();
+    if(sel.options.length !== last){
+      var html = '';
+      for(var i = last; i >= 1; i--) html += '<option value="' + i + '">第 ' + i + ' 期' + (i === last ? '（当前）' : '') + '</option>';
+      sel.innerHTML = html;
+      sel.value = String(last);
+      sel.onchange = function(){
+        var p = Number(sel.value) || last;
+        asOf = (p === last) ? 0 : dayEnd(p);
+        renderFromRaw();
+        document.getElementById('updAt').textContent = '第 ' + p + ' 期 · 回放';
+      };
+    }
+    updateChampions();
+  }
+  function renderFromRaw(){
+    var rows = asOf ? raw.filter(function(r){
+      var t = r.created_at ? Date.parse(r.created_at) : 0;
+      return t && t <= asOf;
+    }) : raw;
+    list = build(rows);
+    compute();
+    render();
+  }
+  function updateChampions(){
+    var last = periodNo(), out = [];
+    for(var p = 1; p <= last; p++){
+      var cut = dayEnd(p), best = null;
+      raw.forEach(function(r){
+        var t = r.created_at ? Date.parse(r.created_at) : 0;
+        if(!t || t > cut) return;
+        var c = (r.code || '').toUpperCase(); if(!c) return;
+        var n = Number(r.count) || 0;
+        if(!best || n > best.n) best = {c: c, n: n};
+      });
+      if(best) out.push('P' + p + ' ' + best.c);
+    }
+    document.getElementById('champLine').textContent =
+      out.length ? '历届冠军：' + out.slice(-6).join(' → ') : '历届冠军：暂无（第一笔成交后开始记录）';
+  }
+
   function build(rows){
-    var map = {}, since = Date.now() - 7 * 864e5;
+    var now = asOf || Date.now(), map = {}, since = now - 7 * 864e5;
     rows.forEach(function(r){
       var c = (r.code || '').toUpperCase(); if(!c) return;
       if(!map[c]) map[c] = {code: c, count: 0, recent: 0, days: {}};
@@ -189,7 +244,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       x.active = Object.keys(x.days).length;
       x.series = [];
       for(var k = 6; k >= 0; k--){
-        var dd = new Date(Date.now() - k * 864e5);
+        var dd = new Date(now - k * 864e5);
         x.series.push(x.days[dd.getFullYear() + '-' + dd.getMonth() + '-' + dd.getDate()] || 0);
       }
       x.amount = x.count * perOrder();
@@ -252,7 +307,9 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     var empty = document.getElementById('empty');
     if(!list.length){
       tbl.innerHTML = head; empty.style.display = 'block'; document.getElementById('podium').innerHTML = '';
-      document.getElementById('mineBox').style.display = 'none'; renderToday(); renderFlow(); return;
+      document.getElementById('mineBox').style.display = 'none';
+      document.getElementById('todayCard').style.display = 'none';
+      renderFlow(); return;
     }
     empty.style.display = 'none';
 
@@ -300,7 +357,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     } else {
       box.style.display = 'none';
     }
-    renderToday();
+    if(asOf){ document.getElementById('todayCard').style.display = 'none'; } else { renderToday(); }
     renderFlow();
   }
 

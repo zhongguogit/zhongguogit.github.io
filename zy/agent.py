@@ -204,14 +204,20 @@ def cloud_video(order_id, prompt):
     默认启用：Flash 官方定价 $0，不消耗赠送额度、不扣余额。
     只要手机上 export 了 ZP_TOKEN 就能调。
     """
-    if not ZP_TOKEN:
+    agnes = os.environ.get("AGNES_API_KEY", "").strip()
+    if agnes:
+        script = os.path.join(VIDWORK, "agnes_t2v.py")
+        token_env = {"AGNES_API_KEY": agnes}
+    elif ZP_TOKEN:
+        script = os.path.join(VIDWORK, "zhipu_t2v.py")
+        token_env = {"ZP_TOKEN": ZP_TOKEN}
+    else:
         return None
-    script = os.path.join(VIDWORK, "zhipu_t2v.py")
     if not os.path.exists(script):
         return None
     outdir = os.path.join(VIDWORK, "cloud")
     try:
-        env = dict(os.environ, ZP_TOKEN=ZP_TOKEN)
+        env = dict(os.environ, **token_env)
         p = subprocess.run([sys.executable, "-u", script, prompt, outdir],
                            capture_output=True, text=True, timeout=900, env=env)
         done = [l for l in (p.stdout or "").splitlines() if l.startswith("[完成]")]

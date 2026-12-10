@@ -1518,5 +1518,140 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 .view.page .sub{color:var(--muted)}
 .views{background:transparent}
 </style>
-</body>
+<!-- F 聚合通道（FreeLLMAPI / OpenAI 兼容），独立右侧窗口，不改变原流程 -->
+<style id="zyf-css">
+#zyf-tab{position:fixed;right:0;top:32%;z-index:9990;writing-mode:vertical-rl;letter-spacing:3px;
+  background:linear-gradient(180deg,#1e3a8a,#0e7490);color:#eaf2ff;border:1px solid rgba(255,255,255,.18);
+  border-right:0;border-radius:12px 0 0 12px;padding:14px 8px;font-size:13px;font-weight:700;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);user-select:none}
+#zyf-tab:hover{filter:brightness(1.15)}
+#zyf-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:100%;z-index:9991;
+  background:linear-gradient(180deg,#0a1020,#070b14);border-left:1px solid rgba(255,255,255,.12);
+  box-shadow:-18px 0 50px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .28s ease;
+  display:flex;flex-direction:column;color:var(--text,#eef2ff);font-family:inherit}
+#zyf-panel.open{transform:translateX(0)}
+#zyf-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
+  border-bottom:1px solid rgba(255,255,255,.1)}
+#zyf-head b{font-size:15px;letter-spacing:.5px}
+#zyf-head small{display:block;color:var(--muted,#94a3c4);font-size:11px;margin-top:3px}
+#zyf-x{background:transparent;border:1px solid rgba(255,255,255,.16);color:#cbd5e1;border-radius:9px;
+  width:30px;height:30px;cursor:pointer;font-size:15px}
+#zyf-cfg{padding:12px 16px;border-bottom:1px dashed rgba(255,255,255,.1);display:grid;gap:7px}
+#zyf-cfg input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
+  color:#e8eeff;border-radius:9px;padding:8px 10px;font-size:12px;outline:none}
+#zyf-cfg input:focus{border-color:#38bdf8}
+#zyf-cfgrow{display:flex;gap:8px}
+#zyf-save,#zyf-test{flex:1;border:0;border-radius:9px;padding:8px 0;font-size:12px;font-weight:700;cursor:pointer}
+#zyf-save{background:linear-gradient(90deg,#f59e0b,#f97316);color:#1a1206}
+#zyf-test{background:rgba(255,255,255,.08);color:#cfe3ff;border:1px solid rgba(255,255,255,.16)}
+#zyf-state{font-size:11px;color:var(--muted,#94a3c4)}
+#zyf-log{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.zyf-m{max-width:86%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.zyf-u{align-self:flex-end;background:linear-gradient(135deg,#2563eb,#0891b2);color:#fff}
+.zyf-a{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.zyf-sys{align-self:center;background:transparent;color:#7c8db0;font-size:11px}
+#zyf-chips{display:flex;gap:6px;padding:0 16px 8px;flex-wrap:wrap}
+.zyf-chip{font-size:11px;padding:5px 10px;border-radius:999px;cursor:pointer;
+  background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);color:#9bd7ff}
+#zyf-foot{display:flex;gap:8px;padding:12px 16px 18px;border-top:1px solid rgba(255,255,255,.1)}
+#zyf-in{flex:1;resize:none;height:42px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
+  color:#e8eeff;border-radius:11px;padding:10px 12px;font-size:13px;outline:none}
+#zyf-send{width:64px;border:0;border-radius:11px;background:linear-gradient(135deg,#f59e0b,#f97316);
+  color:#1a1206;font-weight:800;cursor:pointer}
+@media(max-width:520px){#zyf-panel{width:100%}}
+</style>
+<div id="zyf-tab" title="F 聚合通道">F 聚合</div>
+<div id="zyf-panel">
+  <div id="zyf-head">
+    <div><b>F 聚合通道</b><small>FreeLLMAPI / OpenAI 兼容 · 独立窗口</small></div>
+    <button id="zyf-x" title="关闭">×</button>
+  </div>
+  <div id="zyf-cfg">
+    <input id="zyf-base" placeholder="Base URL，如 http://127.0.0.1:3001/v1">
+    <input id="zyf-key" type="password" placeholder="网关令牌 Bearer Token">
+    <input id="zyf-model" placeholder="模型名，默认 auto">
+    <div id="zyf-cfgrow">
+      <button id="zyf-save">保存配置</button>
+      <button id="zyf-test">测试连接</button>
+    </div>
+    <div id="zyf-state">未配置：填好保存后即可对话</div>
+  </div>
+  <div id="zyf-log">
+    <div class="zyf-m zyf-sys">独立通道，不影响左侧主流程。未配置时不发送任何请求。</div>
+  </div>
+  <div id="zyf-chips">
+    <span class="zyf-chip" data-p="把下面的剧情拆成3个连续镜头，只输出JSON数组：">拆分镜</span>
+    <span class="zyf-chip" data-p="给下面的短剧写一段15秒口播文案，口语化：">写口播</span>
+    <span class="zyf-chip" data-p="给下面的短剧起5个标题，每个不超过12字：">起标题</span>
+  </div>
+  <div id="zyf-foot">
+    <textarea id="zyf-in" placeholder="输入内容，Enter 发送，Shift+Enter 换行"></textarea>
+    <button id="zyf-send">发送</button>
+  </div>
+</div>
+<script>
+(function(){
+  var K={b:'zyf_base',k:'zyf_key',m:'zyf_model'};
+  var tab=document.getElementById('zyf-tab'),panel=document.getElementById('zyf-panel');
+  var baseEl=document.getElementById('zyf-base'),keyEl=document.getElementById('zyf-key'),
+      modelEl=document.getElementById('zyf-model'),stateEl=document.getElementById('zyf-state'),
+      log=document.getElementById('zyf-log'),inEl=document.getElementById('zyf-in'),
+      sendBtn=document.getElementById('zyf-send');
+  function load(){
+    baseEl.value=localStorage.getItem(K.b)||'';
+    keyEl.value=localStorage.getItem(K.k)||'';
+    modelEl.value=localStorage.getItem(K.m)||'';
+    refresh();
+  }
+  function refresh(){
+    var b=baseEl.value.trim(),k=keyEl.value.trim();
+    if(b&&k){stateEl.textContent='已配置：'+(b.replace(/\/+$/,''))+' · 模型 '+(modelEl.value.trim()||'auto');stateEl.style.color='#34d399';}
+    else{stateEl.textContent='未配置：填好保存后即可对话';stateEl.style.color='';}
+  }
+  function save(){
+    localStorage.setItem(K.b,baseEl.value.trim());
+    localStorage.setItem(K.k,keyEl.value.trim());
+    localStorage.setItem(K.m,modelEl.value.trim());
+    refresh();
+  }
+  function add(cls,txt){
+    var d=document.createElement('div');d.className='zyf-m '+cls;d.textContent=txt;
+    log.appendChild(d);log.scrollTop=log.scrollHeight;return d;
+  }
+  function cfg(){return{base:(localStorage.getItem(K.b)||'').replace(/\/+$/,''),
+    key:localStorage.getItem(K.k)||'',model:localStorage.getItem(K.m)||'auto'};}
+  function ask(q){
+    var c=cfg();
+    if(!c.base||!c.key){add('zyf-sys','请先填写 Base URL 和令牌并保存');return}
+    add('zyf-u',q);
+    var box=add('zyf-a','思考中…');
+    fetch(c.base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',
+      'Authorization':'Bearer '+c.key},
+      body:JSON.stringify({model:c.model||'auto',messages:[{role:'user',content:q}]})})
+    .then(function(r){return r.text().then(function(t){
+      if(!r.ok)throw new Error('HTTP '+r.status+' '+t.slice(0,160));return JSON.parse(t);});})
+    .then(function(j){
+      var t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||JSON.stringify(j).slice(0,300);
+      box.textContent=t;
+    })
+    .catch(function(e){
+      box.textContent='请求失败：'+e.message+'\n\n常见原因：网关没启动、跨域(CORS)未开、或本机地址在手机上不可达。';
+      box.style.borderColor='rgba(248,113,113,.5)';
+    });
+  }
+  tab.onclick=function(){panel.classList.toggle('open')};
+  document.getElementById('zyf-x').onclick=function(){panel.classList.remove('open')};
+  document.getElementById('zyf-save').onclick=function(){save();add('zyf-sys','配置已保存到本机');};
+  document.getElementById('zyf-test').onclick=function(){save();ask('用一句话自我介绍，说明你是哪个模型。');};
+  sendBtn.onclick=function(){var v=inEl.value.trim();if(!v)return;inEl.value='';ask(v);};
+  inEl.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendBtn.click();}
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.zyf-chip'),function(c){
+    c.onclick=function(){inEl.value=c.getAttribute('data-p')+inEl.value;inEl.focus();};
+  });
+  load();
+})();
+</script>
+
 </html>

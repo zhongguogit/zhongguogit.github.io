@@ -1107,6 +1107,20 @@ setInterval(refreshChat, 4000);
 })();
 </script>
 <script>
+(function(){
+  function jump(){
+    var h = location.hash.replace('#','');
+    if(!h) return;
+    var el = document.getElementById(h);
+    if(!el) return;
+    el.scrollIntoView({behavior:'smooth',block:'start'});
+    el.style.transition='background .4s';
+    el.style.background = el.style.background || '#fffbe8';
+    setTimeout(function(){ try{ el.style.background=''; }catch(e){} }, 1200);
+  }
+  window.addEventListener('load', function(){ setTimeout(jump, 350); });
+  window.addEventListener('hashchange', function(){ setTimeout(jump, 60); });
+})();
 document.querySelectorAll('#fastPresets .fx').forEach(function(b){
   b.onclick = function(){
     var p = document.getElementById('prompt');

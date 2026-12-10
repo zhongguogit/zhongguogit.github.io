@@ -1167,6 +1167,7 @@ updateState();
   }catch(e){}
   var MAXSLIDES=24;
   var MUTE=true,built=false,io=null,active=null;
+  try{MUTE=(localStorage.getItem('zy_mute')||'1')!=='0'}catch(e){}
   var order=[],lastIdx=-1;
   var filmBox=document.getElementById('zy_film'),filmBtn=document.getElementById('zytab_film'),feedBtn=document.getElementById('zytab_feed');
   function itemOf(el){return DATA[(+el.getAttribute('data-i'))%DATA.length]}
@@ -1188,6 +1189,7 @@ updateState();
   }
   function setMute(m){
     MUTE=m;
+    try{localStorage.setItem('zy_mute',m?'1':'0')}catch(e){}
     var vs=feed.querySelectorAll('video');for(var i=0;i<vs.length;i++)vs[i].muted=m;
     var bs=feed.querySelectorAll('.zsnd');for(var j=0;j<bs.length;j++)bs[j].textContent=m?'🔇':'🔊';
   }
@@ -1211,7 +1213,7 @@ updateState();
     el.innerHTML='<div class="zbg" style="background-image:url('+d.poster+')"></div>'+
       '<video muted playsinline loop preload="none" poster="'+d.poster+'"></video>'+
       '<div class="zmeta"><b>'+d.title+'</b><span>'+d.tag+'</span></div>'+
-      '<div class="zside"><button class="zsnd" title="声音">🔇</button>'+delBtn+'<button class="zreplay" title="重播">↻</button><button class="zorder">下单<br>同款</button></div>'+
+      '<div class="zside"><button class="zsnd" title="声音">'+(MUTE?'🔇':'🔊')+'</button>'+delBtn+'<button class="zreplay" title="重播">↻</button><button class="zorder">下单<br>同款</button></div>'+
       '<div class="zprog"><i></i></div>';
     var v=el.querySelector('video');
     v.muted=MUTE;
@@ -1376,5 +1378,36 @@ updateState();
   #zy_feed{height:calc(100dvh - 150px)}
 }
 </style>
+<style id="zy-feed-page-css">
+.zfeed-scroll{scroll-snap-type:none;-webkit-overflow-scrolling:touch}
+#zy_feed_scroll{overscroll-behavior:contain;touch-action:pan-y}
+#zy_box{overscroll-behavior:contain}
+</style>
+<script id="zy-feed-page">
+/* 一滑一页：不再依赖 scroll-snap，避免第一次上滑被吸回去 */
+(function(){
+  var box=document.getElementById('zy_feed_scroll'); if(!box) return;
+  var y0=0,t0=0,h=1,startTop=0;
+  box.addEventListener('touchstart',function(e){
+    var t=e.touches[0]; if(!t) return;
+    y0=t.clientY; t0=Date.now(); h=box.clientHeight||1; startTop=box.scrollTop;
+  },{passive:true});
+  box.addEventListener('touchend',function(e){
+    var t=e.changedTouches[0]; if(!t) return;
+    var dy=t.clientY-y0;
+    if(Math.abs(dy)<36) return;
+    var idx=Math.round(startTop/h);
+    var target=Math.max(0,idx+(dy<0?1:-1));
+    box.scrollTo({top:target*h,behavior:'smooth'});
+    var el=box.children[target];
+    setTimeout(function(){
+      if(!el) return;
+      var v=el.querySelector('video'); if(!v) return;
+      var on=false; try{on=localStorage.getItem('zy_mute')==='0'}catch(e){}
+      if(on){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){})}
+    },300);
+  },{passive:true});
+})();
+</script>
 </body>
 </html>

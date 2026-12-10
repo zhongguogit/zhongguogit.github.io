@@ -71,15 +71,15 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       <span class="muted" id="clock">—</span>
     </div>
     <table id="tbl">
-      <tr><th>排名</th><th>摊位</th><th>成交</th><th>流水</th><th>综合分</th><th>本秒</th></tr>
+      <tr><th>排名</th><th>摊位</th><th>现价</th><th>成交</th><th>流水</th><th>综合分</th><th>本秒</th></tr>
     </table>
     <div class="muted" id="mineHint" style="margin-top:8px"></div>
   </div>
 
   <div class="card">
     <div class="note">
-      逻辑与邀请码榜一致：<b>每秒重算，年度结算</b>。排名靠前 → 平台把客流往你摊上导；你赚的增量，平台分 50%。<br>
-      <span class="muted">带「示例」的是演示摊位；你自己的摊（本机出的摊）会以真实摊名、价格参与排名。</span>
+      逻辑与邀请码榜一致：<b>每秒重算，年度结算</b>。特价→封顶：摊主可设「1 元特价 24 小时，之后 1 万元」，时间一到自动涨价——没人买就越放越贵，早买的人赚到。<br>
+      <span class="muted">带「示例」的是演示摊位；你自己的摊（本机出的摊）会以真实摊名、特价/封顶价参与排名。</span>
     </div>
     <button class="btn" onclick="location.href='./'">去出摊 / 管理我的摊 →</button>
     <button class="btn ghost" onclick="location.href='../rank.html'">看邀请码榜 →</button>
@@ -104,7 +104,8 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     {n: '王姐农家菜', p: 26, d: '自家种的'},
     {n: '强哥手机贴膜', p: 15, d: '立等可取'},
     {n: '小美鲜花摊', p: 45, d: '今日鲜切'},
-    {n: '陈叔旧书旧物', p: 12, d: '淘点回忆'}
+    {n: '陈叔旧书旧物', p: 12, d: '淘点回忆'},
+    {n: '示例·九成新电动车', p: 1, pc: 10000, ph: 24, ageH: 20, d: '特价最后几小时'}
   ];
 
   function localStalls(){
@@ -120,23 +121,34 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       var h = hash(s.n);
       rows.push({
         name: s.n, price: s.p, demo: true,
-        traffic: 20 + h % 60, orders: 2 + h % 9,
+        p0: s.p, pcap: s.pc || 0, ph: s.ph || 0, tStart: Date.now() - (s.ageH || 0) * 3600000,
+        traffic: 20 + h % 60, orders: s.pc ? 1 : 2 + h % 9,
         heat: 0.35 + (h % 50) / 100,
-        t0: 0, recent: 0, flash: false
+        recent: 0, flash: false
       });
     });
     localStalls().forEach(function(s){
       var h = hash(s.id || s.n);
       rows.push({
         name: s.n + '（我）', price: Number(s.p) || 20, demo: false,
-        traffic: 8 + h % 25, orders: 0, heat: 0.5, t0: 0, recent: 0, flash: false
+        p0: Number(s.p) || 20, pcap: Number(s.pc) || 0, ph: Number(s.ph) || 0, tStart: s.t || 0,
+        traffic: 8 + h % 25, orders: 0, heat: 0.5, recent: 0, flash: false
       });
     });
+  }
+
+  function priceNow(r){
+    if(r.pcap > 0 && r.ph > 0 && r.p0 > 0 && r.tStart){
+      var age = (Date.now() - r.tStart) / 3600000;
+      return age < r.ph ? r.p0 : r.pcap;
+    }
+    return r.price;
   }
 
   function compute(){
     var mxT = 1, mxO = 1, mxG = 1;
     rows.forEach(function(r){
+      r.price = priceNow(r);
       r.gmv = r.orders * r.price;
       r.cut = r.gmv * 0.5;
       if(r.traffic > mxT) mxT = r.traffic;
@@ -162,13 +174,14 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   var prev = {};
   function render(){
     var sorted = rows.slice().sort(function(a, b){ return key(dim)(b) - key(dim)(a); });
-    var head = '<tr><th>排名</th><th>摊位</th><th>成交</th><th>流水</th><th>综合分</th><th>本秒</th></tr>';
+    var head = '<tr><th>排名</th><th>摊位</th><th>现价</th><th>成交</th><th>流水</th><th>综合分</th><th>本秒</th></tr>';
     document.getElementById('tbl').innerHTML = head + sorted.map(function(r, i){
       var moved = prev[r.name] != null && prev[r.name] !== i;
       var mine = !r.demo ? 'mine' : '';
       return '<tr class="' + (mine || (moved ? 'flash' : '')) + '">' +
         '<td class="rk ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</td>' +
         '<td><span class="nm">' + esc(r.name) + '</span></td>' +
+        '<td class="num">¥' + r.price + '</td>' +
         '<td class="num">' + r.orders + '</td>' +
         '<td class="num">' + money(r.gmv) + '</td>' +
         '<td class="num">' + r.score.toFixed(1) + '</td>' +

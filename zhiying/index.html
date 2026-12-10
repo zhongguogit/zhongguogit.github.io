@@ -1274,9 +1274,30 @@ updateState();
     }
     addCopy(8);
   }
+  /* 滑动时立刻停掉所有视频，停稳后吸附到整屏并只播当前那条 */
+  var zSnapTimer=null;
+  function zSnapNow(){
+    var h=scrollEl.clientHeight||1;
+    var i=Math.round(scrollEl.scrollTop/h);
+    if(i<0)i=0;if(i>scrollEl.children.length-1)i=scrollEl.children.length-1;
+    var top=i*h;
+    if(Math.abs(scrollEl.scrollTop-top)>2){try{scrollEl.scrollTo({top:top,behavior:'smooth'})}catch(e){scrollEl.scrollTop=top}}
+    var t=scrollEl.children[i];
+    if(t)playSlide(t);
+  }
+  function zPauseOthers(keep){
+    var vs=scrollEl.querySelectorAll('video');
+    for(var i=0;i<vs.length;i++){if(vs[i]!==keep){try{vs[i].pause()}catch(e){}}}
+  }
   scrollEl.addEventListener('scroll',function(){
+    zPauseOthers(null);
+    clearTimeout(zSnapTimer);
+    zSnapTimer=setTimeout(zSnapNow,120);
     if(scrollEl.scrollTop+scrollEl.clientHeight>scrollEl.scrollHeight-600)addCopy(2);
   },{passive:true});
+  if('onscrollend' in window){
+    scrollEl.addEventListener('scrollend',function(){clearTimeout(zSnapTimer);zSnapNow()},{passive:true});
+  }
   document.addEventListener('keydown',function(e){
     if(feed.hidden)return;
     if(e.key==='ArrowDown'){e.preventDefault();scrollEl.scrollBy({top:scrollEl.clientHeight,behavior:'smooth'})}
@@ -1384,6 +1405,7 @@ updateState();
 </style>
 <style id="zy-feed-page-css">
 .zfeed-scroll{scroll-snap-type:none;-webkit-overflow-scrolling:touch}
+#zy_feed{overflow:hidden}
 #zy_feed_scroll{overscroll-behavior:contain;touch-action:pan-y}
 #zy_box{overscroll-behavior:contain}
 #zy_snd_global{width:42px;height:42px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font-size:21px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}

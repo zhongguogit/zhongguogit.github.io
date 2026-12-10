@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>商家合作 · 智影</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--line:#e8e1d6;--text:#241f19;--muted:#7d7367;--gold:#b23a30}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:26px}
+a{color:#2563eb;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,#fff8ea,#fffdf8);border:1px solid #f0dcb8}
+h1{font-size:19px;text-align:center;font-weight:800}
+.hero p{font-size:12.5px;color:#8a6a20;text-align:center;margin-top:5px}
+h2{font-size:15px;margin-bottom:8px}
+.plan{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.plan:last-child{border:0}
+.plan .n{font-weight:800;flex:none;width:86px;font-size:13.5px}
+.plan small{color:var(--muted);font-size:12px;display:block;line-height:1.6}
+.price{color:var(--gold);font-weight:800}
+form label{display:block;font-size:13px;font-weight:700;margin:9px 0 4px}
+form input,form select,form textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:#fff}
+form textarea{min-height:64px;resize:vertical}
+.btn{width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:var(--gold);color:#fff;margin-top:12px}
+.note{border:1px solid #f0dcb8;background:#fffaf0;color:#7a5a1e;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.75}
+.tip{font-size:11.5px;color:var(--muted);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td,th{padding:7px 4px;border-bottom:1px dashed var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px;font-size:14px"><a href="./">← 回舞台</a> <a href="music.html" style="margin-left:14px">原创曲库</a></div>
+
+  <div class="card hero">
+    <h1>🤝 商家合作 · 养场子</h1>
+    <p>没有商家赞助，免费场次就撑不下去。合作方式只有三种，算得清，不烧钱。</p>
+  </div>
+
+  <div class="card">
+    <h2>三种合作方式</h2>
+    <div class="plan"><div class="n">① 场次冠名</div><div><span class="price">¥300 / 场</span><small>舞台顶部横幅 + 口播一次 + 弹幕置顶 3 条。场次结束即结清，不用长期养。</small></div></div>
+    <div class="plan"><div class="n">② 配乐买断</div><div><span class="price">¥99 起 / 首</span><small>商家买断一首原创曲做视频配乐，一次付费，永久可用，平台与创作者五五分成。</small></div></div>
+    <div class="plan"><div class="n">③ 成交分佣</div><div><span class="price">15%</span><small>商家带货成交后按成交额抽 15%，不成交不收费，零预付，最容易被小商家接受。</small></div></div>
+  </div>
+
+  <div class="card">
+    <h2>一场的成本账（为什么亏不起）</h2>
+    <table>
+      <tr><th>项目</th><th>金额</th></tr>
+      <tr><td>合成演唱 / 写歌（浏览器本地）</td><td>¥0</td></tr>
+      <tr><td>直播人工 + 流量</td><td>¥180 / 场</td></tr>
+      <tr><td>维护与带宽</td><td>¥60 / 场</td></tr>
+      <tr><td><b>一场成本</b></td><td><b class="price">¥240</b></td></tr>
+      <tr><td>一份冠名赞助</td><td><b style="color:#16a34a">¥300</b></td></tr>
+    </table>
+    <div class="tip">结论：一场至少要有 1 个冠名或 3 单分佣，才不亏。没商家就不开场，这是硬规则。</div>
+  </div>
+
+  <div class="card">
+    <h2>📝 意向登记（演示）</h2>
+    <form id="f" onsubmit="return false">
+      <label>商家名称</label>
+      <input id="pName" maxlength="20" placeholder="例如：老王电动车行">
+      <label>联系方式</label>
+      <input id="pTel" maxlength="20" placeholder="电话或微信">
+      <label>合作方式</label>
+      <select id="pPlan"><option>① 场次冠名</option><option>② 配乐买断</option><option>③ 成交分佣</option></select>
+      <label>预估预算（元）</label>
+      <input id="pBudget" inputmode="decimal" maxlength="8" placeholder="例如：300">
+      <label>想说的话 / 卖什么</label>
+      <textarea id="pNote" maxlength="60" placeholder="例如：电动车 1 元起拍，现场举牌"></textarea>
+      <button class="btn" id="pBtn">提交意向</button>
+      <div class="tip" id="pTip">提交后，舞台顶部会显示你的赞助位（本机演示）。</div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="note">
+      <b>规则：</b>商家不预付、不押金；冠名当场结、买断一次结、分佣按成交结。<br>
+      <b>底线：</b>一场没有商家，就不开免费场——亏不起的场次不排。
+    </div>
+  </div>
+
+  <footer>© 2026 平行中国 · 智影商家合作</footer>
+</div>
+
+<script>
+(function(){
+  var KEY = 'zy_sponsor_v1';
+  function $(id){ return document.getElementById(id); }
+  $('pBtn').onclick = function(){
+    var n = $('pName').value.trim(), tel = $('pTel').value.trim(), plan = $('pPlan').value, b = $('pBudget').value.trim();
+    if(!n){ alert('先写商家名称'); return; }
+    if(!tel){ alert('留个联系方式'); return; }
+    var sp = {name:n, tel:tel, plan:plan, budget:b, at:Date.now()};
+    try{ localStorage.setItem(KEY, JSON.stringify(sp)); }catch(e){}
+    $('pTip').innerHTML = '✅ 已登记「' + n + '」· ' + plan + '。舞台顶部现在会显示这个赞助位。';
+    alert('✅ 意向已记录（本机演示）。真实合作需人工对接签约。');
+  };
+})();
+</script>
+</body>
+</html>

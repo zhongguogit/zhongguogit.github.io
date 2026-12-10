@@ -617,7 +617,7 @@ function isLocalCode(c){
 
 function mailFallback(p){
   const nm = ((promptPrefix || "").indexOf("慢") >= 0) ? "慢版短剧 30 元" : "快版短剧 59 元（3 分镜以内）";
-  const body = encodeURIComponent("预约类型：" + nm\n\n我的要求：" + (p || "(请在正文补充)") + "\n\n（请把照片或参考素材作为附件发到本邮箱）\n\n微信号(选填)：");
+  const body = encodeURIComponent("预约类型：" + nm + "\n\n我的要求：" + (p || "(请在正文补充)") + "\n\n（请把照片或参考素材作为附件发到本邮箱）\n\n微信号(选填)：");
   location.href = "mailto:3923833208@qq.com?subject=" + encodeURIComponent("智影预约-" + nm + "（自动生成失败转人工）") + "&body=" + body;
   toast("自动生成失败，已转邮件预约");
 }

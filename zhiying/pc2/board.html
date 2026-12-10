@@ -109,6 +109,24 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   </div>
 
   <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h2 style="font-size:15px">💻 现场开发 · 边写边抬价</h2>
+      <span class="muted" id="dvStage">需求确认</span>
+    </div>
+    <div style="height:8px;background:#eee;border-radius:99px;overflow:hidden;margin:8px 0">
+      <div id="dvBar" style="height:100%;width:0%;background:#b23a30;transition:width .4s"></div>
+    </div>
+    <div class="stats" style="margin:8px 0">
+      <div class="stat"><b id="dvLine">0</b><span>已写行数</span></div>
+      <div class="stat"><b id="dvPrice">¥0.1</b><span>当前价</span></div>
+      <div class="stat"><b id="dvHold">0</b><span>举牌人</span></div>
+      <div class="stat"><b id="dvMoney">¥0</b><span>成交额</span></div>
+    </div>
+    <div id="dvLog" class="muted" style="font-size:12px;line-height:1.9">工程师进场，打开编辑器…</div>
+    <div class="muted" style="font-size:11.5px;margin-top:6px">现场开发：每点亮一个功能，举牌人就抬一次价。开发过程本身就是直播内容——代码在写，价格在涨，没人买也有人在看。</div>
+  </div>
+
+  <div class="card">
     <div class="note">
       <b style="font-size:13.5px">兵临城下，灭绝之前搏一搏。</b><br>
       城里：只剩最后一件，价格每秒在涨。城外：排队的人每秒在换名次。这一秒不出手，下一秒就是别人的战利品。<br>
@@ -371,6 +389,37 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   }
   lpStep();
   setInterval(function(){ lpStep(); }, 1000);
+
+  /* 现场开发：功能点亮一档，价格抬一毛 */
+  var dv = {prog: 0, line: 0, price: 0.1, hold: 0, money: 0, logs: [], ms: 0};
+  var DV_STAGES = ['需求确认', '搭骨架', '登录模块', '支付接入', '后台管理', '联调测试', '上线'];
+  function dvStep(){
+    dv.prog = Math.min(100, dv.prog + 0.8 + Math.random() * 1.6);
+    dv.line += 3 + Math.floor(Math.random() * 9);
+    dv.hold += Math.random() < 0.55 ? 1 : 0;
+    var idx = Math.min(DV_STAGES.length - 1, Math.floor(dv.prog / 100 * DV_STAGES.length));
+    if(idx > dv.ms){
+      dv.ms = idx;
+      dv.price = Math.round((dv.price + 0.1) * 10) / 10;
+      dv.logs.unshift('点亮「' + DV_STAGES[idx] + '」 → 抬到 <b>¥' + dv.price.toFixed(1) + '</b> · 举牌人 ' + dv.hold);
+      if(dv.prog >= 100){
+        dv.money += dv.price;
+        dv.logs.unshift('✅ 交付上线 · <span class="up">¥' + dv.price.toFixed(1) + ' 成交</span>');
+        dv.prog = 0; dv.line = 0; dv.price = 0.1; dv.hold = 0; dv.ms = 0;
+        dv.logs.unshift('🎬 下一个项目开工，从 ¥0.1 重新举牌');
+      }
+      if(dv.logs.length > 6) dv.logs.pop();
+    }
+    document.getElementById('dvStage').textContent = DV_STAGES[Math.min(idx, DV_STAGES.length - 1)];
+    document.getElementById('dvBar').style.width = dv.prog + '%';
+    document.getElementById('dvLine').textContent = dv.line;
+    document.getElementById('dvPrice').textContent = '¥' + dv.price.toFixed(1);
+    document.getElementById('dvHold').textContent = dv.hold;
+    document.getElementById('dvMoney').textContent = '¥' + dv.money.toFixed(1);
+    document.getElementById('dvLog').innerHTML = dv.logs.join('') || '工程师进场，打开编辑器…';
+  }
+  dvStep();
+  setInterval(dvStep, 1000);
 
   setInterval(step, 1000);
 })();

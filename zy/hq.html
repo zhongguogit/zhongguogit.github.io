@@ -72,6 +72,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
     <h2>📅 开发日志 · 每天上新</h2>
     <div class="cd" id="devHead" style="margin:0 0 8px">看到的速度，就是你买码的理由。</div>
     <div class="log" id="devLog" style="max-height:180px"></div>
+    <button class="btn ghost" id="shipBtn" style="margin-top:8px">🧪 上线一个新工具（本批 +¥2）</button>
     <div style="font-size:11.5px;color:#6b7280;margin-top:8px">工具每多一个，码就多值一点。现在拿的，是全部。</div>
   </div>
 
@@ -112,8 +113,9 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
       1. 每批 100 个，售罄即封存，下一批涨价 ¥10<br>
       2. 未售罄满 7 天，同样涨价并封存<br>
       3. ¥99 封顶，之后每批仍是 ¥99<br>
-      4. 已发出的码永久锁定当时价格，不补差价<br>
-      5. 本页为发行总部的公开账本，批次与存量实时更新
+      4. 每上线 1 个新工具，本批发行价 +¥2（封顶 ¥99），不加价给已发出的码<br>
+      5. 已发出的码永久锁定当时价格，不补差价<br>
+      6. 本页为发行总部的公开账本，批次与存量实时更新
     </div>
     <a class="btn" href="./order.html">去申购邀请码 →</a>
     <a class="btn ghost" href="./rank.html">看谁的码在升值 →</a>
@@ -162,13 +164,14 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
       var s = JSON.parse(localStorage.getItem(KEY) || 'null');
       if(s && s.batch) return s;
     }catch(e){}
-    return {batch: 1, sold: 0, start: Date.now(), log: []};
+    return {batch: 1, sold: 0, start: Date.now(), bump: 0, log: []};
   }
   var st = load();
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+  function curPrice(){ return Math.min(CAP, priceOf(st.batch) + (st.bump || 0)); }
 
   function render(){
-    var p = priceOf(st.batch), left = Math.max(0, SIZE - st.sold);
+    var p = curPrice(), left = Math.max(0, SIZE - st.sold);
     $('nBatch').textContent = '第 ' + st.batch + ' 批';
     $('nPrice').textContent = '¥' + p;
     $('nLeft').textContent = left;
@@ -187,7 +190,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
     var rows = [];
     for(var b = st.batch; b >= Math.max(1, st.batch - 3); b--){
       var stt = b === st.batch ? (st.sold >= SIZE ? '售罄封存' : '在售') : '已售罄';
-      rows.push('<tr><td>第 ' + b + ' 批</td><td>¥' + priceOf(b) + '</td><td>' + SIZE + '</td><td><span class="dot ' +
+      rows.push('<tr><td>第 ' + b + ' 批</td><td>¥' + (b === st.batch ? curPrice() : priceOf(b)) + '</td><td>' + SIZE + '</td><td><span class="dot ' +
         (stt === '在售' ? 'on' : 'out') + '"></span>' + stt + '</td></tr>');
     }
     $('hist').innerHTML = rows.join('');
@@ -200,17 +203,17 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
 
   function issue(){
     if(st.sold >= SIZE){
-      var p = priceOf(st.batch);
+      var p = curPrice();
       pushLog('🏁 第 ' + st.batch + ' 批售罄封存（¥' + p + '），第 ' + (st.batch + 1) + ' 批开售 ¥' + priceOf(st.batch + 1));
-      st.batch += 1; st.sold = 0; st.start = Date.now();
+      st.batch += 1; st.sold = 0; st.start = Date.now(); st.bump = 0;
     }
     if(Date.now() - st.start > CYCLE && st.sold < SIZE){
       pushLog('⏳ 第 ' + st.batch + ' 批满 7 天，涨价封存，第 ' + (st.batch + 1) + ' 批开售 ¥' + priceOf(st.batch + 1));
-      st.batch += 1; st.sold = 0; st.start = Date.now();
+      st.batch += 1; st.sold = 0; st.start = Date.now(); st.bump = 0;
     }
     st.sold += 1 + Math.floor(Math.random() * 2);
     if(st.sold > SIZE) st.sold = SIZE;
-    var p = priceOf(st.batch);
+    var p = curPrice();
     pushLog('🎟 第 ' + st.batch + ' 批 · 第 ' + st.sold + ' 号已发出 · 单价 ¥' + p + ' · 剩余 ' + (SIZE - st.sold));
     render();
   }
@@ -255,7 +258,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
   var MCKEY = 'zy_my_code_v1';
   function mcLoad(){ try{ return JSON.parse(localStorage.getItem(MCKEY) || 'null'); }catch(e){ return null; } }
   function mcRender(){
-    var m = mcLoad(), now = priceOf(st.batch);
+    var m = mcLoad(), now = curPrice();
     document.getElementById('mcNow').textContent = '¥' + now;
     if(!m){
       document.getElementById('mcGain').textContent = '最早花最少钱买的那张码，和以后最贵的码，是同一张码。';
@@ -295,6 +298,13 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
       '<div style="color:#6b7280;font-size:11.5px">' + d[2] + '</div></div>';
   }).join('');
   document.getElementById('devHead').textContent = '连续上新 8 天 · 今天 2 个新工具 · 看到的速度，就是你买码的理由。';
+
+  document.getElementById('shipBtn').onclick = function(){
+    st.bump = Math.min(80, (st.bump || 0) + 2);
+    pushLog('🚀 新工具上线 · 本批发行价 +¥2 → ¥' + curPrice());
+    save(); render(); mcRender();
+    document.getElementById('devHead').textContent = '连续上新 · 今天又 +1 个工具 · 发行价已加速到 ¥' + curPrice();
+  };
 })();
 </script>
 </body>

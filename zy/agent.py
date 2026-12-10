@@ -660,28 +660,46 @@ def drama_cloud(oid, story):
     return dst, "mp4"
 
 
-def _shrink_video(path, target=1800000):
-    """回传前压小视频：大 body 上传会被网关 reset/断管，压到 720p 再传。"""
+def _wechat_playable(path):
+    """H.264 + yuv420p 才能被微信/手机相册当视频直接播放，否则只显示成文件。"""
     try:
-        if not os.path.exists(path) or os.path.getsize(path) <= target:
+        p = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0",
+             "-show_entries", "stream=codec_name,pix_fmt",
+             "-of", "default=nw=1:nk=1", path],
+            capture_output=True, text=True, timeout=30)
+        v = [x.strip() for x in p.stdout.splitlines() if x.strip()]
+        return len(v) >= 2 and v[0] == "h264" and v[1] in ("yuv420p", "yuvj420p")
+    except Exception:
+        return False
+
+
+def _shrink_video(path, target=1800000):
+    """压到 720p 再传；同时统一转成微信能直接播放的 H.264+yuv420p。"""
+    try:
+        if not os.path.exists(path):
             return path
         orig = os.path.getsize(path)
     except Exception:
         return path
+    if orig <= target and _wechat_playable(path):
+        return path
     base = path[:-4] if path.lower().endswith(".mp4") else path
-    out = base + "_s.mp4"
+    out = base + "_wx.mp4"
     for crf in (28, 32, 36):
         try:
             subprocess.run(
                 ["ffmpeg", "-y", "-loglevel", "error", "-i", path,
                  "-vf", "scale=-2:720", "-c:v", "libx264",
+                 "-profile:v", "main", "-pix_fmt", "yuv420p",
                  "-crf", str(crf), "-preset", "veryfast",
-                 "-c:a", "copy", "-movflags", "+faststart", out],
+                 "-c:a", "aac", "-b:a", "128k",
+                 "-movflags", "+faststart", out],
                 check=True, timeout=240)
             if os.path.exists(out) and os.path.getsize(out) > 0:
                 sz = os.path.getsize(out)
                 print("  压缩视频 crf%d: %d -> %d 字节" % (crf, orig, sz), flush=True)
-                if sz <= target:
+                if orig <= target or sz <= target:
                     return out
         except Exception as e:
             print("  压缩失败 crf%d: %s" % (crf, e), flush=True)
@@ -721,7 +739,7 @@ def _save_local(oid, path, ext):
 
 
 def upload(base, token, order_id, file_path, ext, tries=3):
-    if ext in ("mp4", "mov", "webm", "m4v"):
+    if ext in ("mp4", "mov", "webm", "m4v") and not file_path.endswith("_wx.mp4"):
         file_path = _shrink_video(file_path)
     with open(file_path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode()
@@ -796,6 +814,8 @@ def process(base, token, task, mock):
             if r is None:
                 raise RuntimeError("本地出图失败（手机 ComfyUI 未就绪），请稍后重试")
         path, ext = r
+    if ext in ("mp4", "mov", "webm", "m4v"):
+        path = _shrink_video(path)
     _save_local(oid, path, ext)
     r = upload(base, token, oid, path, ext)
     print("  回传完成 ->", r.get("order", {}).get("resultUrl"), flush=True)

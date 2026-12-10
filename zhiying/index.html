@@ -314,6 +314,7 @@
           <button class="plus" id="btnImg" aria-label="上传照片">＋</button>
           <input id="file" type="file" accept="image/*" hidden>
           <input id="msg" placeholder="问点什么，或说「画一只古装猫」" autocomplete="off">
+          <button class="send" id="micBtn" type="button" style="background:linear-gradient(160deg,#c8102e,#8a0b20)">🎤</button>
           <button class="send" id="send">发送</button>
         </div>
       </section>
@@ -923,6 +924,64 @@ function handleDrama(text){
     { label: "💬 回聊天模式", onClick: ()=> setChatMode("chat") }
   ]);
 }
+
+/* ---------- 说一句话就出短剧（扫码付款激活后，全程不用手） ---------- */
+(function(){
+  const btn = document.getElementById("micBtn");
+  if(!btn) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false;
+
+  function paid(){
+    try{
+      const m = JSON.parse(localStorage.getItem("zy_member") || "null");
+      return !!(m && m.uses > 0);
+    }catch(e){ return false; }
+  }
+
+  function spoken(text){
+    bubble(text, true);
+    if(chatMode === "drama" || /短剧|出片|一键出|拍个片子/.test(text)){
+      if(paid()){
+        bubble("收到「" + text + "」。已激活，直接给你出短剧，不用再点任何按钮。");
+        try{ localStorage.setItem("zy_chat_prompt", text); }catch(e){}
+        setTimeout(()=>{
+          location.href = ORDER_URL + "?prompt=" + encodeURIComponent(text) + "&auto=1#submitBtn";
+        }, 700);
+      }else{
+        bubble("收到「" + text + "」。剧情我记住了，先去付款领激活码，领完回来说一句话就直接出片。");
+        handleDrama(text);
+      }
+    }else{
+      handle(text);
+    }
+  }
+
+  btn.onclick = function(){
+    if(!SR){
+      bubble("这个浏览器不支持说话输入。可以打字发一句，效果一样；或换 Chrome / 系统自带浏览器再试。");
+      return;
+    }
+    if(listening){ try{ rec.stop(); }catch(e){} return; }
+    rec = new SR();
+    rec.lang = "zh-CN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    listening = true;
+    btn.textContent = "🔴";
+    bubble("🎤 在听，直接说：比如「给姥姥做寿宴祝福」");
+    rec.onresult = function(e){
+      const t = e.results[0][0].transcript.trim();
+      if(t) spoken(t);
+      else bubble("没听清，再说一句？");
+    };
+    rec.onerror = function(){
+      bubble("没听清或没权限。再点一次 🎤 重试，或直接打字。");
+    };
+    rec.onend = function(){ listening = false; btn.textContent = "🎤"; };
+    try{ rec.start(); }catch(e){ listening = false; btn.textContent = "🎤"; }
+  };
+})();
 
 function send(){
   const v = msgInput.value.trim();

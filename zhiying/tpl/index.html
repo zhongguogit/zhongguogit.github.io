@@ -72,6 +72,35 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     </div>
   </div>
 
+  <div class="card">
+    <h2 style="font-size:15px;margin-bottom:8px">💰 模板收益 · 平台五五分</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <div style="background:#fffdf6;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center"><b id="eSold" style="display:block;font-size:17px;color:#b23a30">0</b><span style="font-size:10.5px;color:var(--muted)">被套用</span></div>
+      <div style="background:#fffdf6;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center"><b id="eCreator" style="display:block;font-size:17px;color:#b23a30">¥0</b><span style="font-size:10.5px;color:var(--muted)">创作者分成</span></div>
+      <div style="background:#fffdf6;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center"><b id="ePlat" style="display:block;font-size:17px;color:#b23a30">¥0</b><span style="font-size:10.5px;color:var(--muted)">平台分成</span></div>
+    </div>
+    <div class="tip" id="eList">还没有套用记录。别人用你的模板出片，你拿一半。</div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin-bottom:8px">🎨 自己做模板，上架赚钱</h2>
+    <form id="upForm" onsubmit="return false">
+      <label>模板名</label>
+      <input id="upName" maxlength="14" placeholder="例如：爷爷八十大寿">
+      <label>适用场景 / 一句话说明</label>
+      <input id="upDesc" maxlength="24" placeholder="例如：寿宴开场，红金大气">
+      <label>骨架标题</label>
+      <input id="upTitle" maxlength="16" placeholder="例如：福寿双全">
+      <label>定价（元）</label>
+      <input id="upPrice" inputmode="decimal" maxlength="6" placeholder="9.9">
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#4b4033;margin-top:10px">
+        <input type="checkbox" id="upOwn" style="width:auto;margin-top:3px"> 我保证这是本人原创模板（文案、结构均为我设计），可授权他人套用
+      </label>
+      <button class="btn" id="upBtn">上架我的模板</button>
+      <div class="tip" id="upTip">上架后别人每套用一次，你拿 50%，平台拿 50%。</div>
+    </form>
+  </div>
+
   <footer>© 2026 平行中国 · 智影视频模板</footer>
 </div>
 
@@ -101,6 +130,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   ];
   var cur = TPLS[0], vals = {};
   var KEY = 'zy_tpl_v1';
+  var MYKEY = 'zy_tpl_mine_v1', ORDKEY = 'zy_tpl_orders_v1';
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -115,7 +145,8 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       var p = '<div class="poster" style="background:' + t.bg + '">' +
         '<div class="k">' + t.k + '</div><div class="t">' + t.t + '</div>' +
         '<div class="s">改几个字，就是你的</div></div>' +
-        '<div class="meta"><b>' + t.name + '</b><small>' + t.fields.length + ' 个空 · 一键成片</small></div>';
+        '<div class="meta"><b>' + t.name + '</b><small>' + (t.by ? '作者 ' + t.by + ' · ' : '') +
+        (t.price > 0 ? '¥' + t.price + ' / 次' : '免费') + ' · ' + t.fields.length + ' 个空</small></div>';
       return '<div class="tpl" data-id="' + t.id + '">' + p + '</div>';
     }).join('');
   }
@@ -179,9 +210,61 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       navigator.clipboard.writeText(t).then(function(){ alert('已复制，可直接发给客服或粘到下单页'); }, function(){ alert(t); });
     } else { alert(t); }
   };
-  $('orderBtn').onclick = function(){ location.href = '../../zy/order.html'; };
+  /* ---- 模板市场：自制模板 + 五五分成 ---- */
+  function loadMy(){ try{ var a = JSON.parse(localStorage.getItem(MYKEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function saveMy(a){ try{ localStorage.setItem(MYKEY, JSON.stringify(a)); }catch(e){} }
+  function loadOrders(){ try{ var a = JSON.parse(localStorage.getItem(ORDKEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function saveOrders(a){ try{ localStorage.setItem(ORDKEY, JSON.stringify(a)); }catch(e){} }
+  function bought(id){ return loadOrders().some(function(o){ return o.id === id; }); }
 
+  function renderEarn(){
+    var ords = loadOrders(), sum = 0;
+    ords.forEach(function(o){ sum += Number(o.price || 0); });
+    $('eSold').textContent = ords.length;
+    $('eCreator').textContent = '¥' + (Math.round(sum / 2 * 100) / 100).toFixed(2);
+    $('ePlat').textContent = '¥' + (Math.round(sum / 2 * 100) / 100).toFixed(2);
+    $('eList').innerHTML = ords.length
+      ? ords.slice().reverse().map(function(o){
+          return '· 「' + esc(o.name) + '」被套用 ¥' + o.price + ' · 作者 ' + esc(o.by || '我') + ' 得 ¥' + (o.price / 2).toFixed(2);
+        }).join('<br>')
+      : '还没有套用记录。别人用你的模板出片，你拿一半。';
+  }
+
+  $('upBtn').onclick = function(){
+    var n = $('upName').value.trim(), d = $('upDesc').value.trim(), t = $('upTitle').value.trim();
+    var p = Number($('upPrice').value), own = $('upOwn').checked;
+    if(!n){ alert('先写模板名'); return; }
+    if(!t){ alert('写一句骨架标题，比如：福寿双全'); return; }
+    if(!(p > 0)){ alert('写个定价，比如 9.9'); return; }
+    if(!own){ alert('必须勾选原创声明：只能上架自己设计的模板'); return; }
+    var mine = loadMy();
+    mine.push({
+      id:'my' + Date.now(), name:n, desc:d, k:d || '自制模板', t:t,
+      bg:'linear-gradient(160deg,#2a1d12,#5a3a1c 60%,#8a6a2a)',
+      fields:[{k:'name',label:'名字',ph:'例如：寿星'},{k:'wish',label:'一句祝福',ph:'例如：身体健康'},{k:'from',label:'落款',ph:'例如：全家'}],
+      wish:[t], by:'我', price:p, mine:true
+    });
+    saveMy(mine);
+    TPLS.push(mine[mine.length - 1]);
+    renderGrid();
+    $('upName').value=''; $('upDesc').value=''; $('upTitle').value=''; $('upPrice').value=''; $('upOwn').checked=false;
+    $('upTip').innerHTML = '✅ 已上架「' + esc(n) + '」，定价 ¥' + p + '。每被套用一次，你拿 ¥' + (p / 2).toFixed(2) + '。';
+  };
+
+  $('orderBtn').onclick = function(){
+    if(cur.price > 0 && !bought(cur.id)){
+      if(!confirm('使用模板「' + cur.name + '」需支付 ¥' + cur.price + '。\n创作者得 50%，平台得 50%。继续？')) return;
+      var ords = loadOrders();
+      ords.push({id:cur.id, name:cur.name, price:cur.price, by:cur.by || '平台', at:Date.now()});
+      saveOrders(ords);
+      renderEarn();
+    }
+    location.href = '../../zy/order.html';
+  };
+
+  loadMy().forEach(function(t){ TPLS.push(t); });
   renderGrid();
+  renderEarn();
   vals = loadAll()[cur.id] || {};
   renderForm();
 })();

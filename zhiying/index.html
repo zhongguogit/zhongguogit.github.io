@@ -1365,5 +1365,16 @@ updateState();
 </script>
 
 <div id="copyrightbar" style="text-align:center;padding:6px 10px 10px;font-size:9.5px;line-height:1.5;color:#a8a29a">© 2026 智影·分身工厂 版权所有 · 禁止抄录复制镜像，侵权必究</div>
+<style id="zy-responsive-video">
+#zy_box{width:min(620px,96vw);max-height:88dvh}
+#zy_film video{width:100%;height:auto;max-height:min(70dvh,70vh);object-fit:contain;background:#000}
+#zy_feed{height:min(62dvh,62vh,560px);max-height:none;min-height:0}
+.zslide video{object-fit:cover}
+@media (max-width:640px){
+  #zy_box{width:100vw;max-height:100dvh;max-height:100vh}
+  #zy_film video{max-height:calc(100dvh - 120px)}
+  #zy_feed{height:calc(100dvh - 150px)}
+}
+</style>
 </body>
 </html>

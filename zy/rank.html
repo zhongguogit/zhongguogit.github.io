@@ -37,6 +37,13 @@ th{color:var(--muted);font-weight:600;font-size:11.5px}
 #mineBox{border:1px solid #f3d19c;background:#fff8e6;border-radius:12px;padding:12px;margin-bottom:14px;display:none}
 #mineBox b{color:var(--gold)}
 .hint{font-size:12px;color:#92400e;margin-top:6px;line-height:1.6}
+.tg{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.tg.lead{background:#fee2e2;color:#b91c1c}
+.tg.hot{background:#dcfce7;color:#15803d}
+.tg.low{background:#dbeafe;color:#1d4ed8}
+.tg.mid{background:#f3f4f6;color:#4b5563}
+.flow{border:1px solid #bbd7fe;background:#eff6ff;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.7;color:#1e3a8a}
+.flow b{color:#1d4ed8}
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .calc label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .calc input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px}
@@ -78,10 +85,16 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     </div>
     <div style="overflow-x:auto">
       <table id="tbl">
-        <tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>月增量</th><th>分成50%</th></tr>
+        <tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>月增量</th><th>分成50%</th><th>回本</th><th>资金温度</th></tr>
       </table>
     </div>
     <div class="hint" id="empty" style="display:none">榜单开放中：首批邀请码正在发放，第一笔成交后就会出现在这里。</div>
+  </div>
+
+  <div class="card" id="flowCard" style="display:none">
+    <h2 style="font-size:15px;margin-bottom:8px">💰 资金流向信号</h2>
+    <div class="flow" id="flow"></div>
+    <p class="muted" style="margin-top:8px">口径：金额 = 单量 × 每单月增量；回本周期 = 邀请码当前价 ÷（每月分成 ÷ 30）。榜单按实时数据计算，下一笔成交会立刻改变结论。</p>
   </div>
 
   <div class="card">
@@ -133,6 +146,13 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       });
   }
 
+  function invitePrice(){
+    var START = new Date(2026, 11, 10).getTime();
+    var tier = Math.max(0, Math.floor((Date.now() - START) / (7 * 864e5)));
+    return Math.min(19 + 10 * tier, 99);
+  }
+  function tempCls(t){ return t === '洼地' ? 'low' : (t === '加速' ? 'hot' : (t === '过热' ? 'lead' : 'mid')); }
+
   function build(rows){
     var map = {}, since = Date.now() - 7 * 864e5;
     rows.forEach(function(r){
@@ -150,6 +170,9 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       x.amount = x.count * perOrder();
       x.share = x.amount * 0.5;
       x.growth = x.count > 0 ? x.recent / x.count : 0;
+      x.price = invitePrice();
+      x.payback = x.share > 0 ? Math.max(1, Math.round(x.price / (x.share / 30))) : 0;
+      x.temp = '观察';
       return x;
     });
   }
@@ -163,6 +186,16 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     list.forEach(function(x){
       x.score = 100 * (0.35 * (x.count / mCount) + 0.35 * (x.growth / mGrowth) +
                        0.20 * (x.amount / mAmount) + 0.10 * (x.active / mActive));
+    });
+    var counts = list.map(function(x){ return x.count; }).sort(function(a, b){ return a - b; });
+    var median = counts.length ? counts[Math.floor(counts.length / 2)] : 0;
+    list.forEach(function(x){
+      var g = x.growth;
+      if(x.count === 0) x.temp = '观察';
+      else if(g >= 0.5 && x.count <= median) x.temp = '洼地';
+      else if(g >= 0.3) x.temp = '加速';
+      else if(x.count >= median && g < 0.15) x.temp = '过热';
+      else x.temp = '稳步';
     });
   }
 
@@ -190,11 +223,11 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   function render(){
     var sorted = sortBy(dim);
     var tbl = document.getElementById('tbl');
-    var head = '<tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>月增量</th><th>分成50%</th></tr>';
+    var head = '<tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>月增量</th><th>分成50%</th><th>回本</th><th>资金温度</th></tr>';
     var empty = document.getElementById('empty');
     if(!list.length){
       tbl.innerHTML = head; empty.style.display = 'block'; document.getElementById('podium').innerHTML = '';
-      document.getElementById('mineBox').style.display = 'none'; return;
+      document.getElementById('mineBox').style.display = 'none'; renderFlow(); return;
     }
     empty.style.display = 'none';
 
@@ -212,7 +245,9 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
         '<td class="code">' + esc(x.code) + (isMine ? ' <span class="up">(我)</span>' : '') + '</td>' +
         '<td>' + x.score.toFixed(1) + '</td><td>' + x.count + '</td>' +
         '<td>' + (x.recent > 0 ? '<span class="up">+' + x.recent + '</span>' : '—') + '</td>' +
-        '<td>' + money(x.amount) + '</td><td>' + money(x.share) + '</td></tr>';
+        '<td>' + money(x.amount) + '</td><td>' + money(x.share) + '</td>' +
+        '<td>' + (x.payback ? x.payback + '天' : '—') + '</td>' +
+        '<td><span class="tg ' + tempCls(x.temp) + '">' + x.temp + '</span></td></tr>';
     }).join('');
 
     var box = document.getElementById('mineBox');
@@ -237,6 +272,38 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     } else {
       box.style.display = 'none';
     }
+    renderFlow();
+  }
+
+  function renderFlow(){
+    var card = document.getElementById('flowCard'), box = document.getElementById('flow');
+    if(!list.length){ card.style.display = 'none'; return; }
+    var counts = list.map(function(x){ return x.count; }).sort(function(a, b){ return a - b; });
+    var median = counts[Math.floor(counts.length / 2)];
+    var low = null;
+    list.slice().sort(function(a, b){ return b.growth - a.growth; }).some(function(x){
+      if(x.count > 0 && x.growth >= 0.3 && x.count <= median){ low = x; return true; }
+      return false;
+    });
+    var over = null;
+    list.slice().sort(function(a, b){ return b.count - a.count; }).some(function(x){
+      if(x.count >= median && x.count > 0 && x.growth < 0.15){ over = x; return true; }
+      return false;
+    });
+    var html = '';
+    if(low){
+      html += '🔥 <b>资金优先砸这里：' + esc(low.code) + '</b>（' + low.temp + '）—— 7 天涨 +' + low.recent +
+        ' 单、增速 ' + (low.growth * 100).toFixed(0) + '%，总单量才 ' + low.count + '，回本约 ' +
+        (low.payback ? low.payback + ' 天' : '待成交') + '。现在进，成本最低、升值最快。';
+    } else {
+      html += '暂未出现明显洼地：等下一笔成交后自动标出。';
+    }
+    if(over){
+      html += '<br>⚠️ 谨慎追高：<b>' + esc(over.code) + '</b> 单量 ' + over.count +
+        '，但 7 天只涨 ' + over.recent + ' 单，已过热。';
+    }
+    box.innerHTML = html;
+    card.style.display = 'block';
   }
 
   function calc(){

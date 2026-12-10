@@ -34,17 +34,32 @@ def main():
     pathlib.Path(outdir).mkdir(parents=True, exist_ok=True)
 
     print(f"[云引擎] 提交: {MODEL} | {prompt[:40]}...", flush=True)
-    try:
-        r = _req("POST", BASE + "/v1/videos", tok, {
-            "model": MODEL,
-            "prompt": prompt,
-            "seconds": "5",
-            "mode": "text",
-            "size": "720P",
-            "aspect_ratio": ASPECT,
-        })
-    except urllib.error.HTTPError as e:
-        sys.exit(f"提交失败 HTTP {e.code}: {e.read().decode()[:300]}")
+    r, deadline = None, time.time() + 480
+    while True:
+        try:
+            r = _req("POST", BASE + "/v1/videos", tok, {
+                "model": MODEL,
+                "prompt": prompt,
+                "seconds": "5",
+                "mode": "text",
+                "size": "720P",
+                "aspect_ratio": ASPECT,
+            })
+            break
+        except urllib.error.HTTPError as e:
+            body = e.read().decode()[:300]
+            busy = e.code in (429, 503) or "queue_full" in body
+            if busy and time.time() < deadline:
+                print(f"队列满({e.code})，60 秒后重试", flush=True)
+                time.sleep(60)
+                continue
+            sys.exit(f"提交失败 HTTP {e.code}: {body}")
+        except Exception as e:
+            if time.time() < deadline:
+                print(f"提交异常: {e}，30 秒后重试", flush=True)
+                time.sleep(30)
+                continue
+            sys.exit(f"提交异常: {e}")
 
     print("[提交返回]", json.dumps(r, ensure_ascii=False)[:300], flush=True)
     vid = r.get("id") or r.get("video_id") or r.get("task_id")

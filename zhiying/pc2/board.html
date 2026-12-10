@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>摊位实时榜 · 手机摆摊 | 智影</title>
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--gold:#b23a30;--amber:#92400e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:24px}
+.wrap{max-width:680px;margin:0 auto;padding:14px}
+a{color:#2563eb;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,#fff8e6,#fffdf8);border:1px solid #f3d19c}
+.hero h1{font-size:19px;font-weight:800;text-align:center}
+.hero .sub{font-size:12.5px;color:#92400e;text-align:center;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 3px;text-align:center}
+.stat b{display:block;font-size:16px;color:#b23a30;font-variant-numeric:tabular-nums}
+.stat span{font-size:10px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.tabs button{flex:none;border:1px solid var(--line);background:#fff;color:#374151;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 5px;border-bottom:1px dashed var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:11.5px}
+.num{font-variant-numeric:tabular-nums}
+.rk{font-weight:800;color:var(--muted)}
+.rk.top{color:var(--gold)}
+.nm{font-weight:800;max-width:120px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+tr.mine td{background:#fff8e6}
+tr.flash td{background:#fff3d6}
+.up{color:#16a34a;font-weight:800;font-size:11.5px}
+.muted{color:var(--muted);font-size:12px}
+.note{border:1px solid #bbd7fe;background:#eff6ff;color:#1e3a8a;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.7}
+.btn{display:block;width:100%;text-align:center;padding:12px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:var(--gold);color:#fff;margin-top:10px}
+.btn.ghost{background:#fff;color:#111827;border:1px solid var(--line)}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px;font-size:14px">
+    <a href="./">← 回摆摊</a>
+    <a href="../rank.html" style="margin-left:14px">邀请码榜</a>
+    <a href="../weapon.html" style="margin-left:14px">每秒演示</a>
+  </div>
+
+  <div class="card hero">
+    <h1>🛒 摊位实时榜 · 每秒重算</h1>
+    <div class="sub">客流 → 成交 → 增量流水 → 分成，一秒一刀；结算一年一届</div>
+    <div class="stats">
+      <div class="stat"><b id="sTick">0</b><span>已计算</span></div>
+      <div class="stat"><b id="sStalls">0</b><span>在榜摊位</span></div>
+      <div class="stat"><b id="sGmv">¥0</b><span>累计流水</span></div>
+      <div class="stat"><b id="sCut">¥0</b><span>平台分成</span></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-dim="score" class="on">综合分</button>
+      <button data-dim="gmv">增量流水</button>
+      <button data-dim="cut">50% 分成</button>
+      <button data-dim="orders">成交单</button>
+      <button data-dim="traffic">客流</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h2 style="font-size:15px">实时排名</h2>
+      <span class="muted" id="clock">—</span>
+    </div>
+    <table id="tbl">
+      <tr><th>排名</th><th>摊位</th><th>成交</th><th>流水</th><th>综合分</th><th>本秒</th></tr>
+    </table>
+    <div class="muted" id="mineHint" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <div class="note">
+      逻辑与邀请码榜一致：<b>每秒重算，年度结算</b>。排名靠前 → 平台把客流往你摊上导；你赚的增量，平台分 50%。<br>
+      <span class="muted">带「示例」的是演示摊位；你自己的摊（本机出的摊）会以真实摊名、价格参与排名。</span>
+    </div>
+    <button class="btn" onclick="location.href='./'">去出摊 / 管理我的摊 →</button>
+    <button class="btn ghost" onclick="location.href='../rank.html'">看邀请码榜 →</button>
+  </div>
+
+  <footer>© 2026 平行中国 · 手机摆摊实时榜</footer>
+</div>
+
+<script>
+(function(){
+  var GOLD = '#b23a30';
+  var dim = 'score';
+  var tick = 0;
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function money(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); }
+  function hash(s){ var h = 0; s = String(s || ''); for(var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) >>> 0; } return h; }
+
+  var DEMO = [
+    {n: '老张手工小吃摊', p: 18, d: '现做现卖'},
+    {n: '阿妹手作饰品', p: 39, d: '独一无二'},
+    {n: '王姐农家菜', p: 26, d: '自家种的'},
+    {n: '强哥手机贴膜', p: 15, d: '立等可取'},
+    {n: '小美鲜花摊', p: 45, d: '今日鲜切'},
+    {n: '陈叔旧书旧物', p: 12, d: '淘点回忆'}
+  ];
+
+  function localStalls(){
+    var a = [];
+    try{ a = JSON.parse(localStorage.getItem('pc_stalls_v1') || '[]'); }catch(e){}
+    return Array.isArray(a) ? a : [];
+  }
+
+  var rows = [];
+  function init(){
+    rows = [];
+    DEMO.forEach(function(s, i){
+      var h = hash(s.n);
+      rows.push({
+        name: s.n, price: s.p, demo: true,
+        traffic: 20 + h % 60, orders: 2 + h % 9,
+        heat: 0.35 + (h % 50) / 100,
+        t0: 0, recent: 0, flash: false
+      });
+    });
+    localStalls().forEach(function(s){
+      var h = hash(s.id || s.n);
+      rows.push({
+        name: s.n + '（我）', price: Number(s.p) || 20, demo: false,
+        traffic: 8 + h % 25, orders: 0, heat: 0.5, t0: 0, recent: 0, flash: false
+      });
+    });
+  }
+
+  function compute(){
+    var mxT = 1, mxO = 1, mxG = 1;
+    rows.forEach(function(r){
+      r.gmv = r.orders * r.price;
+      r.cut = r.gmv * 0.5;
+      if(r.traffic > mxT) mxT = r.traffic;
+      if(r.orders > mxO) mxO = r.orders;
+      if(r.gmv > mxG) mxG = r.gmv;
+    });
+    rows.forEach(function(r){
+      r.score = 100 * (0.4 * r.traffic / mxT + 0.4 * r.orders / mxO + 0.2 * r.gmv / mxG);
+    });
+    return rows.slice().sort(function(a, b){ return (b.score - a.score) || (b.orders - a.orders); });
+  }
+
+  function key(d){
+    return {
+      score: function(x){ return x.score; },
+      gmv: function(x){ return x.gmv; },
+      cut: function(x){ return x.cut; },
+      orders: function(x){ return x.orders; },
+      traffic: function(x){ return x.traffic; }
+    }[d] || function(x){ return x.score; };
+  }
+
+  var prev = {};
+  function render(){
+    var sorted = rows.slice().sort(function(a, b){ return key(dim)(b) - key(dim)(a); });
+    var head = '<tr><th>排名</th><th>摊位</th><th>成交</th><th>流水</th><th>综合分</th><th>本秒</th></tr>';
+    document.getElementById('tbl').innerHTML = head + sorted.map(function(r, i){
+      var moved = prev[r.name] != null && prev[r.name] !== i;
+      var mine = !r.demo ? 'mine' : '';
+      return '<tr class="' + (mine || (moved ? 'flash' : '')) + '">' +
+        '<td class="rk ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</td>' +
+        '<td><span class="nm">' + esc(r.name) + '</span></td>' +
+        '<td class="num">' + r.orders + '</td>' +
+        '<td class="num">' + money(r.gmv) + '</td>' +
+        '<td class="num">' + r.score.toFixed(1) + '</td>' +
+        '<td class="num">' + (r.flash ? '<span class="up">+' + r.flash + '</span>' : '—') + '</td></tr>';
+    }).join('');
+    sorted.forEach(function(r, i){ prev[r.name] = i; });
+
+    var totalGmv = 0, totalCut = 0;
+    rows.forEach(function(r){ totalGmv += r.gmv; totalCut += r.cut; });
+    document.getElementById('sTick').textContent = tick.toLocaleString('zh-CN');
+    document.getElementById('sStalls').textContent = rows.length;
+    document.getElementById('sGmv').textContent = money(totalGmv);
+    document.getElementById('sCut').textContent = money(totalCut);
+    document.getElementById('clock').textContent = '秒 #' + tick + ' · ' + new Date().toLocaleTimeString('zh-CN');
+
+    var mineRow = rows.filter(function(r){ return !r.demo; })[0];
+    var hint = document.getElementById('mineHint');
+    if(!mineRow){
+      hint.innerHTML = '你还没有出摊。去<a href="./">出摊</a>后，你的摊位会自动出现在榜上参与排名。';
+    } else {
+      var idx = sorted.indexOf(mineRow);
+      var ahead = idx > 0 ? sorted[idx - 1] : null;
+      hint.innerHTML = idx === 0
+        ? '你的摊「' + esc(mineRow.name) + '」当前第 1 名，守住客流。'
+        : '你的摊「' + esc(mineRow.name) + '」当前第 ' + (idx + 1) + ' 名，再成交 ' +
+          Math.max(1, ahead.orders - mineRow.orders + 1) + ' 单可反超「' + esc(ahead.name) + '」。';
+    }
+  }
+
+  function step(){
+    tick++;
+    rows.forEach(function(r){
+      r.flash = 0;
+      r.traffic += Math.random() < 0.5 ? 1 : 0;
+      if(Math.random() < r.heat * 0.35){
+        r.orders += 1;
+        r.flash = 1;
+      }
+      r.heat = Math.min(0.95, Math.max(0.15, r.heat + (Math.random() - 0.5) * 0.12));
+    });
+    compute();
+    render();
+  }
+
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    dim = b.getAttribute('data-dim');
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function(x){ x.classList.toggle('on', x === b); });
+    render();
+  });
+
+  init();
+  compute();
+  render();
+  setInterval(step, 1000);
+})();
+</script>
+</body>
+</html>

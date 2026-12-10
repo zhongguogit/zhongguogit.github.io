@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>邀请码排行榜 · 谁在飙升 | 智影</title>
-<meta name="description" content="智影邀请码实时排行榜：按战绩排名、看 7 天升幅，排名越靠前分成越高。再成交几单就能超过上一名。">
+<title>邀请码多维排行榜 | 智影</title>
+<meta name="description" content="智影邀请码多维排行榜：综合分、增量金额、50% 分成、单量、7 天增速跨维度排名，随时看自己离上一名还差多少。">
 <style>
 :root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--gold:#b23a30;--amber:#92400e}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -16,6 +16,9 @@ a{color:#2563eb;text-decoration:none}
 .hero{background:linear-gradient(160deg,#fff8e6,#fffdf8);border:1px solid #f3d19c;text-align:center}
 .hero h1{font-size:19px;font-weight:800}
 .hero p{font-size:12.5px;color:#92400e;margin-top:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 0;padding-bottom:2px}
+.tabs button{flex:none;border:1px solid var(--line);background:#fff;color:#374151;border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--gold);border-color:var(--gold);color:#fff}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-top:14px}
 .pod{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
 .pod .medal{font-size:20px}
@@ -23,12 +26,12 @@ a{color:#2563eb;text-decoration:none}
 .pod .ct{font-size:11px;color:var(--muted)}
 .pod.p1{border-color:#f0c96a;background:#fffaf0;transform:scale(1.06);box-shadow:0 6px 18px rgba(200,150,40,.15)}
 .pod.p1 .medal{font-size:26px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{padding:9px 6px;border-bottom:1px dashed var(--line);text-align:left}
-th{color:var(--muted);font-weight:600;font-size:12px}
-.rk{width:34px;font-weight:800;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 5px;border-bottom:1px dashed var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:11.5px}
+.rk{font-weight:800;color:var(--muted)}
 .rk.top{color:var(--gold)}
-.code{font-weight:700;letter-spacing:.4px}
+.code{font-weight:700;letter-spacing:.3px}
 .up{color:#16a34a;font-size:12px;font-weight:700}
 .mine{background:#fff8e6}
 #mineBox{border:1px solid #f3d19c;background:#fff8e6;border-radius:12px;padding:12px;margin-bottom:14px;display:none}
@@ -54,8 +57,15 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   </div>
 
   <div class="card hero">
-    <h1>🏆 邀请码排行榜 · 谁在飙升</h1>
-    <p>按战绩排名，看 7 天升幅。排名越靠前，分成档位越高；贴上你的邀请码，看还差几单超过上一名。</p>
+    <h1>🏆 邀请码多维排行榜</h1>
+    <p>不只看单量：综合分 = 单量 35% + 7 天增速 35% + 增量金额 20% + 活跃度 10%。切换维度即时重排。</p>
+    <div class="tabs" id="tabs">
+      <button data-dim="score" class="on">综合分</button>
+      <button data-dim="amount">增量金额</button>
+      <button data-dim="share">50% 分成</button>
+      <button data-dim="count">单量</button>
+      <button data-dim="growth">7 天增速</button>
+    </div>
     <div class="podium" id="podium"></div>
   </div>
 
@@ -66,34 +76,36 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       <h2 style="font-size:15px">实时榜单</h2>
       <span class="muted" id="updAt">加载中…</span>
     </div>
-    <table id="tbl">
-      <tr><th>排名</th><th>邀请码</th><th>战绩</th><th>7 天升幅</th></tr>
-    </table>
+    <div style="overflow-x:auto">
+      <table id="tbl">
+        <tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>月增量</th><th>分成50%</th></tr>
+      </table>
+    </div>
     <div class="hint" id="empty" style="display:none">榜单开放中：首批邀请码正在发放，第一笔成交后就会出现在这里。</div>
   </div>
 
   <div class="card">
-    <h2 style="font-size:15px;margin-bottom:10px">增量分成怎么算（示例）</h2>
+    <h2 style="font-size:15px;margin-bottom:10px">参数：每单带来多少月增量</h2>
     <div class="calc">
-      <div><label>开店前月流水（元）</label><input id="cBefore" type="number" value="200000" inputmode="numeric"></div>
-      <div><label>用倒计时后月流水（元）</label><input id="cAfter" type="number" value="300000" inputmode="numeric"></div>
+      <div><label>每成交 1 单 ≈ 月增量（元）</label><input id="perOrder" type="number" value="10000" inputmode="numeric"></div>
+      <div><label>店铺原月流水（元，仅参考）</label><input id="cBefore" type="number" value="200000" inputmode="numeric"></div>
     </div>
     <div class="out" id="calcOut"></div>
-    <p class="muted" style="margin-top:8px">规则：只对「增量」分成，不动原来的 20 万。店铺没涨，平台一分不拿；涨得越多，双方都越多。</p>
+    <p class="muted" style="margin-top:8px">金额维度 = 单量 × 每单增量；分成 = 金额 × 50%。只分「增量」，原本的流水一分不动。</p>
   </div>
 
   <div class="card">
     <h2 style="font-size:15px;margin-bottom:8px">怎么冲榜</h2>
     <p class="muted" style="line-height:1.9">
-      1. 先在<a href="invite.html">邀请码页</a>拿到自己的邀请码（越早越便宜，已发的码永久不涨价）。<br>
-      2. 把邀请码发给店主/朋友，他们下单时填你的码，成交即计入你的战绩。<br>
-      3. 排名每小时更新；超到上一名，分成档位自动上一档。
+      1. 在<a href="invite.html">邀请码页</a>拿到自己的码（越早越便宜，已发的码永久不涨价）。<br>
+      2. 把码发给店主/朋友，他们成交即计入你的全部维度。<br>
+      3. 看自己是「再成交 N 单」还是「再涨 1 档」能超过上一名，照着冲。
     </p>
     <button class="btn" onclick="location.href='invite.html'">去拿我的邀请码 →</button>
     <button class="btn ghost" onclick="location.href='./'">去下单页 →</button>
   </div>
 
-  <footer>© 2026 平行中国 · 智影邀请码排行榜</footer>
+  <footer>© 2026 平行中国 · 智影邀请码多维排行榜</footer>
 </div>
 
 <script>
@@ -101,87 +113,125 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   var SB = 'https://dnqswjrevffwdcksnwan.supabase.co';
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRucXN3anJldmZmd2Rja3Nud2FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NjUyMDYsImV4cCI6MjEwNjM0MTIwNn0.ZhJT9M7c6DcNG4gvTQKQEGZ7tic7XYN3eorDUpM3adk';
   var HDR = {'apikey': KEY, 'Authorization': 'Bearer ' + KEY};
-  var mine = (location.search.match(/[?&]code=([^&#]+)/) || [])[1] || '';
-  mine = decodeURIComponent(mine).toUpperCase();
+  var mine = decodeURIComponent((location.search.match(/[?&]code=([^&#]+)/) || [])[1] || '').toUpperCase();
+  var dim = 'score';
+  var list = [];
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function money(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); }
+  function perOrder(){ return Math.max(0, Number(document.getElementById('perOrder').value) || 0); }
 
   function load(){
     fetch(SB + '/rest/v1/referrals?select=code,name,count,created_at&order=created_at.desc&limit=1000', {headers: HDR})
       .then(function(r){ return r.ok ? r.json() : []; })
       .catch(function(){ return []; })
       .then(function(rows){
-        render(build(rows || []));
+        list = build(rows || []);
+        compute();
+        render();
         document.getElementById('updAt').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
       });
   }
 
   function build(rows){
-    var map = {};
-    var since = Date.now() - 7 * 864e5;
+    var map = {}, since = Date.now() - 7 * 864e5;
     rows.forEach(function(r){
       var c = (r.code || '').toUpperCase(); if(!c) return;
-      if(!map[c]) map[c] = {code: c, name: r.name || '', count: 0, recent: 0};
+      if(!map[c]) map[c] = {code: c, count: 0, recent: 0, days: {}};
       var n = Number(r.count) || 0;
       if(n > map[c].count) map[c].count = n;
       var t = r.created_at ? Date.parse(r.created_at) : 0;
       if(t >= since) map[c].recent++;
+      if(t){ var d = new Date(t); map[c].days[d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate()] = 1; }
     });
-    var list = Object.keys(map).map(function(k){ return map[k]; });
-    list.forEach(function(x){ if(x.recent === 0 && x.count > 0) x.recent = 0; });
-    list.sort(function(a, b){ return (b.count - a.count) || (b.recent - a.recent); });
-    return list;
+    return Object.keys(map).map(function(k){
+      var x = map[k];
+      x.active = Object.keys(x.days).length;
+      x.amount = x.count * perOrder();
+      x.share = x.amount * 0.5;
+      x.growth = x.count > 0 ? x.recent / x.count : 0;
+      return x;
+    });
   }
 
-  function render(list){
+  function compute(){
+    var max = function(f){ var m = 0; list.forEach(function(x){ if(f(x) > m) m = f(x); }); return m || 1; };
+    var mCount = max(function(x){ return x.count; });
+    var mGrowth = max(function(x){ return x.growth; });
+    var mAmount = max(function(x){ return x.amount; });
+    var mActive = max(function(x){ return x.active; });
+    list.forEach(function(x){
+      x.score = 100 * (0.35 * (x.count / mCount) + 0.35 * (x.growth / mGrowth) +
+                       0.20 * (x.amount / mAmount) + 0.10 * (x.active / mActive));
+    });
+  }
+
+  function sortBy(d){
+    var copy = list.slice();
+    var key = {
+      score: function(x){ return x.score; },
+      amount: function(x){ return x.amount; },
+      share: function(x){ return x.share; },
+      count: function(x){ return x.count; },
+      growth: function(x){ return x.growth; }
+    }[d] || function(x){ return x.score; };
+    copy.sort(function(a, b){ return (key(b) - key(a)) || (b.count - a.count); });
+    return copy;
+  }
+
+  function fmtDim(x){
+    if(dim === 'amount') return money(x.amount);
+    if(dim === 'share') return money(x.share);
+    if(dim === 'count') return x.count + ' 单';
+    if(dim === 'growth') return (x.growth * 100).toFixed(0) + '%';
+    return x.score.toFixed(1) + ' 分';
+  }
+
+  function render(){
+    var sorted = sortBy(dim);
     var tbl = document.getElementById('tbl');
-    var podium = document.getElementById('podium');
+    var head = '<tr><th>排名</th><th>邀请码</th><th>综合分</th><th>单量</th><th>7天升幅</th><th>月增量</th><th>分成50%</th></tr>';
     var empty = document.getElementById('empty');
-    var head = '<tr><th>排名</th><th>邀请码</th><th>战绩</th><th>7 天升幅</th></tr>';
     if(!list.length){
-      tbl.innerHTML = head;
-      empty.style.display = 'block';
-      podium.innerHTML = '';
-      document.getElementById('mineBox').style.display = 'none';
-      return;
+      tbl.innerHTML = head; empty.style.display = 'block'; document.getElementById('podium').innerHTML = '';
+      document.getElementById('mineBox').style.display = 'none'; return;
     }
     empty.style.display = 'none';
-    var top = list.slice(0, 3);
-    var order = [1, 0, 2]; /* 银 金 铜 视觉顺序 */
-    podium.innerHTML = order.map(function(i){
+
+    var top = sorted.slice(0, 3), order = [1, 0, 2];
+    document.getElementById('podium').innerHTML = order.map(function(i){
       var x = top[i]; if(!x) return '';
-      var cls = i === 0 ? 'p1' : '';
-      var medal = ['🥇','🥈','🥉'][i];
-      return '<div class="pod ' + cls + '"><div class="medal">' + medal + '</div>' +
-             '<div class="cd">' + esc(x.code) + '</div>' +
-             '<div class="ct">' + x.count + ' 单</div></div>';
+      return '<div class="pod ' + (i === 0 ? 'p1' : '') + '"><div class="medal">' + ['🥇','🥈','🥉'][i] + '</div>' +
+             '<div class="cd">' + esc(x.code) + '</div><div class="ct">' + fmtDim(x) + '</div></div>';
     }).join('');
 
-    tbl.innerHTML = head + list.slice(0, 30).map(function(x, i){
+    tbl.innerHTML = head + sorted.slice(0, 30).map(function(x, i){
       var isMine = mine && x.code === mine;
-      var cls = isMine ? 'mine' : '';
-      return '<tr class="' + cls + '"><td class="rk ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</td>' +
-             '<td class="code">' + esc(x.code) + (isMine ? ' <span class="up">(我)</span>' : '') + '</td>' +
-             '<td>' + x.count + '</td>' +
-             '<td>' + (x.recent > 0 ? '<span class="up">+' + x.recent + '</span>' : '—') + '</td></tr>';
+      return '<tr class="' + (isMine ? 'mine' : '') + '">' +
+        '<td class="rk ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</td>' +
+        '<td class="code">' + esc(x.code) + (isMine ? ' <span class="up">(我)</span>' : '') + '</td>' +
+        '<td>' + x.score.toFixed(1) + '</td><td>' + x.count + '</td>' +
+        '<td>' + (x.recent > 0 ? '<span class="up">+' + x.recent + '</span>' : '—') + '</td>' +
+        '<td>' + money(x.amount) + '</td><td>' + money(x.share) + '</td></tr>';
     }).join('');
 
     var box = document.getElementById('mineBox');
     if(mine){
       var idx = -1;
-      list.forEach(function(x, i){ if(x.code === mine) idx = i; });
+      sorted.forEach(function(x, i){ if(x.code === mine) idx = i; });
       if(idx >= 0){
-        var my = list[idx];
+        var my = sorted[idx], dimName = {score:'综合分',amount:'增量金额',share:'分成',count:'单量',growth:'7天增速'}[dim];
         if(idx === 0){
-          box.innerHTML = '<b>你的邀请码 ' + esc(my.code) + ' 现在第 1 名</b>，守擂成功。' +
-            '<div class="hint">领先第 2 名 ' + (my.count - (list[1] ? list[1].count : 0)) + ' 单。继续保持，别停。</div>';
+          box.innerHTML = '<b>你的邀请码 ' + esc(my.code) + ' 在「' + dimName + '」维度第 1 名</b>' +
+            '<div class="hint">' + fmtDim(my) + '。守擂成功，别停。</div>';
         } else {
-          var gap = list[idx - 1].count - my.count;
-          box.innerHTML = '<b>你的邀请码 ' + esc(my.code) + ' 当前第 ' + (idx + 1) + ' 名</b>。' +
-            '<div class="hint">再成交 <b>' + gap + '</b> 单就能超过第 ' + idx + ' 名（' + esc(list[idx - 1].code) + '），分成上一档。</div>';
+          var prev = sorted[idx - 1];
+          box.innerHTML = '<b>你的邀请码 ' + esc(my.code) + ' 在「' + dimName + '」维度第 ' + (idx + 1) + ' 名</b>' +
+            '<div class="hint">当前 ' + fmtDim(my) + '；第 ' + idx + ' 名（' + esc(prev.code) + '）是 ' + fmtDim(prev) +
+            '，再成交 <b>' + Math.max(0, prev.count - my.count + 1) + '</b> 单即可反超。</div>';
         }
       } else {
-        box.innerHTML = '<b>还没上榜</b><div class="hint">邀请码 ' + esc(mine) + ' 暂无成交。把码发给店主，成交 1 单就会出现在榜单里。</div>';
+        box.innerHTML = '<b>还没上榜</b><div class="hint">邀请码 ' + esc(mine) + ' 暂无成交记录，成交 1 单就会出现在榜单里。</div>';
       }
       box.style.display = 'block';
     } else {
@@ -189,21 +239,28 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     }
   }
 
-  /* 增量分成计算器 */
-  var cb = document.getElementById('cBefore'), ca = document.getElementById('cAfter');
-  function money(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); }
   function calc(){
-    var b = Math.max(0, Number(cb.value) || 0), a = Math.max(0, Number(ca.value) || 0);
-    var inc = Math.max(0, a - b);
-    var ours = inc * 0.5, theirs = inc * 0.5;
+    var b = Math.max(0, Number(document.getElementById('cBefore').value) || 0);
+    var p = perOrder();
+    var totalInc = 0;
+    list.forEach(function(x){ totalInc += x.count * p; });
     document.getElementById('calcOut').innerHTML =
-      '月增量 = ' + money(a) + ' − ' + money(b) + ' = <b>' + money(inc) + '</b><br>' +
-      '平台（邀请码方）拿 50% = <b>' + money(ours) + '</b><br>' +
-      '店主净增 = <b>' + money(theirs) + '</b>（原来的 ' + money(b) + ' 一分不动）';
+      '当前榜单合计月增量 = <b>' + money(totalInc) + '</b><br>' +
+      '平台合计分成（50%）= <b>' + money(totalInc * 0.5) + '</b><br>' +
+      '店铺原流水 ' + money(b) + ' 不动，只分增量。';
   }
-  cb.addEventListener('input', calc);
-  ca.addEventListener('input', calc);
-  calc();
+
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    dim = b.getAttribute('data-dim');
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function(x){ x.classList.toggle('on', x === b); });
+    render();
+  });
+  document.getElementById('perOrder').addEventListener('input', function(){
+    list.forEach(function(x){ x.amount = x.count * perOrder(); x.share = x.amount * 0.5; });
+    compute(); render(); calc();
+  });
+  document.getElementById('cBefore').addEventListener('input', calc);
 
   load();
   setInterval(load, 5 * 60 * 1000);

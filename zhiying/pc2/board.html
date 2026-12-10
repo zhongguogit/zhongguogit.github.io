@@ -78,7 +78,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
 
   <div class="card">
     <div class="note">
-      逻辑与邀请码榜一致：<b>每秒重算，年度结算</b>。库存只剩 1 件会标红<b>「最后一件」</b>，卖完显示售罄并自动置底。特价→封顶：可设「1 元特价 24 小时，之后 1 万元」，时间一到自动涨价——没人买就越放越贵，早买的人赚到。<br>
+      逻辑与邀请码榜一致：<b>每秒重算，年度结算</b>。库存只剩 1 件会标红<b>「最后一件」</b>，卖完显示售罄并自动置底。<b>升值商品</b>：商家可设「起价 1 元、每天翻 8 倍、封顶 1 万元」，价格按小时复利上涨，早买的人赚到。<br>
       <span class="muted">带「示例」的是演示摊位；你自己的摊（本机出的摊）会以真实摊名、特价/封顶价参与排名。</span>
     </div>
     <button class="btn" onclick="location.href='./'">去出摊 / 管理我的摊 →</button>
@@ -105,7 +105,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     {n: '强哥手机贴膜', p: 15, d: '立等可取', stock: 2},
     {n: '小美鲜花摊', p: 45, d: '今日鲜切', stock: 4},
     {n: '陈叔旧书旧物', p: 12, d: '淘点回忆', stock: 3},
-    {n: '示例·九成新电动车', p: 1, pc: 10000, ph: 24, ageH: 20, d: '最后一件', stock: 1}
+    {n: '示例·九成新电动车', p: 1, pm: 10000, pc: 10000, ageH: 20, d: '最后一件', stock: 1}
   ];
 
   function localStalls(){
@@ -121,7 +121,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       var h = hash(s.n);
       rows.push({
         name: s.n, price: s.p, demo: true, stock: s.stock || 3,
-        p0: s.p, pcap: s.pc || 0, ph: s.ph || 0, tStart: Date.now() - (s.ageH || 0) * 3600000,
+        p0: s.p, pcap: s.pc || 0, ph: s.ph || 0, pm: s.pm || 0, tStart: Date.now() - (s.ageH || 0) * 3600000,
         traffic: 20 + h % 60, orders: s.pc ? 1 : 2 + h % 9,
         heat: 0.35 + (h % 50) / 100,
         recent: 0, flash: false
@@ -131,13 +131,19 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       var h = hash(s.id || s.n);
       rows.push({
         name: s.n + '（我）', price: Number(s.p) || 20, demo: false, stock: Number(s.stock || 1),
-        p0: Number(s.p) || 20, pcap: Number(s.pc) || 0, ph: Number(s.ph) || 0, tStart: s.t || 0,
+        p0: Number(s.p) || 20, pcap: Number(s.pc) || 0, ph: Number(s.ph) || 0, pm: Number(s.pm) || 0, tStart: s.t || 0,
         traffic: 8 + h % 25, orders: 0, heat: 0.5, recent: 0, flash: false
       });
     });
   }
 
   function priceNow(r){
+    if(r.p0 > 0 && r.pm > 1 && r.tStart){
+      var ageD = (Date.now() - r.tStart) / 86400000;
+      var v = r.p0 * Math.pow(r.pm, ageD);
+      if(r.pcap > 0) v = Math.min(r.pcap, v);
+      return Math.round(v);
+    }
     if(r.pcap > 0 && r.ph > 0 && r.p0 > 0 && r.tStart){
       var age = (Date.now() - r.tStart) / 3600000;
       return age < r.ph ? r.p0 : r.pcap;

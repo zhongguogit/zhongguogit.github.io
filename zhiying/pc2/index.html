@@ -114,8 +114,8 @@ a{color:#8a5a00}
     <input id="sp" maxlength="10" inputmode="decimal" placeholder="例如：1">
     <label>没人买就涨到多少（封顶价）</label>
     <input id="spc" maxlength="10" inputmode="decimal" placeholder="例如：10000">
-    <label>特价维持几小时（默认 24）</label>
-    <input id="sph" maxlength="3" inputmode="numeric" placeholder="24">
+    <label>每天翻几倍（1=不涨，8=一天翻八倍）</label>
+    <input id="spm" maxlength="6" inputmode="decimal" placeholder="1">
     <label>库存几件（默认 1）</label>
     <input id="sstock" maxlength="4" inputmode="numeric" placeholder="1">
     <label>怎么联系你（电话或微信）</label>
@@ -326,18 +326,29 @@ a{color:#8a5a00}
   function loadStalls(){var a=[];try{a=JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){}return Array.isArray(a)?a:[]}
   function saveStalls(a){try{localStorage.setItem(SK,JSON.stringify(a))}catch(e){}}
   function priceOf(s){
-    var p0=Number(s.p), pc=Number(s.pc), ph=Number(s.ph)||0;
-    if(!(p0>0)||!(pc>0)||!s.t)return null;
-    var ageH=(Date.now()-s.t)/3600000;
-    if(ageH<ph)return {cur:p0,next:pc,leftMs:(ph-ageH)*3600000,active:true};
-    return {cur:pc,next:null,leftMs:0,active:false};
+    var p0=Number(s.p), cap=Number(s.pc)||Infinity, mul=Number(s.pm);
+    if(!(p0>0)||!s.t)return null;
+    var ageD=(Date.now()-s.t)/86400000;
+    if(mul>1){
+      var cur=Math.min(cap,p0*Math.pow(mul,ageD));
+      var nx=Math.min(cap,p0*Math.pow(mul,ageD+0.25));
+      return {cur:cur,next:nx,active:nx>cur+1e-9,compound:true,mul:mul};
+    }
+    var ph=Number(s.ph)||0;
+    if(ph>0&&cap!==Infinity){
+      var ageH=(Date.now()-s.t)/3600000;
+      if(ageH<ph)return {cur:p0,next:cap,leftMs:(ph-ageH)*3600000,active:true};
+      return {cur:cap,next:null,leftMs:0,active:false};
+    }
+    return {cur:p0,next:null,leftMs:0,active:false};
   }
+  function fmtPrice(n){ n=Number(n)||0; return n>=100?Math.round(n):(Math.round(n*10)/10); }
   function fmtLeft(ms){
     var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
     return h>0?(h+' 小时'+(m?' '+m+' 分':'')):(m+' 分钟');
   }
   function stallLink(s){
-    var o={n:s.n,d:s.d,p:s.p,c:s.c,lat:s.lat,lng:s.lng,t:s.t,pc:s.pc,ph:s.ph,stock:s.stock};
+    var o={n:s.n,d:s.d,p:s.p,c:s.c,lat:s.lat,lng:s.lng,t:s.t,pc:s.pc,ph:s.ph,pm:s.pm,stock:s.stock};
     return location.origin+location.pathname+'?stall='+encodeURIComponent(JSON.stringify(o));
   }
   function fmtDist(s){
@@ -353,9 +364,11 @@ a{color:#8a5a00}
     box.innerHTML=a.slice(0,20).map(function(s){
       var dis=fmtDist(s),tel=/^[0-9+\-]{5,}$/.test(s.c||'')?('<a href="tel:'+s.c+'">📞 打电话</a>'):'';
       var pr=priceOf(s);
-      var priceHtml=pr?(pr.active
-        ?('<span class="tag">特价 ¥'+pr.cur+'</span><br><small style="color:#b23a30">'+fmtLeft(pr.leftMs)+'后恢复 ¥'+pr.next+'</small>')
-        :('<span class="tag">¥'+pr.cur+'</span><br><small style="color:#6b7280">特价已结束</small>'))
+      var priceHtml=pr?(pr.compound
+        ?('<span class="tag">现价 ¥'+fmtPrice(pr.cur)+'</span><br><small style="color:#b23a30">'+(pr.active?('6 小时后 ¥'+fmtPrice(pr.next)+' · 每天翻 '+pr.mul+' 倍'):'已到封顶价')+'</small>')
+        :(pr.active
+          ?('<span class="tag">特价 ¥'+fmtPrice(pr.cur)+'</span><br><small style="color:#b23a30">'+fmtLeft(pr.leftMs)+'后恢复 ¥'+fmtPrice(pr.next)+'</small>')
+          :('<span class="tag">¥'+fmtPrice(pr.cur)+'</span><br><small style="color:#6b7280">特价已结束</small>')))
         :(s.p?('<span class="tag">¥'+esc(s.p)+'</span>'):'');
       var stk=Number(s.stock||1);
       var stockHtml=stk>0
@@ -371,14 +384,14 @@ a{color:#8a5a00}
   }
   function postStall(){
     var n=$('sn').value.trim(),d=$('sd').value.trim(),pr=$('sp').value.trim(),c=$('sc').value.trim();
-    var pc=$('spc').value.trim(),ph=$('sph').value.trim(),stk=$('sstock').value.trim();
+    var pc=$('spc').value.trim(),pm=$('spm').value.trim(),stk=$('sstock').value.trim();
     if(!n){alert('先写摊名');return}
     if(!d){alert('写一句卖什么');return}
     if(!c){alert('留个联系方式，不然别人找不到你');return}
     var a=loadStalls();
-    a.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,5),n:n,d:d,p:pr,c:c,pc:pc,ph:ph,stock:stk,lat:myPos?myPos.lat:null,lng:myPos?myPos.lng:null,t:Date.now()});
+    a.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,5),n:n,d:d,p:pr,c:c,pc:pc,pm:pm,stock:stk,lat:myPos?myPos.lat:null,lng:myPos?myPos.lng:null,t:Date.now()});
     saveStalls(a);
-    $('sn').value='';$('sd').value='';$('sp').value='';$('sc').value='';$('spc').value='';$('sph').value='';$('sstock').value='';
+    $('sn').value='';$('sd').value='';$('sp').value='';$('sc').value='';$('spc').value='';$('spm').value='';$('sstock').value='';
     renderStalls();
     alert('🛒 出摊成功！点「复制摊位链接」发到群里，别人就能看到');
   }
@@ -388,7 +401,7 @@ a{color:#8a5a00}
     if(!o||!o.n)return;
     var a=loadStalls();
     var dup=a.some(function(s){return s.n===o.n&&Math.abs((s.t||0)-(o.t||0))<60000});
-    if(!dup){a.push({id:'x'+Date.now(),n:String(o.n).slice(0,20),d:String(o.d||'').slice(0,40),p:String(o.p||'').slice(0,10),c:String(o.c||'').slice(0,20),pc:String(o.pc||'').slice(0,10),ph:String(o.ph||'').slice(0,3),stock:String(o.stock||'').slice(0,4),lat:o.lat||null,lng:o.lng||null,t:o.t||Date.now()});saveStalls(a)}
+    if(!dup){a.push({id:'x'+Date.now(),n:String(o.n).slice(0,20),d:String(o.d||'').slice(0,40),p:String(o.p||'').slice(0,10),c:String(o.c||'').slice(0,20),pc:String(o.pc||'').slice(0,10),ph:String(o.ph||'').slice(0,3),pm:String(o.pm||'').slice(0,6),stock:String(o.stock||'').slice(0,4),lat:o.lat||null,lng:o.lng||null,t:o.t||Date.now()});saveStalls(a)}
     renderStalls();
   }
 

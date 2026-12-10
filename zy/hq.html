@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>邀请码限量发行总部 · 平行中国</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--red:#b23a30;--gold:#8a5a12}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:24px}
+a{color:#2563eb;text-decoration:none}
+.wrap{max-width:680px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,#fff6e8,#fffdf9);border:1px solid #f3d19c}
+.badge{display:inline-block;background:#b23a30;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:1px;border-radius:99px;padding:3px 9px}
+h1{font-size:20px;font-weight:900;margin:8px 0 4px;line-height:1.35}
+.hero p{font-size:12.5px;color:#92400e}
+.now{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.now div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.now b{display:block;font-size:17px;color:#b23a30;font-variant-numeric:tabular-nums}
+.now span{font-size:10.5px;color:var(--muted)}
+.bar{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e4572e,#b23a30);transition:width .35s}
+.cd{text-align:center;font-size:12.5px;color:#92400e;margin-top:8px}
+h2{font-size:15px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td,th{padding:8px 4px;border-bottom:1px dashed var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.dot.on{background:#16a34a}.dot.out{background:#9ca3af}
+.log{font-size:12px;color:#4b5563;line-height:1.9;max-height:132px;overflow:auto}
+.note{border:1px solid #f3d19c;background:#fffaf0;color:#7a5a1e;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.75}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:13px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:#b23a30;color:#fff;margin-top:10px}
+.btn.ghost{background:#fff;color:#111827;border:1px solid var(--line)}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px;font-size:14px"><a href="./order.html">← 回下单台</a> <a href="./rank.html" style="margin-left:14px">排行榜</a></div>
+
+  <div class="card hero">
+    <span class="badge">全球首创</span>
+    <h1>邀请码限量发行总部</h1>
+    <p>每批限量 100 个。售罄或满 7 天，自动涨价 ¥10。已发出的码，永久不涨价。</p>
+    <div class="now">
+      <div><b id="nBatch">第 1 批</b><span>当前批次</span></div>
+      <div><b id="nPrice">¥19</b><span>发行价</span></div>
+      <div><b id="nLeft">100</b><span>本批剩余</span></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="cd" id="countdown">本批剩余 100 个 · 售罄即涨价</div>
+  </div>
+
+  <div class="card">
+    <h2>📡 发行播报</h2>
+    <div class="log" id="log">总部已就位，等待第 1 批发行…</div>
+  </div>
+
+  <div class="card">
+    <h2>📜 批次档案</h2>
+    <table>
+      <tr><th>批次</th><th>发行价</th><th>数量</th><th>状态</th></tr>
+      <tbody id="hist"></tbody>
+    </table>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:8px">只增发批次，不回购、不降价。批次号一旦跳过，永不补发。</div>
+  </div>
+
+  <div class="card">
+    <div class="note">
+      <b>发行规则</b><br>
+      1. 每批 100 个，售罄即封存，下一批涨价 ¥10<br>
+      2. 未售罄满 7 天，同样涨价并封存<br>
+      3. ¥99 封顶，之后每批仍是 ¥99<br>
+      4. 已发出的码永久锁定当时价格，不补差价<br>
+      5. 本页为发行总部的公开账本，批次与存量实时更新
+    </div>
+    <a class="btn" href="./order.html">去申购邀请码 →</a>
+    <a class="btn ghost" href="./rank.html">看谁的码在升值 →</a>
+  </div>
+
+  <div class="card">
+    <h2>🧾 当前持有者排名（示例）</h2>
+    <table>
+      <tr><th>排名</th><th>持码人</th><th>持有批次</th><th>已升值</th></tr>
+      <tr><td>1</td><td>东街老王</td><td>第 1 批</td><td style="color:#16a34a">+¥0</td></tr>
+      <tr><td>2</td><td>山后阿妹</td><td>第 1 批</td><td style="color:#16a34a">+¥0</td></tr>
+      <tr><td>3</td><td>镇口小陈</td><td>第 2 批</td><td style="color:#16a34a">+¥0</td></tr>
+    </table>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:8px">越早持码，账面上越"便宜"。批次越往后，同等的码越贵。</div>
+  </div>
+
+  <footer>© 2026 平行中国 · 邀请码限量发行总部（演示账本）</footer>
+</div>
+
+<script>
+(function(){
+  var KEY = 'zy_hq_v1';
+  var SIZE = 100, BASE = 19, STEP = 10, CAP = 99, CYCLE = 7 * 86400000;
+  function $(id){ return document.getElementById(id); }
+  function priceOf(b){ return Math.min(CAP, BASE + STEP * (b - 1)); }
+  function load(){
+    try{
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(s && s.batch) return s;
+    }catch(e){}
+    return {batch: 1, sold: 0, start: Date.now(), log: []};
+  }
+  var st = load();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+
+  function render(){
+    var p = priceOf(st.batch), left = Math.max(0, SIZE - st.sold);
+    $('nBatch').textContent = '第 ' + st.batch + ' 批';
+    $('nPrice').textContent = '¥' + p;
+    $('nLeft').textContent = left;
+    $('bar').style.width = (st.sold / SIZE * 100) + '%';
+    var msLeft = CYCLE - (Date.now() - st.start);
+    if(left <= 0){
+      $('countdown').textContent = '本批已售罄 · 正在封存，下一批 ¥' + priceOf(st.batch + 1);
+    } else if(msLeft <= 0){
+      $('countdown').textContent = '本批已满 7 天 · 即将涨价封存';
+    } else {
+      var h = Math.floor(msLeft / 3600000), m = Math.floor(msLeft % 3600000 / 60000);
+      $('countdown').textContent = '本批剩余 ' + left + ' 个 · ' + Math.floor(h / 24) + ' 天 ' + (h % 24) + ' 小时后涨价';
+    }
+    $('log').innerHTML = st.log.length ? st.log.join('') : '总部已就位，等待第 1 批发行…';
+
+    var rows = [];
+    for(var b = st.batch; b >= Math.max(1, st.batch - 3); b--){
+      var stt = b === st.batch ? (st.sold >= SIZE ? '售罄封存' : '在售') : '已售罄';
+      rows.push('<tr><td>第 ' + b + ' 批</td><td>¥' + priceOf(b) + '</td><td>' + SIZE + '</td><td><span class="dot ' +
+        (stt === '在售' ? 'on' : 'out') + '"></span>' + stt + '</td></tr>');
+    }
+    $('hist').innerHTML = rows.join('');
+  }
+
+  function pushLog(t){
+    st.log.unshift(t);
+    if(st.log.length > 10) st.log.pop();
+  }
+
+  function issue(){
+    if(st.sold >= SIZE){
+      var p = priceOf(st.batch);
+      pushLog('🏁 第 ' + st.batch + ' 批售罄封存（¥' + p + '），第 ' + (st.batch + 1) + ' 批开售 ¥' + priceOf(st.batch + 1));
+      st.batch += 1; st.sold = 0; st.start = Date.now();
+    }
+    if(Date.now() - st.start > CYCLE && st.sold < SIZE){
+      pushLog('⏳ 第 ' + st.batch + ' 批满 7 天，涨价封存，第 ' + (st.batch + 1) + ' 批开售 ¥' + priceOf(st.batch + 1));
+      st.batch += 1; st.sold = 0; st.start = Date.now();
+    }
+    st.sold += 1 + Math.floor(Math.random() * 2);
+    if(st.sold > SIZE) st.sold = SIZE;
+    var p = priceOf(st.batch);
+    pushLog('🎟 第 ' + st.batch + ' 批 · 第 ' + st.sold + ' 号已发出 · 单价 ¥' + p + ' · 剩余 ' + (SIZE - st.sold));
+    render();
+  }
+
+  // 演示账本：每 3 秒发行 1-2 个
+  setInterval(function(){ issue(); save(); }, 3000);
+
+  render();
+})();
+</script>
+</body>
+</html>

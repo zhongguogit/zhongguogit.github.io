@@ -1,0 +1,178 @@
+智影 · 操作步骤（纯文本版）
+更新：2026-12-10
+================================================================
+
+【A. 客户下单 → 出片 全流程】
+
+1. 手机浏览器打开
+   https://zhongguogit.github.io/zy/
+   建议无痕窗口，避免旧缓存。
+
+2. 激活快版（二选一）
+   方式一：页面激活框输入
+           ZY7KHY-8EW3
+   方式二：直接打开
+           https://zhongguogit.github.io/zy/?fast=ZYFAST-2026
+   激活成功后，会出现「快版短剧」按钮，并自动选中。
+
+3. 填提示词
+   在提示词框写清楚：场景、人物、动作、风格。
+   例：鸿源种子店门前田野，神农降临人间，菜农举起种子包装，电影感，竖屏。
+
+4. 点提交
+   正常情况：页面显示「生成中」，不再跳邮箱。
+   异常情况：未激活 / 额度用完 / 接口报错 / 请求异常
+             → 自动拉起邮件，主题带「自动生成失败转人工」。
+
+5. 等待
+   3 个镜头，每个 5 秒，720P 竖屏。
+   白天免费队列可能排队，最长等 8 分钟会自动重试。
+   页面超过 10 分钟会自动提示转人工，但 worker 仍会继续跑。
+
+6. 看结果
+   页面刷新即可看到成片。
+   源文件在 Termux：
+   ~/vidwork/cloud/agnes_<时间戳>.mp4（单镜）
+   拼接后的成片由 agent.py 上传到后端。
+
+----------------------------------------------------------------
+
+【B. 隐藏测试入口（给自己用）】
+
+1. 右下角暗圆点：点一下
+   → 付款区一分为二，右半出现「我自己测试」
+   再点一下 → 收起
+
+2. 连点标题「智影」5 次：同样能切换测试入口
+
+3. 在测试入口输入激活码，即可当作已付费。
+
+----------------------------------------------------------------
+
+【C. Termux worker 启动与检查】
+
+1. 启动
+   bash ~/vidwork/start_worker.sh
+
+   （go 是别名，只有加载过别名的终端才能用）
+
+2. 看实时日志
+   tail -f ~/vidwork/worker.log
+
+   正常标志：
+   [云引擎] 提交: agnes-video-2.5-flash
+   队列满(503)，60 秒后重试
+   镜头1/3 完成
+   镜头2/3 完成
+   镜头3/3 完成
+
+3. 看队列
+   curl -s https://37narhmsesgpa26p6gu.traesite.cn/api/queue | head -c 160
+
+   关注：waiting / processing / done
+   processing 必须为 0 才能重启 worker。
+
+4. 启动时红字
+   ZP_TOKEN: 未设置一云出图/云出片都会失败
+   这是旧文案，可忽略。
+   智谱已关闭，短剧只走 Agnes 免费通道。
+
+----------------------------------------------------------------
+
+【D. 铁律（务必遵守）】
+
+1. 不要在「生成中」时重启 worker。
+   订单会永远卡在 processing，堵住整个队列。
+   今天已经发生过一次：ZYWSKX53 卡死 62 分钟。
+
+2. 重启前先看队列：
+   processing 必须为 0。
+
+3. 不要在 Termux 里截图 key。
+   智谱 token 与 worker token 在 start_worker.sh，
+   Agnes key 在 ~/vidwork/.agnes_key，都不要外传。
+
+----------------------------------------------------------------
+
+【E. 卡死单清理】
+
+1. 取 token（长度应为 32）
+   TOK=$(grep -o 'ZY_TOKEN=[^ ]*' ~/vidwork/start_worker.sh | head -1 | cut -d= -f2)
+   echo "长度: ${#TOK}"
+
+2. 把卡死单置为失败（把 <订单号> 换成真实单号）
+   curl -s -X POST https://37narhmsesgpa26p6gu.traesite.cn/api/tasks/<订单号>/fail \
+     -H "Content-Type: application/json" -H "X-Token: $TOK" -d '{"error":"cleanup"}'
+
+3. 复查队列
+   curl -s https://37narhmsesgpa26p6gu.traesite.cn/api/queue | head -c 160
+
+----------------------------------------------------------------
+
+【F. 云引擎单独测试】
+
+1. 测一条 5 秒竖屏
+   python3 ~/vidwork/agnes_t2v.py "测试：黄昏沙漠公路，橘猫抬头看镜头" ~/vidwork/cloud
+
+2. 成功标志
+   [云引擎] 提交: agnes-video-2.5-flash
+   [完成] /data/data/com.termux/files/home/vidwork/cloud/agnes_xxxx.mp4
+
+3. 横屏测试
+   export AGNES_ASPECT=16:9
+   python3 ~/vidwork/agnes_t2v.py "测试横屏" ~/vidwork/cloud
+
+----------------------------------------------------------------
+
+【G. 确认没有走智谱、没有计费】
+
+1. 看脚本版本（输出应为 1）
+   grep -c '队列满' ~/vidwork/agnes_t2v.py
+
+2. 看 agent 优先级
+   grep -n 'agnes_t2v\|zhipu_t2v' ~/vidwork/agent.py
+   212 行应是 agnes_t2v.py，215 行才是 zhipu_t2v.py
+
+3. 看 token 是否已关
+   grep -c '^#export ZP_TOKEN=' ~/vidwork/start_worker.sh
+   应输出 3
+
+4. 跑一单后去 Agnes 控制台看余额
+   余额不动 = 免费 flash
+
+----------------------------------------------------------------
+
+【H. 把成片拷到手机下载目录】
+
+1. 授予存储权限（第一次会弹窗，点允许）
+   termux-setup-storage
+
+2. 建目录
+   mkdir -p ~/storage/downloads/zhijing
+
+3. 拷最新成片
+   LATEST=$(ls -t ~/vidwork/*.mp4 ~/vidwork/cloud/*.mp4 ~/vidwork/out/*.mp4 ~/vidwork/output/*.mp4 2>/dev/null | head -1)
+   echo "$LATEST"
+   cp "$LATEST" ~/storage/downloads/zhijing/
+
+4. 查看
+   ls -lh ~/storage/downloads/zhijing
+
+5. 如果 LATEST 为空
+   find ~/vidwork -name '*.mp4' -mmin -120 | head
+   把路径发出来，再按路径拷贝。
+
+----------------------------------------------------------------
+
+【I. 价格速查】
+
+原创图        2 元/张     直接生成
+慢版短剧      30 元       直接生成（本地 Wan）
+视频          10 元/条    直接生成
+分身出演      15 元       邮件预约
+快版短剧      59 元       直接生成（Agnes 免费云）
+修图          3 元起      邮件预约
+
+佣金：按实付 30%，订单完成并确认收款后结算。
+
+================================================================

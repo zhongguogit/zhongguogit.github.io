@@ -998,6 +998,7 @@ updateState();
   <div id="zy_mask" onclick="zyClose()"></div>
   <div id="zy_box">
     <div id="zy_bar"><b id="zy_title">🎬 电影 + 🛒 手机摆摊</b>
+      <button id="zy_snd_global" title="声音开关">🔇</button>
       <button onclick="zyClose()">收到右边</button></div>
     <section id="sec_movie">
       <div class="hd"><span>🎬 一、电影 / 短视频</span>
@@ -1192,7 +1193,10 @@ updateState();
     try{localStorage.setItem('zy_mute',m?'1':'0')}catch(e){}
     var vs=feed.querySelectorAll('video');for(var i=0;i<vs.length;i++)vs[i].muted=m;
     var bs=feed.querySelectorAll('.zsnd');for(var j=0;j<bs.length;j++)bs[j].textContent=m?'🔇':'🔊';
+    try{window.zyMuteChanged&&window.zyMuteChanged()}catch(e){}
   }
+  window.zySetMute=setMute;
+  window.zyIsMuted=function(){return MUTE};
   function playSlide(el){
     if(!el)return;
     var d=itemOf(el),v=el.querySelector('video');
@@ -1214,12 +1218,11 @@ updateState();
     el.innerHTML='<div class="zbg" style="background-image:url('+d.poster+')"></div>'+
       '<video muted playsinline loop preload="none" poster="'+d.poster+'"></video>'+
       '<div class="zmeta"><b>'+d.title+'</b><span>'+d.tag+'</span></div>'+
-      '<div class="zside"><button class="zsnd" title="声音">'+(MUTE?'🔇':'🔊')+'</button>'+delBtn+'<button class="zreplay" title="重播">↻</button><button class="zorder">下单<br>同款</button></div>'+
+      '<div class="zside">'+delBtn+'<button class="zreplay" title="重播">↻</button><button class="zorder">下单<br>同款</button></div>'+
       '<div class="zprog"><i></i></div>';
     var v=el.querySelector('video');
     v.muted=MUTE;
     v.addEventListener('loadedmetadata',function(){if(d.start){try{v.currentTime=d.start}catch(e){}}});
-    el.querySelector('.zsnd').onclick=function(e){e.stopPropagation();setMute(!MUTE)};
     if(delBtn)el.querySelector('.zdel').onclick=function(e){
       e.stopPropagation();
       if(!confirm('删除这条视频？删了就刷不到了。'))return;
@@ -1383,11 +1386,36 @@ updateState();
 .zfeed-scroll{scroll-snap-type:none;-webkit-overflow-scrolling:touch}
 #zy_feed_scroll{overscroll-behavior:contain;touch-action:pan-y}
 #zy_box{overscroll-behavior:contain}
+#zy_snd_global{width:42px;height:42px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font-size:21px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+#zy_snd_global.on{background:#ffd77a;border-color:#ffd77a;color:#8a1c1c}
+.zside .zsnd{display:none}
 </style>
 <script id="zy-feed-page">
-/* 一滑一页：不再依赖 scroll-snap，避免第一次上滑被吸回去 */
+/* 一滑一页 + 全局声音开关 */
 (function(){
-  var box=document.getElementById('zy_feed_scroll'); if(!box) return;
+  var box=document.getElementById('zy_feed_scroll');
+  var g=document.getElementById('zy_snd_global');
+  function muted(){try{return localStorage.getItem('zy_mute')!=='0'}catch(e){return true}}
+  function icon(){ if(!g) return; var m=muted(); g.textContent=m?'🔇':'🔊'; g.classList.toggle('on',!m); }
+  window.zyMuteChanged=icon;
+  icon();
+  if(g) g.onclick=function(e){
+    e.stopPropagation();
+    var m=muted();
+    if(window.zySetMute){window.zySetMute(!m)}else{
+      try{localStorage.setItem('zy_mute',m?'0':'1')}catch(_){}
+      var vs=document.querySelectorAll('#zy_feed video,#zy_movie');for(var i=0;i<vs.length;i++)vs[i].muted=!m;
+    }
+    icon();
+    if(m){ /* 从静音切到有声：补播当前条，先静音起播再开声 */
+      var el=box&&box.children[Math.round((box.scrollTop)/(box.clientHeight||1))];
+      var v=el&&el.querySelector('video');
+      if(v){v.muted=true;var p=v.play();if(p&&p.then)p.then(function(){v.muted=false}).catch(function(){})}
+      var f=document.getElementById('zy_movie');if(f&&!f.paused){f.muted=false}
+    }
+  };
+  document.addEventListener('click',function(){setTimeout(icon,0)},true);
+  if(!box) return;
   var y0=0,t0=0,h=1,startTop=0;
   box.addEventListener('touchstart',function(e){
     var t=e.touches[0]; if(!t) return;
@@ -1404,8 +1432,7 @@ updateState();
     setTimeout(function(){
       if(!el) return;
       var v=el.querySelector('video'); if(!v) return;
-      var on=false; try{on=localStorage.getItem('zy_mute')==='0'}catch(e){}
-      if(on){v.muted=true;var p=v.play();if(p&&p.then)p.then(function(){v.muted=false}).catch(function(){})}
+      if(!muted()){v.muted=true;var p=v.play();if(p&&p.then)p.then(function(){v.muted=false}).catch(function(){})}
     },300);
   },{passive:true});
 })();

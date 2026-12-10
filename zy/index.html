@@ -79,7 +79,7 @@ button.primary:disabled{opacity:.5}
 .payright .primary{margin-top:8px}
 .lock{font-size:12px;color:var(--muted);margin-top:8px}
 .modes{display:flex;gap:8px;margin-bottom:10px}
-.modes button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer;color:var(--text)}
+.modes button{flex:1 1 50%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:9px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer;color:var(--text);transition:flex-basis .2s ease}
 .modes button.on{background:var(--text);color:#fff;border-color:var(--text)}
 #modeTest{display:none}
 #payCard.testmode .qrwrap,#payCard.testmode .priceLines{display:none}

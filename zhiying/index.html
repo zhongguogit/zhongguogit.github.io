@@ -1166,6 +1166,26 @@ updateState();
       if(_ok.length) DATA = _ok.concat(DATA);
     }
   }catch(e){}
+  /* 云端已完成的成片：自动进公共流，所有人可见 */
+  (function(){
+    var API='https://37narhmsesgpa26p6gu.traesite.cn';
+    function clean(s){return String(s||'').replace(/[<>&"']/g,'').replace(/^【[^】]*】/,'').slice(0,22)}
+    try{
+      fetch(API+'/api/queue',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+        var rec=(j&&j.recent)||[],add=[];
+        rec.forEach(function(o){
+          if(!o||o.status!=='done'||!o.resultUrl)return;
+          if(String(o.kind||'')!=='video')return;
+          var u=o.resultUrl.charAt(0)==='/'?API+o.resultUrl:o.resultUrl;
+          if(DATA.some(function(d){return d.src===u}))return;
+          add.push({src:u,poster:'',title:clean(o.prompt)||'最新成片',tag:'最新生成 · 公共'});
+        });
+        if(!add.length)return;
+        DATA=add.concat(DATA);
+        if(built)rebuild();
+      }).catch(function(){});
+    }catch(e){}
+  })();
   var MAXSLIDES=24;
   var MUTE=true,built=false,io=null,active=null;
   try{MUTE=(localStorage.getItem('zy_mute')||'1')!=='0'}catch(e){}

@@ -69,6 +69,13 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
   </div>
 
   <div class="card">
+    <h2>📅 开发日志 · 每天上新</h2>
+    <div class="cd" id="devHead" style="margin:0 0 8px">看到的速度，就是你买码的理由。</div>
+    <div class="log" id="devLog" style="max-height:180px"></div>
+    <div style="font-size:11.5px;color:#6b7280;margin-top:8px">工具每多一个，码就多值一点。现在拿的，是全部。</div>
+  </div>
+
+  <div class="card">
     <h2>📡 发行播报</h2>
     <div class="log" id="log">总部已就位，等待第 1 批发行…</div>
   </div>
@@ -269,6 +276,25 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
     mcRender();
   };
   mcRender();
+
+  /* 开发日志：每天上新 */
+  var DEV = [
+    ['12-10', '邀请码限量发行总部', '批次限量、售罄涨价、我的码账面升值'],
+    ['12-10', '视频模板市场', '自制模板上架，别人套用五五分成'],
+    ['12-09', '原创曲库', '原创曲做视频配乐，卖一首分一半'],
+    ['12-08', 'AI 写歌 + 歌唱家大舞台', '一句话出一首，现场合成演唱'],
+    ['12-07', '商家合作', '冠名 / 买断 / 15% 分佣，三种不亏的模式'],
+    ['12-06', '摊位实时榜', '每秒重算，排名、库存、分成全透明'],
+    ['12-05', '举牌抬价 / 现场开发', '没人买就先涨价，开发过程也能直播'],
+    ['12-04', '稀世珍宝升值', '古董绝版每天翻倍，封顶自动停']
+  ];
+  document.getElementById('devLog').innerHTML = DEV.map(function(d, i){
+    return '<div style="padding:5px 0;border-bottom:1px dashed var(--line)">' +
+      '<span style="color:#9ca3af;font-variant-numeric:tabular-nums">' + d[0] + '</span> · <b>' + d[1] + '</b>' +
+      (i < 3 ? ' <span style="background:#b23a30;color:#fff;font-size:10px;border-radius:99px;padding:1px 6px">NEW</span>' : '') +
+      '<div style="color:#6b7280;font-size:11.5px">' + d[2] + '</div></div>';
+  }).join('');
+  document.getElementById('devHead').textContent = '连续上新 8 天 · 今天 2 个新工具 · 看到的速度，就是你买码的理由。';
 })();
 </script>
 </body>

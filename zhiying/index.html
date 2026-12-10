@@ -501,6 +501,7 @@ function addTools(){
   const wrap = document.createElement("div");
   wrap.className = "tools";
   wrap.innerHTML =
+    '<a class="tool glow" href="https://zhongguogit.github.io/zy/easy.html"><span class="ic">👉</span><b>一步一步</b></a>' +
     '<a class="tool" href="./movie/"><span class="ic">🎬</span><b>看电影</b></a>' +
     '<a class="tool" href="./pc2/"><span class="ic">🛒</span><b>摆摊</b></a>' +
     '<button class="tool" data-do="img"><span class="ic">🏭</span><b>做图</b></button>' +
@@ -1565,6 +1566,9 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 #zyf-send{width:64px;border:0;border-radius:11px;background:linear-gradient(135deg,#f59e0b,#f97316);
   color:#1a1206;font-weight:800;cursor:pointer}
 @media(max-width:520px){#zyf-panel{width:100%}}
+.tool.glow{background:linear-gradient(160deg,#c8102e,#8a0b20)!important;color:#fff!important;border-color:#c8102e!important;border-radius:10px;animation:zyToolGlow 1.6s infinite}
+.tool.glow b{color:#fff!important;font-weight:800}
+@keyframes zyToolGlow{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}50%{box-shadow:0 0 18px 6px rgba(200,16,46,.38)}}
 </style>
 <div id="zyf-tab" title="F 聚合通道">F 聚合</div>
 <div id="zyf-panel">

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>智影集团 · ZHIYING GROUP</title>
+<meta name="description" content="智影集团：AI 影视交付网络、授权固件与创作者生态。">
+<style>
+:root{--gold:#f6cb83;--indigo:#6d5efc;--cyan:#22d3ee;--line:rgba(255,255,255,.12);--text:#eef2ff;--muted:#94a3c4}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:
+  radial-gradient(1200px 620px at 8% -12%,rgba(109,94,252,.30),transparent 60%),
+  radial-gradient(900px 520px at 108% 0%,rgba(34,211,238,.16),transparent 62%),
+  radial-gradient(700px 500px at 50% 120%,rgba(246,203,131,.10),transparent 65%),
+  #060911;
+  color:var(--text);font:15px/1.7 "PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.026) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.026) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(circle at 50% 0%,#000 28%,transparent 78%)}
+.wrap{position:relative;max-width:980px;margin:0 auto;padding:26px 18px 60px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.16em;font-size:14px}
+.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--gold),#e9a459);display:inline-block;box-shadow:0 0 22px rgba(246,203,131,.45)}
+nav .links{display:flex;gap:16px;font-size:12.5px}
+nav a{color:#b9c4e6;text-decoration:none;letter-spacing:.06em}
+nav a:hover{color:#fff}
+.badge{display:inline-flex;align-items:center;gap:8px;margin-top:38px;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(246,203,131,.35);background:rgba(246,203,131,.07);border-radius:999px;padding:6px 14px}
+.badge b{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+h1{margin-top:18px;font-size:clamp(34px,7vw,58px);line-height:1.08;font-weight:850;letter-spacing:.01em;
+  background:linear-gradient(96deg,#fff 6%,#ffe9c2 44%,var(--gold) 72%,#fff 96%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{margin-top:16px;max-width:640px;color:var(--muted);font-size:15.5px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-block;padding:13px 22px;border-radius:14px;font-size:14px;font-weight:700;letter-spacing:.06em;text-decoration:none}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#e9a459);color:#231402;box-shadow:0 16px 38px -16px rgba(246,203,131,.9)}
+.btn.ghost{border:1px solid var(--line);color:#cbd5f5;background:rgba(255,255,255,.04)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:42px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));backdrop-filter:blur(12px)}
+.stat b{display:block;font-size:21px;background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat span{font-size:11.5px;color:var(--muted);letter-spacing:.08em}
+h2{margin:52px 0 16px;font-size:12px;letter-spacing:.26em;color:#c9d3f2;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:3px;height:14px;border-radius:2px;background:linear-gradient(180deg,var(--gold),var(--indigo))}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.unit{border:1px solid var(--line);border-radius:20px;padding:20px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:8px;transition:.22s;position:relative;overflow:hidden}
+.unit:hover{transform:translateY(-3px);border-color:rgba(246,203,131,.45);box-shadow:0 26px 60px -30px rgba(0,0,0,.9)}
+.unit em{font-style:normal;font-size:10.5px;letter-spacing:.24em;color:var(--gold)}
+.unit b{font-size:17px;letter-spacing:.02em}
+.unit p{font-size:12.5px;color:var(--muted);line-height:1.65}
+.unit i{font-style:normal;margin-top:auto;font-size:12px;color:#9db0ff;letter-spacing:.06em}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(255,255,255,.03)}
+.flow div{padding:18px;border-right:1px solid var(--line)}
+.flow div:last-child{border-right:0}
+.flow em{font-style:normal;font-size:11px;letter-spacing:.22em;color:var(--gold)}
+.flow b{display:block;margin-top:6px;font-size:14px}
+.flow span{font-size:12px;color:var(--muted)}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:var(--muted);font-size:11.5px;letter-spacing:.08em}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.flow div{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo"><i></i>ZHIYING GROUP</div>
+    <div class="links">
+      <a href="../zhiying/">智影 AI</a>
+      <a href="../zy/">交付中心</a>
+      <a href="install.html">固件授权</a>
+    </div>
+  </nav>
+
+  <div class="badge"><b></b>HOLDING · AI FILM INFRASTRUCTURE</div>
+  <h1>智影集团<br>让每台设备拥有<br>自己的 AI 影视工业</h1>
+  <p class="sub">面向个人、门店与区域代理的 AI 影视交付网络：出图、出片、短剧生产、离线授权与一键部署，全部跑在你自己的设备上。</p>
+
+  <div class="hero-cta">
+    <a class="btn gold" href="install.html">获取固件与授权 →</a>
+    <a class="btn ghost" href="../zhiying/">进入智影 AI</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>4 段</b><span>交付链路</span></div>
+    <div class="stat"><b>离线</b><span>授权校验</span></div>
+    <div class="stat"><b>1 机 1 码</b><span>设备绑定</span></div>
+    <div class="stat"><b>7×24</b><span>排队交付</span></div>
+  </div>
+
+  <h2>三大事业群</h2>
+  <div class="grid">
+    <a class="unit" href="../zhiying/">
+      <em>STUDIO</em>
+      <b>智影 AI 工作室</b>
+      <p>对话、出图、出片、灵感药铺。面向创作者的入口，也是集团所有交付能力的展厅。</p>
+      <i>进入工作室 →</i>
+    </a>
+    <a class="unit" href="../zy/">
+      <em>DELIVERY</em>
+      <b>交付中心</b>
+      <p>下单、激活码、排队生成、成片回传。客户付款后凭码直连引擎，全程可追踪。</p>
+      <i>进入交付中心 →</i>
+    </a>
+    <a class="unit" href="install.html">
+      <em>LICENSE</em>
+      <b>固件与授权</b>
+      <p>一键部署包、离线会员码、设备绑定与到期校验。别人装系统，你收接入费。</p>
+      <i>下载固件 →</i>
+    </a>
+  </div>
+
+  <h2>接入即计费</h2>
+  <div class="flow">
+    <div><em>01</em><b>签发授权</b><span>按套餐生成会员码</span></div>
+    <div><em>02</em><b>部署固件</b><span>安装包自动校验</span></div>
+    <div><em>03</em><b>接入引擎</b><span>本机出图出片</span></div>
+    <div><em>04</em><b>到期续费</b><span>按码续期，不影响成片</span></div>
+  </div>
+
+  <footer>
+    <span>ZHIYING GROUP · 平行中国节点</span>
+    <span>授权中心为内部页面，口令保护</span>
+  </footer>
+</div>
+</body>
+</html>

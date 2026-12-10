@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>固件与授权 · 智影集团</title>
+<style>
+:root{--gold:#f6cb83;--indigo:#6d5efc;--cyan:#22d3ee;--line:rgba(255,255,255,.12);--text:#eef2ff;--muted:#94a3c4}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(1000px 520px at 6% -10%,rgba(109,94,252,.28),transparent 60%),radial-gradient(800px 480px at 105% 0%,rgba(34,211,238,.14),transparent 62%),#060911;color:var(--text);font:15px/1.7 "PingFang SC",system-ui,-apple-system,sans-serif;min-height:100vh;padding:24px 16px 60px}
+.wrap{max-width:780px;margin:0 auto}
+nav{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line);font-size:12.5px;letter-spacing:.1em}
+nav a{color:#b9c4e6;text-decoration:none}
+.logo{font-weight:800;letter-spacing:.18em;color:#fff}
+.badge{display:inline-flex;align-items:center;gap:8px;margin-top:30px;font-size:10.5px;letter-spacing:.3em;color:var(--gold);border:1px solid rgba(246,203,131,.35);background:rgba(246,203,131,.07);border-radius:999px;padding:6px 14px}
+h1{font-size:clamp(28px,6vw,40px);margin-top:16px;line-height:1.15;background:linear-gradient(96deg,#fff,#ffe9c2 50%,var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:var(--muted);font-size:14px;margin-top:12px;max-width:600px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-block;padding:13px 22px;border-radius:14px;text-decoration:none;font-weight:700;font-size:14px;letter-spacing:.05em}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#e9a459);color:#231402;box-shadow:0 16px 38px -16px rgba(246,203,131,.9)}
+.btn.ghost{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#cbd5f5}
+h2{margin:42px 0 14px;font-size:12px;letter-spacing:.24em;color:#c9d3f2;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:3px;height:14px;border-radius:2px;background:linear-gradient(180deg,var(--gold),var(--indigo))}
+.steps{display:grid;gap:12px}
+.step{border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02))}
+.step em{font-style:normal;font-size:10.5px;letter-spacing:.24em;color:var(--gold)}
+.step b{display:block;margin:5px 0 8px;font-size:15px}
+pre{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;font:12.5px/1.7 ui-monospace,Menlo,monospace;color:#d8e2ff;white-space:pre-wrap;word-break:break-all}
+.card{margin-top:16px;border:1px solid var(--line);border-radius:18px;padding:18px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:inherit}
+button{padding:11px 18px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(120deg,#5b4bf5,#22d3ee);color:#fff}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.ok{color:#6ee7b7;font-weight:700}.bad{color:#fca5a5;font-weight:700}
+footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><span class="logo">ZHIYING GROUP · FIRMWARE</span><a href="index.html">← 集团门户</a></nav>
+  <div class="badge">OFFLINE LICENSE · ONE DEVICE ONE CODE</div>
+  <h1>固件包与会员授权</h1>
+  <p class="sub">客户装一台系统，收一份接入费。授权码离线校验、绑定到期日；过期后引擎停止，成片不受影响。</p>
+
+  <div class="cta">
+    <a class="btn gold" href="dist/zhiying-firmware.zip" download>⬇ 下载固件包（v1.0）</a>
+    <a class="btn ghost" href="license.html">进入授权中心</a>
+  </div>
+
+  <h2>安装步骤</h2>
+  <div class="steps">
+    <div class="step"><em>01</em><b>下载并解压</b><pre>unzip zhiying-firmware.zip
+cd zhiying-firmware</pre></div>
+    <div class="step"><em>02</em><b>带会员码运行安装脚本</b><pre>bash install.sh ZYG-Y-261210-XXXX-XXXXXX</pre><span class="hint">脚本会校验签名与到期日，过期的码直接拒绝。</span></div>
+    <div class="step"><em>03</em><b>填入本机引擎密钥</b><pre>按提示粘贴 API Key
+（只写入 ~/vidwork/.agnes_key，权限 600）</pre></div>
+    <div class="step"><em>04</em><b>冒烟测试</b><pre>python3 ~/vidwork/agnes_t2v.py "测试：黄昏公路" ~/vidwork/cloud</pre></div>
+  </div>
+
+  <h2>校验客户会员码</h2>
+  <div class="card">
+    <input id="code" placeholder="ZYG-Y-261210-3F2A-9C1D2B" autocomplete="off">
+    <div style="margin-top:12px"><button id="check">校验</button></div>
+    <p class="hint" id="out">粘贴客户发来的码即可验证真伪与到期日。</p>
+  </div>
+
+  <h2>收费方式</h2>
+  <div class="card">
+    <p style="font-size:13.5px;color:#cbd5f5">授权中心生成会员码 → 客户付款 → 发码 → 客户安装固件时输入码。月度 / 年度 / 三年三档，到期前可续期换新码，历史成片与本地数据不受影响。</p>
+    <p class="hint">说明：离线码用于商业结算凭证与到期控制，属于防误用级别，不是防破解 DRM。</p>
+  </div>
+
+  <footer><span>ZHIYING GROUP · 平行中国节点</span><span>固件 v1.0 · 2026-12</span></footer>
+</div>
+<script>
+(function(){
+  var SECRET='ZYG2026-FIRM',enc=new TextEncoder();
+  async function sha(s){var b=await crypto.subtle.digest('SHA-256',enc.encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+  async function sign(p,e,i){return (await sha(SECRET+'|'+p+'|'+e+'|'+i)).slice(0,6).toUpperCase()}
+  var NAME={M:'月度',Y:'年度',T:'三年'};
+  document.getElementById('check').onclick=async function(){
+    var v=document.getElementById('code').value.trim().toUpperCase(),out=document.getElementById('out');
+    var m=/^ZYG-([MYT])-(\d{6})-([0-9A-F]{4})-([0-9A-F]{6})$/.exec(v);
+    if(!m){out.innerHTML='<span class="bad">格式不正确</span>';return}
+    if(await sign(m[1],m[2],m[3])!==m[4]){out.innerHTML='<span class="bad">签名不匹配，疑似伪造</span>';return}
+    var e=new Date(2000+parseInt(m[2].slice(0,2),10),parseInt(m[2].slice(2,4),10)-1,parseInt(m[2].slice(4,6),10));
+    var d=Math.ceil((e-new Date())/86400000);
+    out.innerHTML=d>=0?'<span class="ok">有效</span> · '+NAME[m[1]]+' · 剩 '+d+' 天':'<span class="bad">已过期</span>';
+  };
+})();
+</script>
+</body>
+</html>

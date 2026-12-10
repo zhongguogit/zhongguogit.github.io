@@ -299,6 +299,7 @@ const $ = s => document.querySelector(s);
 const API_BASE = "https://37narhmsesgpa26p6gu.traesite.cn";
 const api = (path, opt) => fetch(API_BASE + path, opt).then(r => r.json());
 let kind = "image";
+let fastMode = false;
 let promptPrefix = "【原创】";
 let orderId = localStorage.getItem("zy_order_id") || "";
 let lastChatTs = 0;
@@ -328,6 +329,11 @@ fetch("config.json?t=" + Date.now(), { cache: "no-store" })
 function applyFast(){
   const on = SITE.fast_open === true || localStorage.getItem("zy_fast") === "1";
   document.querySelectorAll(".fastOnly").forEach(b => { b.style.display = on ? "" : "none"; });
+  if(on && !window.__fastDefaulted){
+    window.__fastDefaulted = true;
+    const fb = document.querySelector('.kind[data-prem="fast"]');
+    if(fb) setTimeout(() => fb.click(), 0);
+  }
 }
 (function(){
   try{
@@ -350,7 +356,7 @@ document.querySelectorAll(".kind").forEach(b => {
     const k = b.dataset.kind;
     const isSlow = (k === "drama" && b.dataset.prem === "slow");
     const isFast = (k === "drama" && b.dataset.prem === "fast");
-    if(isSlow || isFast || k === "faced" || k === "edit"){
+    if(isSlow || k === "faced" || k === "edit"){
       const nm = isSlow ? "慢版短剧" : (isFast ? "快版短剧 59 元（3 分镜以内）" : ({faced:"分身出演", edit:"图片精修"}[k] || "预约"));
       const t = (document.querySelector("textarea") || {}).value || "";
       const extra = isFast ? "\n\n（快版：59 元，3 个分镜以内；收到付款后客服开通并排期）" : "";
@@ -361,8 +367,9 @@ document.querySelectorAll(".kind").forEach(b => {
       return;
     }
     mailPending = false;
+    fastMode = isFast;
     kind = k;
-    promptPrefix = b.dataset.prefix || "";
+    promptPrefix = b.dataset.prefix || (isFast ? "【快剧】" : "");
     document.querySelectorAll(".kind").forEach(x => x.classList.toggle("on", x === b));
   };
 });
@@ -374,7 +381,10 @@ $("#submitBtn").onclick = async () => {
   let codeToUse = "";
   const m = member();
   if(SITE.require_code){
-    if(!m || m.uses <= 0) return toast("请先扫码付款，把付款截图发给客服领取激活码；输入激活码后才能制作");
+    if(!m || m.uses <= 0){
+      if(fastMode) return mailFallback($("#prompt").value.trim());
+      return toast("请先扫码付款，把付款截图发给客服领取激活码；输入激活码后才能制作");
+    }
     if(m.kind !== "any" && m.kind !== kind) return toast(m.kind === "image" ? "这张激活码只能出图片" : "这张激活码只能出视频");
     codeToUse = m.local ? "" : m.code;
   }
@@ -390,6 +400,7 @@ $("#submitBtn").onclick = async () => {
     });
     if(r.error){
       if(String(r.error).indexOf("激活码") >= 0){ localStorage.removeItem("zy_member"); updateMemberUI(); }
+      if(fastMode) return mailFallback(prompt);
       return toast(r.error);
     }
     if(m && m.local){
@@ -415,7 +426,7 @@ $("#submitBtn").onclick = async () => {
     toast("已排队：" + orderId);
     renderOrder(r.order);
     refreshQueue();
-  } catch(e){ toast("提交失败：" + e.message); }
+  } catch(e){ if(fastMode) return mailFallback(prompt); toast("提交失败：" + e.message); }
   finally { $("#submitBtn").disabled = false; }
 };
 
@@ -601,6 +612,13 @@ function isLocalCode(c){
   const m = c.match(/^ZY([A-Z2-9]{4})-([A-Z0-9]{4})$/);
   if(!m) return false;
   return localHash(LOCAL_SALT + m[1]).slice(-4) === m[2];
+}
+
+
+function mailFallback(p){
+  const body = encodeURIComponent("预约类型：快版短剧 59 元（3 分镜以内）\n\n我的要求：" + (p || "(请在正文补充)") + "\n\n（请把照片或参考素材作为附件发到本邮箱）\n\n微信号(选填)：");
+  location.href = "mailto:3923833208@qq.com?subject=" + encodeURIComponent("智影预约-快版短剧（自动生成失败转人工）") + "&body=" + body;
+  toast("自动生成失败，已转邮件预约");
 }
 
 /* ---------- 付款 / 激活（本地码优先，兼容后端码） ---------- */

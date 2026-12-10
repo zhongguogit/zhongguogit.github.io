@@ -98,7 +98,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       <b style="font-size:13.5px">兵临城下，灭绝之前搏一搏。</b><br>
       城里：只剩最后一件，价格每秒在涨。城外：排队的人每秒在换名次。这一秒不出手，下一秒就是别人的战利品。<br>
       <b>只标价，不算数。</b>没有真实成交的摊子不进主榜，只挂在「仅上架·未开张」一栏——想上榜，得真卖出去一件。<br>
-      逻辑与邀请码榜一致：<b>每秒重算，年度结算</b>。库存只剩 1 件会标红<b>「最后一件」</b>，卖完显示售罄并自动置底。<b>升值商品</b>：商家可设「起价 1 元、每天翻 8 倍、封顶 1 万元」，价格按小时复利上涨，早买的人赚到。<br>
+      逻辑与邀请码榜一致：<b>每秒重算，年度结算</b>。库存只剩 1 件会标红<b>「最后一件」</b>，卖完显示售罄并自动置底。<b>升值商品</b>（🏺 稀世珍宝模式）：只给古董、绝版、老工具这类稀缺品用——起价 1 元、每天翻 8 倍、封顶 1 万元，价格按小时复利上涨，早买的人赚到。普通摊不开启，保持「特价 → 封顶」的时间定价。<br>
       <span class="muted">带「示例」的是演示摊位；你自己的摊（本机出的摊）会以真实摊名、特价/封顶价参与排名。</span>
     </div>
     <button class="btn" onclick="location.href='./'">去出摊 / 管理我的摊 →</button>
@@ -193,6 +193,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     rows.forEach(function(r){
       r.price = priceNow(r);
       r.low = low30(r);
+      r.rare = r.p0 > 0 && r.pm > 1;
       r.gmv = r.orders * r.price;
       r.cut = r.gmv * 0.5;
       if(r.traffic > mxT) mxT = r.traffic;
@@ -230,7 +231,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       return '<tr class="' + (mine || (moved ? 'flash' : '')) + '">' +
         '<td class="rk ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</td>' +
         '<td><span class="nm">' + esc(r.name) + '</span>' + (r.g ? '<br><small style="color:#b23a30">🧬 ' + esc(r.g) + '</small>' : '') + '</td>' +
-        '<td class="num">¥' + r.price + (r.low < r.price ? '<br><small class="muted">近30天最低 ¥' + r.low + '</small>' : '') + '</td>' +
+        '<td class="num">' + (r.rare ? '<span style="color:#b23a30;font-weight:800">🏺 </span>' : '') + '¥' + r.price + (r.low < r.price ? '<br><small class="muted">近30天最低 ¥' + r.low + '</small>' : '') + '</td>' +
         '<td class="num">' + (r.stock > 0 ? (r.stock === 1 ? '<span style="color:#b23a30;font-weight:800">最后 1 件</span>' : r.stock + ' 件') : '<span class="muted">售罄</span>') + '</td>' +
         '<td class="num">' + r.orders + '</td>' +
         '<td class="num">' + money(r.gmv) + '</td>' +

@@ -114,8 +114,13 @@ a{color:#8a5a00}
     <input id="sp" maxlength="10" inputmode="decimal" placeholder="例如：1">
     <label>没人买就涨到多少（封顶价）</label>
     <input id="spc" maxlength="10" inputmode="decimal" placeholder="例如：10000">
-    <label>每天翻几倍（1=不涨，8=一天翻八倍）</label>
-    <input id="spm" maxlength="6" inputmode="decimal" placeholder="1">
+    <label style="display:flex;align-items:center;gap:8px;font-weight:700">🏺 稀世珍宝模式（古董/绝版/老工具，每天升值）
+      <input type="checkbox" id="srare" style="width:auto;margin:0">
+    </label>
+    <div id="rarBox" style="display:none">
+      <label>每天翻几倍（8=一天翻八倍，只给稀世珍宝用）</label>
+      <input id="spm" maxlength="6" inputmode="decimal" placeholder="例如：8">
+    </div>
     <label>库存几件（默认 1）</label>
     <input id="sstock" maxlength="4" inputmode="numeric" placeholder="1">
     <label>货源编号（选填，同一批货填一样，方便组分销军团）</label>
@@ -369,7 +374,7 @@ a{color:#8a5a00}
       var dis=fmtDist(s),tel=/^[0-9+\-]{5,}$/.test(s.c||'')?('<a href="tel:'+s.c+'">📞 打电话</a>'):'';
       var pr=priceOf(s);
       var priceHtml=pr?(pr.compound
-        ?('<span class="tag">现价 ¥'+fmtPrice(pr.cur)+'</span><br><small style="color:#b23a30">'+(pr.active?('6 小时后 ¥'+fmtPrice(pr.next)+' · 每天翻 '+pr.mul+' 倍'):'已到封顶价')+'</small>')
+        ?('<span class="tag">🏺 稀世珍宝 · 现价 ¥'+fmtPrice(pr.cur)+'</span><br><small style="color:#b23a30">'+(pr.active?('6 小时后 ¥'+fmtPrice(pr.next)+' · 每天翻 '+pr.mul+' 倍'):'已到封顶价')+'</small>')
         :(pr.active
           ?('<span class="tag">特价 ¥'+fmtPrice(pr.cur)+'</span><br><small style="color:#b23a30">'+fmtLeft(pr.leftMs)+'后恢复 ¥'+fmtPrice(pr.next)+'</small>')
           :('<span class="tag">¥'+fmtPrice(pr.cur)+'</span><br><small style="color:#6b7280">特价已结束</small>')))
@@ -392,7 +397,7 @@ a{color:#8a5a00}
   }
   function postStall(){
     var n=$('sn').value.trim(),d=$('sd').value.trim(),pr=$('sp').value.trim(),c=$('sc').value.trim();
-    var pc=$('spc').value.trim(),pm=$('spm').value.trim(),stk=$('sstock').value.trim(),gd=$('sgoods').value.trim();
+    var pc=$('spc').value.trim(),pm=$('srare').checked?$('spm').value.trim():'',stk=$('sstock').value.trim(),gd=$('sgoods').value.trim();
     if(!n){alert('先写摊名');return}
     if(!d){alert('写一句卖什么');return}
     if(!c){alert('留个联系方式，不然别人找不到你');return}
@@ -528,6 +533,10 @@ a{color:#8a5a00}
   });
   $('reloc').onclick=locate;
   $('spost').onclick=postStall;
+  $('srare').onchange=function(){
+    $('rarBox').style.display=this.checked?'block':'none';
+    if(!this.checked)$('spm').value='';
+  };
   $('csend').onclick=sendChat;
   $('cin').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat()});
   chatTimer=setInterval(chatTick,2600);

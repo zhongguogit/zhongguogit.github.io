@@ -156,6 +156,14 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
 .shot-preview .sp-item label{display:block;font-size:12px;font-weight:700;color:#6b5b4a;margin-bottom:3px}
 .shot-preview .sp-item textarea{min-height:52px;font-size:13px;background:#fffdf6}
 .shot-preview .sp-tip{font-size:11.5px;color:#92400e;margin-top:6px}
+.tplbox{border:1px dashed #f0c98a;background:#fffdf6;border-radius:12px;padding:10px;margin:10px 0 12px}
+.tpl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;flex-wrap:wrap}
+.tpl-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tpl-chips button{flex:none;border:1px solid #e8d5ae;background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:#6b4a12}
+.tpl-chips button.on{background:#b23a30;color:#fff;border-color:#b23a30}
+.tpl-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tpl-fields input{border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px;background:#fff;width:100%}
+.tpl-apply{width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px;background:#f4b942;color:#3a2a05;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -269,6 +277,13 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
       </div>
       <button type="button" id="openPharmacy">打开药铺</button>
     </div>
+    <div class="tplbox">
+      <div class="tpl-head"><b>🎞 套模板 · 改几个字就出片</b><span class="muted">选一套，填名字和一句祝福</span></div>
+      <div class="tpl-chips" id="tplChips"></div>
+      <div class="tpl-fields" id="tplFields"></div>
+      <button type="button" class="tpl-apply" id="tplApply">套入模板 → 自动选快版短剧</button>
+      <div class="muted" id="tplTip" style="font-size:11.5px;margin-top:6px">套入后会自动填好剧情并选「快版短剧」，再点「预览分镜」看效果。</div>
+    </div>
     <div class="kinds">
       <button class="kind on" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
       <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（直接生成）</button>
@@ -277,8 +292,7 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
       <button class="kind" data-kind="drama" data-prem="fast" data-price="59">快版短剧 59 元（3 分镜以内·提前预约）</button>
       <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
     </div>
-    <div class="step">① 填入提示词 ↓</div>
-    <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
+    <div class="step">① 填入提示词 ↓</div>    <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
     <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
     <div class="shot-preview" id="shotPreview" style="display:none">
       <div class="sp-head">
@@ -1019,5 +1033,57 @@ setInterval(refreshChat, 4000);
   sync();
 })();
 </script><div id="copyrightbar" style="text-align:center;padding:6px 10px 10px;font-size:9.5px;line-height:1.5;color:#a8a29a">© 2026 智影·分身工厂 版权所有 · 禁止抄录复制镜像，侵权必究</div>
+<script>
+(function(){
+  var T = [
+    {id:'elder', n:'寿宴祝福', fields:[['name','寿星称呼','姥姥'],['wish','一句祝福','身体健康，天天开心'],['from','落款','全家敬上']]},
+    {id:'friend', n:'朋友祝福', fields:[['name','朋友名字','阿杰'],['wish','一句祝福','新的一岁，想啥有啥'],['from','落款','老同学']]},
+    {id:'bday', n:'生日快乐', fields:[['name','名字','小美'],['age','几岁','18'],['wish','一句祝福','永远十八岁']]},
+    {id:'epic', n:'影视大片', fields:[['name','主角名','老王'],['line','一句台词','这一单，我亲自送'],['from','副标题','一个关于坚持的故事']]}
+  ];
+  var cur = T[0], vals = {};
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  function chips(){
+    $('tplChips').innerHTML = T.map(function(t){
+      return '<button type="button" data-id="' + t.id + '" class="' + (t.id === cur.id ? 'on' : '') + '">' + t.n + '</button>';
+    }).join('');
+  }
+  function fields(){
+    $('tplFields').innerHTML = cur.fields.map(function(f){
+      return '<input data-k="' + f[0] + '" maxlength="24" placeholder="' + f[1] + '：' + f[2] + '" value="' + esc(vals[f[0]] || '') + '">';
+    }).join('');
+  }
+  function text(){
+    var v = vals;
+    if(cur.id === 'elder') return '【寿宴】福如东海 寿比南山。为' + (v.name || '寿星') + '祝寿：' + (v.wish || '身体健康') + '。落款：' + (v.from || '全家') + '。画面：红金寿宴、寿桃、全家福，温暖喜庆。';
+    if(cur.id === 'friend') return '【朋友祝福】生日快乐，' + (v.name || '朋友') + '。' + (v.wish || '愿你一切顺利') + '。' + (v.from || '') + '。画面：朋友聚会、蛋糕、气球、笑脸。';
+    if(cur.id === 'bday') return '【生日快乐】' + (v.name || '寿星') + (v.age ? v.age + '岁' : '') + '生日快乐。' + (v.wish || '愿所有美好如期而至') + '。画面：蛋糕、彩带、烛光、欢呼。';
+    return '【大片】' + (v.name || '主角') + ' 的传奇。台词：' + (v.line || '命运从不辜负早起的人') + '。' + (v.from || '') + '。画面：电影感、逆光、慢镜头、史诗感。';
+  }
+
+  $('tplChips').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    cur = T.filter(function(x){ return x.id === b.getAttribute('data-id'); })[0];
+    vals = {}; chips(); fields();
+  });
+  $('tplFields').addEventListener('input', function(e){
+    var k = e.target.getAttribute('data-k'); if(!k) return;
+    vals[k] = e.target.value;
+  });
+  $('tplApply').onclick = function(){
+    var p = $('prompt');
+    p.value = text();
+    var fast = document.querySelector('.kind[data-prem="fast"]');
+    if(fast) fast.click();
+    var sp = $('shotPreview'); if(sp) sp.style.display = 'block';
+    $('tplTip').innerHTML = '✅ 已套入「' + cur.n + '」并选好快版短剧。点「预览分镜」看 3 个镜头，不满意直接改。';
+    p.scrollIntoView({behavior:'smooth', block:'center'});
+  };
+
+  chips(); fields();
+})();
+</script>
 </body>
 </html>

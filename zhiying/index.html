@@ -133,6 +133,9 @@
   @keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
 
   .chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px;flex:none}
+  .dramaTabs{display:flex;gap:8px;padding:0 14px 8px;flex:none}
+  .dramaTabs button{flex:1;font:inherit;font-size:13px;font-weight:800;padding:8px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+  .dramaTabs button.on{background:linear-gradient(160deg,#c8102e,#8a0b20);border-color:#c8102e;color:#fff}
   .chip{border:1px solid var(--line);background:#fff;color:var(--text);padding:6px 11px;
     border-radius:999px;font-size:12.5px;cursor:pointer}
   .chip:hover{background:var(--soft)}
@@ -302,6 +305,10 @@
       <!-- 对话 -->
       <section class="view active" id="v-chat">
         <div id="chat"></div>
+        <div class="dramaTabs" id="dramaTabs">
+          <button type="button" data-m="chat" class="on">💬 聊天</button>
+          <button type="button" data-m="drama">🎬 一键短剧</button>
+        </div>
         <div class="chips" id="chips"></div>
         <div class="inputbar">
           <button class="plus" id="btnImg" aria-label="上传照片">＋</button>
@@ -827,6 +834,7 @@ function isVideoAsk(t){ return /(视频|说话|口播|口型|动起来|短片)/.
 function isEditAsk(t){ return /(修|去掉|擦除|换背景|变清晰|修复|美化|调色|改一下)/.test(t); }
 
 async function handle(text){
+  if(/短剧|出片|一键出|拍个片子/.test(text)){ handleDrama(text); return; }
   if(isImageAsk(text)){
     const prompt = text.replace(/^(帮我|给我|请)?(画|绘制|生成|来)?(一张|一幅|一个|个)?/,"").trim() || text;
     await doImage(prompt);
@@ -860,11 +868,68 @@ async function handle(text){
   setChips(quickChips());
 }
 
+/* ---------- 对话框双模式：聊天 / 一键短剧 ---------- */
+let chatMode = "chat";
+let dramaDraft = "";
+const ORDER_URL = "https://zhongguogit.github.io/zy/order.html";
+
+function dramaChips(){
+  return [
+    { label: "寿宴祝福", onClick: ()=> { bubble("寿宴祝福", true); handleDrama("给长辈做寿宴祝福，红金寿宴、寿桃、全家福，温暖喜庆"); } },
+    { label: "生日快乐", onClick: ()=> { bubble("生日快乐", true); handleDrama("生日快乐短片，蛋糕蜡烛、朋友举杯、彩带飘落，欢快明亮"); } },
+    { label: "影视大片", onClick: ()=> { bubble("影视大片", true); handleDrama("主角站在城市天台，夕阳逆光，风衣翻动，电影感，镜头缓慢拉升"); } },
+    { label: "祝福老人", onClick: ()=> { bubble("祝福老人", true); handleDrama("老家院子里，老人笑着接过礼物，午后阳光，温暖自然"); } },
+    { label: "怎么收费", onClick: ()=> { bubble("怎么收费", true); showPrice(); } }
+  ];
+}
+
+function setChatMode(m){
+  chatMode = m;
+  document.querySelectorAll("#dramaTabs button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  msgInput.placeholder = (m === "drama")
+    ? "说一句就出短剧，如：给姥姥做寿宴祝福"
+    : "问点什么，或说「画一只古装猫」";
+  setChips(m === "drama" ? dramaChips() : quickChips());
+  if(m === "drama"){
+    bubble("🎬 一键短剧模式：直接说一句你要的片子就行。\n我会当场拆成 3 个镜头给你看，满意再点「去下单」。");
+  }
+}
+document.querySelectorAll("#dramaTabs button").forEach(b => { b.onclick = ()=> setChatMode(b.dataset.m); });
+
+function buildShots(t){
+  const s = t.length > 40 ? t.slice(0, 40) + "…" : t;
+  return [
+    "镜头1（开场）：" + s + "，环境全景，光线柔和，镜头缓慢推近",
+    "镜头2（主体）：人物近景，表情自然，动作轻微，镜头固定或轻移",
+    "镜头3（收尾）：画面淡出，出现一句祝福字幕，音乐渐弱"
+  ];
+}
+
+function handleDrama(text){
+  dramaDraft = text;
+  const shots = buildShots(text);
+  bubble("收到，按「快版短剧」给你拆好了：\n\n" + shots.join("\n\n") + "\n\n不满意就再说一句，我重拆；满意就点下面「去下单」。");
+  setChips([
+    { label: "✅ 去下单（剧情已填好）", onClick: ()=> {
+        bubble("去下单（剧情已填好）", true);
+        try{ localStorage.setItem("zy_chat_prompt", dramaDraft); }catch(e){}
+        location.href = ORDER_URL + "?prompt=" + encodeURIComponent(dramaDraft) + "#submitBtn";
+      } },
+    { label: "✍️ 我改一句", onClick: ()=> { bubble("直接在下面对话框里说，比如「换成老家院子、加上姥姥两个字」。"); msgInput.focus(); } },
+    { label: "🔑 我有激活码", onClick: ()=> {
+        try{ localStorage.setItem("zy_chat_prompt", dramaDraft); }catch(e){}
+        location.href = ORDER_URL + "?prompt=" + encodeURIComponent(dramaDraft) + "#payCard";
+      } },
+    { label: "💬 回聊天模式", onClick: ()=> setChatMode("chat") }
+  ]);
+}
+
 function send(){
   const v = msgInput.value.trim();
   if(!v) return;
   msgInput.value = "";
   bubble(v, true);
+  if(chatMode === "drama"){ handleDrama(v); return; }
   handle(v);
 }
 $("#send").onclick = send;

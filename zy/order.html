@@ -1110,6 +1110,15 @@ setInterval(refreshChat, 4000);
 (function(){
   var fk = document.querySelector('.kind[data-kind="drama"][data-prem="fast"]');
   if(fk) fk.click();
+  /* 从智影对话框带来的剧情，直接填好 */
+  try{
+    var q = new URLSearchParams(location.search).get('prompt') || localStorage.getItem('zy_chat_prompt') || '';
+    if(q){
+      var tp = document.getElementById('prompt');
+      if(tp){ tp.value = q; tp.dispatchEvent(new Event('input',{bubbles:true})); }
+      localStorage.removeItem('zy_chat_prompt');
+    }
+  }catch(e){}
   function jump(){
     var h = location.hash.replace('#','');
     if(!h) return;

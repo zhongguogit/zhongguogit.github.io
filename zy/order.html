@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261210a';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261210b';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261210a";
+  var V = "20261210b";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -204,9 +204,60 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
           <button class="primary" id="btnActivate">激活</button>
           <div class="lock" id="memberState">当前：未开通</div>
         </div>
+        <div id="inviteBox" style="margin-top:12px;border:1px solid #f3d19c;background:#fff8e6;border-radius:12px;padding:11px 12px;font-size:13px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <b style="color:#92400e">🎟 邀请码 · 越早越便宜</b>
+            <span id="inviteBadge" style="font-size:11px;background:#b23a30;color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap">本批在售</span>
+          </div>
+          <div style="margin-top:7px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
+            <span style="font-size:24px;font-weight:800;color:#b23a30">¥<span id="invitePrice">19</span></span>
+            <span id="inviteNext" style="font-size:12px;color:#92400e">下一批 ¥29 · 7 天后涨</span>
+          </div>
+          <div style="height:6px;background:#f5e3bd;border-radius:999px;margin-top:7px;overflow:hidden">
+            <i id="inviteBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#b23a30);transition:width .3s"></i>
+          </div>
+          <div id="inviteTip" style="font-size:11.5px;color:#92400e;margin-top:6px;line-height:1.5">每 7 天涨 ¥10，涨到 ¥99 封顶。已发出的邀请码永久不涨价，先拿先省。</div>
+        </div>
       </div>
     </div>
   </section>
+
+<script>
+/* 邀请码涨价：每 7 天 +10，¥19 起，¥99 封顶。要调价改 START/BASE/STEP 即可。 */
+(function(){
+  var START = new Date(2026, 11, 10, 0, 0, 0);   /* 2026-12-10 开售 */
+  var BASE = 19, STEP = 10, CAP = 99, PERIOD = 7 * 864e5;
+  function priceAt(t){ return Math.min(BASE + STEP * t, CAP); }
+  function render(){
+    var now = Date.now();
+    var elapsed = Math.max(0, now - START.getTime());
+    var tier = Math.floor(elapsed / PERIOD);
+    var cur = priceAt(tier), nxt = priceAt(tier + 1);
+    var left = PERIOD - (elapsed % PERIOD);
+    var d = Math.floor(left / 864e5), h = Math.floor((left % 864e5) / 36e5);
+    var p = document.getElementById('invitePrice');
+    if(!p) return;
+    var n = document.getElementById('inviteNext');
+    var bar = document.getElementById('inviteBar');
+    var tip = document.getElementById('inviteTip');
+    var badge = document.getElementById('inviteBadge');
+    p.textContent = cur;
+    if(cur >= CAP){
+      n.textContent = '已到最高档，不再涨价';
+      bar.style.width = '100%';
+      badge.textContent = '最高档';
+      tip.textContent = '本批 ¥' + cur + ' 已是最高价。早拿的邀请码永久不涨价。';
+    } else {
+      n.textContent = '下一批 ¥' + nxt + ' · ' + (d > 0 ? d + ' 天 ' : '') + h + ' 小时后涨';
+      bar.style.width = Math.min(100, (elapsed % PERIOD) / PERIOD * 100).toFixed(1) + '%';
+      badge.textContent = '第 ' + (tier + 1) + ' 批在售';
+      tip.textContent = '每 7 天涨 ¥10，涨到 ¥' + CAP + ' 封顶。已发出的邀请码永久不涨价，先拿先省。';
+    }
+  }
+  render();
+  setInterval(render, 60000);
+})();
+</script>
 
   <section class="card">
     <h2>② 提交需求</h2>

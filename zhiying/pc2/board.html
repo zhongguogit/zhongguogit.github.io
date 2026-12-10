@@ -86,6 +86,14 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   </div>
 
   <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h2 style="font-size:15px">🧬 分销军团 · 同货源</h2>
+      <span class="muted">一个货号，多个摊</span>
+    </div>
+    <div id="sources" class="muted" style="font-size:12px;line-height:1.9">还没有同货源摊位。出摊时填同一个「货源编号」，就会自动结成军团。</div>
+  </div>
+
+  <div class="card">
     <div class="note">
       <b style="font-size:13.5px">兵临城下，灭绝之前搏一搏。</b><br>
       城里：只剩最后一件，价格每秒在涨。城外：排队的人每秒在换名次。这一秒不出手，下一秒就是别人的战利品。<br>
@@ -118,8 +126,9 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     {n: '小美鲜花摊', p: 45, d: '今日鲜切', stock: 4},
     {n: '陈叔旧书旧物', p: 12, d: '淘点回忆', stock: 3},
     {n: '示例·九成新电动车', p: 1, pm: 10000, pc: 10000, ageH: 20, d: '最后一件', stock: 1},
-    {n: '示例·绝版球鞋', p: 99, pm: 1.6, ageH: 30, d: '停产后绝版', stock: 5},
-    {n: '示例·限量手办', p: 59, pm: 2.2, ageH: 26, d: '全球限量', stock: 8}
+    {n: '示例·绝版球鞋', p: 99, pm: 1.6, ageH: 30, d: '停产后绝版', stock: 5, g: 'SN-01'},
+    {n: '示例·限量手办', p: 59, pm: 2.2, ageH: 26, d: '全球限量', stock: 8, g: 'HD-07'},
+    {n: '示例·球鞋分舵·东街', p: 99, pm: 1.6, ageH: 30, d: '同源发货', stock: 6, g: 'SN-01'}
   ];
 
   function localStalls(){
@@ -134,7 +143,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     DEMO.forEach(function(s, i){
       var h = hash(s.n);
       rows.push({
-        name: s.n, price: s.p, demo: true, stock: s.stock || 3,
+        name: s.n, price: s.p, demo: true, stock: s.stock || 3, g: s.g || '',
         p0: s.p, pcap: s.pc || 0, ph: s.ph || 0, pm: s.pm || 0, tStart: Date.now() - (s.ageH || 0) * 3600000,
         traffic: 20 + h % 60, orders: s.pc ? 1 : 2 + h % 9,
         heat: 0.35 + (h % 50) / 100,
@@ -144,7 +153,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     localStalls().forEach(function(s){
       var h = hash(s.id || s.n);
       rows.push({
-        name: s.n + '（我）', price: Number(s.p) || 20, demo: false, stock: Number(s.stock || 1),
+        name: s.n + '（我）', price: Number(s.p) || 20, demo: false, stock: Number(s.stock || 1), g: s.g || '',
         p0: Number(s.p) || 20, pcap: Number(s.pc) || 0, ph: Number(s.ph) || 0, pm: Number(s.pm) || 0, tStart: s.t || 0,
         traffic: 8 + h % 25, orders: 0, heat: 0.5, recent: 0, flash: false
       });
@@ -205,7 +214,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       var mine = !r.demo ? 'mine' : '';
       return '<tr class="' + (mine || (moved ? 'flash' : '')) + '">' +
         '<td class="rk ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</td>' +
-        '<td><span class="nm">' + esc(r.name) + '</span></td>' +
+        '<td><span class="nm">' + esc(r.name) + '</span>' + (r.g ? '<br><small style="color:#b23a30">🧬 ' + esc(r.g) + '</small>' : '') + '</td>' +
         '<td class="num">¥' + r.price + '</td>' +
         '<td class="num">' + (r.stock > 0 ? (r.stock === 1 ? '<span style="color:#b23a30;font-weight:800">最后 1 件</span>' : r.stock + ' 件') : '<span class="muted">售罄</span>') + '</td>' +
         '<td class="num">' + r.orders + '</td>' +
@@ -219,6 +228,21 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     document.getElementById('waiting').innerHTML = wait.length
       ? '⏳ 仅上架 · 未开张（不计排名）：' + wait.map(function(r){ return esc(r.name); }).join('、')
       : '';
+
+    var gm = {};
+    sorted.forEach(function(r){ if(r.g){ (gm[r.g] = gm[r.g] || []).push(r); } });
+    var gkeys = Object.keys(gm).filter(function(k){ return gm[k].length > 1; });
+    var srcEl = document.getElementById('sources');
+    if(!gkeys.length){
+      srcEl.innerHTML = '还没有同货源摊位。出摊时填同一个「货源编号」，就会自动结成军团。';
+    } else {
+      srcEl.innerHTML = gkeys.map(function(k){
+        var g = gm[k], gmv = 0;
+        g.forEach(function(r){ gmv += r.gmv; });
+        var warn = g.length / Math.max(1, sorted.length) > 0.5 ? ' <span class="up">⚠️ 单一货源霸榜</span>' : '';
+        return '<div><b>🧬 ' + esc(k) + '</b> · ' + g.length + ' 个摊在卖 · 合计 ' + money(gmv) + warn + '</div>';
+      }).join('') + '<div class="muted" style="margin-top:4px">同源军团按<b>摊主</b>抢名次——货源方发展越多摊，货铺得越广。</div>';
+    }
 
     var totalGmv = 0, totalCut = 0;
     rows.forEach(function(r){ totalGmv += r.gmv; totalCut += r.cut; });

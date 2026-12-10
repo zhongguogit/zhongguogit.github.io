@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>视频模板 · 改几个字就是你的 | 智影</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--line:#e8e1d6;--text:#241f19;--muted:#7d7367;--red:#b23a30}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:26px}
+a{color:#2563eb;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,#fff8ea,#fffdf8);border:1px solid #f0dcb8;text-align:center}
+.hero h1{font-size:19px;font-weight:900;margin-bottom:4px}
+.hero p{font-size:12.5px;color:#8a6a20}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tpl{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer}
+.poster{aspect-ratio:9/14;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px;text-align:center;color:#fff}
+.poster .k{font-size:9.5px;letter-spacing:2px;opacity:.8}
+.poster .t{font-size:19px;font-weight:900;line-height:1.3;margin:6px 0;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.poster .s{font-size:10.5px;opacity:.9;line-height:1.5}
+.tpl .meta{padding:8px 10px}
+.tpl .meta b{display:block;font-size:13.5px}
+.tpl .meta small{color:var(--muted);font-size:11px}
+form label{display:block;font-size:13px;font-weight:700;margin:9px 0 4px}
+form input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:#fff}
+.btn{width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:var(--red);color:#fff;margin-top:10px}
+.btn.ghost{background:#fff;color:#241f19;border:1px solid var(--line)}
+.btn.line{background:#fff;color:#b23a30;border:1px solid #e8c9b8}
+.frame{aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;color:#fff}
+.frame .k{font-size:11px;letter-spacing:3px;opacity:.85;animation:fade 1.2s ease both}
+.frame .t{font-size:30px;font-weight:900;line-height:1.3;margin:10px 0;animation:pop 1.1s ease both}
+.frame .s{font-size:14px;opacity:.92;line-height:1.6;animation:fade 1.4s .2s ease both}
+.frame .f{position:absolute;bottom:18px;font-size:11.5px;opacity:.8;animation:fade 1.6s .4s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.note{border:1px solid #f0dcb8;background:#fffaf0;color:#7a5a1e;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.75}
+.tip{font-size:11.5px;color:var(--muted);margin-top:6px}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px;font-size:14px"><a href="../">← 回智影</a> <a href="../stage/" style="margin-left:14px">舞台</a> <a href="../pc2/" style="margin-left:14px">摆摊</a></div>
+
+  <div class="card hero">
+    <h1>🎞 视频模板 · 一套变自己的</h1>
+    <p>只改 2–3 个空：名字、一句祝福、落款。剩下的交给它。</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin-bottom:8px">选一套</h2>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin-bottom:8px" id="editTitle">✏️ 改几个字</h2>
+    <div id="preview" class="frame" style="margin-bottom:10px"></div>
+    <form id="form" onsubmit="return false"></form>
+    <button class="btn ghost" id="wishBtn">✍️ 帮我写一句祝福</button>
+    <button class="btn" id="copyBtn">📋 复制文案</button>
+    <button class="btn line" id="orderBtn">🎬 用这套去下单出片 →</button>
+    <div class="tip">复制文案可以直接发给客服，或粘到下单页的剧情框。下单后由工人出片。</div>
+  </div>
+
+  <div class="card">
+    <div class="note">
+      模板只提供<b>画面结构与文案骨架</b>，出片仍走正常下单流程（选品 → 付激活码 → 排队出片）。<br>
+      所有模板为你原创改编，不含他人影视片段、不涉及音乐版权。
+    </div>
+  </div>
+
+  <footer>© 2026 平行中国 · 智影视频模板</footer>
+</div>
+
+<script>
+(function(){
+  var TPLS = [
+    {
+      id:'elder', name:'寿宴祝福', k:'寿比南山', t:'福如东海 寿比南山', bg:'linear-gradient(160deg,#3a1d0e,#7a3f10 60%,#b06a1e)',
+      fields:[{k:'name',label:'寿星称呼',ph:'例如：姥姥'},{k:'wish',label:'一句祝福',ph:'例如：身体健康，天天开心'},{k:'from',label:'落款',ph:'例如：全家敬上'}],
+      wish:['身体健康，笑口常开','福寿绵长，儿孙满堂','岁岁平安，年年有今日']
+    },
+    {
+      id:'friend', name:'朋友祝福', k:'致朋友', t:'生日快乐', bg:'linear-gradient(160deg,#1d2a4a,#33578a 60%,#5b88c9)',
+      fields:[{k:'name',label:'朋友名字',ph:'例如：阿杰'},{k:'wish',label:'一句祝福',ph:'例如：新的一岁，暴富暴瘦'},{k:'from',label:'落款',ph:'例如：老同学'}],
+      wish:['新的一岁，想啥有啥','愿你被这个世界温柔以待','以后每顿都有人请']
+    },
+    {
+      id:'bday', name:'生日快乐', k:'HAPPY BIRTHDAY', t:'生日快乐', bg:'linear-gradient(160deg,#4a1d3a,#8a2a5a 60%,#c9558a)',
+      fields:[{k:'name',label:'寿星名字',ph:'例如：小美'},{k:'age',label:'几岁（可不填）',ph:'例如：18'},{k:'wish',label:'一句祝福',ph:'例如：永远十八岁'}],
+      wish:['愿所有的美好都如期而至','蛋糕管够，烦恼清零','今天你最大']
+    },
+    {
+      id:'epic', name:'影视大片', k:'2026 年度巨制', t:'传奇', bg:'linear-gradient(160deg,#0d1114,#1f2a2e 55%,#3c4a44)',
+      fields:[{k:'name',label:'主角名字',ph:'例如：老王'},{k:'line',label:'一句台词',ph:'例如：这一单，我亲自送'},{k:'from',label:'副标题',ph:'例如：一个关于坚持的故事'}],
+      wish:['他来了，他带着货来了','命运从不辜负早起的人','这一次，没人能拦住他']
+    }
+  ];
+  var cur = TPLS[0], vals = {};
+  var KEY = 'zy_tpl_v1';
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  function loadAll(){
+    try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ return {}; }
+  }
+  function saveAll(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+
+  function renderGrid(){
+    $('grid').innerHTML = TPLS.map(function(t){
+      var p = '<div class="poster" style="background:' + t.bg + '">' +
+        '<div class="k">' + t.k + '</div><div class="t">' + t.t + '</div>' +
+        '<div class="s">改几个字，就是你的</div></div>' +
+        '<div class="meta"><b>' + t.name + '</b><small>' + t.fields.length + ' 个空 · 一键成片</small></div>';
+      return '<div class="tpl" data-id="' + t.id + '">' + p + '</div>';
+    }).join('');
+  }
+
+  function renderForm(){
+    $('editTitle').textContent = '✏️ ' + cur.name + ' · 改几个字';
+    $('form').innerHTML = cur.fields.map(function(f){
+      return '<label>' + f.label + '</label><input data-k="' + f.k + '" maxlength="30" placeholder="' + f.ph + '" value="' + esc(vals[f.k] || '') + '">';
+    }).join('');
+    drawPreview();
+  }
+
+  function drawPreview(){
+    var name = vals.name || '（名字）';
+    var wish = vals.wish || vals.line || '（一句祝福）';
+    var from = vals.from || '';
+    var age = vals.age || '';
+    var title = cur.id === 'epic' ? (name + ' 的传奇') : (cur.id === 'bday' && age ? (age + ' 岁生日快乐') : cur.t);
+    var sub = cur.id === 'epic' ? wish : (name + '，' + wish);
+    $('preview').style.background = cur.bg;
+    $('preview').innerHTML = '<div class="k">' + cur.k + '</div>' +
+      '<div class="t">' + esc(title) + '</div>' +
+      '<div class="s">' + esc(sub) + '</div>' +
+      '<div class="f">' + esc(from) + '</div>';
+  }
+
+  document.getElementById('grid').addEventListener('click', function(e){
+    var c = e.target.closest('.tpl'); if(!c) return;
+    var id = c.getAttribute('data-id');
+    cur = TPLS.filter(function(x){ return x.id === id; })[0];
+    vals = loadAll()[id] || {};
+    renderForm();
+    $('editTitle').scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  document.getElementById('form').addEventListener('input', function(e){
+    var k = e.target.getAttribute('data-k'); if(!k) return;
+    vals[k] = e.target.value;
+    var all = loadAll(); all[cur.id] = vals; saveAll(all);
+    drawPreview();
+  });
+
+  $('wishBtn').onclick = function(){
+    var arr = cur.wish || ['愿你一切顺利'];
+    var s = arr[Math.floor(Math.random() * arr.length)];
+    var all = loadAll();
+    var key = cur.id === 'epic' ? 'line' : 'wish';
+    vals[key] = s; all[cur.id] = vals; saveAll(all);
+    renderForm();
+  };
+
+  function text(){
+    var name = vals.name || '', wish = vals.wish || vals.line || '', from = vals.from || '';
+    if(cur.id === 'epic') return name + ' 的传奇。' + wish + '。' + (from ? ' —— ' + from : '');
+    return cur.t + '。' + name + '，' + wish + '。' + (from ? ' —— ' + from : '');
+  }
+
+  $('copyBtn').onclick = function(){
+    var t = text();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ alert('已复制，可直接发给客服或粘到下单页'); }, function(){ alert(t); });
+    } else { alert(t); }
+  };
+  $('orderBtn').onclick = function(){ location.href = '../../zy/order.html'; };
+
+  renderGrid();
+  vals = loadAll()[cur.id] || {};
+  renderForm();
+})();
+</script>
+</body>
+</html>

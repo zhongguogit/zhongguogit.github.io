@@ -334,13 +334,15 @@ a{color:#8a5a00}
     if(mul>1){
       var cur=Math.min(cap,p0*Math.pow(mul,ageD));
       var nx=Math.min(cap,p0*Math.pow(mul,ageD+0.25));
-      return {cur:cur,next:nx,active:nx>cur+1e-9,compound:true,mul:mul};
+      var low=Math.min(cap,p0*Math.pow(mul,Math.max(0,ageD-30)));
+      return {cur:cur,next:nx,active:nx>cur+1e-9,compound:true,mul:mul,low:low};
     }
     var ph=Number(s.ph)||0;
     if(ph>0&&cap!==Infinity){
       var ageH=(Date.now()-s.t)/3600000;
-      if(ageH<ph)return {cur:p0,next:cap,leftMs:(ph-ageH)*3600000,active:true};
-      return {cur:cap,next:null,leftMs:0,active:false};
+      var low=((ageH-720)<ph)?p0:cap;
+      if(ageH<ph)return {cur:p0,next:cap,leftMs:(ph-ageH)*3600000,active:true,low:low};
+      return {cur:cap,next:null,leftMs:0,active:false,low:low};
     }
     return {cur:p0,next:null,leftMs:0,active:false};
   }
@@ -373,10 +375,13 @@ a{color:#8a5a00}
           :('<span class="tag">¥'+fmtPrice(pr.cur)+'</span><br><small style="color:#6b7280">特价已结束</small>')))
         :(s.p?('<span class="tag">¥'+esc(s.p)+'</span>'):'');
       var stk=Number(s.stock||1);
+      var lowHtml=(pr&&pr.low&&pr.low<pr.cur-0.5)
+        ?('<br><small style="color:#6b7280">近 30 天最低 ¥'+fmtPrice(pr.low)+' · 现价是最低的 '+(pr.cur/pr.low).toFixed(1)+' 倍</small>')
+        :'';
       var stockHtml=stk>0
         ?(stk===1?'<br><span style="color:#b23a30;font-weight:800">🔥 最后一件</span>':'<br><span style="color:#b23a30">仅剩 '+stk+' 件</span>')
         :'<br><span style="color:#6b7280">已售罄</span>';
-      return '<div class="sign"><b>🛒 '+esc(s.n)+'</b>'+priceHtml+stockHtml+
+      return '<div class="sign"><b>🛒 '+esc(s.n)+'</b>'+priceHtml+lowHtml+stockHtml+
         (s.d?'<br><small>'+esc(s.d)+'</small>':'')+
         (s.g?'<br><small style="color:#b23a30">🧬 同源货号：'+esc(s.g)+'</small>':'')+
         '<br><small style="color:#6b7280">'+(dis?dis+' · ':'')+'联系方式：'+esc(s.c||'未填')+'</small>'+

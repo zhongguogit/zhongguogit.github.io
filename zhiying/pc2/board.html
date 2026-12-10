@@ -174,10 +174,25 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     return r.price;
   }
 
+  function low30(r){
+    if(r.p0 > 0 && r.pm > 1 && r.tStart){
+      var ageD = (Date.now() - r.tStart) / 86400000;
+      var v = r.p0 * Math.pow(r.pm, Math.max(0, ageD - 30));
+      if(r.pcap > 0) v = Math.min(r.pcap, v);
+      return Math.round(v);
+    }
+    if(r.pcap > 0 && r.ph > 0 && r.p0 > 0 && r.tStart){
+      var ageH = (Date.now() - r.tStart) / 3600000;
+      return Math.round((ageH - 720) < r.ph ? r.p0 : r.pcap);
+    }
+    return r.price;
+  }
+
   function compute(){
     var mxT = 1, mxO = 1, mxG = 1;
     rows.forEach(function(r){
       r.price = priceNow(r);
+      r.low = low30(r);
       r.gmv = r.orders * r.price;
       r.cut = r.gmv * 0.5;
       if(r.traffic > mxT) mxT = r.traffic;
@@ -215,7 +230,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       return '<tr class="' + (mine || (moved ? 'flash' : '')) + '">' +
         '<td class="rk ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</td>' +
         '<td><span class="nm">' + esc(r.name) + '</span>' + (r.g ? '<br><small style="color:#b23a30">🧬 ' + esc(r.g) + '</small>' : '') + '</td>' +
-        '<td class="num">¥' + r.price + '</td>' +
+        '<td class="num">¥' + r.price + (r.low < r.price ? '<br><small class="muted">近30天最低 ¥' + r.low + '</small>' : '') + '</td>' +
         '<td class="num">' + (r.stock > 0 ? (r.stock === 1 ? '<span style="color:#b23a30;font-weight:800">最后 1 件</span>' : r.stock + ' 件') : '<span class="muted">售罄</span>') + '</td>' +
         '<td class="num">' + r.orders + '</td>' +
         '<td class="num">' + money(r.gmv) + '</td>' +

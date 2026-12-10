@@ -74,6 +74,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       <tr><th>排名</th><th>摊位</th><th>现价</th><th>库存</th><th>成交</th><th>流水</th><th>综合分</th><th>本秒</th></tr>
     </table>
     <div class="muted" id="mineHint" style="margin-top:8px"></div>
+    <div class="muted" id="waiting" style="margin-top:6px;font-size:11.5px"></div>
   </div>
 
   <div class="card">
@@ -88,6 +89,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     <div class="note">
       <b style="font-size:13.5px">兵临城下，灭绝之前搏一搏。</b><br>
       城里：只剩最后一件，价格每秒在涨。城外：排队的人每秒在换名次。这一秒不出手，下一秒就是别人的战利品。<br>
+      <b>只标价，不算数。</b>没有真实成交的摊子不进主榜，只挂在「仅上架·未开张」一栏——想上榜，得真卖出去一件。<br>
       逻辑与邀请码榜一致：<b>每秒重算，年度结算</b>。库存只剩 1 件会标红<b>「最后一件」</b>，卖完显示售罄并自动置底。<b>升值商品</b>：商家可设「起价 1 元、每天翻 8 倍、封顶 1 万元」，价格按小时复利上涨，早买的人赚到。<br>
       <span class="muted">带「示例」的是演示摊位；你自己的摊（本机出的摊）会以真实摊名、特价/封顶价参与排名。</span>
     </div>
@@ -192,7 +194,8 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   var prev = {};
   var logs = [], soar = 0;
   function render(){
-    var sorted = rows.slice().sort(function(a, b){
+    var ranked = rows.filter(function(r){ return r.orders > 0; });
+    var sorted = ranked.sort(function(a, b){
       if((a.stock > 0) !== (b.stock > 0)) return a.stock > 0 ? -1 : 1;
       return key(dim)(b) - key(dim)(a);
     });
@@ -209,8 +212,13 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
         '<td class="num">' + money(r.gmv) + '</td>' +
         '<td class="num">' + r.score.toFixed(1) + '</td>' +
         '<td class="num">' + (r.flash ? '<span class="up">+' + r.flash + '</span>' : '—') + '</td></tr>';
-    }).join('');
+    }).join('') || '<tr><td colspan="8" class="muted" style="text-align:center;padding:14px">还没有摊位开张。只有真实成交才算数，标个价不算。</td></tr>';
     sorted.forEach(function(r, i){ prev[r.name] = i; });
+
+    var wait = rows.filter(function(r){ return r.orders === 0; });
+    document.getElementById('waiting').innerHTML = wait.length
+      ? '⏳ 仅上架 · 未开张（不计排名）：' + wait.map(function(r){ return esc(r.name); }).join('、')
+      : '';
 
     var totalGmv = 0, totalCut = 0;
     rows.forEach(function(r){ totalGmv += r.gmv; totalCut += r.cut; });
@@ -227,11 +235,13 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     var mineRow = rows.filter(function(r){ return !r.demo; })[0];
     var hint = document.getElementById('mineHint');
     if(!mineRow){
-      hint.innerHTML = '你还没有出摊。去<a href="./">出摊</a>后，你的摊位会自动出现在榜上参与排名。';
+      hint.innerHTML = '你还没有出摊。去<a href="./">出摊</a>后，卖出第一件才会进主榜。';
     } else {
       var idx = sorted.indexOf(mineRow);
       var ahead = idx > 0 ? sorted[idx - 1] : null;
-      hint.innerHTML = idx === 0
+      hint.innerHTML = mineRow.orders === 0
+        ? '你的摊「' + esc(mineRow.name) + '」还没开张——只标价不上榜，卖出第一件才进主榜。'
+        : idx === 0
         ? '你的摊「' + esc(mineRow.name) + '」当前第 1 名，守住客流。'
         : '你的摊「' + esc(mineRow.name) + '」当前第 ' + (idx + 1) + ' 名，再成交 ' +
           Math.max(1, ahead.orders - mineRow.orders + 1) + ' 单可反超「' + esc(ahead.name) + '」。';

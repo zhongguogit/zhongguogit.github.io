@@ -73,6 +73,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
     <div class="cd" id="devHead" style="margin:0 0 8px">看到的速度，就是你买码的理由。</div>
     <div class="log" id="devLog" style="max-height:180px"></div>
     <button class="btn ghost" id="shipBtn" style="margin-top:8px">🧪 上线一个新工具（本批 +¥2）</button>
+    <button class="btn" id="surgeBtn" style="margin-top:8px">🚀 满血猛涨（演示）</button>
     <div style="font-size:11.5px;color:#6b7280;margin-top:8px">工具每多一个，码就多值一点。现在拿的，是全部。</div>
   </div>
 
@@ -304,6 +305,31 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
     pushLog('🚀 新工具上线 · 本批发行价 +¥2 → ¥' + curPrice());
     save(); render(); mcRender();
     document.getElementById('devHead').textContent = '连续上新 · 今天又 +1 个工具 · 发行价已加速到 ¥' + curPrice();
+  };
+
+  /* 满血猛涨：每秒 +¥1，到封顶自动停 */
+  var surgeTimer = null;
+  document.getElementById('surgeBtn').onclick = function(){
+    var self = this;
+    if(surgeTimer){
+      clearInterval(surgeTimer); surgeTimer = null;
+      self.textContent = '🚀 满血猛涨（演示）';
+      pushLog('⏸ 猛涨暂停 · 当前 ¥' + curPrice());
+      return;
+    }
+    self.textContent = '■ 停止猛涨';
+    surgeTimer = setInterval(function(){
+      if(curPrice() >= CAP){
+        clearInterval(surgeTimer); surgeTimer = null;
+        self.textContent = '🚀 满血猛涨（演示）';
+        pushLog('🏔 已封顶 ¥99 · 满血猛涨收工');
+        save(); render(); mcRender();
+        return;
+      }
+      st.bump = Math.min(80, (st.bump || 0) + 1);
+      pushLog('⚡ 满血猛涨 +¥1 → ¥' + curPrice());
+      save(); render(); mcRender();
+    }, 1000);
   };
 })();
 </script>

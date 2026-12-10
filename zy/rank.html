@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>邀请码排行榜 · 谁在飙升 | 智影</title>
+<meta name="description" content="智影邀请码实时排行榜：按战绩排名、看 7 天升幅，排名越靠前分成越高。再成交几单就能超过上一名。">
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--gold:#b23a30;--amber:#92400e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:30px}
+.wrap{max-width:680px;margin:0 auto;padding:14px}
+a{color:#2563eb;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.hero{background:linear-gradient(160deg,#fff8e6,#fffdf8);border:1px solid #f3d19c;text-align:center}
+.hero h1{font-size:19px;font-weight:800}
+.hero p{font-size:12.5px;color:#92400e;margin-top:6px}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-top:14px}
+.pod{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.pod .medal{font-size:20px}
+.pod .cd{font-size:12px;font-weight:800;word-break:break-all}
+.pod .ct{font-size:11px;color:var(--muted)}
+.pod.p1{border-color:#f0c96a;background:#fffaf0;transform:scale(1.06);box-shadow:0 6px 18px rgba(200,150,40,.15)}
+.pod.p1 .medal{font-size:26px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 6px;border-bottom:1px dashed var(--line);text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.rk{width:34px;font-weight:800;color:var(--muted)}
+.rk.top{color:var(--gold)}
+.code{font-weight:700;letter-spacing:.4px}
+.up{color:#16a34a;font-size:12px;font-weight:700}
+.mine{background:#fff8e6}
+#mineBox{border:1px solid #f3d19c;background:#fff8e6;border-radius:12px;padding:12px;margin-bottom:14px;display:none}
+#mineBox b{color:var(--gold)}
+.hint{font-size:12px;color:#92400e;margin-top:6px;line-height:1.6}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+.calc input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px}
+.out{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:13.5px;line-height:2}
+.out b{color:var(--gold);font-size:17px}
+.btn{display:block;width:100%;text-align:center;padding:13px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:var(--gold);color:#fff;margin-top:10px}
+.btn.ghost{background:#fff;color:#111827;border:1px solid var(--line)}
+.muted{color:var(--muted);font-size:12px}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px;font-size:14px">
+    <a href="invite.html">← 邀请码说明</a>
+    <a href="./" style="margin-left:14px">下单页</a>
+    <a href="../zhiying/" style="margin-left:14px">智影首页</a>
+  </div>
+
+  <div class="card hero">
+    <h1>🏆 邀请码排行榜 · 谁在飙升</h1>
+    <p>按战绩排名，看 7 天升幅。排名越靠前，分成档位越高；贴上你的邀请码，看还差几单超过上一名。</p>
+    <div class="podium" id="podium"></div>
+  </div>
+
+  <div id="mineBox"></div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h2 style="font-size:15px">实时榜单</h2>
+      <span class="muted" id="updAt">加载中…</span>
+    </div>
+    <table id="tbl">
+      <tr><th>排名</th><th>邀请码</th><th>战绩</th><th>7 天升幅</th></tr>
+    </table>
+    <div class="hint" id="empty" style="display:none">榜单开放中：首批邀请码正在发放，第一笔成交后就会出现在这里。</div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin-bottom:10px">增量分成怎么算（示例）</h2>
+    <div class="calc">
+      <div><label>开店前月流水（元）</label><input id="cBefore" type="number" value="200000" inputmode="numeric"></div>
+      <div><label>用倒计时后月流水（元）</label><input id="cAfter" type="number" value="300000" inputmode="numeric"></div>
+    </div>
+    <div class="out" id="calcOut"></div>
+    <p class="muted" style="margin-top:8px">规则：只对「增量」分成，不动原来的 20 万。店铺没涨，平台一分不拿；涨得越多，双方都越多。</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin-bottom:8px">怎么冲榜</h2>
+    <p class="muted" style="line-height:1.9">
+      1. 先在<a href="invite.html">邀请码页</a>拿到自己的邀请码（越早越便宜，已发的码永久不涨价）。<br>
+      2. 把邀请码发给店主/朋友，他们下单时填你的码，成交即计入你的战绩。<br>
+      3. 排名每小时更新；超到上一名，分成档位自动上一档。
+    </p>
+    <button class="btn" onclick="location.href='invite.html'">去拿我的邀请码 →</button>
+    <button class="btn ghost" onclick="location.href='./'">去下单页 →</button>
+  </div>
+
+  <footer>© 2026 平行中国 · 智影邀请码排行榜</footer>
+</div>
+
+<script>
+(function(){
+  var SB = 'https://dnqswjrevffwdcksnwan.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRucXN3anJldmZmd2Rja3Nud2FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NjUyMDYsImV4cCI6MjEwNjM0MTIwNn0.ZhJT9M7c6DcNG4gvTQKQEGZ7tic7XYN3eorDUpM3adk';
+  var HDR = {'apikey': KEY, 'Authorization': 'Bearer ' + KEY};
+  var mine = (location.search.match(/[?&]code=([^&#]+)/) || [])[1] || '';
+  mine = decodeURIComponent(mine).toUpperCase();
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  function load(){
+    fetch(SB + '/rest/v1/referrals?select=code,name,count,created_at&order=created_at.desc&limit=1000', {headers: HDR})
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .catch(function(){ return []; })
+      .then(function(rows){
+        render(build(rows || []));
+        document.getElementById('updAt').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+      });
+  }
+
+  function build(rows){
+    var map = {};
+    var since = Date.now() - 7 * 864e5;
+    rows.forEach(function(r){
+      var c = (r.code || '').toUpperCase(); if(!c) return;
+      if(!map[c]) map[c] = {code: c, name: r.name || '', count: 0, recent: 0};
+      var n = Number(r.count) || 0;
+      if(n > map[c].count) map[c].count = n;
+      var t = r.created_at ? Date.parse(r.created_at) : 0;
+      if(t >= since) map[c].recent++;
+    });
+    var list = Object.keys(map).map(function(k){ return map[k]; });
+    list.forEach(function(x){ if(x.recent === 0 && x.count > 0) x.recent = 0; });
+    list.sort(function(a, b){ return (b.count - a.count) || (b.recent - a.recent); });
+    return list;
+  }
+
+  function render(list){
+    var tbl = document.getElementById('tbl');
+    var podium = document.getElementById('podium');
+    var empty = document.getElementById('empty');
+    var head = '<tr><th>排名</th><th>邀请码</th><th>战绩</th><th>7 天升幅</th></tr>';
+    if(!list.length){
+      tbl.innerHTML = head;
+      empty.style.display = 'block';
+      podium.innerHTML = '';
+      document.getElementById('mineBox').style.display = 'none';
+      return;
+    }
+    empty.style.display = 'none';
+    var top = list.slice(0, 3);
+    var order = [1, 0, 2]; /* 银 金 铜 视觉顺序 */
+    podium.innerHTML = order.map(function(i){
+      var x = top[i]; if(!x) return '';
+      var cls = i === 0 ? 'p1' : '';
+      var medal = ['🥇','🥈','🥉'][i];
+      return '<div class="pod ' + cls + '"><div class="medal">' + medal + '</div>' +
+             '<div class="cd">' + esc(x.code) + '</div>' +
+             '<div class="ct">' + x.count + ' 单</div></div>';
+    }).join('');
+
+    tbl.innerHTML = head + list.slice(0, 30).map(function(x, i){
+      var isMine = mine && x.code === mine;
+      var cls = isMine ? 'mine' : '';
+      return '<tr class="' + cls + '"><td class="rk ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</td>' +
+             '<td class="code">' + esc(x.code) + (isMine ? ' <span class="up">(我)</span>' : '') + '</td>' +
+             '<td>' + x.count + '</td>' +
+             '<td>' + (x.recent > 0 ? '<span class="up">+' + x.recent + '</span>' : '—') + '</td></tr>';
+    }).join('');
+
+    var box = document.getElementById('mineBox');
+    if(mine){
+      var idx = -1;
+      list.forEach(function(x, i){ if(x.code === mine) idx = i; });
+      if(idx >= 0){
+        var my = list[idx];
+        if(idx === 0){
+          box.innerHTML = '<b>你的邀请码 ' + esc(my.code) + ' 现在第 1 名</b>，守擂成功。' +
+            '<div class="hint">领先第 2 名 ' + (my.count - (list[1] ? list[1].count : 0)) + ' 单。继续保持，别停。</div>';
+        } else {
+          var gap = list[idx - 1].count - my.count;
+          box.innerHTML = '<b>你的邀请码 ' + esc(my.code) + ' 当前第 ' + (idx + 1) + ' 名</b>。' +
+            '<div class="hint">再成交 <b>' + gap + '</b> 单就能超过第 ' + idx + ' 名（' + esc(list[idx - 1].code) + '），分成上一档。</div>';
+        }
+      } else {
+        box.innerHTML = '<b>还没上榜</b><div class="hint">邀请码 ' + esc(mine) + ' 暂无成交。把码发给店主，成交 1 单就会出现在榜单里。</div>';
+      }
+      box.style.display = 'block';
+    } else {
+      box.style.display = 'none';
+    }
+  }
+
+  /* 增量分成计算器 */
+  var cb = document.getElementById('cBefore'), ca = document.getElementById('cAfter');
+  function money(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); }
+  function calc(){
+    var b = Math.max(0, Number(cb.value) || 0), a = Math.max(0, Number(ca.value) || 0);
+    var inc = Math.max(0, a - b);
+    var ours = inc * 0.5, theirs = inc * 0.5;
+    document.getElementById('calcOut').innerHTML =
+      '月增量 = ' + money(a) + ' − ' + money(b) + ' = <b>' + money(inc) + '</b><br>' +
+      '平台（邀请码方）拿 50% = <b>' + money(ours) + '</b><br>' +
+      '店主净增 = <b>' + money(theirs) + '</b>（原来的 ' + money(b) + ' 一分不动）';
+  }
+  cb.addEventListener('input', calc);
+  ca.addEventListener('input', calc);
+  calc();
+
+  load();
+  setInterval(load, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>

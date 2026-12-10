@@ -461,12 +461,21 @@ function saveToFeed(o){
     localStorage.setItem(key, JSON.stringify(arr));
   }catch(e){}
 }
+let _slowId="", _slowAt=0, _slowFired=false;
 function renderOrder(o){
   if(!o){ $("#orderCard").style.display = "none"; currentTopId=""; currentTopStatus=""; return; }
   const _k = JSON.stringify([o.id,o.status,o.ahead,o.resultUrl,o.error]);
   if(_k === lastOrderKey) return;
   lastOrderKey = _k;
   currentTopId = o.id || ""; currentTopStatus = o.status || "";
+  if((o.status === "waiting" || o.status === "processing") && !o.resultUrl){
+    if(_slowId !== o.id){ _slowId = o.id; _slowAt = Date.now(); _slowFired = false; }
+    else if(!_slowFired && Date.now() - _slowAt > 600000){
+      _slowFired = true;
+      try{ mailFallback(localStorage.getItem("zy_p_" + o.id) || ""); }catch(e){}
+      toast("云端超过 10 分钟未出片，已转人工邮件");
+    }
+  }
   if(o.status === "done") settleCommission(o.id);
   $("#orderCard").style.display = "";
   $("#orderId").textContent = o.id;

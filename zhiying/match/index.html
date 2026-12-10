@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>相亲角 · 聊天计时 | 智影</title>
+<style>
+:root{--bg:#f7f4f2;--card:#fff;--line:#eadfd8;--text:#2a2220;--muted:#8a7b74;--red:#c2185b;--gold:#b23a30}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:24px}
+a{color:#2563eb;text-decoration:none}
+.wrap{max-width:680px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,#fff0f4,#fffdfd);border:1px solid #f0c9d6;text-align:center}
+.hero h1{font-size:19px;font-weight:900;color:#8a1338}
+.hero p{font-size:12.5px;color:#a0536d;margin-top:4px}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;color:#6b5a52}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ava{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffd8e4,#e06a96 60%,#a8325c);flex:none}
+.who b{display:block;font-size:14.5px}
+.who small{color:var(--muted);font-size:11.5px}
+.chat{height:250px;overflow:auto;background:#fffafc;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:8px 11px;border-radius:12px;font-size:13.5px;line-height:1.5}
+.msg.her{background:#fff;border:1px solid var(--line);align-self:flex-start}
+.msg.me{background:#c2185b;color:#fff;align-self:flex-end}
+.msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:11.5px;padding:0}
+.ctrl{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:0;border-radius:11px;padding:11px;font:inherit;font-weight:800;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:#fff;color:#2a2220;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.grid div{background:#fffafc;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.grid b{display:block;font-size:16px;color:#c2185b;font-variant-numeric:tabular-nums}
+.grid span{font-size:10.5px;color:var(--muted)}
+.rate{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.7}
+.note{border:1px solid #f0c9d6;background:#fff6f9;color:#8a1338;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.75}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px;font-size:14px"><a href="../">← 回智影</a> <a href="../stage/" style="margin-left:14px">舞台</a> <a href="../../zy/order.html" style="margin-left:14px">下单</a></div>
+
+  <div class="card hero">
+    <h1>💞 相亲角 · 聊天计时</h1>
+    <p>女生免费。男生聊天按分钟计费，聊越久单价越高；视频另算。</p>
+    <div class="tabs">
+      <button data-mode="male" class="on">我是男生（付费）</button>
+      <button data-mode="female">我是女生（免费）</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="who"><div class="ava"></div><div><b>小雅 · 26 岁</b><small>已实名 · 在线上 · 距离 3.2 公里</small></div></div>
+    <div class="chat" id="chat">
+      <div class="msg sys">你们已经是好友，打个招呼吧</div>
+      <div class="msg her">你好呀，看到你的资料啦～</div>
+    </div>
+    <div class="grid">
+      <div><b id="sMin">0</b><span>已聊分钟</span></div>
+      <div><b id="sRate">¥1/分</b><span>当前单价</span></div>
+      <div><b id="sCost">¥0</b><span id="sCostLabel">已消费</span></div>
+    </div>
+    <div class="ctrl">
+      <button class="btn" id="talkBtn">开始聊天（计时）</button>
+      <button class="btn ghost" id="videoBtn">📹 视频（另算）</button>
+    </div>
+    <div class="rate" id="rateTip">计时规则：第 1–4 分钟 ¥1/分钟，每多 5 分钟单价 +¥1；视频在聊天单价上 +¥5/分钟。演示已加速：1 秒 = 1 分钟。</div>
+  </div>
+
+  <div class="card" id="femaleCard" style="display:none">
+    <h2 style="font-size:15px;margin-bottom:8px">女生免费 · 收益怎么来</h2>
+    <div class="grid">
+      <div><b id="fMin">0</b><span>今日被聊分钟</span></div>
+      <div><b id="fIncome">¥0</b><span>你的分成</span></div>
+      <div><b id="fState">在线</b><span>接单状态</span></div>
+    </div>
+    <button class="btn ghost" id="onlineBtn" style="margin-top:10px">下线</button>
+    <div class="rate">女生全程免费；男生付的聊天费，平台和你五五分。视频另算，也五五分。</div>
+  </div>
+
+  <div class="card">
+    <div class="note">
+      <b>规则与底线</b><br>
+      1. 明码标价：单价、视频费在开始前就显示，不偷偷扣<br>
+      2. 实名认证：双方都要实名，禁止虚假身份、酒托、诱导消费<br>
+      3. 未成年人禁止使用；一经发现封号<br>
+      4. 本页为计费演示，未接真实支付，不产生真实扣款
+    </div>
+  </div>
+
+  <footer>© 2026 平行中国 · 智影相亲角（演示）</footer>
+</div>
+
+<script>
+(function(){
+  var mode = 'male', sec = 0, talking = false, video = false, cost = 0, timer = null;
+  var herLines = ['哈哈，你平时喜欢做什么呀？','我在城里上班，周末喜欢逛公园','你说话挺有意思的','要不我们视频聊聊？','你觉得两个人最重要的是什么？','今天加班到好晚…'];
+  function $(id){ return document.getElementById(id); }
+  function rate(){
+    var min = Math.floor(sec / 60) + 1;
+    var base = 1 + Math.floor((min - 1) / 5);
+    return base + (video ? 5 : 0);
+  }
+  function paint(){
+    var min = Math.floor(sec / 60), r = rate();
+    $('sMin').textContent = min;
+    $('sRate').textContent = '¥' + r + '/分';
+    $('sCost').textContent = '¥' + cost.toFixed(0);
+    if(mode === 'female'){
+      $('fMin').textContent = min;
+      $('fIncome').textContent = '¥' + (cost * 0.5).toFixed(0);
+    }
+  }
+  function bubble(text, who){
+    var d = document.createElement('div');
+    d.className = 'msg ' + (who || 'her');
+    d.textContent = text;
+    var box = $('chat');
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+  }
+  function tick(){
+    sec += 1;
+    cost += rate();
+    paint();
+  }
+  function start(){
+    if(talking) return;
+    talking = true;
+    $('talkBtn').textContent = '结束聊天';
+    bubble('计时开始：¥' + rate() + '/分钟', 'sys');
+    timer = setInterval(tick, 1000);
+  }
+  function stop(){
+    talking = false;
+    clearInterval(timer); timer = null;
+    $('talkBtn').textContent = '继续聊天';
+    bubble('本次结束 · 共 ¥' + cost.toFixed(0), 'sys');
+  }
+  $('talkBtn').onclick = function(){ talking ? stop() : start(); };
+  $('videoBtn').onclick = function(){
+    if(mode === 'female') return;
+    video = !video;
+    this.textContent = video ? '📹 视频中（+¥5/分）' : '📹 视频（另算）';
+    bubble(video ? '视频已接通，单价 +¥5/分钟' : '视频已挂断', 'sys');
+    paint();
+  };
+
+  document.querySelector('.tabs').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    mode = b.getAttribute('data-mode');
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function(x){ x.classList.toggle('on', x === b); });
+    $('femaleCard').style.display = mode === 'female' ? 'block' : 'none';
+    $('sCostLabel').textContent = mode === 'female' ? '男生已付' : '已消费';
+    $('talkBtn').disabled = mode === 'female';
+    $('videoBtn').disabled = mode === 'female';
+    paint();
+  });
+
+  var on = true;
+  $('onlineBtn').onclick = function(){
+    on = !on;
+    this.textContent = on ? '下线' : '上线接单';
+    $('fState').textContent = on ? '在线' : '离线';
+  };
+
+  setInterval(function(){
+    if(!talking) return;
+    if(Math.random() < 0.55) bubble(herLines[Math.floor(Math.random() * herLines.length)], 'her');
+  }, 4200);
+
+  paint();
+})();
+</script>
+</body>
+</html>

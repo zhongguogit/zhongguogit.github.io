@@ -67,6 +67,9 @@ h2{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:10px;letter-s
 .kind{flex:0 0 auto;width:128px;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:13px;line-height:1.35;text-align:left;cursor:pointer;color:var(--text)}
 .kind.on{border-color:var(--text);background:var(--text);color:#fff}
 textarea{width:100%;min-height:132px;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical;background:#fff}
+.fx{font:inherit;font-size:13px;font-weight:700;padding:11px 8px;border-radius:10px;border:1px solid #e8dcc3;background:#fff;color:#3a2a20;cursor:pointer}
+.fx:active{background:#fdf3e3}
+.fx.ok{background:#e9f7ee;border-color:#9fd6b1;color:#166534}
 button.primary{width:100%;margin-top:10px;padding:12px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 button.primary:disabled{opacity:.5}
 .muted{color:var(--muted);font-size:13px}
@@ -194,6 +197,16 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
       </div>
     </div>
     <p style="margin:9px 0 0;font-size:11.5px;color:var(--muted)">拿不准选哪个档？点页面下方聊天框问客服，或打开「灵感药铺」免费找灵感。</p>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #e8dcc3">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:7px">⚡ 极速下单 · 点一下全填好 <a href="guide.html" style="float:right;font-size:11.5px;color:#b23a30;font-weight:700">📖 操作图</a></div>
+      <div id="fastPresets" style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        <button type="button" class="fx" data-q="【寿宴】红金寿宴大厅，寿桃与全家福，长辈端坐微笑，温暖喜庆，镜头缓缓推近">🎂 寿宴祝福</button>
+        <button type="button" class="fx" data-q="【生日】暖黄灯光下的生日蛋糕，朋友举杯欢呼，彩带飘落，欢快明亮，镜头环绕">🎉 生日快乐</button>
+        <button type="button" class="fx" data-q="【大片】主角站在城市天台，夕阳逆光，风衣翻动，电影感，无人机缓慢拉升">🎬 影视大片</button>
+        <button type="button" class="fx" data-q="【祝福】老家院子里，老人笑着接过礼物，午后阳光，温暖自然，手持镜头轻晃">🧧 祝福老人</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">点一下＝自动填剧情＋选中快版短剧，接着点「预览分镜」即可。</div>
+    </div>
   </section>
 
   <section class="card" id="payCard">
@@ -1084,6 +1097,21 @@ setInterval(refreshChat, 4000);
 
   chips(); fields();
 })();
+</script>
+<script>
+document.querySelectorAll('#fastPresets .fx').forEach(function(b){
+  b.onclick = function(){
+    var p = document.getElementById('prompt');
+    if(p){ p.value = b.getAttribute('data-q'); p.dispatchEvent(new Event('input',{bubbles:true})); }
+    var k = document.querySelector('.kind[data-kind="drama"][data-prem="fast"]');
+    if(k) k.click();
+    document.querySelectorAll('#fastPresets .fx').forEach(function(x){x.classList.remove('ok');});
+    b.classList.add('ok');
+    try{ toast('已填好剧情并选好快版短剧，往下点「预览分镜」'); }catch(e){}
+    var sp = document.getElementById('btnPreviewShots');
+    if(sp) setTimeout(function(){ sp.scrollIntoView({behavior:'smooth',block:'center'}); }, 150);
+  };
+});
 </script>
 </body>
 </html>

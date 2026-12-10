@@ -145,6 +145,16 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
 .ref-empty{font-size:12px;color:var(--muted);padding:8px 0}
 .btn-agent{display:block;text-align:center;text-decoration:none;padding:11px;border-radius:10px;background:#2b211b;color:#f3e6c9;font-size:14px;letter-spacing:.12em}
 .btn-agent:hover{background:#3d2f26}
+.shot-preview{margin-top:10px;border:1px dashed #c7b299;background:#fbf7ee;border-radius:12px;padding:12px}
+.shot-preview .sp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.shot-preview .sp-head b{font-size:13px;color:#6b5b4a}
+.shot-preview button.sp-btn{padding:8px 14px;border:0;border-radius:9px;background:#b23a30;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.shot-preview button.sp-btn:disabled{background:#ccc;cursor:not-allowed}
+.shot-preview .sp-status{font-size:12px;color:#92400e;margin:4px 0 8px;line-height:1.5}
+.shot-preview .sp-list{display:flex;flex-direction:column;gap:8px}
+.shot-preview .sp-item label{display:block;font-size:12px;font-weight:700;color:#6b5b4a;margin-bottom:3px}
+.shot-preview .sp-item textarea{min-height:52px;font-size:13px;background:#fffdf6}
+.shot-preview .sp-tip{font-size:11.5px;color:#92400e;margin-top:6px}
 </style>
 </head>
 <body>
@@ -198,6 +208,15 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
     <div class="step">① 填入提示词 ↓</div>
     <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
     <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
+    <div class="shot-preview" id="shotPreview" style="display:none">
+      <div class="sp-head">
+        <b>🎬 预览分镜（免费·可修改）</b>
+        <button type="button" class="sp-btn" id="btnPreviewShots">预览分镜</button>
+      </div>
+      <div class="sp-status" id="shotStatus">点「预览分镜」，AI 免费拆成 3 个镜头；每条都能直接改，改满意了再点「开始制作」。不预览也能直接下单，系统会自动拆镜。</div>
+      <div class="sp-list" id="shotList"></div>
+      <div class="sp-tip" id="shotTip" style="display:none">这 3 条就是最终生成的画面，确认无误再点下方按钮。</div>
+    </div>
     <button class="primary" id="submitBtn">输入激活码，开始制作</button>
     <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 L</span></p>
   </section>
@@ -304,6 +323,7 @@ let promptPrefix = "【原创】";
 let orderId = localStorage.getItem("zy_order_id") || "";
 let lastChatTs = 0;
 let chatSeen = new Set();
+const SHOT_MARKER = "|||ZY_SHOTS|||";
 
 function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"), 1800); }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -370,6 +390,7 @@ document.querySelectorAll(".kind").forEach(b => {
     fastMode = (k === "drama");
     kind = k;
     promptPrefix = b.dataset.prefix || (isFast ? "【快剧】" : "");
+    toggleShotPreview(isFast);
     document.querySelectorAll(".kind").forEach(x => x.classList.toggle("on", x === b));
   };
 });
@@ -392,7 +413,13 @@ $("#submitBtn").onclick = async () => {
   if(!prompt) return toast("先写需求");
   $("#submitBtn").disabled = true;
   try {
-    const finalPrompt = (promptPrefix && !prompt.startsWith(promptPrefix)) ? promptPrefix + prompt : prompt;
+    let finalPrompt = (promptPrefix && !prompt.startsWith(promptPrefix)) ? promptPrefix + prompt : prompt;
+    const cleanPrompt = finalPrompt;
+    if(fastMode){
+      const sb = document.querySelectorAll("#shotList textarea");
+      const shots = Array.from(sb).map(t => t.value.trim()).filter(Boolean);
+      if(shots.length >= 2){ finalPrompt = finalPrompt + "\n" + SHOT_MARKER + "\n" + JSON.stringify(shots); }
+    }
     const r = await api("/api/orders", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -414,7 +441,7 @@ $("#submitBtn").onclick = async () => {
     orderId = r.order.id;
     localStorage.setItem("zy_order_id", orderId);
     addMyOrder(orderId);
-    try{ localStorage.setItem("zy_p_" + orderId, finalPrompt); }catch(e){}
+    try{ localStorage.setItem("zy_p_" + orderId, cleanPrompt); }catch(e){}
     if(activeRef()){
       try{
         const p = JSON.parse(localStorage.getItem("zy_pending_comm") || "{}");
@@ -428,6 +455,70 @@ $("#submitBtn").onclick = async () => {
     refreshQueue();
   } catch(e){ if(fastMode) return mailFallback(prompt); toast("提交失败：" + e.message); }
   finally { $("#submitBtn").disabled = false; }
+};
+
+/* ---------- 快版短剧：免费预览分镜（Pollinations，不用 key、不花钱） ---------- */
+const SHOT_SPLIT_PROMPT = (story, n) => "你是影视分镜师。把剧情拆成" + n + "个连续镜头，只输出JSON字符串数组，不要解释。硬性要求：1)每个镜头的地点场景必须明显不同，禁止同一场景重复；2)景别交替变化（远景/中景/近景/特写）；3)每句必须含地点+人物+具体动作+光影氛围，画面感强；4)保留原文核心人物和关键物品；5)只输出数组。剧情：" + story;
+
+function toggleShotPreview(show){
+  const box = $("#shotPreview");
+  if(!box) return;
+  box.style.display = show ? "" : "none";
+  $("#shotList").innerHTML = "";
+  $("#shotTip").style.display = "none";
+  if(show){
+    $("#shotStatus").textContent = "点「预览分镜」，AI 免费拆成 3 个镜头；每条都能直接改，改满意了再点「开始制作」。不预览也能直接下单，系统会自动拆镜。";
+  } else {
+    $("#shotStatus").textContent = "";
+  }
+}
+function renderShotList(shots){
+  const list = $("#shotList");
+  list.innerHTML = "";
+  shots.forEach((s, i) => {
+    const item = document.createElement("div");
+    item.className = "sp-item";
+    item.innerHTML = '<label>镜头 ' + (i + 1) + '</label><textarea>' + esc(s) + '</textarea>';
+    list.appendChild(item);
+  });
+  $("#shotTip").style.display = shots.length ? "" : "none";
+}
+async function freeSplitShots(story, n){
+  const r = await fetch("https://text.pollinations.ai/openai", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: SHOT_SPLIT_PROMPT(story, n) }] })
+  });
+  const j = await r.json();
+  const text = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+  const m = text.match(/\[.*\]/s);
+  if(!m) throw new Error("返回格式不对");
+  const items = JSON.parse(m[0]);
+  const shots = [];
+  for(const it of items){
+    const v = (typeof it === "string" ? it : Object.values(it).find(x => typeof x === "string")) || "";
+    if(v.trim()) shots.push(v.trim());
+  }
+  if(shots.length < 2) throw new Error("分镜不足");
+  return shots.slice(0, n);
+}
+$("#btnPreviewShots").onclick = async () => {
+  const story = $("#prompt").value.trim();
+  if(!story) return toast("先在上面写剧情");
+  const btn = $("#btnPreviewShots");
+  btn.disabled = true; btn.textContent = "拆镜中…";
+  $("#shotStatus").textContent = "AI 正在免费拆镜，约 10 秒…";
+  $("#shotList").innerHTML = ""; $("#shotTip").style.display = "none";
+  try {
+    const clean = story.replace(/^【[^】]*】/, "").trim() || story;
+    const shots = await freeSplitShots(clean, 3);
+    renderShotList(shots);
+    $("#shotStatus").textContent = "✅ 拆好了，下面每条都能改。改完点「开始制作」就用这版生成。";
+  } catch(e) {
+    $("#shotStatus").textContent = "预览失败（" + (e.message || e) + "），没关系：直接点「开始制作」，系统生成时会自动拆镜。";
+  } finally {
+    btn.disabled = false; btn.textContent = "重新预览";
+  }
 };
 
 function statusText(s){
@@ -454,7 +545,7 @@ function saveToFeed(o){
     var full = /^https?:/.test(o.resultUrl) ? o.resultUrl : API_BASE + o.resultUrl;
     var srcP = o.prompt || "";
     try{ srcP = srcP || localStorage.getItem("zy_p_" + o.id) || ""; }catch(e){}
-    var title = (srcP || "我的作品").replace(/^【[^】]*】/, "").trim().slice(0, 20) || "我的作品";
+    var title = (srcP || "我的作品").replace(/^【[^】]*】/, "").split(SHOT_MARKER)[0].trim().slice(0, 20) || "我的作品";
     arr = arr.filter(function(x){ return x && x.src !== full; });
     arr.unshift({ src: full, poster: "", title: title, tag: "我生成的 · AI 视频", ts: Date.now() });
     arr = arr.slice(0, 30);
@@ -491,7 +582,7 @@ function renderOrder(o){
       saveToFeed(o);
       var _p = "";
       try{ _p = localStorage.getItem("zy_p_" + o.id) || ""; }catch(e){}
-      _p = _p.replace(/^【[^】]*】/, "").trim();
+      _p = _p.replace(/^【[^】]*】/, "").split(SHOT_MARKER)[0].trim();
       var _intro = _p ? '<div class="filmintro"><b>' + esc(_p) + '</b><span>AI 短剧 · 3 镜 · 约 15 秒</span></div>' : '';
       box.innerHTML = _intro + '<video controls playsinline src="' + o.resultUrl + '"></video><a class="dl" href="' + o.resultUrl + '" download>下载视频</a><a class="dl" href="../zhiying/#feed">📱 去上滑看我生成的</a><p class="feedsaved">📁 成片已自动存到你手机：文件管理 → Download → 智影成片<br>服务器只临时保存会过期，手机里的才永久。想上滑刷，点右上角 ＋ 选这个文件即可。</p>';
     } else {

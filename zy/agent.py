@@ -375,6 +375,30 @@ def _llm_gateway_split(story, n=3):
     return None
 
 
+# 客户在下单页「预览分镜」里确认/修改过的分镜，会用这个标记拼进 prompt 传过来。
+# 标记格式：  原始剧情...  |||ZY_SHOTS|||  ["镜头1","镜头2","镜头3"]
+# 没带标记的老订单完全不受影响，走自动拆镜。
+SHOT_MARKER = "|||ZY_SHOTS|||"
+
+
+def _extract_confirmed_shots(story):
+    """解出客户在下单页确认的分镜。返回 (分镜列表 or None, 去掉标记的干净剧情)。"""
+    if not story or SHOT_MARKER not in story:
+        return None, story
+    try:
+        head, tail = story.split(SHOT_MARKER, 1)
+        m = re.search(r"\[.*\]", tail, re.S)
+        if not m:
+            return None, story
+        items = json.loads(m.group(0))
+        shots = [str(it).strip() for it in items if str(it).strip()]
+        if len(shots) >= 2:
+            return shots, head.strip()
+    except Exception as e:
+        print("  客户分镜解析失败，退回自动拆镜:", e, flush=True)
+    return None, story
+
+
 def llm_split(story, n=3):
     """Pollinations 拆剧情为 n 个镜头（场景/景别各异）；失败退化为本地切分。"""
     _alt = _llm_gateway_split(story, n)
@@ -573,8 +597,12 @@ def _build_dubbing(story, vdur, outdir, shots=None):
 
 
 def drama_cloud(oid, story):
-    """快版短剧：AI 拆镜 → 逐镜智谱云引擎出片 → 拼接。失败返回 None。"""
-    shots = llm_split(story, 3)
+    """快版短剧：优先用客户在下单页确认/修改的分镜；没有则 AI 拆镜 → 逐镜云引擎出片 → 拼接。失败返回 None。"""
+    shots, story = _extract_confirmed_shots(story)
+    if shots is None:
+        shots = llm_split(story, 3)
+    else:
+        print("  使用客户确认的 %d 镜分镜（跳过自动拆镜）" % len(shots), flush=True)
     # 让画面出现人物说话神态 + 拉近镜头（中近景/特写），配合人物对白配音
     shots = [s.rstrip("，。. ") + "，人物中近景或特写，开口说话神态，表情生动" for s in shots]
     print("  快版短剧 %d 镜:" % len(shots), flush=True)

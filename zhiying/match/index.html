@@ -36,6 +36,12 @@ a{color:#2563eb;text-decoration:none}
 .grid b{display:block;font-size:16px;color:#c2185b;font-variant-numeric:tabular-nums}
 .grid span{font-size:10.5px;color:var(--muted)}
 .rate{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.7}
+.bar{height:9px;background:#f0e4e8;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e06a96,#c2185b);transition:width .35s}
+.qz .q{font-size:13px;font-weight:800;margin:10px 0 5px}
+.qz .opts{display:flex;gap:6px;flex-wrap:wrap}
+.qz .opts button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;color:#5b4a43}
+.qz .opts button.on{background:#c2185b;border-color:#c2185b;color:#fff}
 .note{border:1px solid #f0c9d6;background:#fff6f9;color:#8a1338;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.75}
 footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
 </style>
@@ -51,6 +57,14 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
       <button data-mode="male" class="on">我是男生（付费）</button>
       <button data-mode="female">我是女生（免费）</button>
     </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin-bottom:6px">🎯 默契度匹配 · 5 道题</h2>
+    <div class="muted" style="font-size:11.5px;color:#8a7b74">选完自动算出你和谁最合拍，默契度越高越聊得来。</div>
+    <div class="qz" id="qz"></div>
+    <div style="margin-top:10px"><b id="mScore" style="font-size:13.5px">默契度 —</b><div class="bar"><i id="mBar"></i></div></div>
+    <div class="rate" id="mResult">五道题都选完，才给你看结果。</div>
   </div>
 
   <div class="card">
@@ -172,6 +186,56 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
     if(!talking) return;
     if(Math.random() < 0.55) bubble(herLines[Math.floor(Math.random() * herLines.length)], 'her');
   }, 4200);
+
+  /* 默契度匹配 */
+  var Q = [
+    {q:'周末更想怎么过', o:['在家躺着','出去走走','约朋友聚']},
+    {q:'吵架之后你会', o:['先冷静','马上道歉','讲道理']},
+    {q:'钱更愿意花在', o:['吃和住','旅行见识','存起来']},
+    {q:'你更看重', o:['陪伴','上进','有趣']},
+    {q:'作息更像', o:['早睡早起','夜猫子','随缘']}
+  ];
+  var POOL = [
+    {name:'小雅 · 26 岁 · 3.2 公里', ans:[0,1,1,0,0], tag:'喜欢安静、重视陪伴'},
+    {name:'阿玲 · 29 岁 · 6.8 公里', ans:[1,2,2,1,1], tag:'爱旅行、看重上进'},
+    {name:'小满 · 24 岁 · 1.5 公里', ans:[2,0,0,2,2], tag:'爱热闹、随性有趣'}
+  ];
+  var pick = [];
+  function qzRender(){
+    document.getElementById('qz').innerHTML = Q.map(function(q, i){
+      return '<div class="q">' + (i + 1) + '. ' + q.q + '</div><div class="opts" data-i="' + i + '">' +
+        q.o.map(function(o, j){
+          return '<button data-j="' + j + '" class="' + (pick[i] === j ? 'on' : '') + '">' + o + '</button>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+  document.getElementById('qz').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    var i = Number(b.parentNode.getAttribute('data-i'));
+    pick[i] = Number(b.getAttribute('data-j'));
+    qzRender(); mScore();
+  });
+  function mScore(){
+    var done = pick.filter(function(x){ return x != null; }).length;
+    var bar = document.getElementById('mBar');
+    if(done < Q.length){
+      document.getElementById('mScore').textContent = '默契度 — （已选 ' + done + '/5）';
+      bar.style.width = (done / Q.length * 100) + '%';
+      document.getElementById('mResult').textContent = '五道题都选完，才给你看结果。';
+      return;
+    }
+    var rank = POOL.map(function(p){
+      var hit = 0;
+      p.ans.forEach(function(a, i){ if(a === pick[i]) hit += 1; });
+      return {p:p, v:Math.round(hit / Q.length * 100)};
+    }).sort(function(a, b){ return b.v - a.v; });
+    var best = rank[0];
+    document.getElementById('mScore').textContent = '默契度 ' + best.v + '%';
+    bar.style.width = best.v + '%';
+    document.getElementById('mResult').innerHTML = '最合拍：<b>' + best.p.name + '</b> · ' + best.p.tag +
+      '<br><span style="color:#8a7b74">其他：' + rank.slice(1).map(function(r){ return r.p.name.split(' ·')[0] + ' ' + r.v + '%'; }).join(' · ') + '</span>';
+  }
+  qzRender();
 
   paint();
 })();

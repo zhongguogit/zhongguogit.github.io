@@ -82,7 +82,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     </div>
     <div class="podium" id="podium"></div>
     <div style="margin-top:10px;font-size:12.5px;color:#92400e">
-      期数：<select id="periodSel" style="border:1px solid #e5c48a;border-radius:8px;padding:4px 8px;font:inherit;background:#fff"></select>
+      届数：<select id="periodSel" style="border:1px solid #e5c48a;border-radius:8px;padding:4px 8px;font:inherit;background:#fff"></select>
       <div id="champLine" class="hint" style="margin-top:6px"></div>
     </div>
   </div>
@@ -124,7 +124,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
       <div><label>店铺原月流水（元，仅参考）</label><input id="cBefore" type="number" value="200000" inputmode="numeric"></div>
     </div>
     <div class="out" id="calcOut"></div>
-    <p class="muted" style="margin-top:8px">金额维度 = 单量 × 每单增量；分成 = 金额 × 50%。只分「增量」，原本的流水一分不动。</p>
+    <p class="muted" style="margin-top:8px">金额维度 = 单量 × 每单增量；分成 = 金额 × 50%，<b>按年度结算（一年一届）</b>，只分「增量」，原本的流水一分不动。</p>
   </div>
 
   <div class="card">
@@ -151,6 +151,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
   var list = [];
   var raw = [], asOf = 0;
   var START_MS = new Date(2026, 11, 10).getTime();
+  var YEAR = 365 * 864e5;
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function money(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); }
@@ -164,7 +165,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
         raw = rows || [];
         initPeriods();
         renderFromRaw();
-        document.getElementById('updAt').textContent = '第 ' + (asOf ? selectedPeriod() : periodNo()) + ' 期 · ' +
+        document.getElementById('updAt').textContent = '第 ' + (asOf ? selectedPeriod() : periodNo()) + ' 届 · ' +
           new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
       });
   }
@@ -175,12 +176,11 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     return Math.min(19 + 10 * tier, 99);
   }
   function periodNo(){
-    var START = new Date(2026, 11, 10).getTime();
-    return Math.max(1, Math.floor((Date.now() - START) / 864e5) + 1);
+    return Math.max(1, Math.floor((Date.now() - START_MS) / YEAR) + 1);
   }
   function tempCls(t){ return t === '洼地' ? 'low' : (t === '加速' ? 'hot' : (t === '过热' ? 'lead' : 'mid')); }
 
-  function dayEnd(pi){ return START_MS + pi * 864e5 - 1; }
+  function dayEnd(pi){ return START_MS + pi * YEAR - 1; }
   function selectedPeriod(){
     var s = document.getElementById('periodSel');
     return s ? (Number(s.value) || periodNo()) : periodNo();
@@ -190,14 +190,18 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
     var last = periodNo();
     if(sel.options.length !== last){
       var html = '';
-      for(var i = last; i >= 1; i--) html += '<option value="' + i + '">第 ' + i + ' 期' + (i === last ? '（当前）' : '') + '</option>';
+      for(var i = last; i >= 1; i--){
+        var s = new Date(START_MS + (i - 1) * YEAR), e = new Date(START_MS + i * YEAR - 1);
+        var lab = '第 ' + i + ' 届（' + s.getFullYear() + '.' + (s.getMonth() + 1) + ' – ' + e.getFullYear() + '.' + (e.getMonth() + 1) + '）' + (i === last ? ' 当前' : '');
+        html += '<option value="' + i + '">' + lab + '</option>';
+      }
       sel.innerHTML = html;
       sel.value = String(last);
       sel.onchange = function(){
         var p = Number(sel.value) || last;
         asOf = (p === last) ? 0 : dayEnd(p);
         renderFromRaw();
-        document.getElementById('updAt').textContent = '第 ' + p + ' 期 · 回放';
+        document.getElementById('updAt').textContent = '第 ' + p + ' 届 · 回放';
       };
     }
     updateChampions();

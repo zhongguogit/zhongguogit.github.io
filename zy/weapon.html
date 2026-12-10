@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>每秒计算 · 武器演示 | 智影</title>
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--gold:#b23a30;--amber:#92400e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:24px}
+.wrap{max-width:680px;margin:0 auto;padding:14px}
+a{color:#2563eb;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,#fff8e6,#fffdf8);border:1px solid #f3d19c;text-align:center;position:relative;overflow:hidden}
+.hero h1{font-size:18px;font-weight:800}
+.badge{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#b23a30;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.pulse{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:rgba(178,58,48,.25);transform:translate(-50%,-50%);pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 4px;text-align:center}
+.stat b{display:block;font-size:20px;color:#b23a30;font-variant-numeric:tabular-nums}
+.stat span{font-size:10.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 5px;border-bottom:1px dashed var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:11.5px}
+.num{font-variant-numeric:tabular-nums}
+.rk{font-weight:800;color:var(--muted)}
+.rk.top{color:var(--gold)}
+.code{font-weight:800;letter-spacing:.3px}
+.bar{height:5px;background:#f3f4f6;border-radius:99px;overflow:hidden;min-width:52px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#b23a30)}
+tr.flash td{background:#fff3d6}
+.up{color:#16a34a;font-weight:800;font-size:11.5px}
+.log{font:12px/1.9 ui-monospace,Consolas,monospace;color:#374151;max-height:150px;overflow:hidden}
+.log div:first-child{color:#b23a30;font-weight:700}
+.muted{color:var(--muted);font-size:12px}
+.note{border:1px solid #bbd7fe;background:#eff6ff;color:#1e3a8a;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.7}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px;font-size:14px">
+    <a href="rank.html">← 真实榜单</a>
+    <a href="invite.html" style="margin-left:14px">邀请码</a>
+    <a href="./" style="margin-left:14px">下单页</a>
+  </div>
+
+  <div class="card hero">
+    <div class="badge">示例演示 · 虚拟数据</div>
+    <h1>⚡ 每秒算一次 · 这武器长这样</h1>
+    <p class="muted" style="margin-top:6px">每 1 秒：重算排名 → 重算金额 → 重算洼地 → 公布新名次</p>
+    <div class="stats">
+      <div class="stat"><b id="sTick">0</b><span>已计算次数</span></div>
+      <div class="stat"><b id="sMs">0.0</b><span>本秒耗时 ms</span></div>
+      <div class="stat"><b id="sCodes">8</b><span>在榜邀请码</span></div>
+    </div>
+    <div class="pulse" id="pulse"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h2 style="font-size:15px">实时榜单（每秒重排）</h2>
+      <span class="muted" id="clock">—</span>
+    </div>
+    <table id="tbl">
+      <tr><th>排名</th><th>邀请码</th><th>单量</th><th>综合分</th><th>本秒</th><th>强度</th></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin-bottom:6px">计算日志</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="card">
+    <div class="note">
+      演示逻辑：<b>算力免费，结算才花钱</b>。这页每秒重算，只消耗浏览器算力，不花一分钱；真实业务里分成仍按<b>年度结算（一年一届）</b>，所以"每秒算"是武器，"一年结"是扳机。
+    </div>
+    <p class="muted" style="margin-top:8px">看到的 ZY 开头的码和单量都是示例数据，用来展示机制，不代表真实成交。</p>
+  </div>
+
+  <footer>© 2026 平行中国 · 智影 · 每秒计算演示</footer>
+</div>
+
+<script>
+(function(){
+  var codes = ['ZY8K2X','ZY3M9Q','ZY7T4L','ZY5R8N','ZY2W6V','ZY9B1C','ZY4H7D','ZY6P3S'];
+  var state = codes.map(function(c, i){
+    return {code: c, count: 12 + Math.floor(Math.random() * 30), tick: 0, heat: 0.4 + Math.random() * 0.6, flash: 0};
+  });
+  var tick = 0;
+
+  function money(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); }
+
+  function compute(){
+    var maxCount = 1, maxTick = 1;
+    state.forEach(function(x){ if(x.count > maxCount) maxCount = x.count; if(x.tick > maxTick) maxTick = x.tick; });
+    state.forEach(function(x){
+      x.score = 100 * (0.6 * (x.count / maxCount) + 0.4 * (x.tick / maxTick));
+      x.amount = x.count * 10000;
+    });
+    return state.slice().sort(function(a, b){ return (b.score - a.score) || (b.tick - a.tick); });
+  }
+
+  var prevOrder = {};
+  function render(sorted){
+    var tbl = document.getElementById('tbl');
+    var head = '<tr><th>排名</th><th>邀请码</th><th>单量</th><th>综合分</th><th>本秒</th><th>强度</th></tr>';
+    var maxScore = sorted[0] ? sorted[0].score : 1;
+    tbl.innerHTML = head + sorted.map(function(x, i){
+      var moved = prevOrder[x.code] != null && prevOrder[x.code] !== i;
+      var pw = Math.max(3, Math.round(x.score / maxScore * 100));
+      return '<tr class="' + (moved ? 'flash' : '') + '">' +
+        '<td class="rk ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</td>' +
+        '<td class="code">' + x.code + '</td>' +
+        '<td class="num">' + x.count + '</td>' +
+        '<td class="num">' + x.score.toFixed(1) + '</td>' +
+        '<td class="num">' + (x.tick > 0 ? '<span class="up">+' + x.tick + '</span>' : '—') + '</td>' +
+        '<td><div class="bar"><i style="width:' + pw + '%"></i></div></td></tr>';
+    }).join('');
+    sorted.forEach(function(x, i){ prevOrder[x.code] = i; });
+  }
+
+  var logs = [];
+  function logLine(txt){
+    logs.unshift(txt);
+    if(logs.length > 6) logs.pop();
+    document.getElementById('log').innerHTML = logs.map(function(t){ return '<div>' + t + '</div>'; }).join('');
+  }
+
+  function step(){
+    var t0 = performance.now();
+    tick++;
+    state.forEach(function(x){
+      x.tick = 0;
+      if(Math.random() < x.heat * 0.55){
+        x.tick = 1 + (Math.random() < 0.18 ? 1 : 0);
+        x.count += x.tick;
+      }
+      x.heat = Math.min(1, Math.max(0.15, x.heat + (Math.random() - 0.5) * 0.25));
+    });
+    var sorted = compute();
+    render(sorted);
+
+    var ms = performance.now() - t0;
+    document.getElementById('sTick').textContent = tick.toLocaleString('zh-CN');
+    document.getElementById('sMs').textContent = ms.toFixed(1);
+    document.getElementById('sCodes').textContent = state.length;
+    document.getElementById('clock').textContent = '秒 #' + tick + ' · ' + new Date().toLocaleTimeString('zh-CN');
+
+    var mover = null;
+    sorted.forEach(function(x){
+      if(x.tick > 0 && (!mover || x.tick > mover.tick)) mover = x;
+    });
+    if(mover){
+      var rank = sorted.indexOf(mover) + 1;
+      logLine('秒 #' + tick + ' · ' + mover.code + ' +' + mover.tick + ' 单 → 第 ' + rank + ' 名 · 本月增量 ' + money(mover.amount));
+    } else {
+      logLine('秒 #' + tick + ' · 本轮无成交，名次不变（仍在算）');
+    }
+
+    var p = document.getElementById('pulse');
+    p.style.transition = 'none';
+    p.style.width = p.style.height = '10px';
+    p.style.opacity = '0.5';
+    setTimeout(function(){
+      p.style.transition = 'all .9s ease-out';
+      p.style.width = '620px';
+      p.style.height = '620px';
+      p.style.opacity = '0';
+    }, 20);
+  }
+
+  step();
+  setInterval(step, 1000);
+})();
+</script>
+</body>
+</html>

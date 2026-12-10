@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>邀请码 · 越早越便宜 | 智影</title>
+<meta name="description" content="智影邀请码：越早拿越便宜，每 7 天涨 10 元，19 元起、99 元封顶。已发出的邀请码永久不涨价。">
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--gold:#b23a30;--amber:#92400e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:30px}
+.wrap{max-width:680px;margin:0 auto;padding:14px}
+a{color:#2563eb;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.hero{background:linear-gradient(160deg,#fff8e6,#fffdf8);border:1px solid #f3d19c;text-align:center}
+.hero h1{font-size:10px;font-weight:700;color:#b45309;letter-spacing:.35em;text-transform:uppercase;margin-bottom:8px}
+.hero .tag{font-size:20px;font-weight:800;color:#111827}
+.price{font-size:56px;font-weight:900;color:var(--gold);line-height:1.1;margin:10px 0 2px}
+.price small{font-size:16px;font-weight:700;color:#92400e;margin-left:4px}
+.batch{display:inline-block;font-size:12px;font-weight:700;background:var(--gold);color:#fff;border-radius:999px;padding:3px 12px}
+.count{font-size:13px;color:#92400e;margin-top:10px}
+.bar{height:8px;background:#f5e3bd;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#b23a30);transition:width .4s}
+.steps{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.steps .s{display:flex;gap:10px}
+.steps .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+h2{font-size:15px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px dashed var(--line);text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.now{color:var(--gold);font-weight:800}
+tr.done td{color:#9ca3af}
+.qr{width:200px;max-width:70%;display:block;margin:10px auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.muted{color:var(--muted);font-size:12.5px}
+.btn{display:block;width:100%;text-align:center;padding:13px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:var(--gold);color:#fff;margin-top:10px}
+.btn.ghost{background:#fff;color:#111827;border:1px solid var(--line)}
+.btn:active{opacity:.85}
+.badge{display:inline-block;font-size:11px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:6px;padding:2px 7px;margin-left:6px}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px;font-size:14px">
+    <a href="./">← 返回下单页</a>
+    <a href="../zhiying/" style="margin-left:14px">回智影首页</a>
+  </div>
+
+  <div class="card hero">
+    <h1>INVITE CODE</h1>
+    <div class="tag">🎟 邀请码 · 越早越便宜</div>
+    <div class="price">¥<span id="pNow">19</span><small id="pUnit">/ 张</small></div>
+    <div><span class="batch" id="pBatch">第 1 批在售</span></div>
+    <div class="count" id="pCount">正在计算…</div>
+    <div class="bar"><i id="pBar"></i></div>
+    <div class="muted" id="pNext">下一批涨价倒计时</div>
+  </div>
+
+  <div class="card">
+    <h2>为什么邀请码会越来越贵</h2>
+    <p class="muted" style="margin-bottom:8px">每一批价格固定，卖完这一批、进入下一批才涨价；<b style="color:#b23a30">已经拿到手的邀请码永久不涨价</b>，也不受后续涨价影响。所以越早拿越省。</p>
+    <table id="tbl">
+      <tr><th>批次</th><th>价格</th><th>状态</th></tr>
+    </table>
+    <p class="muted" style="margin-top:8px">价格从 ¥19 起，每 7 天涨 ¥10，涨到 ¥99 封顶，封顶后不再涨价。</p>
+  </div>
+
+  <div class="card">
+    <h2>怎么买（4 步）</h2>
+    <div class="steps">
+      <div class="s"><b class="n">1</b><span>按当前价格扫码付款（记得<b>截图保存</b>付款凭证）。</span></div>
+      <div class="s"><b class="n">2</b><span>把付款截图发到邮箱 <a href="mailto:3923833208@qq.com?subject=%E8%B4%AD%E4%B9%B0%E9%82%80%E8%AF%B7%E7%A0%81">3923833208@qq.com</a>，注明「买邀请码」。</span></div>
+      <div class="s"><b class="n">3</b><span>客服按你付款时的价格发码给你（<b>已锁价，之后涨价不影响你</b>）。</span></div>
+      <div class="s"><b class="n">4</b><span>回到<a href="./">下单页</a>，在「① 付款开通」输入邀请码 → 点「激活」→ 开始制作。</span></div>
+    </div>
+    <img class="qr" src="https://zhongguogit.github.io/zhiying/qr-pay.png" alt="微信收款码">
+    <div class="muted" style="text-align:center">微信扫码付款 · 按上面的当前价支付</div>
+  </div>
+
+  <div class="card">
+    <h2>把这个机会转给朋友</h2>
+    <p class="muted" style="margin-bottom:8px">朋友通过你的链接下单并完成，你拿实付金额 30% 佣金；只转发不成交不计佣。</p>
+    <button class="btn ghost" id="btnShare">复制本页链接</button>
+    <button class="btn" onclick="location.href='./'">去下单页激活 →</button>
+  </div>
+
+  <footer>© 2026 平行中国 · 智影邀请码</footer>
+</div>
+
+<script>
+(function(){
+  var START = new Date(2026, 11, 10, 0, 0, 0);   /* 开售日：2026-12-10 */
+  var BASE = 19, STEP = 10, CAP = 99;
+  var DAY = 864e5, PERIOD = 7 * DAY;
+  function priceAt(t){ return Math.min(BASE + STEP * t, CAP); }
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function render(){
+    var now = Date.now();
+    var elapsed = Math.max(0, now - START.getTime());
+    var tier = Math.floor(elapsed / PERIOD);
+    var cur = priceAt(tier), nxt = priceAt(tier + 1);
+    var left = PERIOD - (elapsed % PERIOD);
+    var d = Math.floor(left / DAY), h = Math.floor((left % DAY) / 36e5), m = Math.floor((left % 36e5) / 6e4);
+    document.getElementById('pNow').textContent = cur;
+    document.getElementById('pBatch').textContent = cur >= CAP ? '已到最高档' : '第 ' + (tier + 1) + ' 批在售';
+    document.getElementById('pBar').style.width = Math.min(100, (elapsed % PERIOD) / PERIOD * 100) + '%';
+    if(cur >= CAP){
+      document.getElementById('pCount').textContent = '已达 ¥' + CAP + ' 封顶，不再涨价';
+      document.getElementById('pNext').textContent = '早拿的邀请码永久不涨价。';
+    } else {
+      document.getElementById('pCount').textContent = '距涨价还剩 ' + d + ' 天 ' + pad(h) + ' 小时 ' + pad(m) + ' 分';
+      document.getElementById('pNext').textContent = '下一批 ¥' + nxt + '，现在拿省 ¥' + (nxt - cur);
+    }
+    /* 批次表：展示到当前批 + 下一批 */
+    var rows = '<tr><th>批次</th><th>价格</th><th>状态</th></tr>';
+    var last = Math.min(tier + 1, Math.floor((CAP - BASE) / STEP));
+    for(var i = 0; i <= last; i++){
+      var p = priceAt(i), st = i < tier ? '已结束' : (i === tier ? '本批在售' : '下一批');
+      rows += '<tr class="' + (i < tier ? 'done' : '') + '"><td>第 ' + (i + 1) + ' 批</td>' +
+              '<td class="' + (i === tier ? 'now' : '') + '">¥' + p + '</td><td>' + st + '</td></tr>';
+    }
+    if(last * STEP + BASE < CAP) rows += '<tr><td>…</td><td>…</td><td>每 7 天 +¥10</td></tr>';
+    document.getElementById('tbl').innerHTML = rows;
+  }
+  render();
+  setInterval(render, 30000);
+
+  document.getElementById('btnShare').onclick = function(){
+    var url = location.href.split('#')[0];
+    var btn = this, old = btn.textContent;
+    function done(){ btn.textContent = '已复制链接'; setTimeout(function(){ btn.textContent = old; }, 1500); }
+    if(navigator.clipboard && location.protocol === 'https:'){
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ alert('复制失败，请手动复制地址栏链接'); }
+      document.body.removeChild(ta);
+    }
+  };
+})();
+</script>
+</body>
+</html>

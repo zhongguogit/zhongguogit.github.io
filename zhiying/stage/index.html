@@ -83,6 +83,19 @@ footer{text-align:center;font-size:11px;color:#8a7a68;padding:4px 0}
   </div>
 
   <div class="card">
+    <h2>✍️ AI 写歌 · 一句话出一首</h2>
+    <input id="theme" maxlength="16" placeholder="写个主题，比如：老家院子、夏天、送给你"
+      style="width:100%;background:#241b13;border:1px solid #46351f;color:var(--text);border-radius:10px;padding:10px;font:inherit">
+    <div class="ctrl" style="margin-top:8px">
+      <select id="mood" class="mini" style="flex:1;padding:9px">
+        <option>抒情</option><option>欢快</option><option>民谣</option>
+      </select>
+      <button class="btn" id="makeBtn" style="flex:1.4">生成并演唱</button>
+    </div>
+    <div class="note" id="aiInfo" style="margin-top:8px">AI 作曲 = 五声音阶随机漫步，浏览器实时合成，不调用任何付费接口。生成的歌是 AI 原创，词曲都归你。</div>
+  </div>
+
+  <div class="card">
     <h2>🎤 点歌台（公版曲目，随便点）</h2>
     <div id="songs"></div>
   </div>
@@ -262,8 +275,7 @@ footer{text-align:center;font-size:11px;color:#8a7a68;padding:4px 0}
     refreshStats();
   };
 
-  function refreshStats(){
-    $('sPrice').textContent = fmtPrice(price);
+  function refreshStats(){    $('sPrice').textContent = fmtPrice(price);
     $('sHold').textContent = holds;
     $('sView').textContent = views;
   }
@@ -283,6 +295,40 @@ footer{text-align:center;font-size:11px;color:#8a7a68;padding:4px 0}
     views += 1;
     refreshStats();
   }, 1700);
+
+  /* AI 写歌：模板作词 + 五声音阶随机漫步作曲 */
+  var PENTA = ['C4','D4','E4','G4','A4','C5','D5'];
+  var LYR_TPL = [
+    ['{t}，{t}','风吹过{t}的夜','我把{t}唱给你听','一遍又一遍'],
+    ['{t}呀 {t}','太阳照在{t}上','人人都说{t}好','笑着走回家'],
+    ['{t} 在远方','{t} 在心上','我唱着{t}','歌声绕山梁']
+  ];
+  function makeSong(){
+    var t = ($('theme').value || '').trim() || '故乡';
+    var mood = $('mood').value;
+    var tempo = mood === '欢快' ? 132 : (mood === '民谣' ? 104 : 88);
+    var tpl = LYR_TPL[mood === '欢快' ? 1 : (mood === '民谣' ? 2 : 0)];
+    var lines = tpl.map(function(x){ return x.replace(/\{t\}/g, t); });
+    var notes = [], idx = 2;
+    for(var i = 0; i < 16; i++){
+      var step = [-2,-1,-1,0,1,1,2][Math.floor(Math.random() * 7)];
+      idx = Math.max(0, Math.min(PENTA.length - 1, idx + step));
+      notes.push(PENTA[idx]);
+    }
+    var s = {id:'ai' + Date.now(), name:'《' + t + '》', tag:'AI 原创 · 词曲生成', tempo:tempo, notes:notes, lyrics:lines};
+    SONGS.unshift(s);
+    queue[s.id] = 1;
+    renderSongs();
+    setSong(s);
+    price = Math.round((price + 0.1) * 10) / 10;
+    refreshStats();
+    log('🎼 AI 写好一首《' + t + '》，正在首唱');
+    $('aiInfo').innerHTML = '作词：AI · 阿音<br>作曲：AI（五声音阶）· ' + mood + ' · ' + tempo + ' BPM<br>' +
+      '<span style="color:#f5b642">《' + t + '》已加入点歌台，随时能重唱</span>';
+    if(playing) stop();
+    play();
+  }
+  $('makeBtn').onclick = makeSong;
 
   setSong(cur);
   renderSongs();

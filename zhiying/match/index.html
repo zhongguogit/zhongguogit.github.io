@@ -51,8 +51,8 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
   <div style="margin-bottom:10px;font-size:14px"><a href="../">← 回智影</a> <a href="../stage/" style="margin-left:14px">舞台</a> <a href="../../zy/order.html" style="margin-left:14px">下单</a></div>
 
   <div class="card hero">
-    <h1>💞 相亲角 · 聊天计时</h1>
-    <p>女生免费。男生聊天按分钟计费，聊越久单价越高；视频另算。</p>
+    <h1>💞 开发搭档 · 协作默契相亲</h1>
+    <p>不是生活相亲：是开发者在协作进度里磨合出的默契，自愿结伴做项目。女生免费，男生计时付费。</p>
     <div class="tabs">
       <button data-mode="male" class="on">我是男生（付费）</button>
       <button data-mode="female">我是女生（免费）</button>
@@ -68,10 +68,10 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
   </div>
 
   <div class="card">
-    <div class="who"><div class="ava"></div><div><b>小雅 · 26 岁</b><small>已实名 · 在线上 · 距离 3.2 公里</small></div></div>
+    <div class="who"><div class="ava"></div><div><b>阿玲 · 前端 · 同城</b><small>已实名 · 在线上 · 协作过 3 个项目</small></div></div>
     <div class="chat" id="chat">
       <div class="msg sys">你们已经是好友，打个招呼吧</div>
-      <div class="msg her">你好呀，看到你的资料啦～</div>
+      <div class="msg her">你好呀，看到你在做的项目啦，要不一起拆个需求？</div>
     </div>
     <div class="grid">
       <div><b id="sMin">0</b><span>已聊分钟</span></div>
@@ -98,10 +98,12 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
 
   <div class="card">
     <div class="note">
+      <b>性质说明</b><br>
+      本功能源于<b>开发者互助协作中产生的默契匹配</b>：一起做过项目、进度对得上、分工合得来，才会被算成"默契"。属<b>自愿结伴</b>，不涉及现实婚恋撮合，不承诺感情结果。<br><br>
       <b>规则与底线</b><br>
       1. 明码标价：单价、视频费在开始前就显示，不偷偷扣<br>
-      2. 实名认证：双方都要实名，禁止虚假身份、酒托、诱导消费<br>
-      3. 未成年人禁止使用；一经发现封号<br>
+      2. 实名认证：双方都要实名，禁止虚假身份、诱导消费<br>
+      3. 未成年人禁止使用<br>
       4. 本页为计费演示，未接真实支付，不产生真实扣款
     </div>
   </div>
@@ -189,16 +191,16 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
 
   /* 默契度匹配 */
   var Q = [
-    {q:'周末更想怎么过', o:['在家躺着','出去走走','约朋友聚']},
-    {q:'吵架之后你会', o:['先冷静','马上道歉','讲道理']},
-    {q:'钱更愿意花在', o:['吃和住','旅行见识','存起来']},
-    {q:'你更看重', o:['陪伴','上进','有趣']},
-    {q:'作息更像', o:['早睡早起','夜猫子','随缘']}
+    {q:'遇到 Bug 时你会', o:['先复现','直接改','先问人']},
+    {q:'代码风格更像', o:['整洁克制','能跑就行','注释狂魔']},
+    {q:'项目节奏偏好', o:['慢慢打磨','快速上线','边做边改']},
+    {q:'分工你更想', o:['全包','专精一块','听安排']},
+    {q:'上线前夜你会', o:['反复测试','倒头就睡','盯日志']}
   ];
   var POOL = [
-    {name:'小雅 · 26 岁 · 3.2 公里', ans:[0,1,1,0,0], tag:'喜欢安静、重视陪伴'},
-    {name:'阿玲 · 29 岁 · 6.8 公里', ans:[1,2,2,1,1], tag:'爱旅行、看重上进'},
-    {name:'小满 · 24 岁 · 1.5 公里', ans:[2,0,0,2,2], tag:'爱热闹、随性有趣'}
+    {name:'阿玲 · 前端 · 同城', ans:[0,0,1,1,0], tag:'代码整洁、能一起熬夜'},
+    {name:'老周 · 后端 · 6.8 公里', ans:[1,1,2,0,2], tag:'快速上线、能扛事'},
+    {name:'小满 · 全栈 · 1.5 公里', ans:[2,2,2,2,1], tag:'边做边改、节奏随性'}
   ];
   var pick = [];
   function qzRender(){

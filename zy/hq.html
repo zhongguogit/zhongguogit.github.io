@@ -91,6 +91,24 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
     <div style="font-size:11.5px;color:var(--muted);margin-top:8px">越早持码，账面上越"便宜"。批次越往后，同等的码越贵。</div>
   </div>
 
+  <div class="card">
+    <h2>🎂 生日邀请码 · 越多人越贵</h2>
+    <div class="now">
+      <div><b id="bdName">未命名</b><span>寿星</span></div>
+      <div><b id="bdPrice">¥1</b><span>当前价</span></div>
+      <div><b id="bdJoin">0</b><span>已报名</span></div>
+    </div>
+    <div class="cd" id="bdNext">每 5 位涨一档（×2），最后一位就是天价</div>
+    <div class="log" id="bdLog" style="margin-top:8px">写个名字，点「生成」，看着价格一档一档往上跳。</div>
+    <input id="bdWho" maxlength="10" placeholder="寿星名字，例如：阿妹"
+      style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin-top:10px;background:#fff">
+    <button class="btn" id="bdMake">生成我的生日邀请码</button>
+    <div class="note" style="margin-top:10px">
+      规则：第 1 位 ¥1，每满 5 位翻一倍。人越多越贵，谁最后来谁付天价——这不是涨价，是<b>一场生日的座位表</b>。<br>
+      <span style="color:#9a6a12">演示：报名人数为模拟，真实场次需接入报名接口。</span>
+    </div>
+  </div>
+
   <footer>© 2026 平行中国 · 邀请码限量发行总部（演示账本）</footer>
 </div>
 
@@ -162,6 +180,37 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0}
   setInterval(function(){ issue(); save(); }, 3000);
 
   render();
+
+  /* 生日邀请码：每 5 位翻一倍，最后一位天价 */
+  var bd = {name:'寿星', n:0, on:false, logs:[]};
+  function bdPrice(n){ return Math.pow(2, Math.floor(Math.max(0, n - 1) / 5)); }
+  function bdRender(){
+    var p = bdPrice(bd.n || 1);
+    document.getElementById('bdName').textContent = bd.name;
+    document.getElementById('bdPrice').textContent = '¥' + p.toLocaleString('zh-CN');
+    document.getElementById('bdJoin').textContent = bd.n;
+    var next = bdPrice(bd.n + 1);
+    var at = (Math.floor(Math.max(0, bd.n - 1) / 5) + 1) * 5 + 1;
+    document.getElementById('bdNext').textContent = bd.on
+      ? ('第 ' + at + ' 位起 ¥' + next.toLocaleString('zh-CN') + (next >= 100000 ? ' · 🔥 天价档' : ''))
+      : '每 5 位涨一档（×2），最后一位就是天价';
+    document.getElementById('bdLog').innerHTML = bd.logs.length ? bd.logs.join('<br>') : '写个名字，点「生成」，看着价格一档一档往上跳。';
+  }
+  document.getElementById('bdMake').onclick = function(){
+    var who = document.getElementById('bdWho').value.trim() || '寿星';
+    bd = {name:who, n:0, on:true, logs:['🎂 「' + who + '」的生日邀请开始，第 1 位 ¥1']};
+    bdRender();
+    document.getElementById('bdLog').innerHTML = bd.logs.join('<br>');
+  };
+  setInterval(function(){
+    if(!bd.on) return;
+    bd.n += 1;
+    var p = bdPrice(bd.n);
+    bd.logs.unshift('🎟 第 ' + bd.n + ' 位报名 · 单价 <b>¥' + p.toLocaleString('zh-CN') + '</b>' +
+      (p >= 100000 ? ' <span style="color:#b23a30">🔥 天价档</span>' : ''));
+    if(bd.logs.length > 8) bd.logs.pop();
+    bdRender();
+  }, 1800);
 })();
 </script>
 </body>

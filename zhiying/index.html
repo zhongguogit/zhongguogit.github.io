@@ -1025,7 +1025,7 @@ function handleDrama(text){
       return;
     }
     titleEl.textContent = "正在请求麦克风";
-    say("如果弹出权限提示，请点「允许」。");
+    say("允许框会出现在屏幕顶部或底部的横条里（写着「想使用您的麦克风」），点「允许」。如果一直没弹出，看本页最上面地址栏左边的 🔒，点它 → 麦克风 → 允许。");
     try{
       if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
         const s = await navigator.mediaDevices.getUserMedia({ audio: true });

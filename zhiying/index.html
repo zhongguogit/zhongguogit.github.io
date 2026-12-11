@@ -904,8 +904,11 @@ function orderChips(){
 function voiceChips(){
   return [
     { label: "🎤 点红色麦克风说话", onClick: ()=> { document.getElementById("micBtn").click(); } },
+    { label: "⌨️ 键盘语音（更稳）", onClick: ()=> {
+        bubble("⌨️ 用键盘说话：点下面输入框 → 点键盘上的麦克风 🎤 → 说完文字会自己进输入框 → 点「发送」。");
+        try{ msgInput.focus(); }catch(e){}
+      } },
     { label: "寿宴祝福", onClick: ()=> { bubble("寿宴祝福", true); handleVoice("给长辈做寿宴祝福，红金寿宴、寿桃、全家福，温暖喜庆"); } },
-    { label: "生日快乐", onClick: ()=> { bubble("生日快乐", true); handleVoice("生日快乐短片，蛋糕蜡烛、朋友举杯、彩带飘落，欢快明亮"); } },
     { label: "怎么收费", onClick: ()=> { bubble("怎么收费", true); showPrice(); } }
   ];
 }
@@ -981,7 +984,8 @@ function handleDrama(text){
     '<div class="mp-head">🎤 <b id="mpTitle">准备录音</b></div>' +
     '<div class="mp-tip" id="mpTip">点下面开始</div>' +
     '<div class="mp-heard" id="mpHeard"></div>' +
-    '<button type="button" class="mp-stop" id="mpStop">停止 / 关闭</button>';
+    '<button type="button" class="mp-stop" id="mpStop">停止 / 关闭</button>' +
+    '<button type="button" class="mp-stop" id="mpKb" style="background:#2f3b57;margin-top:8px">⌨️ 改用键盘语音（更稳）</button>';
   document.body.appendChild(panel);
 
   const titleEl = panel.querySelector("#mpTitle");
@@ -1004,6 +1008,10 @@ function handleDrama(text){
     if(msg) bubble(msg);
   }
   stopBtn.addEventListener("click", function(){ close("已停止录音。"); });
+  panel.querySelector("#mpKb").addEventListener("click", function(){
+    close("⌨️ 用键盘说话：点下面输入框 → 点键盘上的麦克风 🎤 → 说话 → 文字会自己填进输入框 → 点「发送」。");
+    setTimeout(function(){ try{ msgInput.focus(); }catch(e){} }, 200);
+  });
 
   function spoken(text){
     bubble(text, true);
@@ -1066,10 +1074,17 @@ function handleDrama(text){
         "service-not-allowed": "系统不允许语音识别",
         "no-speech": "没听到声音",
         "audio-capture": "找不到麦克风",
-        "network": "语音服务连不上网"
+        "network": "语音服务连不上（国内 Chrome 常连不上谷歌语音服务）",
+        "aborted": "已取消"
       };
       titleEl.textContent = map[ev.error] || ("识别出错：" + ev.error);
-      say("点下面「停止 / 关闭」退出，或直接打字发一句。");
+      if(ev.error === "network" || ev.error === "service-not-allowed"){
+        say("这是浏览器的语音服务连不上，不是你手机的问题。请点下面「⌨️ 改用键盘语音」，用输入法自带的麦克风说话，一样能出短剧。");
+      }else if(ev.error === "no-speech"){
+        say("没听到声音：靠近手机、说慢一点，再点 🎤 说一次；也可以改用键盘语音。");
+      }else{
+        say("点下面「停止 / 关闭」退出，或点「⌨️ 改用键盘语音」，也可以直接打字。");
+      }
       listening = false;
       btn.textContent = "🎤";
     };

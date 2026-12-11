@@ -149,6 +149,15 @@
   #msg:focus{border-color:#9ca3af}
   .send{padding:0 24px;height:48px;border-radius:12px;border:1px solid var(--text);background:var(--text);
     color:#fff;font-size:16px;font-weight:700;cursor:pointer;flex:none}
+  #micPanel{position:fixed;left:0;right:0;bottom:0;z-index:99999;transform:translateY(115%);transition:transform .25s ease;
+    background:#141a2a;color:#eef2ff;border-radius:16px 16px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -12px 34px rgba(0,0,0,.4);max-width:760px;margin:0 auto}
+  #micPanel.on{transform:translateY(0)}
+  #micPanel .mp-head{font-size:15px;font-weight:800;margin-bottom:6px}
+  #micPanel .mp-tip{font-size:12.5px;color:#a9b4cf;line-height:1.65}
+  #micPanel .mp-heard{font-size:13.5px;color:#7ee0b0;margin:9px 0;min-height:19px;line-height:1.5}
+  #micPanel .mp-stop{width:100%;height:48px;border-radius:12px;border:0;background:#c8102e;color:#fff;
+    font-weight:800;font-size:15px;cursor:pointer}
 
   /* ============ 右侧内容页 ============ */
   .page{overflow-y:auto;padding:20px 16px 40px}
@@ -955,19 +964,46 @@ function handleDrama(text){
   ]);
 }
 
-/* ---------- 说一句话就出短剧（扫码付款激活后，全程不用手） ---------- */
+/* ---------- 说话出短剧：带录音面板，随时可关闭 ---------- */
 (function(){
   const btn = document.getElementById("micBtn");
   if(!btn) return;
+  btn.style.setProperty("background","linear-gradient(160deg,#c8102e,#8a0b20)","important");
+  btn.style.setProperty("color","#fff","important");
+  btn.style.setProperty("min-width","52px","important");
+
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, listening = false;
 
-  function paid(){
-    try{
-      const m = JSON.parse(localStorage.getItem("zy_member") || "null");
-      return !!(m && m.uses > 0);
-    }catch(e){ return false; }
+  const panel = document.createElement("div");
+  panel.id = "micPanel";
+  panel.innerHTML =
+    '<div class="mp-head">🎤 <b id="mpTitle">准备录音</b></div>' +
+    '<div class="mp-tip" id="mpTip">点下面开始</div>' +
+    '<div class="mp-heard" id="mpHeard"></div>' +
+    '<button type="button" class="mp-stop" id="mpStop">停止 / 关闭</button>';
+  document.body.appendChild(panel);
+
+  const titleEl = panel.querySelector("#mpTitle");
+  const tipEl = panel.querySelector("#mpTip");
+  const heardEl = panel.querySelector("#mpHeard");
+  const stopBtn = panel.querySelector("#mpStop");
+
+  function open(){ panel.classList.add("on"); }
+  function say(t){ tipEl.textContent = t; }
+  function heard(t){ heardEl.textContent = t ? ("听到：" + t) : ""; }
+
+  function close(msg){
+    panel.classList.remove("on");
+    if(rec){
+      try{ rec.onresult = null; rec.onerror = null; rec.onend = null; rec.abort(); }catch(e){}
+      rec = null;
+    }
+    listening = false;
+    btn.textContent = "🎤";
+    if(msg) bubble(msg);
   }
+  stopBtn.addEventListener("click", function(){ close("已停止录音。"); });
 
   function spoken(text){
     bubble(text, true);
@@ -980,30 +1016,81 @@ function handleDrama(text){
     }
   }
 
-  btn.onclick = function(){
+  async function start(){
+    if(listening){ close(); return; }
+    open();
     if(!SR){
-      bubble("这个浏览器不支持说话输入。可以打字发一句，效果一样；或换 Chrome / 系统自带浏览器再试。");
+      titleEl.textContent = "这个浏览器不支持语音";
+      say("请直接在下面对话框打字，效果一样。或换成 Chrome / 系统自带浏览器打开本页。");
       return;
     }
-    if(listening){ try{ rec.stop(); }catch(e){} return; }
+    titleEl.textContent = "正在请求麦克风";
+    say("如果弹出权限提示，请点「允许」。");
+    try{
+      if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach(t => t.stop());
+      }
+    }catch(err){
+      titleEl.textContent = "麦克风打不开";
+      say("权限被拒绝或被别的应用占用。点浏览器地址栏的「锁/设置」→ 允许麦克风，再点 🎤 重试；也可以直接打字。");
+      return;
+    }
+    titleEl.textContent = "在听，请说一句话";
+    say("例如「给姥姥做寿宴祝福」。说完自动识别，也可点下面「停止 / 关闭」。");
+    heard("");
     rec = new SR();
     rec.lang = "zh-CN";
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.continuous = false;
     rec.maxAlternatives = 1;
     listening = true;
     btn.textContent = "🔴";
-    bubble("🎤 在听，直接说：比如「给姥姥做寿宴祝福」");
     rec.onresult = function(e){
-      const t = e.results[0][0].transcript.trim();
-      if(t) spoken(t);
-      else bubble("没听清，再说一句？");
+      let interim = "", finalText = "";
+      for(let i = e.resultIndex; i < e.results.length; i++){
+        const r = e.results[i];
+        if(r.isFinal) finalText += r[0].transcript;
+        else interim += r[0].transcript;
+      }
+      heard(interim || finalText);
+      if(finalText){
+        const t = finalText.trim();
+        if(t){ close(); spoken(t); }
+        else say("没听清，再说一句？");
+      }
     };
-    rec.onerror = function(){
-      bubble("没听清或没权限。再点一次 🎤 重试，或直接打字。");
+    rec.onerror = function(ev){
+      const map = {
+        "not-allowed": "麦克风权限被拒绝",
+        "service-not-allowed": "系统不允许语音识别",
+        "no-speech": "没听到声音",
+        "audio-capture": "找不到麦克风",
+        "network": "语音服务连不上网"
+      };
+      titleEl.textContent = map[ev.error] || ("识别出错：" + ev.error);
+      say("点下面「停止 / 关闭」退出，或直接打字发一句。");
+      listening = false;
+      btn.textContent = "🎤";
     };
-    rec.onend = function(){ listening = false; btn.textContent = "🎤"; };
-    try{ rec.start(); }catch(e){ listening = false; btn.textContent = "🎤"; }
-  };
+    rec.onend = function(){
+      if(listening){
+        listening = false;
+        btn.textContent = "🎤";
+        say("没有听到内容。再点 🎤 说一次，或直接打字。");
+      }
+    };
+    try{
+      rec.start();
+    }catch(err){
+      titleEl.textContent = "启动失败";
+      say((err && err.message ? err.message : "浏览器拒绝启动语音识别") + "。可以直接打字，或换 Chrome 再试。");
+      listening = false;
+      btn.textContent = "🎤";
+    }
+  }
+
+  btn.addEventListener("click", function(e){ e.preventDefault(); start(); });
 })();
 
 function paidMember(){

@@ -956,7 +956,11 @@ function handleDrama(text){
     { label: "✅ 去下单（剧情已填好）", onClick: ()=> {
         bubble("去下单（剧情已填好）", true);
         try{ localStorage.setItem("zy_chat_prompt", dramaDraft); }catch(e){}
-        location.href = ORDER_URL + "?prompt=" + encodeURIComponent(dramaDraft) + "#submitBtn";
+        location.href = ORDER_URL + "?prompt=" + encodeURIComponent(dramaDraft) + (paidMember() ? "&auto=1" : "") + "#submitBtn";
+      } },
+    { label: "💳 先付款（59 元）", onClick: ()=> {
+        try{ localStorage.setItem("zy_chat_prompt", dramaDraft); }catch(e){}
+        location.href = ORDER_URL + "?prompt=" + encodeURIComponent(dramaDraft) + "#payCard";
       } },
     { label: "✍️ 我改一句", onClick: ()=> { bubble("直接在下面对话框里说，比如「换成老家院子、加上姥姥两个字」。"); msgInput.focus(); } },
     { label: "🔑 我有激活码", onClick: ()=> {
@@ -1124,11 +1128,16 @@ function handleVoice(text){
       location.href = ORDER_URL + "?prompt=" + encodeURIComponent(text) + "&auto=1#submitBtn";
     }, 700);
   }else{
-    bubble("收到「" + text + "」。剧情我记住了，先付款领激活码；激活后说一句话就直接出片。");
+    bubble("收到「" + text + "」✅\n剧情已经替你填好了。\n\n还差一步：付款 59 元领激活码。\n付完把截图发客服拿码，回来激活，就开始做这条片子。");
     try{ localStorage.setItem("zy_chat_prompt", text); }catch(e){}
     setChips([
-      { label: "去付款领激活码", onClick: ()=> { location.href = ORDER_URL + "?prompt=" + encodeURIComponent(text) + "#payCard"; } },
-      { label: "📋 改用下单模式", onClick: ()=> setChatMode("order") },
+      { label: "💳 去扫码付款（59 元）", onClick: ()=> {
+          bubble("去扫码付款（59 元）", true);
+          location.href = ORDER_URL + "?prompt=" + encodeURIComponent(text) + "#payCard";
+        } },
+      { label: "🔑 我已有激活码，直接出片", onClick: ()=> {
+          location.href = ORDER_URL + "?prompt=" + encodeURIComponent(text) + "&auto=1#submitBtn";
+        } },
       { label: "怎么收费", onClick: ()=> { bubble("怎么收费", true); showPrice(); } }
     ]);
   }

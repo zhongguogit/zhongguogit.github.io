@@ -1117,6 +1117,16 @@ setInterval(refreshChat, 4000);
       var tp = document.getElementById('prompt');
       if(tp){ tp.value = q; tp.dispatchEvent(new Event('input',{bubbles:true})); }
       localStorage.removeItem('zy_chat_prompt');
+      /* 从对话框带过来的剧情：顶部横幅提示下一步 */
+      try{
+        var b = document.createElement('div');
+        b.style.cssText = 'background:#fff2f2;border:1px solid #f5c9c9;color:#8a1338;border-radius:12px;padding:11px 13px;margin:10px 0;font-size:13px;line-height:1.65;font-weight:600';
+        b.innerHTML = '✅ 已收到你的剧情，已自动填进下面的框、并选好「快版短剧 59 元」。<br>' +
+          '下一步：<b>付款 59 元 → 找客服领激活码 → 点「开始制作」</b>。<br>' +
+          '<span style="font-weight:400">已激活的用户会自动开始，不用再点。</span>';
+        var host = document.querySelector('section.card');
+        if(host && host.parentNode) host.parentNode.insertBefore(b, host);
+      }catch(e){}
       /* 说话直达：已激活就直接提交，全程不用再点 */
       if(new URLSearchParams(location.search).get('auto') === '1'){
         setTimeout(function(){

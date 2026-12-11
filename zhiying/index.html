@@ -903,11 +903,11 @@ function orderChips(){
 
 function voiceChips(){
   return [
-    { label: "🎤 点红色麦克风说话", onClick: ()=> { document.getElementById("micBtn").click(); } },
-    { label: "⌨️ 键盘语音（更稳）", onClick: ()=> {
-        bubble("⌨️ 用键盘说话：点下面输入框 → 点键盘上的麦克风 🎤 → 说完文字会自己进输入框 → 点「发送」。");
+    { label: "⌨️ 键盘语音（推荐·国内能用）", onClick: ()=> {
+        bubble("⌨️ 用键盘说话：点下面输入框 → 点键盘上的麦克风 🎤 → 说完文字会自己进输入框 → 点「发送」。\n这条路走手机输入法，不连国外服务器，国内都能用。");
         try{ msgInput.focus(); }catch(e){}
       } },
+    { label: "🎤 网页麦克风（实验）", onClick: ()=> { document.getElementById("micBtn").click(); } },
     { label: "寿宴祝福", onClick: ()=> { bubble("寿宴祝福", true); handleVoice("给长辈做寿宴祝福，红金寿宴、寿桃、全家福，温暖喜庆"); } },
     { label: "怎么收费", onClick: ()=> { bubble("怎么收费", true); showPrice(); } }
   ];
@@ -934,7 +934,7 @@ function setChatMode(m){
   }else{
     msgInput.placeholder = "付款激活后，说一句话就直接出短剧";
     setChips(voiceChips());
-    bubble("🎤 一句话短剧模式：\n已付款激活的，点红色麦克风说一句，自动开始制作，全程不用再点。\n没激活的，说完会带你去付款领码。");
+    bubble("🎤 一句话短剧模式：\n推荐用「⌨️ 键盘语音」——点输入框，用键盘上的麦克风说话，说完自动变文字，再点发送。\n网页麦克风（🎤）在国内常连不上语音服务，只作实验。\n已付款激活的，说完自动开始制作，不用再点。");
   }
 }
 document.querySelectorAll("#dramaTabs button").forEach(b => { b.onclick = ()=> setChatMode(b.dataset.m); });

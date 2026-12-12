@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>收款码四合一 · 智影</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--soft:#f3f4f6}
+html,body{background:#fff}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#fff;color:var(--text);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:40px}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.top a{color:#2563eb;text-decoration:none;font-size:13px;flex:none}
+h1{font-size:19px;font-weight:800;letter-spacing:.3px}
+.sub{font-size:12.5px;color:var(--muted);margin:2px 0 16px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cell{position:relative;aspect-ratio:1/1;border:1px dashed #d1d5db;border-radius:14px;background:#fafafa;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;transition:.15s}
+.cell:active{background:var(--soft)}
+.cell.has{border-style:solid;border-color:var(--line);background:#fff}
+.cell img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.cell .ph{font-size:12.5px;color:var(--muted);text-align:center;padding:10px;line-height:1.7}
+.cell .ph b{display:block;font-size:22px;margin-bottom:2px;font-weight:400}
+.cell .tag{position:absolute;left:0;top:0;background:rgba(17,24,39,.78);color:#fff;font-size:11px;padding:3px 9px;border-bottom-right-radius:10px;letter-spacing:.5px}
+.cell input{display:none}
+.ops{display:flex;gap:10px;margin-top:16px}
+.ops button{flex:1;font:inherit;font-size:15px;font-weight:700;padding:14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
+.ops button.primary{background:#111827;border-color:#111827;color:#fff}
+.ops button:disabled{opacity:.4}
+.ops button:active{transform:scale(.985)}
+.out{margin-top:18px}
+.out h2{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:.4px}
+.out img{width:100%;border-radius:14px;border:1px solid var(--line);display:block;background:#fff}
+.hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
+.tip{margin-top:14px;border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← 回智影</a></div>
+  <h1>收款码四合一</h1>
+  <div class="sub">点四个格子，分别放微信、支付宝、云闪付、银行卡收款码，自动拼成一张方图。生成后长按图片保存。</div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="ops">
+    <button id="btnClear">清空</button>
+    <button id="btnBuild" class="primary">生成四合一</button>
+  </div>
+
+  <div class="out" id="out" style="display:none">
+    <h2>合成结果</h2>
+    <img id="outImg" alt="四合一收款码">
+    <div class="hint">手机上长按上图 → 保存图片；电脑上右键保存。</div>
+  </div>
+
+  <div class="tip">
+    四个码并排显示，顾客扫哪个都能付。付款直接进各自账户，本页不上传、不保存任何图片，全部只在手机本地处理。
+  </div>
+</div>
+
+<script>
+(function(){
+  var NAMES = ['微信','支付宝','云闪付','银行卡'];
+  var imgs = [null,null,null,null];
+  var grid = document.getElementById('grid');
+
+  NAMES.forEach(function(name, i){
+    var d = document.createElement('label');
+    d.className = 'cell';
+    d.setAttribute('data-i', i);
+    d.innerHTML = '<input type="file" accept="image/*" data-i="'+i+'">'+
+                  '<span class="tag">'+name+'</span>'+
+                  '<span class="ph"><b>＋</b>点这里放'+name+'码</span>';
+    grid.appendChild(d);
+
+    var input = d.querySelector('input');
+    input.addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if(!f) return;
+      var url = URL.createObjectURL(f);
+      var im = new Image();
+      im.onload = function(){
+        imgs[i] = im;
+        d.classList.add('has');
+        var old = d.querySelector('img');
+        if(old) old.remove();
+        var ph = d.querySelector('.ph');
+        if(ph) ph.remove();
+        var pic = document.createElement('img');
+        pic.src = url;
+        d.appendChild(pic);
+        document.getElementById('out').style.display = 'none';
+      };
+      im.src = url;
+    });
+  });
+
+  document.getElementById('btnClear').onclick = function(){
+    imgs = [null,null,null,null];
+    grid.innerHTML = '';
+    NAMES.forEach(function(name, i){
+      var d = document.createElement('label');
+      d.className = 'cell';
+      d.innerHTML = '<input type="file" accept="image/*" data-i="'+i+'">'+
+                    '<span class="tag">'+name+'</span>'+
+                    '<span class="ph"><b>＋</b>点这里放'+name+'码</span>';
+      grid.appendChild(d);
+      bindInput(d, i);
+    });
+    document.getElementById('out').style.display = 'none';
+  };
+
+  function bindInput(d, i){
+    var input = d.querySelector('input');
+    input.addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if(!f) return;
+      var url = URL.createObjectURL(f);
+      var im = new Image();
+      im.onload = function(){
+        imgs[i] = im;
+        d.classList.add('has');
+        var old = d.querySelector('img');
+        if(old) old.remove();
+        var ph = d.querySelector('.ph');
+        if(ph) ph.remove();
+        var pic = document.createElement('img');
+        pic.src = url;
+        d.appendChild(pic);
+        document.getElementById('out').style.display = 'none';
+      };
+      im.src = url;
+    });
+  }
+
+  document.getElementById('btnBuild').onclick = function(){
+    var S = 1080, P = 26, G = 24, C = (S - P*2 - G) / 2;
+    var cv = document.createElement('canvas');
+    cv.width = S; cv.height = S;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0,0,S,S);
+
+    for(var i=0;i<4;i++){
+      var x = P + (i%2)*(C+G);
+      var y = P + Math.floor(i/2)*(C+G);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x,y,C,C);
+      ctx.strokeStyle = '#e5e7eb';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x,y,C,C);
+
+      var src = imgs[i];
+      if(src){
+        var pad = C*0.07;
+        var box = C - pad*2;
+        var r = Math.min(box/src.width, box/src.height);
+        var w = src.width*r, h = src.height*r;
+        ctx.drawImage(src, x+pad+(box-w)/2, y+pad+(box-h)/2, w, h);
+      }else{
+        ctx.fillStyle = '#d1d5db';
+        ctx.font = '30px system-ui,-apple-system,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('待填充', x+C/2, y+C/2);
+      }
+    }
+
+    var img = document.getElementById('outImg');
+    img.src = cv.toDataURL('image/png');
+    document.getElementById('out').style.display = 'block';
+    document.getElementById('out').scrollIntoView({behavior:'smooth', block:'start'});
+  };
+})();
+</script>
+</body>
+</html>

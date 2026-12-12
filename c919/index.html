@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>C919 旅行目标挑战｜智影 AI 钱袋作战台</title>
+<meta name="description" content="把杂乱业务信息整理成回款、成交机会、成本、风险和下一步，记录真实项目净结果，向一次 C919 往返旅行目标前进。免费、本地保存、三分钟建档。">
+<meta name="keywords" content="C919,C919旅游,C919机票,智影AI,老板作战台,远程协助,真实任务挑战">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://zhongguogit.github.io/c919/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="智影 AI">
+<meta property="og:title" content="从一团乱麻，到一次 C919 旅行">
+<meta property="og:description" content="不玩虚拟奖励。整理真实任务，记录实际到账与节省，看清离 C919 旅行目标还有多远。">
+<meta property="og:url" content="https://zhongguogit.github.io/c919/">
+<style>
+:root{color-scheme:light;--bg:#f5f6f8;--card:#fff;--text:#17191d;--muted:#667085;--line:#e3e6eb;--red:#b42335;--red2:#8f1728;--soft:#fff3f4;--blue:#175cd3;--green:#067647;--amber:#b54708}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.wrap{width:min(1120px,100%);margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.topin{min-height:62px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:850;letter-spacing:.04em}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0}
+.topnav{margin-left:auto;display:flex;gap:14px;font-size:13px;color:var(--muted)}
+.topnav a:hover{color:var(--red)}
+.hero{padding:34px 0 24px;background:#fff;border-bottom:1px solid var(--line)}
+.eyebrow{display:inline-flex;padding:4px 10px;border:1px solid #efcbd0;border-radius:999px;color:var(--red);background:var(--soft);font-size:12px;font-weight:700}
+h1{margin-top:12px;font-size:clamp(27px,5vw,44px);line-height:1.22;letter-spacing:-.04em}
+.hero p{max-width:760px;margin-top:12px;color:var(--muted);font-size:16px}
+.heroactions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-weight:750}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn.primary:hover{background:var(--red2)}
+.btn.small{min-height:36px;padding:6px 11px;font-size:13px}.btn.danger{color:var(--red)}
+.notice{margin-top:16px;padding:10px 12px;border-left:3px solid var(--red);background:var(--soft);font-size:13px;color:#7a2631}
+main{padding:22px 0 40px}.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font-size:17px;line-height:1.4}.card h3{font-size:15px}.sub{margin-top:4px;color:var(--muted);font-size:13px}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:7px;border-radius:50%;background:var(--text);color:#fff;font-size:12px;vertical-align:-6px}
+textarea{width:100%;min-height:180px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);resize:vertical;line-height:1.7}
+textarea:focus,input:focus,select:focus{outline:2px solid rgba(180,35,53,.18);border-color:var(--red)}
+.inputactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.status{min-height:22px;margin-top:8px;color:var(--muted);font-size:13px}.status.ok{color:var(--green)}
+.privacy{margin-top:8px;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{display:block;margin-top:4px;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}.stat small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.goalhead{display:flex;align-items:start;justify-content:space-between;gap:12px}.goaltag{flex:none;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--red);font-size:12px;font-weight:750}
+.goalgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.field label{display:block;margin-bottom:5px;color:var(--muted);font-size:12px}
+input,select{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
+.progress{height:12px;margin-top:14px;border-radius:999px;background:#eceef2;overflow:hidden}.progress i{display:block;width:0;height:100%;background:var(--red);transition:width .2s}
+.goaltext{display:flex;justify-content:space-between;gap:12px;margin-top:8px;color:var(--muted);font-size:13px}.goaltext b{color:var(--text)}
+.entries{display:grid;gap:10px;margin-top:12px}.entry{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}.entry.unconfirmed{border-style:dashed;background:#fffcfc}.entry.done{opacity:.62}
+.entrytop{display:flex;gap:8px;align-items:start}.entrytext{flex:1;min-width:0;font-weight:650;background:transparent;border:0;padding:0;min-height:30px}.entrytext:focus{outline:0;border:0}.badge{flex:none;padding:2px 7px;border-radius:999px;background:#f1f2f4;color:var(--muted);font-size:11px}.badge.wait{background:var(--soft);color:var(--red)}
+.entryfields{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:8px;margin-top:10px}.entryfields input,.entryfields select{min-height:38px;font-size:13px}
+.entrybottom{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}.hint{flex:1;min-width:180px;color:var(--muted);font-size:12px}.check{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}.check input{width:17px;min-height:17px}
+.empty{padding:20px 12px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted)}
+.actions{display:grid;gap:9px;margin-top:12px}.action{display:flex;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px}.n{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--red);font-size:11px;font-weight:800}.action b{display:block}.action span{display:block;color:var(--muted);font-size:12px}
+.side{position:sticky;top:78px}.side .card{margin-bottom:12px}.money{font-size:24px;font-weight:850;line-height:1.3}.money small{font-size:12px;color:var(--muted);font-weight:500}
+.formula{margin-top:8px;color:var(--muted);font-size:12px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.seo{padding:34px 0;background:#fff;border-top:1px solid var(--line)}.seo h2{font-size:23px;line-height:1.35}.seo h3{margin-top:22px;font-size:16px}.seo p,.seo li{color:var(--muted)}.seo p{margin-top:10px}.seo ol{margin:10px 0 0 22px}.seo li{margin-top:7px}
+details{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:11px 12px}summary{cursor:pointer;font-weight:700}details p{margin-top:8px}
+footer{padding:22px 0 34px;color:var(--muted);font-size:12px;text-align:center}footer a{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,12px);max-width:calc(100% - 32px);padding:9px 15px;border-radius:999px;background:#17191d;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.side{position:static}.stats{grid-template-columns:1fr 1fr}.entryfields{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.wrap{padding:0 12px}.topnav{gap:9px;font-size:12px}.hero{padding-top:26px}.hero p{font-size:14px}.card{padding:13px}.goalgrid{grid-template-columns:1fr}.stat b{font-size:19px}.stat{padding:11px}.entryfields{grid-template-columns:1fr 1fr}.entrybottom .hint{min-width:100%}.topin{min-height:56px}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"参加 C919 旅行目标挑战会直接获得机票吗？","acceptedAnswer":{"@type":"Answer","text":"不会。本页不售票、不发现金，也不承诺收益，只整理真实任务并记录用户确认的实际到账、节省与支出。"}},{"@type":"Question","name":"C919 航班、舱位和票价在哪里查询？","acceptedAnswer":{"@type":"Answer","text":"请通过航空公司官方 App、网站或正规票务渠道查询。执飞机型、舱位和价格可能变化，以实际查询与出票为准。"}},{"@type":"Question","name":"录入的信息会上传到服务器吗？","acceptedAnswer":{"@type":"Answer","text":"当前公开免费版在浏览器本地整理并保存，不上传服务器。清理浏览器数据前请先导出备份。"}}]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <a class="brand" href="/zhiying/">智影 AI<small>钱袋作战台</small></a>
+  <nav class="topnav" aria-label="页面导航"><a href="#workspace">作战台</a><a href="#c919-goal">C919 目标</a><a href="/zhiying/">返回智影</a></nav>
+</div></header>
+<section class="hero"><div class="wrap">
+  <span class="eyebrow">真实任务挑战 · 不发虚拟现金</span>
+  <h1>把乱麻倒进来，<br>看清钱从哪里来。</h1>
+  <p>聊天记录、回款、报价、支出和卡住的事情可以混着粘贴。整理后由你核对，老板只看实际结果、当前风险和下一步。再把一次项目的真实净结果，设为 C919 往返旅行的目标进度。</p>
+  <div class="heroactions"><a class="btn primary" href="#workspace">立即整理乱麻</a><a class="btn" href="#c919-goal">设置 C919 目标</a></div>
+  <div class="notice">目标不是承诺“用一次就赚到机票”，而是把每一次使用都落到真实任务、实际到账和可验证节省上。C919 航班、舱位及票价以航司查询为准。</div>
+</div></section>
+<main class="wrap" id="workspace">
+  <div class="stats" aria-label="经营全局摘要">
+    <div class="stat"><span>已核对净结果</span><b id="netStat">¥0</b><small>到账＋节省－支出</small></div>
+    <div class="stat"><span>待回款</span><b id="receiveStat">¥0</b><small id="receiveCount">0 笔未解决</small></div>
+    <div class="stat"><span>成交机会</span><b id="chanceStat">¥0</b><small>不计入实际到账</small></div>
+    <div class="stat"><span>未解决风险</span><b id="riskStat">0</b><small id="reviewStat">0 条待核对</small></div>
+  </div>
+  <div class="layout">
+    <div>
+      <section class="card">
+        <h2><span class="step">1</span>乱麻入口</h2>
+        <p class="sub">一行一件事，金额写清“元”或“万元”。当前免费版使用浏览器本地规则整理，未接云端 AI，结果必须人工核对。</p>
+        <textarea id="messy" placeholder="例如：&#10;客户华星已到账12000元，小王今天确认交付&#10;应收客户远山8000元，小李明天前催款&#10;客户新店报价20000元，周五前跟进，尚未成交&#10;服务器已支付1200元，核对是否还需要"></textarea>
+        <div class="inputactions"><button class="btn primary" id="parseBtn" type="button">整理并加入作战台</button><button class="btn" id="exampleBtn" type="button">放入示例</button><button class="btn" id="clearInputBtn" type="button">清空输入</button></div>
+        <div class="status" id="parseStatus" aria-live="polite"></div>
+        <p class="privacy">信息只保存在当前浏览器，不上传服务器。不要粘贴银行卡密码、API Key、身份证照片等敏感信息。</p>
+      </section>
+      <section class="card" id="c919-goal">
+        <div class="goalhead"><div><h2><span class="step">2</span>C919 旅行目标</h2><p class="sub">先查实际票价，再看真实项目净结果离目标还有多远。</p></div><span class="goaltag">自己查价 · 自己确认</span></div>
+        <div class="goalgrid"><div class="field"><label for="targetInput">C919 往返目标总预算（元）</label><input id="targetInput" type="number" min="0" step="100" inputmode="decimal" placeholder="填写机票及旅行总预算"></div><div class="field"><label>当前已核对净结果</label><input id="goalNet" readonly value="¥0"></div></div>
+        <div class="progress" role="progressbar" aria-label="C919 目标进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><i id="progressFill"></i></div>
+        <div class="goaltext"><span id="goalMessage">先填写目标预算</span><b id="goalPercent">0%</b></div>
+      </section>
+      <section class="card">
+        <h2><span class="step">3</span>逐条核对，确认后才记账</h2>
+        <p class="sub">类型、金额和负责人都能修改。“成交机会”和“待回款”不会算成已赚的钱。</p>
+        <div class="inputactions"><button class="btn small" id="addBtn" type="button">手动补一条</button></div>
+        <div class="entries" id="entries"></div>
+      </section>
+    </div>
+    <aside class="side">
+      <section class="card">
+        <h2>老板现在只看这些</h2>
+        <p class="sub">已核对且未完成的事项，按紧急程度排列。</p>
+        <div class="money" id="sideNet">¥0 <small>实际净结果</small></div>
+        <p class="formula">实际净结果＝已到账＋已节省－已支出。预计收入与口头机会不算。</p>
+        <div class="actions" id="nextActions"></div>
+      </section>
+      <section class="card">
+        <h2>带走全局</h2>
+        <p class="sub">复制给合伙人，或导出备份防止浏览器数据丢失。</p>
+        <div class="tools"><button class="btn small primary" id="copyBtn" type="button">复制老板摘要</button><button class="btn small" id="exportBtn" type="button">导出备份</button><button class="btn small danger" id="resetBtn" type="button">全部清空</button></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<section class="seo"><div class="wrap">
+  <h2>从没有钱，到可以尝试坐一次 C919，中间隔着哪些真实任务？</h2>
+  <p>C919 是中国自主研制的喷气式干线客机。对普通人和小老板来说，一次 C919 旅行可以成为一个具体目标：不是看一条热血广告，而是把混乱的工作变成可执行的事情，把实际赚到的钱和真正省下的钱一笔笔记下来。</p>
+  <h3>智影 AI 钱袋作战台怎么参与</h3>
+  <ol><li>把真实业务里的应收、报价、成本、风险和待办倒进来，而不是编造任务。</li><li>逐条核对，先催一笔款、跟进一个客户、停掉一项无效支出，或完成一次真实服务。</li><li>只记录已经到账的净收入和有凭证的节省，再查询 C919 航班、舱位与旅行费用。</li><li>达到自己设定的预算后，通过航司或正规票务渠道自行判断是否购票出行。</li></ol>
+  <h3>关于 C919 航班、机票与收益</h3>
+  <details><summary>完成挑战会直接得到 C919 机票吗？</summary><p>不会。本页不售票、不发现金、不提供收益保证，也不把虚拟积分折算成机票。它提供的是任务整理、实际结果记账和目标进度工具。</p></details>
+  <details><summary>哪里查询 C919 航班、舱位和票价？</summary><p>请通过航空公司官方 App、网站或正规票务渠道查询。执飞机型可能临时调整，页面不保证某一航班一定由 C919 执飞，也不使用未经核实的固定票价。</p></details>
+  <details><summary>录入的信息会上传吗？</summary><p>当前版本在浏览器本地整理和保存，不上传服务器。换设备或清理浏览器数据前，请先使用“导出备份”。</p></details>
+</div></section>
+<footer><div class="wrap">智影 AI · <a href="/zhiying/">返回智影助手</a> · <a href="/">平行中国主站</a><br>本页为独立目标管理工具，与中国商飞及航空公司无隶属或合作关系，不提供机票预订。搜索收录与排名无法保证。</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  'use strict';
+  var KEY='zy_money_c919_v1';
+  var types={received:'已到账',saved:'已节省',receivable:'待回款',opportunity:'成交机会',expense:'已支出',risk:'风险',task:'待办'};
+  var state={target:0,entries:[]};
+  try{var old=JSON.parse(localStorage.getItem(KEY));if(old&&Array.isArray(old.entries)){state.target=Number(old.target)||0;state.entries=old.entries;}}catch(e){}
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')};
+  var money=function(n){return '¥'+Math.round(Number(n)||0).toLocaleString('zh-CN')};
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('浏览器存储失败，请立即导出备份');}}
+  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},2400);}
+  function amountOf(text){var m=String(text).replace(/,/g,'').match(/(?:[¥￥]\s*)?(\d+(?:\.\d+)?)\s*(万|千|元|块)/);if(!m)return 0;var n=Number(m[1])||0;if(m[2]==='万')n*=10000;if(m[2]==='千')n*=1000;return n;}
+  function classify(text){
+    if(/已到账|已收款|已回款|已入账|实收/.test(text))return'received';
+    if(/已节省|省下了|已砍掉|已减少.*支出/.test(text))return'saved';
+    if(/应收|待收|待回款|未到账|未收款|未付款|欠款|催款|回款/.test(text))return'receivable';
+    if(/报价|意向|成交机会|潜在客户|可能成交/.test(text))return'opportunity';
+    if(/已支付|已支出|已付|花费|成本|费用|房租|工资|服务器|订阅/.test(text))return'expense';
+    if(/延期|逾期|卡住|风险|投诉|失败|亏损|未回复|没回复/.test(text))return'risk';
+    return'task';
+  }
+  function dueOf(text){var m=text.match(/今天|明天|后天|本周[一二三四五六日天]|周[一二三四五六日天](?:前|之前)?|\d{1,2}月\d{1,2}日(?:前|之前)?/);return m?m[0]:'';}
+  function ownerOf(text){var m=text.match(/(?:让|由)?([\u4e00-\u9fa5A-Za-z]{2,4})负责/);return m?m[1].replace(/^(让|由)/,''):'';}
+  function parseText(text){return text.replace(/[。；;]/g,function(x){return x+'\n'}).split(/\n+/).map(function(s){return s.trim()}).filter(Boolean).slice(0,100).map(function(s){return{id:String(Date.now())+Math.random().toString(16).slice(2),text:s,type:classify(s),amount:amountOf(s),owner:ownerOf(s),due:dueOf(s),done:false,confirmed:false};});}
+  function totals(){var t={net:0,receivable:0,chance:0,risk:0,receiveCount:0,review:0};state.entries.forEach(function(e){if(!e.confirmed){t.review++;return;}var a=Number(e.amount)||0;if(e.type==='received')t.net+=a;if(e.type==='saved')t.net+=a;if(e.type==='expense')t.net-=a;if(!e.done&&e.type==='receivable'){t.receivable+=a;t.receiveCount++;}if(!e.done&&e.type==='opportunity')t.chance+=a;if(!e.done&&e.type==='risk')t.risk++;});return t;}
+  function nextFor(e){var m={received:'确认交付与到账凭证',saved:'核对节省已经生效',receivable:'联系相关人，明确回款日期',opportunity:'确认需求、预算与下次跟进时间',expense:'核对是否必要，能停则停',risk:'指定负责人和解除风险的时间',task:'明确负责人和完成时间'};return m[e.type]||m.task;}
+  function renderSummary(){var t=totals();$('netStat').textContent=money(t.net);$('receiveStat').textContent=money(t.receivable);$('chanceStat').textContent=money(t.chance);$('riskStat').textContent=t.risk;$('receiveCount').textContent=t.receiveCount+' 笔未解决';$('reviewStat').textContent=t.review+' 条待核对';$('sideNet').innerHTML=esc(money(t.net))+' <small>实际净结果</small>';$('goalNet').value=money(t.net);renderGoal(t.net);renderNext();}
+  function renderGoal(net){var target=Math.max(0,Number(state.target)||0);var percent=target>0?Math.max(0,Math.min(100,net/target*100)):0;$('progressFill').style.width=percent+'%';$('progressBar').setAttribute('aria-valuenow',String(Math.round(percent)));$('goalPercent').textContent=Math.round(percent)+'%';if(target<=0){$('goalMessage').textContent='先填写目标预算';return;}var remain=Math.max(0,target-net);$('goalMessage').textContent=remain>0?'离目标还差 '+money(remain):'已达到自己设定的预算目标';}
+  function renderNext(){var box=$('nextActions');var order={risk:0,receivable:1,opportunity:2,task:3,expense:4,saved:5,received:6};var list=state.entries.filter(function(e){return e.confirmed&&!e.done}).sort(function(a,b){return(order[a.type]||0)-(order[b.type]||0)}).slice(0,5);var review=state.entries.filter(function(e){return!e.confirmed}).length;if(!list.length){box.innerHTML='<div class="empty">'+(review?'先核对 '+review+' 条新内容':'暂无待办。倒入真实问题，或手动补一条。')+'</div>';return;}box.innerHTML=list.map(function(e,i){return'<div class="action"><span class="n">'+(i+1)+'</span><div><b>'+esc(nextFor(e))+'</b><span>'+esc(e.text)+(e.amount?' · '+esc(money(e.amount)):'')+'</span></div></div>'}).join('');}
+  function options(type){return Object.keys(types).map(function(k){return'<option value="'+k+'"'+(k===type?' selected':'')+'>'+types[k]+'</option>'}).join('');}
+  function renderEntries(){var box=$('entries');if(!state.entries.length){box.innerHTML='<div class="empty">还没有内容。你整理出来的真实任务会出现在这里。</div>';return;}box.innerHTML=state.entries.map(function(e){return'<article class="entry'+(!e.confirmed?' unconfirmed':'')+(e.done?' done':'')+'" data-id="'+esc(e.id)+'"><div class="entrytop"><input class="entrytext" data-field="text" aria-label="事项内容" value="'+esc(e.text)+'"><span class="badge'+(!e.confirmed?' wait':'')+'">'+(e.confirmed?'已核对':'待核对')+'</span></div><div class="entryfields"><select data-field="type" aria-label="事项类型">'+options(e.type)+'</select><input data-field="amount" type="number" min="0" step="0.01" value="'+esc(e.amount||0)+'" aria-label="金额" placeholder="金额（元）"><input data-field="owner" value="'+esc(e.owner||'')+'" aria-label="负责人" placeholder="负责人"><input data-field="due" value="'+esc(e.due||'')+'" aria-label="时间" placeholder="完成时间"></div><div class="entrybottom"><span class="hint">'+esc(nextFor(e))+'</span><button class="btn small" data-act="confirm" type="button">'+(e.confirmed?'撤销确认':'确认无误')+'</button><label class="check"><input data-field="done" type="checkbox"'+(e.done?' checked':'')+'>已解决</label><button class="btn small danger" data-act="delete" type="button">删除</button></div></article>'}).join('');}
+  function render(){renderEntries();renderSummary();}
+  function summaryText(){var t=totals();var lines=['智影 AI · 钱袋作战台','已核对净结果：'+money(t.net),'待回款：'+money(t.receivable)+'（'+t.receiveCount+' 笔）','成交机会：'+money(t.chance)+'（不计入到账）','未解决风险：'+t.risk+' 件','C919 目标预算：'+(state.target?money(state.target):'未填写'),'','下一步：'];var list=state.entries.filter(function(e){return e.confirmed&&!e.done}).slice(0,5);if(!list.length)lines.push('暂无');list.forEach(function(e,i){lines.push((i+1)+'. '+nextFor(e)+'｜'+e.text)});return lines.join('\n');}
+  $('parseBtn').addEventListener('click',function(){var text=$('messy').value.trim();if(!text){$('parseStatus').textContent='先粘贴一点真实内容，再整理。';return;}var rows=parseText(text);if(!rows.length){$('parseStatus').textContent='没有识别到可整理的内容。';return;}state.entries=rows.concat(state.entries);try{localStorage.removeItem('zy_money_inbox');}catch(e){}save();$('messy').value='';$('parseStatus').textContent='已整理 '+rows.length+' 条，当前均为“待核对”，确认后才计入摘要。';$('parseStatus').classList.add('ok');render();$('entries').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('exampleBtn').addEventListener('click',function(){$('messy').value='客户华星已到账12000元，小王今天确认交付\n应收客户远山8000元，小李明天前催款\n客户新店报价20000元，周五前跟进，尚未成交\n服务器已支付1200元，核对是否还需要\n旧推广停投，本月已节省3000元\n短视频项目延期，小王今天给出新时间';$('parseStatus').classList.remove('ok');$('parseStatus').textContent='示例只放进输入框，不会自动计入账本。';});
+  $('clearInputBtn').addEventListener('click',function(){$('messy').value='';try{localStorage.removeItem('zy_money_inbox');}catch(e){}$('parseStatus').textContent='';});
+  $('targetInput').addEventListener('change',function(){state.target=Math.max(0,Number(this.value)||0);this.value=state.target||'';save();renderSummary();});
+  $('addBtn').addEventListener('click',function(){var id=String(Date.now());state.entries.unshift({id:id,text:'',type:'task',amount:0,owner:'',due:'',done:false,confirmed:false});save();renderEntries();var row=document.querySelector('[data-id="'+id+'"] .entrytext');if(row)row.focus();});
+  $('entries').addEventListener('change',function(ev){var el=ev.target;var row=el.closest('[data-id]');if(!row)return;var e=state.entries.find(function(x){return x.id===row.dataset.id});if(!e)return;var field=el.dataset.field;if(field){if(field==='done')e.done=el.checked;else if(field==='amount')e.amount=Math.max(0,Number(el.value)||0);else e[field]=el.value;save();render();}});
+  $('entries').addEventListener('click',function(ev){var btn=ev.target.closest('button[data-act]');if(!btn)return;var row=btn.closest('[data-id]');var index=state.entries.findIndex(function(x){return x.id===row.dataset.id});if(index<0)return;if(btn.dataset.act==='delete'){state.entries.splice(index,1);}else{state.entries[index].confirmed=!state.entries[index].confirmed;}save();render();});
+  $('copyBtn').addEventListener('click',function(){var text=summaryText();function done(){toast('老板摘要已复制');}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){fallback()});}else fallback();function fallback(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast('复制失败，请使用导出备份');}ta.remove();}});
+  $('exportBtn').addEventListener('click',function(){var data=JSON.stringify({product:'智影 AI 钱袋作战台',exportedAt:new Date().toISOString(),state:state},null,2);var blob=new Blob([data],{type:'application/json;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zhiying-money-c919-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast('备份已导出');});
+  $('resetBtn').addEventListener('click',function(){if(!confirm('确定清空当前浏览器里的全部作战台记录吗？建议先导出备份。'))return;state={target:0,entries:[]};save();$('targetInput').value='';render();toast('已清空');});
+  try{var handoff=localStorage.getItem('zy_money_inbox');if(handoff){$('messy').value=handoff;$('parseStatus').textContent='已收到智影对话里的原始内容。点“整理并加入作战台”，核对后再记账。';}}catch(e){}
+  $('targetInput').value=state.target||'';render();
+})();
+</script>
+</body>
+</html>

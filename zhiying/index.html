@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207w';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var V='20261212e';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
 <meta name="description" content="智影 AI：说一句中文就能出图、出视频。快图 2 元/张，视频 10 元/条，短剧 30 元/部，新用户免费出图 3 次。手机浏览器直接用，不用装软件。">
@@ -246,7 +246,7 @@
 <div class="empire-strip">
   <span class="em"></span><b>PARALLEL CHINA · 平行中国</b>
   <span class="sep"></span>
-  <a href="../">主站</a><a href="pc2/">手机摆摊</a><a href="movie/">电影院</a><a href="creator/">创作者中心</a>
+  <a href="../">主站</a><a href="../c919/">钱袋作战台</a><a href="pc2/">手机摆摊</a><a href="movie/">电影院</a><a href="creator/">创作者中心</a>
   <span class="tag">官方出品</span>
 </div>
 <div class="app">
@@ -281,6 +281,7 @@
       <button onclick="location.href='../zy/invite.html'"><span class="ic">🎟</span>邀请码（¥19 起）</button>
       <button onclick="location.href='about.html'"><span class="ic">i</span>关于智影 AI</button>
       <button onclick="location.href='../app/'"><span class="ic">▤</span>手机 App</button>
+      <button onclick="location.href='../c919/'"><span class="ic">¥</span>钱袋作战台</button>
     </div>
 
     <div class="nav">
@@ -520,6 +521,7 @@ function addTools(){
   wrap.className = "tools";
   wrap.innerHTML =
     '<a class="tool glow" href="https://zhongguogit.github.io/zy/easy.html"><span class="ic">👉</span><b>一步一步</b></a>' +
+    '<a class="tool" href="../c919/"><span class="ic">¥</span><b>钱袋</b></a>' +
     '<a class="tool" href="./movie/"><span class="ic">🎬</span><b>看电影</b></a>' +
     '<a class="tool" href="./pc2/"><span class="ic">🛒</span><b>摆摊</b></a>' +
     '<button class="tool" data-do="img"><span class="ic">🏭</span><b>做图</b></button>' +
@@ -844,7 +846,17 @@ function isImageAsk(t){ return /(画|绘制|生成一?[张幅个]?|来一张|文
 function isVideoAsk(t){ return /(视频|说话|口播|口型|动起来|短片)/.test(t); }
 function isEditAsk(t){ return /(修|去掉|擦除|换背景|变清晰|修复|美化|调色|改一下)/.test(t); }
 
+function openMoney(text){
+  if(text && text.trim().length > 8){
+    try{ localStorage.setItem("zy_money_inbox", text.trim()); }catch(e){}
+  }
+  location.href = "../c919/#workspace";
+}
 async function handle(text){
+  if(/钱袋|作战台|乱麻|回款|C919/i.test(text) || (/(?:[¥￥]\s*)?\d+(?:\.\d+)?\s*(?:万|千|元|块)/.test(text) && /应收|催款|欠款|到账|报价|成本|支出|节省|支付|延期/.test(text))){
+    openMoney(text);
+    return;
+  }
   if(/短剧|出片|一键出|拍个片子/.test(text)){
     bubble("这里是纯聊天，不下单。要做短剧，点上面两个之一：\n📋 下单（一步步来，可改分镜）\n🎤 一句话短剧（付款激活后说一句就做）");
     setChips([
@@ -915,6 +927,7 @@ function voiceChips(){
 
 function chatOnlyChips(){
   return [
+    { label: "钱袋作战台", onClick: ()=> openMoney("") },
     { label: "画张图", onClick: ()=> { bubble("画张图", true); bubble("想画什么？说一句描述就行，比如「古装女子站在城墙上，黄昏」。"); } },
     { label: "你会什么", onClick: ()=> { bubble("聊天、画画、答问题都可以。要做短剧请点上面的「📋 下单」或「🎤 一句话短剧」。"); } },
     { label: "怎么收费", onClick: ()=> { bubble("怎么收费", true); showPrice(); } }
@@ -1949,4 +1962,72 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 })();
 </script>
 
+<style id="zy-huawei-responsive-fix">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.moremenu{background:#fff!important;color:#17191d!important;border:1px solid #d7dbe2!important;box-shadow:0 12px 36px rgba(0,0,0,.22)!important}
+.moremenu button{color:#17191d!important;background:#fff!important;line-height:1.45}
+.moremenu button:hover{background:#f3f4f6!important}
+#zy_box{width:min(920px,94vw);max-height:92vh;max-height:92dvh}
+#zy_feed{height:min(74vh,740px);height:min(74dvh,740px)}
+.zslide video{object-fit:contain}
+@media(max-width:640px){
+  #zy_box{width:100vw;max-height:100vh;max-height:100dvh;border-radius:0}
+  #zy_feed{height:calc(100vh - 150px);height:calc(100dvh - 150px)}
+  .zslide video{object-fit:cover}
+  .moremenu{right:8px;top:calc(60px + env(safe-area-inset-top,0px));width:min(260px,calc(100vw - 16px));min-width:0;max-height:70vh;max-height:70dvh;overflow-y:auto}
+  .moremenu button{padding:12px;font-size:14px;white-space:nowrap}
+  .topbar{gap:6px;padding-left:10px;padding-right:10px}
+  .who{flex:1;min-width:0}
+  .who .st{display:none}
+  .orderbubble{font-size:12px;padding:7px 9px}
+  .burger,.morebtn{width:42px;height:42px;border-radius:10px}
+  .dramaTabs{gap:6px;padding-left:10px;padding-right:10px}
+  .dramaTabs button{min-width:0;padding:8px 4px;font-size:12px;white-space:nowrap}
+  .inputbar{gap:6px;padding-left:10px;padding-right:10px}
+  .plus{width:42px;height:42px}
+  #msg{height:44px;font-size:14px;padding:0 10px}
+  .send{height:44px;padding:0 14px;font-size:14px}
+  #micBtn{width:44px;min-width:44px!important}
+}
+html.zy-phone aside{position:fixed;left:0;top:0;bottom:0;z-index:50;width:262px;box-shadow:0 0 24px rgba(0,0,0,.28);padding-top:env(safe-area-inset-top,0px)}
+html.zy-phone aside.hide{width:0;box-shadow:none}
+html.zy-phone .asideclose{display:inline-flex;align-items:center;justify-content:center}
+html.zy-phone .chan{display:none}
+html.zy-phone .who{flex:1;min-width:0}
+html.zy-phone .who .st{display:none}
+html.zy-phone .topbar{gap:6px;padding-left:10px;padding-right:10px}
+html.zy-phone .burger,html.zy-phone .morebtn{width:42px;height:42px;border-radius:10px}
+html.zy-phone .orderbubble{font-size:12px;padding:7px 9px}
+html.zy-phone .tools{grid-template-columns:repeat(4,1fr)}
+html.zy-phone .tool b{font-size:10.5px}
+html.zy-phone .tool .ic{font-size:18px}
+html.zy-phone .bubble{font-size:13px}
+html.zy-phone .dramaTabs{gap:6px;padding-left:10px;padding-right:10px}
+html.zy-phone .dramaTabs button{min-width:0;font-size:12px;padding:8px 4px;white-space:nowrap}
+html.zy-phone .inputbar{gap:6px;padding-left:10px;padding-right:10px}
+html.zy-phone .plus{width:42px;height:42px}
+html.zy-phone #msg{height:44px;font-size:14px;padding:0 10px}
+html.zy-phone .send{height:44px;padding:0 14px;font-size:14px}
+html.zy-phone #micBtn{width:44px;min-width:44px!important}
+html.zy-phone,html.zy-phone body{overflow-x:hidden;max-width:100%}
+</style>
+<script id="zy-phone-fit">
+/* 手机上如果浏览器按“电脑版宽度”渲染（整页被放大），自动按手机宽度校正 */
+(function(){
+  var d=document.documentElement;
+  var isPhone=/Android|iPhone|iPod|HarmonyOS|OpenHarmony|Mobile/i.test(navigator.userAgent);
+  if(!isPhone)return;
+  function target(){
+    var s=Math.min(screen.width||0,screen.height||0);
+    return (!s||s>600)?360:s;
+  }
+  function apply(){
+    var t=target(), cur=Math.max(d.clientWidth,window.innerWidth||0);
+    if(cur>t*1.3){ d.style.zoom=(t/cur); }
+  }
+  d.classList.add('zy-phone');
+  apply();
+  window.addEventListener('resize',function(){ if(!d.style.zoom) apply(); });
+})();
+</script>
 </html>

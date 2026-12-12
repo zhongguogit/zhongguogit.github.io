@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261212f';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261212g';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -1525,24 +1525,23 @@ updateState();
   function playSlide(el){
     if(!el)return;
     var d=itemOf(el),v=el.querySelector('video');
-    if(!v.getAttribute('data-loaded')){v.src=d.src;v.setAttribute('data-loaded','1');try{v.preload='auto'}catch(e){}}
+    if(!v.getAttribute('data-loaded')){v.src=d.src;v.setAttribute('data-loaded','1')}
     if(d.start&&(v.readyState===0||v.currentTime<d.start-1)){try{v.currentTime=d.start}catch(e){}}
     v.muted=true;
     var p=v.play();
-    if(p&&p.then){p.then(function(){if(!MUTE)v.muted=false}).catch(function(){})}
+    if(p&&p.then){
+      p.then(function(){if(!MUTE)v.muted=false}).catch(function(){
+        /* 自动播放被拒：等这一条可播时再试一次，绝不重新加载，避免反复下载造成卡顿 */
+        v.addEventListener('canplay',function(){
+          if(active!==el)return;
+          var q=v.play();if(q&&q.catch)q.catch(function(){});
+        },{once:true});
+      });
+    }
     active=el;
-    /* 看门狗：滑到第 2 条起，浏览器可能拒绝非手势触发的自动播放，停在开头。这里发现没播就重试一次 */
-    setTimeout(function(){
-      if(active!==el)return;
-      if(!v.paused)return;
-      try{v.load()}catch(e){}
-      if(d.start){v.addEventListener('loadedmetadata',function(){try{v.currentTime=d.start}catch(e){}},{once:true})}
-      v.muted=true;
-      var q=v.play();if(q&&q.catch)q.catch(function(){});
-    },650);
-    /* 预加载下一条，滑过去秒开；不再强制 load()，避免把已就绪的播放状态重置 */
+    /* 预加载下一条，滑过去秒开 */
     var nx=el.nextElementSibling;
-    if(nx){var nv=nx.querySelector('video');if(nv&&!nv.getAttribute('data-loaded')){try{nv.preload='auto';nv.src=itemOf(nx).src;nv.setAttribute('data-loaded','1')}catch(e){}}}
+    if(nx){var nv=nx.querySelector('video');if(nv&&!nv.getAttribute('data-loaded')){try{nv.src=itemOf(nx).src;nv.setAttribute('data-loaded','1');nv.load()}catch(e){}}}
   }
   function mkSlide(){
     var idx=nextIdx(),d=DATA[idx];

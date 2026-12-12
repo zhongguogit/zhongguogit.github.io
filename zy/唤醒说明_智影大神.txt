@@ -8,7 +8,7 @@
 
 一、开工前先读这两份
 1) 交接清单
-   https://zhongguogit.github.io/zy/交接清单_20261210.md
+   https://zhongguogit.github.io/zy/交接清单_20261212.md
 2) 操作步骤（纯文本）
    https://zhongguogit.github.io/zy/操作步骤_纯文本.txt
 
@@ -39,7 +39,7 @@ curl -s https://37narhmsesgpa26p6gu.traesite.cn/api/queue | head -c 160
 - 下单页：zy/index.html
 - 上滑流：zhiying/index.html
 - 云出片脚本：zy/agnes_t2v.py（手机 ~/vidwork/agnes_t2v.py）
-- 交接清单：zy/交接清单_20261210.md
+- 交接清单：zy/交接清单_20261212.md
 - 本文件：zy/唤醒说明_智影大神.txt
 
 六、沙箱重开后怎么继续

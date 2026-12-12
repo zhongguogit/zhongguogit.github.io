@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261212h';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261212i';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -1288,12 +1288,14 @@ updateState();
 .zfeed-scroll{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
 .zfeed-scroll::-webkit-scrollbar{display:none}
 .zslide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
-.zslide .zbg{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(24px) brightness(.4);transform:scale(1.14)}
-.zslide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+/* 背景层不要再做 blur+scale：每条 slide 一层高斯模糊会让手机 GPU 严重掉帧。
+   改为普通半透明遮罩，视觉接近，开销接近零。 */
+.zslide .zbg{position:absolute;inset:0;background-size:cover;background-position:center;background-color:#000;opacity:.4}
+.zslide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;transform:translateZ(0);backface-visibility:hidden}
 .zmeta{position:absolute;left:12px;right:70px;bottom:14px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8);font:600 15px/1.4 -apple-system,"PingFang SC",sans-serif;pointer-events:none}
 .zmeta span{display:block;font-weight:400;font-size:12px;opacity:.88;margin-top:3px}
 .zside{position:absolute;right:10px;bottom:24px;display:flex;flex-direction:column;gap:10px;align-items:center}
-.zside button{border:0;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;backdrop-filter:blur(4px)}
+.zside button{border:0;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px}
 .zside button.zorder{width:auto;height:auto;border-radius:20px;padding:8px 10px;font:600 11px/1.2 -apple-system,"PingFang SC",sans-serif;background:#c8102e}
 .zside button.zdel{background:#c8102e}
 .zprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
@@ -1799,7 +1801,7 @@ body{background:
   radial-gradient(1100px 560px at 6% -10%,rgba(109,94,252,.26),transparent 60%),
   radial-gradient(900px 520px at 104% 4%,rgba(34,211,238,.14),transparent 62%),
   #060911}
-aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));border-right:1px solid var(--line);backdrop-filter:blur(14px)}
+aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));border-right:1px solid var(--line)}
 .brand{color:#fff}
 .brand small{color:var(--muted)}
 .dots,.burger,.asideclose,.morebtn,.newchat,.menu,.moremenu,.status,.chan,.sel,.chip,.plus,.tool,.card,.box,.nav button.on,.nav button:hover{background:rgba(255,255,255,.05)!important;color:var(--text)!important;border-color:var(--line)!important}
@@ -1810,20 +1812,20 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 .nav .ic{color:var(--muted)}
 .status{color:var(--muted)}
 .status b{color:#fff}
-.topbar{border-bottom:1px solid var(--line);background:rgba(6,9,17,.72);backdrop-filter:blur(16px)}
+.topbar{border-bottom:1px solid var(--line);background:rgba(6,9,17,.72)}
 .who h1{color:#fff;letter-spacing:.04em}
 .who .st{color:var(--muted)}
 .avatar{background:linear-gradient(135deg,#f6cb83,#e9a459);color:#231402;box-shadow:0 0 18px rgba(246,203,131,.35)}
 .orderbubble{background:linear-gradient(135deg,#f6cb83,#e9a459)!important;color:#231402!important;box-shadow:0 10px 26px -10px rgba(246,203,131,.85)!important;letter-spacing:.04em}
 #chat{scrollbar-width:thin}
-.bubble{background:rgba(255,255,255,.055)!important;border:1px solid var(--line)!important;color:var(--text)!important;backdrop-filter:blur(8px)}
+.bubble{background:rgba(255,255,255,.055)!important;border:1px solid var(--line)!important;color:var(--text)!important}
 .me .bubble{background:linear-gradient(135deg,#5b4bf5,#22d3ee)!important;border:0!important;color:#fff!important}
 .mini{background:linear-gradient(135deg,#f6cb83,#e9a459);color:#231402}
 .bubble .hint{color:var(--muted)}
 .bubble .ad{color:var(--muted)}
 .chip{background:rgba(255,255,255,.05)!important}
 .chip:hover{background:rgba(255,255,255,.1)!important}
-.inputbar{border-top:1px solid var(--line);background:rgba(6,9,17,.6);backdrop-filter:blur(14px)}
+.inputbar{border-top:1px solid var(--line);background:rgba(6,9,17,.6)}
 #msg{background:rgba(255,255,255,.05)!important;color:var(--text)!important;border-color:var(--line)!important}
 #msg::placeholder{color:rgba(148,163,196,.7)}
 .send{background:linear-gradient(120deg,#5b4bf5,#22d3ee)!important;border:0!important;color:#fff!important;box-shadow:0 12px 26px -12px rgba(109,94,252,.95)}

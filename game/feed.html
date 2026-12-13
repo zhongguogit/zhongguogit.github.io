@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>(function(){var V='20261214q';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>刷视频 · 上滑换片</title>
+<style>
+:root{--red:#c8102e}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:#000;height:100%;overflow:hidden}
+body{font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+.feed{height:100vh;height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.feed::-webkit-scrollbar{display:none}
+.slide{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center}
+.slide video{width:100%;height:100%;object-fit:contain;background:#000}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:16px 16px 22px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.72))}
+.bar h2{font-size:16px;font-weight:800}
+.bar p{font-size:12.5px;color:rgba(255,255,255,.78);margin-top:3px}
+.side{position:absolute;right:12px;bottom:96px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.side button{border:0;background:rgba(255,255,255,.14);color:#fff;width:52px;height:52px;border-radius:50%;font:inherit;font-size:11px;font-weight:800;cursor:pointer;backdrop-filter:blur(6px);line-height:1.2}
+.side button b{display:block;font-size:15px}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:13px;color:rgba(255,255,255,.7);pointer-events:none;transition:.3s}
+.hint.hide{opacity:0}
+.top{position:fixed;left:0;right:0;top:0;padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:5;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0))}
+.top b{font-size:14px;font-weight:800}
+.top a{margin-left:auto;color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.16)}
+.pause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;font-size:24px}
+.slide.paused .pause{display:flex}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>刷视频</b>
+  <a href="./">回游戏厅</a>
+</div>
+
+<div class="feed" id="feed">
+  <div class="slide" data-src="../zhiying/movie/feed/drama.mp4" data-t="短剧 · 一分钟一集" data-d="点两下暂停，上滑换下一个">
+    <video muted playsinline loop preload="metadata"></video>
+    <div class="pause">▶</div>
+    <div class="side">
+      <button type="button" data-act="like"><b>♡</b>点赞</button>
+      <button type="button" data-act="copy"><b>↗</b>分享</button>
+    </div>
+    <div class="bar"><h2>短剧 · 一分钟一集</h2><p>点两下暂停，上滑换下一个</p></div>
+  </div>
+  <div class="slide" data-src="../zhiying/movie/feed/wusong.mp4" data-t="武松 · 老戏新看" data-d="全是本地视频，不花流量看广告">
+    <video muted playsinline loop preload="metadata"></video>
+    <div class="pause">▶</div>
+    <div class="side">
+      <button type="button" data-act="like"><b>♡</b>点赞</button>
+      <button type="button" data-act="copy"><b>↗</b>分享</button>
+    </div>
+    <div class="bar"><h2>武松 · 老戏新看</h2><p>全是本地视频，不花流量看广告</p></div>
+  </div>
+  <div class="slide" data-src="../zhiying/movie/films/bunny.mp4" data-t="小兔子的故事" data-d="开源短片，手机上直接播">
+    <video muted playsinline loop preload="metadata"></video>
+    <div class="pause">▶</div>
+    <div class="side">
+      <button type="button" data-act="like"><b>♡</b>点赞</button>
+      <button type="button" data-act="copy"><b>↗</b>分享</button>
+    </div>
+    <div class="bar"><h2>小兔子的故事</h2><p>开源短片，手机上直接播</p></div>
+  </div>
+  <div class="slide" data-src="../zhiying/movie/films/caminandes.mp4" data-t="羊驼的雪山大冒险" data-d="上滑继续，一共五段">
+    <video muted playsinline loop preload="metadata"></video>
+    <div class="pause">▶</div>
+    <div class="side">
+      <button type="button" data-act="like"><b>♡</b>点赞</button>
+      <button type="button" data-act="copy"><b>↗</b>分享</button>
+    </div>
+    <div class="bar"><h2>羊驼的雪山大冒险</h2><p>上滑继续，一共五段</p></div>
+  </div>
+  <div class="slide" data-src="../zhiying/movie/films/sintel.mp4" data-t="最后一集" data-d="想把自己的店拍成这样：回游戏厅看「店铺生成器」">
+    <video muted playsinline loop preload="metadata"></video>
+    <div class="pause">▶</div>
+    <div class="side">
+      <button type="button" data-act="like"><b>♡</b>点赞</button>
+      <button type="button" data-act="copy"><b>↗</b>分享</button>
+    </div>
+    <div class="bar"><h2>最后一集</h2><p>想把自己的店拍成这样：回游戏厅看「店铺生成器」</p></div>
+  </div>
+</div>
+
+<div class="hint" id="hint">上滑看下一个<br>轻点画面暂停</div>
+
+<script>
+(function(){
+  var feed=document.getElementById('feed');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var hint=document.getElementById('hint');
+
+  slides.forEach(function(s){
+    var v=s.querySelector('video');
+    var src=s.getAttribute('data-src');
+    v.src=src;
+    v.addEventListener('loadeddata',function(){s.classList.add('loaded');});
+    v.addEventListener('error',function(){
+      var bar=s.querySelector('.bar p');
+      if(bar)bar.textContent='这段视频没加载出来（文件可能被移走了）';
+    });
+    s.addEventListener('click',function(ev){
+      if(ev.target.tagName==='BUTTON')return;
+      if(v.paused){v.play().catch(function(){});s.classList.remove('paused');}
+      else{v.pause();s.classList.add('paused');}
+    });
+    s.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click',function(ev){
+        ev.stopPropagation();
+        var act=b.getAttribute('data-act');
+        if(act==='like'){
+          var on=b.classList.toggle('on');
+          b.querySelector('b').textContent=on?'♥':'♡';
+        }else{
+          var url=location.origin+location.pathname+'#watch';
+          if(navigator.clipboard&&navigator.clipboard.writeText){
+            navigator.clipboard.writeText(url).then(function(){b.querySelector('b').textContent='✓';});
+          }
+        }
+      });
+    });
+  });
+
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var v=e.target.querySelector('video');
+      if(e.isIntersecting&&e.intersectionRatio>0.6){
+        v.muted=false;
+        v.play().catch(function(){v.muted=true;v.play().catch(function(){});});
+        e.target.classList.remove('paused');
+      }else{
+        v.pause();
+      }
+    });
+  },{threshold:[0,0.6,1]});
+  slides.forEach(function(s){io.observe(s);});
+
+  feed.addEventListener('scroll',function(){
+    if(feed.scrollTop>40)hint.classList.add('hide');
+  },{passive:true});
+
+  setTimeout(function(){hint.classList.add('hide');},4000);
+})();
+</script>
+</body>
+</html>

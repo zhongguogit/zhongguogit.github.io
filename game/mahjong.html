@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>(function(){var V='20261214q';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>麻将消消乐</title>
+<style>
+:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e;--green:#137a4b}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);overflow-x:hidden}
+body{color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 26px}
+.top{display:flex;align-items:flex-end;gap:10px;padding:2px 2px 6px}
+.top h1{font-size:19px;font-weight:850;letter-spacing:-.2px}
+.top .sub{font-size:11px;color:var(--muted);line-height:1.3}
+.top .m{margin-left:auto;text-align:right;font-size:11px;color:var(--muted);line-height:1.4}
+.top .m b{display:block;font-size:17px;color:var(--red);font-weight:850;font-variant-numeric:tabular-nums}
+.hud{display:flex;gap:6px;margin:0 0 9px}
+.hud div{flex:1;border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center}
+.hud span{display:block;font-size:10px;color:var(--muted)}
+.hud b{display:block;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fbfaf7;touch-action:manipulation}
+canvas{display:block;width:100%;height:auto}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.97);text-align:center;padding:20px}
+.over.hide{display:none}
+.over .big{font-size:40px;font-weight:850;color:var(--red);line-height:1.1}
+.over p{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;padding:12px;border:0;border-radius:11px;font:inherit;font-size:15px;font-weight:800;background:#111827;color:#fff;cursor:pointer}
+.btn.red{background:var(--red)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.tip{margin-top:11px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.8}
+.tip b{color:var(--ink)}
+.foot{margin-top:12px;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.foot a{margin-left:auto;color:var(--red);text-decoration:none;font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);max-width:calc(100% - 40px);padding:9px 15px;border-radius:999px;background:#17191d;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>麻将消消乐</h1>
+      <div class="sub">两张一样的，消掉</div>
+    </div>
+    <div class="m">剩 <b id="mLeft">144</b></div>
+  </div>
+
+  <div class="hud">
+    <div><span>剩牌</span><b id="hLeft">144</b></div>
+    <div><span>用时</span><b id="hTime">0:00</b></div>
+    <div><span>消除</span><b id="hPair">0</b></div>
+    <div><span>提示</span><b id="hHint">3</b></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="over hide" id="over">
+      <div class="big" id="overTitle">通关</div>
+      <p id="overSub"></p>
+      <button class="btn red" id="againBtn" type="button">再来一局</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <button class="btn ghost" id="hintBtn" type="button">提示</button>
+    <button class="btn ghost" id="restartBtn" type="button">重开</button>
+  </div>
+
+  <div class="tip">
+    <b>玩法：</b>点两张<b>完全一样</b>的牌即可消除。<br>
+    <b>可点的牌：</b>上面没有压着的，并且左右至少有一边是空的。<br>
+    <b>花牌：</b>春夏秋冬梅兰竹菊，任意两张花牌都能配。
+  </div>
+
+  <div class="foot">
+    <span>共 144 张 · 无广告 · 不用下载</span>
+    <a href="./">‹ 回到游戏厅</a>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var LW=720, LH=520;
+  var TW=46, TH=56, GAP=4;
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var hLeft=document.getElementById('hLeft'), hTime=document.getElementById('hTime'),
+      hPair=document.getElementById('hPair'), hHint=document.getElementById('hHint'),
+      mLeft=document.getElementById('mLeft');
+  var over=document.getElementById('over'), overTitle=document.getElementById('overTitle'),
+      overSub=document.getElementById('overSub');
+  var toastEl=document.getElementById('toast');
+
+  function toast(s){
+    toastEl.textContent=s;toastEl.classList.add('show');
+    clearTimeout(toastEl._t);toastEl._t=setTimeout(function(){toastEl.classList.remove('show');},1400);
+  }
+
+  /* ---------- 牌种 ---------- */
+  var SUITS=[{s:'万',c:'#b3122b'},{s:'条',c:'#137a4b'},{s:'筒',c:'#1f5f9e'}];
+  var WINDS=[{g:'東',c:'#111827'},{g:'南',c:'#111827'},{g:'西',c:'#111827'},{g:'北',c:'#111827'}];
+  var DRAGONS=[{g:'中',c:'#b3122b'},{g:'發',c:'#137a4b'},{g:'白',c:'#1f5f9e'}];
+  var FLOWERS='春夏秋冬梅兰竹菊';
+
+  function buildDeck(){
+    var deck=[];
+    SUITS.forEach(function(su){
+      for(var n=1;n<=9;n++){
+        for(var i=0;i<4;i++)deck.push({key:su.s+n,glyph:String(n)+su.s,color:su.c,big:true});
+      }
+    });
+    WINDS.concat(DRAGONS).forEach(function(w){
+      for(var i=0;i<4;i++)deck.push({key:w.g,glyph:w.g,color:w.c,big:true});
+    });
+    for(var f=0;f<8;f++)deck.push({key:'flower',glyph:FLOWERS[f],color:'#b07a2a',big:false});
+    return deck;
+  }
+
+  /* ---------- 牌局布局 ---------- */
+  function buildSlots(){
+    var slots=[];
+    for(var r=0;r<8;r++){
+      for(var c=0;c<14;c++){
+        if((r===0||r===7)&&(c<2||c>11))continue;
+        slots.push({x:10+c*(TW+GAP),y:16+r*(TH+GAP),z:0});
+      }
+    }
+    for(var r2=2;r2<=5;r2++){
+      for(var c2=2;c2<=11;c2++){
+        slots.push({x:10+c2*(TW+GAP)+TW/2,y:16+r2*(TH+GAP)+TH/2,z:1});
+      }
+    }
+    return slots;
+  }
+
+  var tiles=[],sel=null,left=0,pairs=0,hints=3,startAt=0,timer=null,overFlag=false;
+
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+    return a;
+  }
+
+  function newGame(){
+    var deck=shuffle(buildDeck());
+    var slots=buildSlots();
+    if(deck.length!==slots.length){toast('牌数不符 '+deck.length+'/'+slots.length);}
+    tiles=slots.map(function(s,i){
+      var d=deck[i];
+      return {x:s.x,y:s.y,z:s.z,key:d.key,glyph:d.glyph,color:d.color,big:d.big,alive:true};
+    });
+    tiles.sort(function(a,b){return a.z-b.z;});
+    sel=null;left=tiles.length;pairs=0;hints=3;overFlag=false;
+    over.classList.add('hide');
+    startAt=Date.now();
+    clearInterval(timer);
+    timer=setInterval(tickTime,500);
+    syncHud();
+    draw();
+  }
+
+  function tickTime(){
+    if(overFlag)return;
+    var s=Math.floor((Date.now()-startAt)/1000);
+    hTime.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  }
+
+  function syncHud(){
+    hLeft.textContent=left;mLeft.textContent=left;
+    hPair.textContent=pairs;hHint.textContent=hints;
+  }
+
+  /* ---------- 几何判定 ---------- */
+  function overlap(a,b){
+    return Math.abs(a.x-b.x)<TW*0.82 && Math.abs(a.y-b.y)<TH*0.82;
+  }
+  function blockedTop(t){
+    for(var i=0;i<tiles.length;i++){
+      var o=tiles[i];
+      if(!o.alive||o===t)continue;
+      if(o.z>t.z&&overlap(o,t))return true;
+    }
+    return false;
+  }
+  function blockedSide(t,dir){
+    for(var i=0;i<tiles.length;i++){
+      var o=tiles[i];
+      if(!o.alive||o===t)continue;
+      if(o.z!==t.z)continue;
+      if(Math.abs(o.y-t.y)>TH*0.45)continue;
+      var dx=o.x-t.x;
+      if(dir<0&&dx<0&&dx>-TW*1.15)return true;
+      if(dir>0&&dx>0&&dx<TW*1.15)return true;
+    }
+    return false;
+  }
+  function isFree(t){
+    if(!t.alive)return false;
+    if(blockedTop(t))return false;
+    return !blockedSide(t,-1)||!blockedSide(t,1);
+  }
+  function sameKind(a,b){
+    if(!a||!b||a===b)return false;
+    return a.key===b.key;
+  }
+
+  /* ---------- 绘制 ---------- */
+  function fitCanvas(){
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=LW*dpr;cv.height=LH*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  function roundRect(c,x,y,w,h,r){
+    c.beginPath();
+    c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,LW,LH);
+    ctx.fillStyle='#fbfaf7';ctx.fillRect(0,0,LW,LH);
+
+    for(var i=0;i<tiles.length;i++){
+      var t=tiles[i];
+      if(!t.alive)continue;
+      var free=isFree(t);
+      var isSel=(sel===t);
+      var lift=t.z===1?3:0;
+
+      ctx.save();
+      ctx.shadowColor='rgba(17,24,39,.13)';ctx.shadowBlur=t.z===1?10:5;
+      ctx.shadowOffsetY=t.z===1?5:2;
+      ctx.fillStyle='#fffdf7';
+      roundRect(ctx,t.x,t.y,t.w||TW,t.h||TH,7);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.lineWidth=isSel?3:1.4;
+      ctx.strokeStyle=isSel?'#c8102e':(free?'#e3dfd2':'#eceae3');
+      roundRect(ctx,t.x+0.7,t.y+0.7,TW-1.4,TH-1.4,7);
+      ctx.stroke();
+
+      if(!free){
+        ctx.fillStyle='rgba(17,24,39,.10)';
+        roundRect(ctx,t.x,t.y,TW,TH,7);ctx.fill();
+      }
+
+      ctx.fillStyle=t.color;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      if(t.big){
+        ctx.font='700 24px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(t.glyph,t.x+TW/2,t.y+TH/2+1);
+      }else{
+        ctx.font='600 22px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(t.glyph,t.x+TW/2,t.y+TH/2+2);
+      }
+      if(lift){/* 上层牌加一道底边，做出层感 */
+        ctx.strokeStyle='rgba(17,24,39,.06)';
+        ctx.beginPath();ctx.moveTo(t.x+5,t.y+TH-2);ctx.lineTo(t.x+TW-5,t.y+TH-2);ctx.stroke();
+      }
+    }
+  }
+
+  /* ---------- 交互 ---------- */
+  function toLogical(ev){
+    var r=cv.getBoundingClientRect();
+    var px=(ev.clientX-r.left)/r.width*LW;
+    var py=(ev.clientY-r.top)/r.height*LH;
+    return {x:px,y:py};
+  }
+
+  function pick(p){
+    var hit=null;
+    for(var i=0;i<tiles.length;i++){
+      var t=tiles[i];
+      if(!t.alive)continue;
+      if(p.x>=t.x&&p.x<=t.x+TW&&p.y>=t.y&&p.y<=t.y+TH){
+        if(!hit||t.z>hit.z||(t.z===hit.z&&i>tiles.indexOf(hit)))hit=t;
+      }
+    }
+    return hit;
+  }
+
+  function onTap(ev){
+    if(overFlag)return;
+    ev.preventDefault();
+    var p=toLogical(ev);
+    var t=pick(p);
+    if(!t)return;
+    if(!isFree(t)){toast('这张牌被压着，先消上面的');return;}
+    if(t===sel){sel=null;draw();return;}
+    if(!sel){sel=t;draw();return;}
+
+    if(sameKind(sel,t)){
+      sel.alive=false;t.alive=false;
+      left-=2;pairs++;sel=null;
+      syncHud();draw();
+      if(left<=0)finish();
+      else if(!hasMove())finish(true);
+    }else{
+      sel=t;draw();
+      toast('不一样，换一张');
+    }
+  }
+
+  cv.addEventListener('pointerdown',onTap,{passive:false});
+
+  function hasMove(){
+    var freeList=tiles.filter(function(t){return isFree(t);});
+    for(var i=0;i<freeList.length;i++){
+      for(var j=i+1;j<freeList.length;j++){
+        if(freeList[i].key===freeList[j].key)return true;
+      }
+    }
+    return false;
+  }
+
+  function findPair(){
+    var freeList=tiles.filter(function(t){return isFree(t);});
+    for(var i=0;i<freeList.length;i++){
+      for(var j=i+1;j<freeList.length;j++){
+        if(freeList[i].key===freeList[j].key)return [freeList[i],freeList[j]];
+      }
+    }
+    return null;
+  }
+
+  function finish(dead){
+    overFlag=true;
+    clearInterval(timer);
+    var s=Math.floor((Date.now()-startAt)/1000);
+    overTitle.textContent=dead?'没牌可消了':'通关';
+    overSub.textContent=(dead?'还剩 '+left+' 张，':'全部消完，')+'用时 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'，共消 '+pairs+' 对';
+    over.classList.remove('hide');
+  }
+
+  document.getElementById('restartBtn').addEventListener('click',function(){
+    if(left<tiles.length&&left>0&&!overFlag){
+      if(!confirm('重开这一局？'))return;
+    }
+    newGame();
+  });
+
+  document.getElementById('againBtn').addEventListener('click',newGame);
+
+  document.getElementById('hintBtn').addEventListener('click',function(){
+    if(overFlag)return;
+    if(hints<=0){toast('提示用完了');return;}
+    var pair=findPair();
+    if(!pair){toast('没有可消的对子');return;}
+    hints--;syncHud();
+    sel=null;draw();
+    ctx.save();
+    ctx.lineWidth=4;ctx.strokeStyle='#137a4b';
+    pair.forEach(function(t){
+      roundRect(ctx,t.x-1,t.y-1,TW+2,TH+2,8);
+      ctx.stroke();
+    });
+    ctx.restore();
+    setTimeout(function(){if(!overFlag)draw();},1200);
+  });
+
+  function boot(){
+    fitCanvas();
+    tiles=[];left=0;draw();
+    newGame();
+  }
+  window.addEventListener('resize',function(){fitCanvas();draw();});
+  boot();
+})();
+</script>
+</body>
+</html>

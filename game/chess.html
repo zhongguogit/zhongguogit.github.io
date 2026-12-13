@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
-<script>(function(){var V='20261214v';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214w';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <title>中国象棋 · 两人对下</title>
@@ -111,6 +111,18 @@ canvas{display:block;width:100%;height:auto}
     ctx.strokeStyle='rgba(176,122,42,.85)';ctx.lineWidth=3;
     ctx.beginPath();ctx.arc(px(p[0]),py(p[1]),R+2,0,Math.PI*2);ctx.stroke();
   }
+  function markPoint(x,y){
+    var cx=px(x),cy=py(y),d=13,len=9;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){
+      var ex=cx+q[0]*d, ey=cy+q[1]*d;
+      if(ex<px(0)||ex>px(8)||ey<py(0)||ey>py(9))return;
+      var sx=q[0]>0?len:-len, sy=q[1]>0?len:-len;
+      ctx.beginPath();
+      ctx.moveTo(ex,ey);ctx.lineTo(ex+sx,ey);
+      ctx.moveTo(ex,ey);ctx.lineTo(ex,ey+sy);
+      ctx.stroke();
+    });
+  }
 
   function reset(){
     bd=XQ.parse(XQ.FEN);turn='r';sel=null;moves=[];history=[];over=false;checkFlag=false;lastMove=null;
@@ -141,10 +153,11 @@ canvas{display:block;width:100%;height:auto}
       }
     }
     ctx.lineWidth=1.4;
-    [[0,0],[0,7],[0,2],[0,9]].forEach(function(c){
+    /* 九宫斜线：只能画在 3~5 列，上宫 0~2 行、下宫 7~9 行 */
+    [0,7].forEach(function(top){
       ctx.beginPath();
-      ctx.moveTo(px(c[0]),py(c[1]));ctx.lineTo(px(c[0]+2),py(c[1]+2));
-      ctx.moveTo(px(c[0]+2),py(c[1]));ctx.lineTo(px(c[0]),py(c[1]+2));
+      ctx.moveTo(px(3),py(top));ctx.lineTo(px(5),py(top+2));
+      ctx.moveTo(px(5),py(top));ctx.lineTo(px(3),py(top+2));
       ctx.stroke();
     });
     ctx.lineWidth=3;ctx.strokeStyle='#a8906a';
@@ -155,6 +168,12 @@ canvas{display:block;width:100%;height:auto}
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText('楚 河',px(2),py(4.5));
     ctx.fillText('汉 界',px(6),py(4.5));
+
+    /* 炮位与兵位的传统「米」字角标 */
+    ctx.strokeStyle='#c0a877';ctx.lineWidth=1.6;
+    [[1,2],[7,2],[1,7],[7,7],[0,3],[2,3],[4,3],[6,3],[8,3],[0,6],[2,6],[4,6],[6,6],[8,6]].forEach(function(m){
+      markPoint(m[0],m[1]);
+    });
 
     if(lastMove){
       ctx.strokeStyle='rgba(176,122,42,.85)';ctx.lineWidth=3;

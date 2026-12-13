@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>(function(){var V='20261213a';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V);}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>店铺 App 生成器 · 智影</title>
+<style>
+:root{
+  --bg:#ffffff; --soft:#f7f7f8; --line:#e8e8ec;
+  --text:#12131a; --muted:#6b7280; --accent:#c8102e;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{
+  background:var(--bg);color:var(--text);
+  font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+header{padding:22px 0 14px}
+h1{font-size:22px;font-weight:800;letter-spacing:.5px}
+header p{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.7}
+
+.tpls{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px}
+.tpls::-webkit-scrollbar{display:none}
+.tpls button{
+  flex:none;font:inherit;font-size:14px;font-weight:600;padding:9px 18px;
+  border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;
+}
+.tpls button.on{background:var(--text);border-color:var(--text);color:#fff}
+
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fff}
+.card h2{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.5px;margin-bottom:10px}
+
+label{display:block;font-size:12.5px;color:var(--muted);margin:9px 0 5px}
+input,textarea{
+  width:100%;font:inherit;font-size:15px;color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;
+  outline:none;
+}
+input:focus,textarea:focus{border-color:#9aa3b2}
+textarea{resize:vertical;min-height:58px}
+
+.item{border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:9px;background:var(--soft)}
+.item .row{display:flex;gap:8px}
+.item .row input:first-child{flex:1.6}
+.item .row input:last-child{flex:.9}
+.item .del{
+  margin-top:8px;width:100%;font:inherit;font-size:12.5px;padding:7px;
+  border:1px dashed #e0c4c8;border-radius:8px;background:#fff;color:#c8102e;cursor:pointer;
+}
+
+.btn{
+  display:block;width:100%;font:inherit;font-size:15.5px;font-weight:700;
+  padding:13px;border-radius:11px;border:0;cursor:pointer;margin-top:9px;
+}
+.btn.add{background:#eef0f4;color:#2b3140}
+.btn.primary{background:var(--text);color:#fff}
+.btn.export{background:var(--accent);color:#fff}
+
+#preview{
+  width:100%;height:520px;border:1px solid var(--line);border-radius:14px;
+  background:#fff;display:none;margin-top:12px;
+}
+#preview.on{display:block}
+
+.tip{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.75}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>店铺 App 生成器</h1>
+    <p>选一个行业模板，填上你店里的内容，一键导出成手机网页。以后想改随时回来改，不限次数。</p>
+  </header>
+
+  <div class="tpls" id="tpls">
+    <button data-t="food" class="on">餐饮菜单</button>
+    <button data-t="beauty">美容价目</button>
+    <button data-t="fitness">健身课程</button>
+    <button data-t="repair">维修报价</button>
+  </div>
+
+  <div class="card">
+    <h2>基本信息</h2>
+    <label>店名</label>
+    <input id="f-name" placeholder="例如：臻味小馆">
+    <label>一句话介绍</label>
+    <input id="f-slogan" placeholder="例如：甄选时令食材，匠心烹饪每一道佳肴">
+    <label>营业时间</label>
+    <input id="f-hours" placeholder="例如：11:30 - 21:30">
+    <label>联系电话</label>
+    <input id="f-phone" placeholder="例如：13800138000" inputmode="tel">
+  </div>
+
+  <div class="card">
+    <h2>内容列表</h2>
+    <div id="items"></div>
+    <button class="btn add" id="addItem">+ 添加一项</button>
+  </div>
+
+  <button class="btn primary" id="togglePreview">预览效果</button>
+  <button class="btn export" id="exportBtn">导出成网页文件</button>
+  <div class="tip">导出后会下载一个 HTML 文件，用手机浏览器打开就能看，也可以发到微信让对方打开。</div>
+
+  <iframe id="preview" sandbox="allow-scripts allow-same-origin"></iframe>
+
+</div>
+
+<script>
+var TPL = {
+  food:    {accent:'#b8956a', paper:'#faf8f5', kw:'菜单',   unit:'道菜',     hint:'菜名 / 价格 / 描述'},
+  beauty:  {accent:'#c76b8a', paper:'#fdf8fa', kw:'价目表', unit:'个项目',   hint:'项目 / 价格 / 说明'},
+  fitness: {accent:'#e07a26', paper:'#fdfaf7', kw:'课程表', unit:'节课',     hint:'课程 / 价格 / 教练'},
+  repair:  {accent:'#3d6f9e', paper:'#f7f9fc', kw:'报价单', unit:'个服务',   hint:'服务 / 价格 / 说明'}
+};
+
+var state = {
+  tpl:'food',
+  name:'', slogan:'', hours:'', phone:'',
+  items:[]
+};
+
+function load(){
+  try{
+    var s = JSON.parse(localStorage.getItem('shopgen')||'null');
+    if(s && s.items){ state = s; }
+  }catch(e){}
+  if(!state.items.length){
+    state.items = seed(state.tpl);
+  }
+}
+function save(){
+  try{ localStorage.setItem('shopgen', JSON.stringify(state)); }catch(e){}
+}
+function seed(tpl){
+  var base = {
+    food:[
+      ['招牌红烧肉', 68, '三年陈皮配五花，小火慢收，肥而不腻'],
+      ['清蒸海鲈鱼', 128, '当日鲜活海鲈，葱姜清蒸，热油提鲜'],
+      ['松茸炖鸡汤', 88, '云南鲜松茸与老母鸡同炖三小时'],
+      ['手工虾籽拌面', 38, '每日现擀细面，虾籽与葱油拌匀']
+    ],
+    beauty:[
+      ['深层清洁护理', 198, '60分钟，清洁毛孔，舒缓补水'],
+      ['小气泡焕肤', 268, '深层净化，改善出油与闭口'],
+      ['肩颈舒缓按摩', 158, '45分钟，缓解久坐酸痛'],
+      ['美甲基础款', 98, '纯色或法式，含卸甲护理']
+    ],
+    fitness:[
+      ['燃脂搏击', 99, '周一 19:00，教练阿凯，限12人'],
+      ['普拉提核心', 129, '周三 10:00，教练小雅，限8人'],
+      ['力量私教', 299, '预约制，一对一，含体测'],
+      ['瑜伽流', 89, '周六 09:00，教练林恩，限15人']
+    ],
+    repair:[
+      ['换屏幕', 260, '原厂品质，40分钟立等可取'],
+      ['换电池', 120, '容量恢复100%，含检测'],
+      ['进水清洗', 150, '超声波清洗，含干燥处理'],
+      ['系统刷机', 80, '解除卡顿，保留数据']
+    ]
+  }[tpl] || [];
+  return base.map(function(x){ return {n:x[0], p:x[1], d:x[2]}; });
+}
+
+/* ---------- 表单渲染 ---------- */
+function renderItems(){
+  var box = document.getElementById('items');
+  box.innerHTML = state.items.map(function(it, i){
+    return '<div class="item" data-i="'+i+'">'
+      + '<div class="row">'
+      + '<input data-k="n" value="'+esc(it.n)+'" placeholder="名称">'
+      + '<input data-k="p" value="'+esc(it.p)+'" placeholder="价格" inputmode="numeric">'
+      + '</div>'
+      + '<label>描述</label>'
+      + '<textarea data-k="d" placeholder="一句话说明">'+esc(it.d)+'</textarea>'
+      + '<button class="del" data-del="'+i+'">删除这一项</button>'
+      + '</div>';
+  }).join('');
+}
+
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function bindItems(){
+  document.getElementById('items').addEventListener('input', function(e){
+    var t = e.target;
+    var box = t.closest('.item');
+    if(!box) return;
+    var i = +box.getAttribute('data-i');
+    var k = t.getAttribute('data-k');
+    if(k && state.items[i]){ state.items[i][k] = t.value; save(); }
+  });
+  document.getElementById('items').addEventListener('click', function(e){
+    var d = e.target.getAttribute('data-del');
+    if(d == null) return;
+    state.items.splice(+d, 1);
+    save(); renderItems();
+  });
+}
+
+function syncForm(){
+  document.getElementById('f-name').value = state.name;
+  document.getElementById('f-slogan').value = state.slogan;
+  document.getElementById('f-hours').value = state.hours;
+  document.getElementById('f-phone').value = state.phone;
+}
+
+/* ---------- 生成网页 ---------- */
+function buildHTML(){
+  var t = TPL[state.tpl];
+  var name = state.name || '我的店铺';
+  var slogan = state.slogan || '';
+  var hours = state.hours || '';
+  var phone = state.phone || '';
+
+  var itemsHTML = state.items.map(function(it){
+    return '<div class="dish">'
+      + '<div class="top"><h3>'+esc(it.n || '未命名')+'</h3>'
+      + '<div class="price">¥'+esc(it.p || '0')+'</div></div>'
+      + (it.d ? '<p>'+esc(it.d)+'</p>' : '')
+      + '</div>';
+  }).join('');
+
+  var phoneHTML = phone
+    ? '<a class="call" href="tel:'+esc(phone)+'">📞 电话预订 '+esc(phone)+'</a>'
+    : '';
+
+  return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
+  + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+  + '<meta name="theme-color" content="'+t.paper+'">\n'
+  + '<title>'+esc(name)+'</title>\n<style>\n'
+  + '*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n'
+  + 'html{background:'+t.paper+'}\n'
+  + 'body{background:'+t.paper+';color:#1a1a1a;font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:0 0 40px}\n'
+  + '.w{max-width:680px;margin:0 auto;padding:0 18px}\n'
+  + 'header{text-align:center;padding:46px 0 24px}\n'
+  + '.kw{font:italic 400 14px/1.4 "Times New Roman",Georgia,serif;letter-spacing:.18em;color:'+t.accent+';text-transform:uppercase}\n'
+  + 'h1{margin-top:10px;font:700 38px/1.25 "Songti SC","SimSun",serif;letter-spacing:.06em}\n'
+  + '.slogan{margin-top:12px;font-size:14px;color:#6b7280;letter-spacing:.04em}\n'
+  + '.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:24px 0 0}\n'
+  + '.orn i{display:block;width:52px;height:1px;background:linear-gradient(90deg,transparent,#e0dcd6)}\n'
+  + '.orn i:last-child{background:linear-gradient(90deg,#e0dcd6,transparent)}\n'
+  + '.orn b{width:7px;height:7px;background:'+t.accent+';transform:rotate(45deg)}\n'
+  + '.info{display:flex;margin:24px 0 8px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:#fff;overflow:hidden}\n'
+  + '.info div{flex:1;padding:15px 8px;text-align:center;border-right:1px solid rgba(0,0,0,.07)}\n'
+  + '.info div:last-child{border-right:0}\n'
+  + '.info b{display:block;font-size:12.5px;color:#8a8580;font-weight:400;margin-bottom:4px}\n'
+  + '.info span{display:block;font-size:14px;font-weight:600}\n'
+  + '.dish{padding:21px 0;border-bottom:1px solid rgba(0,0,0,.07)}\n'
+  + '.dish .top{display:flex;align-items:baseline;gap:12px}\n'
+  + '.dish h3{flex:1;font:600 19.5px/1.4 "Songti SC","SimSun",serif;letter-spacing:.03em}\n'
+  + '.dish .price{flex:none;font:600 18px/1 "Times New Roman",Georgia,serif;color:'+t.accent+';letter-spacing:.02em}\n'
+  + '.dish p{margin-top:6px;font-size:14px;line-height:1.75;color:#4a4a4a}\n'
+  + '.call{display:block;margin:30px auto 0;max-width:420px;text-align:center;background:'+t.accent+';color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:15px;border-radius:12px}\n'
+  + 'footer{text-align:center;padding:30px 0 6px;font-size:12px;color:#9a9590;letter-spacing:.08em}\n'
+  + '</style>\n</head>\n<body>\n<div class="w">\n'
+  + '<header><div class="kw">'+t.kw+'</div><h1>'+esc(name)+'</h1>'
+  + (slogan ? '<div class="slogan">'+esc(slogan)+'</div>' : '')
+  + '<div class="orn"><i></i><b></b><i></i></div></header>\n'
+  + (hours ? '<div class="info"><div><b>营业时间</b><span>'+esc(hours)+'</span></div>'
+      + '<div><b>共</b><span>'+state.items.length+' '+t.unit+'</span></div></div>\n' : '')
+  + itemsHTML
+  + phoneHTML
+  + '<footer>本页由店铺 App 生成器制作</footer>\n'
+  + '</div>\n</body>\n</html>';
+}
+
+/* ---------- 事件 ---------- */
+function bind(){
+  ['name','slogan','hours','phone'].forEach(function(k){
+    var el = document.getElementById('f-'+k);
+    el.addEventListener('input', function(){ state[k] = el.value; save(); refresh(); });
+  });
+
+  document.getElementById('tpls').addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if(!b) return;
+    var t = b.getAttribute('data-t');
+    if(t === state.tpl) return;
+    state.tpl = t;
+    state.items = seed(t);
+    [].forEach.call(this.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    save(); renderItems(); refresh();
+  });
+
+  document.getElementById('addItem').addEventListener('click', function(){
+    state.items.push({n:'', p:'', d:''});
+    save(); renderItems(); refresh();
+  });
+
+  document.getElementById('togglePreview').addEventListener('click', function(){
+    var p = document.getElementById('preview');
+    var on = p.classList.toggle('on');
+    this.textContent = on ? '收起预览' : '预览效果';
+    if(on) refresh(true);
+    if(on) p.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var html = buildHTML();
+    var blob = new Blob([html], {type:'text/html;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (state.name || 'shop') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  });
+}
+
+function refresh(force){
+  var p = document.getElementById('preview');
+  if(force || p.classList.contains('on')){
+    p.srcdoc = buildHTML();
+  }
+}
+
+/* ---------- 启动 ---------- */
+load();
+syncForm();
+renderItems();
+bindItems();
+bind();
+
+[].forEach.call(document.querySelectorAll('#tpls button'), function(b){
+  if(b.getAttribute('data-t') === state.tpl) b.classList.add('on');
+  else b.classList.remove('on');
+});
+</script>
+</body>
+</html>

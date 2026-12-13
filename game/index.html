@@ -2,139 +2,77 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261214j';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214l';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
-<title>接订单 · 连击越猛积分越多</title>
+<title>接订单 · 30 秒</title>
 <style>
-:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e;--soft:#fff5f6;--gold:#b8860b;--blue:#1d4ed8}
+:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);overflow-x:hidden}
-body{color:var(--ink);font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
-.wrap{max-width:560px;margin:0 auto;padding:0 16px 34px}
-header{padding:16px 0 8px;display:flex;align-items:flex-start;gap:10px}
-header h1{font-size:21px;font-weight:850;letter-spacing:-.3px;line-height:1.3}
-header p{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.6}
-.badge{margin-left:auto;flex:none;text-align:right;font-size:11.5px;color:var(--muted);line-height:1.45}
-.badge b{display:block;font-size:18px;color:var(--red);font-weight:850}
-.hud{display:flex;gap:7px;margin:8px 0}
-.hud div{flex:1;border:1px solid var(--line);border-radius:11px;padding:7px 8px;text-align:center}
-.hud span{display:block;font-size:10.5px;color:var(--muted)}
+body{color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 30px}
+.top{display:flex;align-items:flex-end;gap:10px;padding:4px 2px 10px}
+.top h1{font-size:19px;font-weight:850;letter-spacing:-.2px}
+.top .best{margin-left:auto;text-align:right;font-size:11px;color:var(--muted);line-height:1.4}
+.top .best b{display:block;font-size:17px;color:var(--red);font-weight:850}
+.hud{display:flex;gap:6px;margin-bottom:9px}
+.hud div{flex:1;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center}
+.hud span{display:block;font-size:10px;color:var(--muted)}
 .hud b{display:block;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
-.stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;touch-action:none}
+.stage{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;touch-action:none}
 canvas{display:block;width:100%;height:auto}
-.mask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:20px;background:rgba(255,255,255,.96);text-align:center}
+.mask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;background:rgba(255,255,255,.97);text-align:center}
 .mask.hide{display:none}
-.mask h2{font-size:21px;font-weight:850}
-.mask p{font-size:13px;color:var(--muted);line-height:1.75}
-.big{font-size:44px;font-weight:850;color:var(--red);line-height:1}
-.btn{display:block;width:100%;margin-top:6px;padding:14px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:800;background:var(--ink);color:#fff;cursor:pointer}
-.btn.red{background:var(--red);box-shadow:0 10px 24px rgba(200,16,46,.22)}
+.mask h2{font-size:20px;font-weight:850}
+.mask p{font-size:12.5px;color:var(--muted);line-height:1.7}
+.big{font-size:46px;font-weight:850;color:var(--red);line-height:1}
+.btn{display:block;width:100%;margin-top:5px;padding:14px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:800;background:#111827;color:#fff;cursor:pointer}
+.btn.red{background:var(--red);box-shadow:0 10px 22px rgba(200,16,46,.22)}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.btn[disabled]{background:#e7e9ee;color:#9aa1ad;box-shadow:none}
-.row{display:flex;gap:9px;width:100%}.row>*{flex:1}
-.rule{margin-top:13px;border:1px solid var(--line);border-radius:14px;padding:14px}
-.rule h3{font-size:15px;font-weight:750;display:flex;align-items:center;gap:8px}
-.rule ul{margin:8px 0 0 19px}
-.rule li{margin-top:6px;font-size:13.5px;line-height:1.7;color:#374151}
-.quota{display:flex;gap:8px;margin-top:10px}
-.quota div{flex:1;border:1px solid var(--line);border-radius:11px;padding:9px;text-align:center}
-.quota span{display:block;font-size:11px;color:var(--muted)}
-.quota b{display:block;font-size:18px;font-weight:850;font-variant-numeric:tabular-nums}
-.bar{height:7px;margin-top:9px;border-radius:999px;background:#f0f1f4;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--red);width:0}
-.tip{margin-top:9px;font-size:12px;color:var(--muted);line-height:1.8}
-.tip i{font-style:normal;color:var(--red)}
-.mis{margin-top:9px;border-top:1px solid var(--line);padding-top:9px;font-size:13px;display:flex;align-items:center;gap:8px}
-.mis .t{flex:1;color:#374151}
-.mis .t s{display:block;text-decoration:none;font-size:11.5px;color:var(--muted)}
-.mis button{flex:none;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}
-.mis button.on{background:var(--red);border-color:var(--red);color:#fff}
-.mis button[disabled]{opacity:.55;cursor:default}
-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
-th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--muted);font-size:11.5px;font-weight:600}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);max-width:calc(100% - 40px);padding:10px 16px;border-radius:999px;background:#17191d;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.row{display:flex;gap:8px;width:100%}.row>*{flex:1}
+.foot{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);line-height:1.7}
+.foot a{margin-left:auto;flex:none;font-size:12px;color:var(--red);text-decoration:none;font-weight:700}
+.snd{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:11px;padding:4px 8px;color:var(--muted);cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);max-width:calc(100% - 40px);padding:9px 15px;border-radius:999px;background:#17191d;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.snd{flex:none;border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:11.5px;padding:5px 9px;color:var(--muted);cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <h1>接订单，连击翻倍</h1>
-      <p>30 秒一局。连得越猛，积分翻得越快。</p>
-    </div>
-    <div class="badge">智影积分<b id="topPts">0</b></div>
-  </header>
+  <div class="top">
+    <h1>接订单</h1>
+    <div class="best">最高分<b id="bestTxt">0</b></div>
+  </div>
 
   <div class="hud">
-    <div><span>得分</span><b id="hudScore">0</b></div>
+    <div><span>分数</span><b id="hudScore">0</b></div>
     <div><span>连击</span><b id="hudCombo">0</b></div>
     <div><span>时间</span><b id="hudTime">30</b></div>
-    <div><span>今日剩</span><b id="hudLeft">3</b></div>
   </div>
 
   <div class="stage" id="stage">
-    <canvas id="cv" width="720" height="720"></canvas>
+    <canvas id="cv" width="720" height="860"></canvas>
     <div class="mask" id="maskStart">
       <h2>按住左右滑</h2>
-      <p>接住 <b>¥ 订单</b>，躲开 <b>差评</b>。<br>连击每 5 单翻半倍，最高 3 倍。<br>捡到 <b>盾</b> 能挡一次差评。</p>
+      <p>接住 <b>¥ 订单</b>，躲开 <b>差评</b><br>连击每 5 单翻半倍，最高 3 倍</p>
       <button class="btn red" id="startBtn" type="button">开始 · 30 秒</button>
-      <p class="tip">一单 10 分　★ 50 分　三个心，掉光结束</p>
     </div>
     <div class="mask hide" id="maskEnd">
       <h2>这局结束</h2>
       <div class="big" id="endScore">0</div>
-      <p id="endPts">本局 +0 积分</p>
+      <p id="endTip">最高分 0</p>
       <div class="row">
         <button class="btn red" id="againBtn" type="button">再来一局</button>
-        <button class="btn ghost" id="shareBtn" type="button">分享战绩</button>
+        <button class="btn ghost" id="shareBtn" type="button">发战绩</button>
       </div>
-      <p class="tip" id="endLeft">今日还剩 2 局</p>
     </div>
   </div>
 
-  <div class="rule">
-    <h3>我的段位<span style="margin-left:auto"><button class="snd" id="muteBtn" type="button">声音：开</button></span></h3>
-    <p class="tip" style="margin-top:4px">接到一单＝多一个客人。十个客人升一级，一级一级往上做，不能跳。</p>
-    <div class="quota">
-      <div><span>当前段位</span><b id="rkName">还没开张</b></div>
-      <div><span>累计接单</span><b id="rkOrders">0</b></div>
-      <div><span>下一级差</span><b id="rkGap">10</b></div>
-    </div>
-    <div class="bar"><i id="rkBar"></i></div>
-    <div class="tip" id="rkTip">再接 10 单，就能从摊位升成新摊。</div>
-  </div>
-
-  <div class="rule">
-    <h3>今日任务</h3>
-    <p class="tip" style="margin-top:4px">每天三件事，做完各领 100 积分，次日重置。</p>
-    <div id="misRows"></div>
-  </div>
-
-  <div class="rule">
-    <h3>积分怎么用</h3>
-    <ul>
-      <li>100 积分 = 1 元，可抵服务费</li>
-      <li>积分永久有效，不清零、不提现、不转卖</li>
-      <li>每天 3 局，升到新摊多 1 局、升到门店多 2 局</li>
-    </ul>
-    <div class="tip">当前积分：<i id="myPts">0</i>　·　可抵 <i id="myWorth">¥0</i></div>
-    <div class="row" style="margin-top:9px">
-      <a class="btn ghost" href="../make/">去做店铺页</a>
-      <a class="btn ghost" href="../street/">看全部流程</a>
-    </div>
-  </div>
-
-  <div class="rule">
-    <h3>本机排行榜</h3>
-    <table>
-      <thead><tr><th>名次</th><th>得分</th><th>最高连击</th><th>日期</th></tr></thead>
-      <tbody id="rankRows"><tr><td colspan="4" style="color:#9ca3af">还没有记录</td></tr></tbody>
-    </table>
-    <div class="tip">存在本机，换手机不带走。</div>
+  <div class="foot">
+    <span>一单 10 分 · ★ 50 分 · 三颗心</span>
+    <button class="snd" id="muteBtn" type="button">声音：开</button>
+    <a href="../make/">我想做个店铺页 ›</a>
   </div>
 </div>
 
@@ -142,151 +80,78 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
 
 <script>
 (function(){
-  var KEY_PTS='zy_points', KEY_DAY='zy_game_day', KEY_RANK='zy_game_rank', KEY_CODE='zy_my_code',
-      KEY_ORD='zy_game_orders', KEY_MIS='zy_game_mis', KEY_MUTE='zy_game_mute';
-  var DURATION=30, DAILY=3, BASE=10, P_STAR=50, PRICE=199, MAX_OFF=0.5;
-  var LEVELS=[{n:'新摊',size:10},{n:'小摊',size:30},{n:'门店',size:90},{n:'掌柜',size:270},{n:'老板',size:810},{n:'连锁',size:2430},{n:'城市王',size:7290}];
+  var KEY_BEST='zy_game_best', KEY_MUTE='zy_game_mute';
+  var DURATION=30, BASE=10, P_STAR=50;
   var $=function(id){return document.getElementById(id)};
-  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},1800);}
-  function money(n){return '¥'+Math.round(n).toLocaleString('zh-CN');}
-  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-  function num(k){return Number(localStorage.getItem(k)||0)||0;}
+  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},1600);}
 
-  /* ---------- 声音 ---------- */
-  var muted=localStorage.getItem(KEY_MUTE)==='1';
-  var ac=null;
+  var best=Number(localStorage.getItem(KEY_BEST)||0)||0;
+  function renderBest(){$('bestTxt').textContent=best;$('endTip').textContent='最高分 '+best;}
+  renderBest();
+
+  /* 声音 */
+  var muted=localStorage.getItem(KEY_MUTE)==='1', ac=null;
   function tone(f,dur,type,gain){
     if(muted)return;
     try{
       if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
       var o=ac.createOscillator(),g=ac.createGain();
-      o.type=type||'sine';o.frequency.value=f;
-      g.gain.value=gain||0.06;
-      o.connect(g);g.connect(ac.destination);
-      o.start();g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+dur);
+      o.type=type||'sine';o.frequency.value=f;g.gain.value=gain||0.05;
+      o.connect(g);g.connect(ac.destination);o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+dur);
       o.stop(ac.currentTime+dur);
     }catch(e){}
   }
   function syncMute(){$('muteBtn').textContent='声音：'+(muted?'关':'开');}
-  $('muteBtn').addEventListener('click',function(){muted=!muted;try{localStorage.setItem(KEY_MUTE,muted?'1':'0');}catch(e){}syncMute();if(!muted)tone(660,.08,'sine');});
+  $('muteBtn').addEventListener('click',function(){muted=!muted;localStorage.setItem(KEY_MUTE,muted?'1':'0');syncMute();});
+  syncMute();
 
-  /* ---------- 积分 ---------- */
-  var pts=num(KEY_PTS);
-  function renderPts(){
-    $('topPts').textContent=pts.toLocaleString('zh-CN');
-    $('myPts').textContent=pts.toLocaleString('zh-CN');
-    var worth=Math.floor(pts/100), cap=Math.floor(PRICE*MAX_OFF), real=Math.min(worth,cap);
-    $('myWorth').textContent=money(real);
-    $('myGap').textContent=money(Math.max(0,cap-real));
-  }
-
-  /* ---------- 编制 ---------- */
-  var orders=num(KEY_ORD);
-  function rankIdx(o){var i=-1;LEVELS.forEach(function(l,k){if(o>=l.size)i=k;});return i;}
-  function bonusGames(){var i=rankIdx(orders);return i>=2?2:(i>=0?1:0);}
-  function renderRank(){
-    var i=rankIdx(orders),cur=LEVELS[i],nx=LEVELS[i+1];
-    $('rkOrders').textContent=orders.toLocaleString('zh-CN');
-    $('rkName').textContent=cur?cur.n:'未入编';
-    if(!nx){$('rkGap').textContent='满编';$('rkBar').style.width='100%';
-      $('rkTip').innerHTML='已经是<b>城市王</b>，接满 7,290 单。每天可玩 '+(DAILY+bonusGames())+' 局。';return;}
-    var base=cur?cur.size:0,pct=(orders-base)/(nx.size-base)*100;
-    $('rkGap').textContent=Math.max(0,nx.size-orders);
-    $('rkBar').style.width=Math.max(0,Math.min(100,pct))+'%';
-    $('rkTip').innerHTML='再接 <b>'+Math.max(0,nx.size-orders)+'</b> 单，升到 <b>'+nx.n+'</b>；每天可玩 '+(DAILY+bonusGames())+' 局。';
-  }
-
-  /* ---------- 每日任务 ---------- */
-  var MIS=[
-    {id:'o',label:'今天接满 60 单',need:60,key:'orders'},
-    {id:'s',label:'今天打满 600 分',need:600,key:'score'},
-    {id:'c',label:'单局连击到 10',need:10,key:'combo'}
-  ];
-  var day={d:'',n:0};
-  try{day=JSON.parse(localStorage.getItem(KEY_DAY))||{d:'',n:0};}catch(e){}
-  if(day.d!==today()){day={d:today(),n:0};try{localStorage.setItem(KEY_DAY,JSON.stringify(day));}catch(e){}}
-  var mis={};
-  try{mis=JSON.parse(localStorage.getItem(KEY_MIS))||{};}catch(e){}
-  if(mis.d!==today()){mis={d:today(),orders:0,score:0,combo:0,claimed:{}};try{localStorage.setItem(KEY_MIS,JSON.stringify(mis));}catch(e){}}
-  function saveMis(){try{localStorage.setItem(KEY_MIS,JSON.stringify(mis));}catch(e){}}
-  function renderMis(){
-    $('misRows').innerHTML=MIS.map(function(m){
-      var v=Math.min(m.need,Number(mis[m.key])||0), done=v>=m.need, got=mis.claimed&&mis.claimed[m.id];
-      return '<div class="mis"><div class="t">'+m.label+'<s>'+v+' / '+m.need+'</s></div>'
-        +'<button data-m="'+m.id+'" '+(got?'disabled':'')+' class="'+(done?'on':'')+'">'+(got?'已领':(done?'领 100':'进行中'))+'</button></div>';
-    }).join('');
-  }
-  $('misRows').addEventListener('click',function(e){
-    var b=e.target.closest('button[data-m]');if(!b||b.disabled)return;
-    var m=null;MIS.forEach(function(x){if(x.id===b.getAttribute('data-m'))m=x;});
-    if(!m)return;
-    if((Number(mis[m.key])||0)<m.need){toast('还没做完');return;}
-    mis.claimed=mis.claimed||{};mis.claimed[m.id]=1;saveMis();
-    pts+=100;try{localStorage.setItem(KEY_PTS,String(pts));}catch(e){}
-    renderPts();renderMis();tone(880,.12,'sine',.07);toast('任务完成 +100 积分');
-  });
-
-  function leftToday(){return Math.max(0,DAILY+bonusGames()-(day.n||0));}
-  function renderLeft(){var l=leftToday();$('hudLeft').textContent=l;$('endLeft').textContent=l?('今日还剩 '+l+' 局'):'今天的局数用完了，明天再来';}
-
-  /* ---------- 游戏 ---------- */
   var cv=$('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
-  var player={x:W/2,w:156,h:28,y:H-62};
-  var items=[],floats=[],score=0,combo=0,bestCombo=0,hearts=3,shield=0,timeLeft=DURATION,running=false,raf=0,last=0,spawnT=0,speed=1,caught=0;
+  var player={x:W/2,w:160,h:30,y:H-70};
+  var items=[],floats=[],score=0,combo=0,bestCombo=0,hearts=3,timeLeft=DURATION,running=false,raf=0,last=0,spawnT=0,speed=1;
   var maskStart=$('maskStart'),maskEnd=$('maskEnd');
 
   function reset(){
-    items=[];floats=[];score=0;combo=0;bestCombo=0;hearts=3;shield=0;timeLeft=DURATION;spawnT=0;speed=1;caught=0;player.x=W/2;
+    items=[];floats=[];score=0;combo=0;bestCombo=0;hearts=3;timeLeft=DURATION;spawnT=0;speed=1;player.x=W/2;
     $('hudScore').textContent='0';$('hudCombo').textContent='0';$('hudTime').textContent=DURATION;
   }
 
   function spawn(){
-    var r=Math.random(),type;
-    if(r<0.06)type='shield';
-    else if(r<0.19)type='bad';
-    else if(r>0.95)type='star';
-    else type='order';
-    var rad=type==='star'?30:(type==='bad'?26:(type==='shield'?26:28));
-    items.push({x:60+Math.random()*(W-120),y:-40,r:rad,type:type,vy:(2.6+Math.random()*1.5)*speed,rot:(Math.random()-.5)*.3});
+    var r=Math.random(),type = r<0.2?'bad':(r>0.94?'star':'order');
+    var rad=type==='star'?30:(type==='bad'?27:29);
+    items.push({x:54+Math.random()*(W-108),y:-44,r:rad,type:type,vy:(2.8+Math.random()*1.6)*speed});
   }
 
-  function addFloat(x,y,txt,color){floats.push({x:x,y:y,txt:txt,color:color||'#c8102e',life:0.9});}
+  function addFloat(x,y,txt,color){floats.push({x:x,y:y,txt:txt,color:color||'#c8102e',life:.85});}
 
-  function hitAt(it){
+  function hit(it){
     if(it.type==='bad'){
-      if(shield>0){shield--;addFloat(it.x,it.y,'挡住','#1d4ed8');tone(180,.16,'square',.05);return;}
-      combo=0;$('hudCombo').textContent='0';
-      hearts--;tone(120,.22,'sawtooth',.07);
+      combo=0;$('hudCombo').textContent='0';hearts--;tone(120,.2,'sawtooth',.06);
       addFloat(it.x,it.y,'-1 ♥','#6b7280');
       if(hearts<=0)endGame();
       return;
     }
-    if(it.type==='shield'){
-      shield=Math.min(2,shield+1);addFloat(it.x,it.y,'护盾 +1','#1d4ed8');tone(520,.12,'triangle',.06);return;
-    }
-    if(it.type==='order')caught++;
     combo++;if(combo>bestCombo)bestCombo=combo;
     $('hudCombo').textContent=combo;
     var mult=Math.min(3,1+Math.floor(combo/5)*0.5);
     var gain=Math.round((it.type==='star'?P_STAR:BASE)*mult);
     score+=gain;$('hudScore').textContent=score;
-    addFloat(it.x,it.y,'+'+gain,'#c8102e');
-    tone(it.type==='star'?980:640,.07,'sine',.05);
+    addFloat(it.x,it.y,'+'+gain);
+    tone(it.type==='star'?960:640,.06,'sine',.045);
   }
 
   function update(dt){
     spawnT-=dt;
-    if(spawnT<=0){spawn();spawnT=Math.max(0.26,0.62-(DURATION-timeLeft)*0.011);}
+    if(spawnT<=0){spawn();spawnT=Math.max(.27,.62-(DURATION-timeLeft)*.011);}
     for(var i=items.length-1;i>=0;i--){
-      var it=items[i];
-      it.y+=it.vy*60*dt;
+      var it=items[i];it.y+=it.vy*60*dt;
       if(it.y>H+50){items.splice(i,1);continue;}
-      if(it.y+it.r>=player.y&&it.y-it.r<=player.y+player.h&&Math.abs(it.x-player.x)<player.w/2+it.r*0.5){
-        items.splice(i,1);hitAt(it);
+      if(it.y+it.r>=player.y&&it.y-it.r<=player.y+player.h&&Math.abs(it.x-player.x)<player.w/2+it.r*.5){
+        items.splice(i,1);hit(it);
         if(!running)return;
       }
     }
-    for(var j=floats.length-1;j>=0;j--){floats[j].y-=42*dt;floats[j].life-=dt;if(floats[j].life<=0)floats.splice(j,1);}
+    for(var j=floats.length-1;j>=0;j--){floats[j].y-=44*dt;floats[j].life-=dt;if(floats[j].life<=0)floats.splice(j,1);}
   }
 
   function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -294,13 +159,13 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
 
   function draw(){
     ctx.clearRect(0,0,W,H);
-    ctx.strokeStyle='#f4f5f7';ctx.lineWidth=2;
-    for(var x=-40;x<W;x+=64){ctx.beginPath();ctx.moveTo(x,H-8);ctx.lineTo(x+30,H-8);ctx.stroke();}
-    for(var y=0;y<H;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    ctx.strokeStyle='#f5f6f8';ctx.lineWidth=2;
+    for(var x=-40;x<W;x+=68){ctx.beginPath();ctx.moveTo(x,H-8);ctx.lineTo(x+32,H-8);ctx.stroke();}
+    for(var y=0;y<H;y+=68){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
 
     var px=player.x-player.w/2;
-    ctx.fillStyle='rgba(200,16,46,.14)';rr(px+4,player.y+8,player.w,player.h,12);ctx.fill();
-    ctx.fillStyle='#c8102e';rr(px,player.y,player.w,player.h,12);ctx.fill();
+    ctx.fillStyle='rgba(200,16,46,.13)';rr(px+4,player.y+9,player.w,player.h,13);ctx.fill();
+    ctx.fillStyle='#c8102e';rr(px,player.y,player.w,player.h,13);ctx.fill();
     ctx.fillStyle='#fff';ctx.font='700 15px -apple-system,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText('我的摊位',player.x,player.y+player.h/2);
 
@@ -311,9 +176,6 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
         ctx.fillStyle='#fff';ctx.font='800 22px -apple-system,sans-serif';ctx.fillText('¥',it.x,it.y+1);
       }else if(it.type==='star'){
         ctx.fillStyle='#f5b301';starPath(it.x,it.y,it.r,it.r*.46,5);ctx.fill();
-      }else if(it.type==='shield'){
-        ctx.fillStyle='#1d4ed8';rr(it.x-it.r,it.y-it.r,it.r*2,it.r*2,13);ctx.fill();
-        ctx.fillStyle='#fff';ctx.font='800 18px -apple-system,sans-serif';ctx.fillText('盾',it.x,it.y+1);
       }else{
         ctx.fillStyle='#eceef2';ctx.beginPath();ctx.arc(it.x,it.y,it.r,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#6b7280';ctx.font='700 14px -apple-system,sans-serif';ctx.fillText('差评',it.x,it.y+1);
@@ -321,10 +183,9 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
     });
 
     floats.forEach(function(f){
-      ctx.globalAlpha=Math.max(0,f.life/0.9);
+      ctx.globalAlpha=Math.max(0,f.life/.85);
       ctx.fillStyle=f.color;ctx.font='800 22px -apple-system,sans-serif';
-      ctx.fillText(f.txt,f.x,f.y);
-      ctx.globalAlpha=1;
+      ctx.fillText(f.txt,f.x,f.y);ctx.globalAlpha=1;
     });
 
     for(var i=0;i<3;i++){
@@ -332,20 +193,16 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
       ctx.font='16px -apple-system,sans-serif';ctx.textAlign='left';
       ctx.fillText('♥',14+i*20,20);
     }
-    if(shield>0){
-      ctx.fillStyle='#1d4ed8';ctx.font='700 13px -apple-system,sans-serif';ctx.textAlign='right';
-      ctx.fillText('盾 ×'+shield,W-14,20);
-    }
     if(combo>=5){
-      ctx.fillStyle='#c8102e';ctx.font='800 26px -apple-system,sans-serif';ctx.textAlign='center';
-      ctx.fillText('连击 '+combo+'　×'+Math.min(3,1+Math.floor(combo/5)*0.5),W/2,44);
+      ctx.fillStyle='#c8102e';ctx.font='800 25px -apple-system,sans-serif';ctx.textAlign='center';
+      ctx.fillText('连击 '+combo+' ×'+Math.min(3,1+Math.floor(combo/5)*0.5),W/2,42);
     }
   }
 
   function loop(ts){
     if(!running)return;
     if(!last)last=ts;
-    var dt=Math.min(0.05,(ts-last)/1000);last=ts;
+    var dt=Math.min(.05,(ts-last)/1000);last=ts;
     timeLeft-=dt;
     if(timeLeft<=0){timeLeft=0;$('hudTime').textContent='0';endGame();return;}
     $('hudTime').textContent=Math.ceil(timeLeft);
@@ -355,44 +212,17 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
   }
 
   function start(){
-    if(leftToday()<=0){toast('今天的局数用完了，明天再来');return;}
     reset();maskStart.classList.add('hide');maskEnd.classList.add('hide');
     running=true;last=0;raf=requestAnimationFrame(loop);
   }
 
   function endGame(){
     running=false;cancelAnimationFrame(raf);
-    day.n=(day.n||0)+1;try{localStorage.setItem(KEY_DAY,JSON.stringify(day));}catch(e){}
-    var gain=score,before=rankIdx(orders);
-    orders+=caught;try{localStorage.setItem(KEY_ORD,String(orders));}catch(e){}
-    var after=rankIdx(orders);
-    pts+=gain;try{localStorage.setItem(KEY_PTS,String(pts));}catch(e){}
-    mis.orders=(Number(mis.orders)||0)+caught;
-    mis.score=(Number(mis.score)||0)+score;
-    if(bestCombo>(Number(mis.combo)||0))mis.combo=bestCombo;
-    saveMis();
-    renderPts();renderRank();renderLeft();renderMis();
-    if(after>before){tone(760,.14,'sine',.08);setTimeout(function(){tone(980,.2,'sine',.08);},150);toast('升级：'+LEVELS[after].n);}
+    if(score>best){best=score;localStorage.setItem(KEY_BEST,String(best));}
+    renderBest();
     $('endScore').textContent=score;
-    $('endPts').textContent='本局 +'+gain+' 积分 · 最高连击 '+bestCombo+' · 带 '+caught+' 人';
-    addRank(score,bestCombo);
+    $('endTip').textContent='最高连击 '+bestCombo+'　·　最高分 '+best;
     maskEnd.classList.remove('hide');draw();
-  }
-
-  function addRank(sc,bc){
-    var list=[];try{list=JSON.parse(localStorage.getItem(KEY_RANK))||[];}catch(e){}
-    list.push({s:sc,c:bc,at:today()});
-    list.sort(function(a,b){return b.s-a.s;});
-    list=list.slice(0,8);
-    try{localStorage.setItem(KEY_RANK,JSON.stringify(list));}catch(e){}
-    renderRankList();
-  }
-  function renderRankList(){
-    var list=[];try{list=JSON.parse(localStorage.getItem(KEY_RANK))||[];}catch(e){}
-    if(!list.length){$('rankRows').innerHTML='<tr><td colspan="4" style="color:#9ca3af">还没有记录</td></tr>';return;}
-    $('rankRows').innerHTML=list.map(function(r,i){
-      return '<tr><td>'+(i+1)+'</td><td>'+r.s+'</td><td>'+(r.c||0)+'</td><td>'+r.at+'</td></tr>';
-    }).join('');
   }
 
   function moveTo(cx){
@@ -409,16 +239,14 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
   });
 
   $('startBtn').addEventListener('click',start);
-  $('againBtn').addEventListener('click',function(){if(leftToday()<=0){toast('今天的局数用完了');return;}start();});
+  $('againBtn').addEventListener('click',start);
   $('shareBtn').addEventListener('click',function(){
-    var code='';try{code=localStorage.getItem(KEY_CODE)||'';}catch(e){}
-    var rk=LEVELS[rankIdx(orders)];
-    var txt='我在智影接订单拿了 '+score+' 分，最高连击 '+bestCombo+'，现在是'+(rk?rk.n:'刚开张')+'。积分能抵会员费：https://zhongguogit.github.io/game/'+(code?'?ref='+code:'');
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('战绩已复制')}).catch(fb);}else fb();
+    var txt='我在智影接订单拿了 '+score+' 分，最高连击 '+bestCombo+'。你能超过我吗：https://zhongguogit.github.io/game/';
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('战绩已复制，去发群里')}).catch(fb);}else fb();
     function fb(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('战绩已复制');}catch(e){toast('复制失败，请长按选择');}ta.remove();}
   });
 
-  renderPts();renderRank();renderLeft();renderMis();renderRankList();syncMute();draw();
+  draw();
 })();
 </script>
 </body>

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261214l';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214m';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <title>接订单 · 30 秒</title>
@@ -32,6 +32,14 @@ canvas{display:block;width:100%;height:auto}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .row{display:flex;gap:8px;width:100%}.row>*{flex:1}
 .foot{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);line-height:1.7}
+.board{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.board .bt{font-size:12px;color:var(--muted);letter-spacing:.12em}
+.board .br{margin-top:6px}
+.board .brow{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px dashed #eef0f3;font-size:13px}
+.board .brow:last-child{border-bottom:0}
+.board .brow b{width:22px;color:var(--muted);font-weight:700}
+.board .brow .s{font-weight:800;color:var(--ink)}
+.board .brow .c{margin-left:auto;color:var(--muted);font-size:11.5px}
 .foot a{margin-left:auto;flex:none;font-size:12px;color:var(--red);text-decoration:none;font-weight:700}
 .snd{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:11px;padding:4px 8px;color:var(--muted);cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);max-width:calc(100% - 40px);padding:9px 15px;border-radius:999px;background:#17191d;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
@@ -67,6 +75,11 @@ canvas{display:block;width:100%;height:auto}
         <button class="btn ghost" id="shareBtn" type="button">发战绩</button>
       </div>
     </div>
+  </div>
+
+  <div class="board" id="boardBox">
+    <div class="bt">本机前五</div>
+    <div id="boardRows" class="br">还没有记录，玩一局就有。</div>
   </div>
 
   <div class="foot">
@@ -219,10 +232,26 @@ canvas{display:block;width:100%;height:auto}
   function endGame(){
     running=false;cancelAnimationFrame(raf);
     if(score>best){best=score;localStorage.setItem(KEY_BEST,String(best));}
-    renderBest();
+    renderBest();addBoard(score,bestCombo);
     $('endScore').textContent=score;
     $('endTip').textContent='最高连击 '+bestCombo+'　·　最高分 '+best;
     maskEnd.classList.remove('hide');draw();
+  }
+
+  function addBoard(s,c){
+    var list=[];try{list=JSON.parse(localStorage.getItem('zy_game_board'))||[];}catch(e){}
+    list.push({s:s,c:c});
+    list.sort(function(a,b){return b.s-a.s;});
+    list=list.slice(0,5);
+    try{localStorage.setItem('zy_game_board',JSON.stringify(list));}catch(e){}
+    renderBoard();
+  }
+  function renderBoard(){
+    var list=[];try{list=JSON.parse(localStorage.getItem('zy_game_board'))||[];}catch(e){}
+    if(!list.length){$('boardRows').innerHTML='还没有记录，玩一局就有。';return;}
+    $('boardRows').innerHTML=list.map(function(r,i){
+      return '<div class="brow"><b>'+(i+1)+'</b><span class="s">'+r.s+' 分</span><span class="c">连击 '+r.c+'</span></div>';
+    }).join('');
   }
 
   function moveTo(cx){
@@ -246,7 +275,7 @@ canvas{display:block;width:100%;height:auto}
     function fb(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('战绩已复制');}catch(e){toast('复制失败，请长按选择');}ta.remove();}
   });
 
-  draw();
+  draw();renderBoard();
 })();
 </script>
 </body>

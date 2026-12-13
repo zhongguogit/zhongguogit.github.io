@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>(function(){var V='20261214b';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>接订单 · 玩一局抵会员费</title>
+<style>
+:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e;--soft:#fff5f6;--gold:#b8860b}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);overflow-x:hidden}
+body{color:var(--ink);font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 32px}
+header{padding:18px 0 10px;display:flex;align-items:flex-start;gap:12px}
+header h1{font-size:22px;font-weight:850;letter-spacing:-.3px;line-height:1.3}
+header p{margin-top:5px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.badge{margin-left:auto;flex:none;text-align:right;font-size:12px;color:var(--muted);line-height:1.5}
+.badge b{display:block;font-size:19px;color:var(--red);font-weight:850}
+.hud{display:flex;gap:8px;margin:10px 0}
+.hud div{flex:1;border:1px solid var(--line);border-radius:11px;padding:8px 10px;text-align:center}
+.hud span{display:block;font-size:11px;color:var(--muted)}
+.hud b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;touch-action:none}
+canvas{display:block;width:100%;height:auto}
+.mask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;background:rgba(255,255,255,.96);text-align:center}
+.mask.hide{display:none}
+.mask h2{font-size:22px;font-weight:850}
+.mask p{font-size:13.5px;color:var(--muted);line-height:1.8}
+.big{font-size:42px;font-weight:850;color:var(--red);line-height:1}
+.btn{display:block;width:100%;margin-top:6px;padding:14px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:800;background:var(--ink);color:#fff;cursor:pointer}
+.btn.red{background:var(--red);box-shadow:0 10px 24px rgba(200,16,46,.22)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:9px;width:100%}.row>*{flex:1}
+.rule{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px}
+.rule h3{font-size:15px;font-weight:750}
+.rule ul{margin:8px 0 0 19px}
+.rule li{margin-top:6px;font-size:13.5px;line-height:1.75;color:#374151}
+.tip{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.8}
+.tip i{font-style:normal;color:var(--red)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:12px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);max-width:calc(100% - 40px);padding:10px 16px;border-radius:999px;background:#17191d;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>接订单，躲差评</h1>
+      <p>一局 30 秒。接到订单得积分，积分能抵会员费。</p>
+    </div>
+    <div class="badge">智影积分<b id="topPts">0</b></div>
+  </header>
+
+  <div class="hud">
+    <div><span>本局得分</span><b id="hudScore">0</b></div>
+    <div><span>剩余时间</span><b id="hudTime">30</b></div>
+    <div><span>今日还能玩</span><b id="hudLeft">3</b></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" width="720" height="720"></canvas>
+    <div class="mask" id="maskStart">
+      <h2>手指按住左右滑</h2>
+      <p>接住往下掉的 <b>¥ 订单</b>，躲开 <b>差评</b>。<br>三个心，掉光就结束。</p>
+      <button class="btn red" id="startBtn" type="button">开始 · 30 秒</button>
+      <p class="tip">接到一条订单 = 10 积分　★ = 50 积分</p>
+    </div>
+    <div class="mask hide" id="maskEnd">
+      <h2>这局结束</h2>
+      <div class="big" id="endScore">0</div>
+      <p id="endPts">本局拿到 0 积分</p>
+      <div class="row">
+        <button class="btn red" id="againBtn" type="button">再来一局</button>
+        <button class="btn ghost" id="shareBtn" type="button">分享战绩</button>
+      </div>
+      <p class="tip" id="endLeft">今日还剩 2 局</p>
+    </div>
+  </div>
+
+  <div class="rule">
+    <h3>积分怎么抵会员费</h3>
+    <ul>
+      <li>100 积分 = 1 元，直接抵会员费或续费</li>
+      <li>单次最多抵会员费的 50%（199 元的会员，最多抵 99 元）</li>
+      <li>积分永久有效，不清零、不提现、不转卖</li>
+      <li>每天 3 局，玩完等明天；积分自动存这台手机</li>
+    </ul>
+    <div class="tip">当前我的积分：<i id="myPts">0</i>　·　可抵 <i id="myWorth">¥0</i>　·　离抵满还差 <i id="myGap">¥99</i></div>
+    <div class="row" style="margin-top:10px">
+      <a class="btn ghost" href="../vip/">去开会员</a>
+      <a class="btn ghost" href="../pool/">看积分总部</a>
+    </div>
+  </div>
+
+  <div class="rule">
+    <h3>本地排行榜</h3>
+    <table>
+      <thead><tr><th>名次</th><th>得分</th><th>积分</th><th>时间</th></tr></thead>
+      <tbody id="rankRows"><tr><td colspan="4" style="color:#9ca3af">还没有记录</td></tr></tbody>
+    </table>
+    <div class="tip">存在本机，换手机不带走。想公开排名，等后台接上再开。</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var KEY_PTS='zy_points', KEY_DAY='zy_game_day', KEY_RANK='zy_game_rank', KEY_CODE='zy_my_code';
+  var DURATION=30, DAILY=3, P_ORDER=10, P_STAR=50, PRICE=199, MAX_OFF=0.5;
+  var $=function(id){return document.getElementById(id)};
+  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},2000);}
+  function money(n){return '¥'+Math.round(n).toLocaleString('zh-CN');}
+  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+
+  var pts=Number(localStorage.getItem(KEY_PTS)||0)||0;
+  function renderPts(){
+    $('topPts').textContent=pts.toLocaleString('zh-CN');
+    $('myPts').textContent=pts.toLocaleString('zh-CN');
+    var worth=Math.floor(pts/100);
+    var cap=Math.floor(PRICE*MAX_OFF);
+    var real=Math.min(worth,cap);
+    $('myWorth').textContent=money(real);
+    $('myGap').textContent=money(Math.max(0,cap-real));
+  }
+  renderPts();
+
+  var day={};try{day=JSON.parse(localStorage.getItem(KEY_DAY))||{};}catch(e){}
+  if(day.d!==today()){day={d:today(),n:0};try{localStorage.setItem(KEY_DAY,JSON.stringify(day));}catch(e){}}
+  function leftToday(){return Math.max(0,DAILY-(day.n||0));}
+  function renderLeft(){var l=leftToday();$('hudLeft').textContent=l;$('endLeft').textContent=l?('今日还剩 '+l+' 局'):'今天的 3 局用完了，明天再来';}
+
+  /* ---------- 游戏 ---------- */
+  var cv=$('cv'), ctx=cv.getContext('2d');
+  var W=cv.width, H=cv.height;
+  var player={x:W/2,w:150,h:26,y:H-58};
+  var items=[], score=0, hearts=3, timeLeft=DURATION, running=false, raf=0, last=0, spawnT=0, speed=1;
+  var maskStart=$('maskStart'), maskEnd=$('maskEnd');
+
+  function reset(){
+    items=[];score=0;hearts=3;timeLeft=DURATION;spawnT=0;speed=1;
+    player.x=W/2;
+    $('hudScore').textContent='0';$('hudTime').textContent=DURATION;
+  }
+
+  function spawn(){
+    var r=Math.random();
+    var type = r<0.14 ? 'bad' : (r>0.94 ? 'star' : 'order');
+    var rad = type==='star'?30:(type==='bad'?26:28);
+    items.push({x:60+Math.random()*(W-120),y:-40,r:rad,type:type,vy:(2.6+Math.random()*1.4)*speed,rot:(Math.random()-.5)*.4});
+  }
+
+  function update(dt){
+    spawnT-=dt;
+    if(spawnT<=0){spawn();spawnT=Math.max(0.26,0.62-(DURATION-timeLeft)*0.011);}
+    for(var i=items.length-1;i>=0;i--){
+      var it=items[i];
+      it.y+=it.vy*60*dt; it.rot+=it.rot*dt;
+      if(it.y>H+50){items.splice(i,1);continue;}
+      if(it.y+it.r>=player.y && it.y-it.r<=player.y+player.h && Math.abs(it.x-player.x)<player.w/2+it.r*0.5){
+        items.splice(i,1);
+        if(it.type==='bad'){hearts--;if(hearts<=0){endGame();return;}}
+        else if(it.type==='star'){score+=P_STAR;toast('★ +50');}
+        else {score+=P_ORDER;}
+        $('hudScore').textContent=score;
+      }
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    /* 地面 */
+    ctx.strokeStyle='#f1f2f4';ctx.lineWidth=2;
+    for(var x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,H-10);ctx.lineTo(x+26,H-10);ctx.stroke();}
+    /* 摊位 */
+    var px=player.x-player.w/2;
+    ctx.fillStyle='#c8102e';
+    roundRect(px,player.y,player.w,player.h,10);ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.font='700 16px -apple-system,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('我的摊位',player.x,player.y+player.h/2);
+    /* 掉落物 */
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    items.forEach(function(it){
+      if(it.type==='order'){
+        ctx.fillStyle='#111827';roundRect(it.x-it.r,it.y-it.r,it.r*2,it.r*2,9);ctx.fill();
+        ctx.fillStyle='#fff';ctx.font='800 22px -apple-system,sans-serif';ctx.fillText('¥',it.x,it.y+1);
+      }else if(it.type==='star'){
+        ctx.fillStyle='#f5b301';ctx.beginPath();
+        star(it.x,it.y,it.r,it.r*0.45,5);ctx.fill();
+      }else{
+        ctx.fillStyle='#eceef2';ctx.beginPath();ctx.arc(it.x,it.y,it.r,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#6b7280';ctx.font='700 15px -apple-system,sans-serif';ctx.fillText('差评',it.x,it.y+1);
+      }
+    });
+    /* 心 */
+    for(var i=0;i<3;i++){
+      ctx.fillStyle = i<hearts?'#c8102e':'#eceef2';
+      ctx.font='16px -apple-system,sans-serif';ctx.textAlign='left';
+      ctx.fillText('♥',14+i*20,20);
+    }
+  }
+
+  function loop(ts){
+    if(!running)return;
+    if(!last)last=ts;
+    var dt=Math.min(0.05,(ts-last)/1000);last=ts;
+    timeLeft-=dt;
+    if(timeLeft<=0){timeLeft=0;$('hudTime').textContent='0';endGame();return;}
+    $('hudTime').textContent=Math.ceil(timeLeft);
+    speed=1+(DURATION-timeLeft)/DURATION*1.1;
+    update(dt);draw();
+    raf=requestAnimationFrame(loop);
+  }
+
+  function start(){
+    if(leftToday()<=0){toast('今天 3 局用完了，明天再来');return;}
+    reset();maskStart.classList.add('hide');maskEnd.classList.add('hide');
+    running=true;last=0;raf=requestAnimationFrame(loop);
+  }
+
+  function endGame(){
+    running=false;cancelAnimationFrame(raf);
+    /* 结算 */
+    day.n=(day.n||0)+1;try{localStorage.setItem(KEY_DAY,JSON.stringify(day));}catch(e){}
+    var gain=score;
+    pts+=gain;try{localStorage.setItem(KEY_PTS,String(pts));}catch(e){}
+    renderPts();renderLeft();
+    $('endScore').textContent=score;
+    $('endPts').textContent='本局 +'+gain+' 积分（累计 '+pts+'）';
+    addRank(score,gain);
+    maskEnd.classList.remove('hide');
+    draw();
+  }
+
+  function addRank(sc,g){
+    var list=[];try{list=JSON.parse(localStorage.getItem(KEY_RANK))||[];}catch(e){}
+    list.push({s:sc,g:g,at:today()});
+    list.sort(function(a,b){return b.s-a.s;});
+    list=list.slice(0,8);
+    try{localStorage.setItem(KEY_RANK,JSON.stringify(list));}catch(e){}
+    renderRank();
+  }
+  function renderRank(){
+    var list=[];try{list=JSON.parse(localStorage.getItem(KEY_RANK))||[];}catch(e){}
+    if(!list.length){$('rankRows').innerHTML='<tr><td colspan="4" style="color:#9ca3af">还没有记录</td></tr>';return;}
+    $('rankRows').innerHTML=list.map(function(r,i){
+      return '<tr><td>'+(i+1)+'</td><td>'+r.s+'</td><td>+'+r.g+'</td><td>'+r.at+'</td></tr>';
+    }).join('');
+  }
+
+  /* 控制 */
+  function moveTo(clientX){
+    var rect=cv.getBoundingClientRect();
+    var x=(clientX-rect.left)/rect.width*W;
+    player.x=Math.max(player.w/2,Math.min(W-player.w/2,x));
+    if(!running)draw();
+  }
+  cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);moveTo(e.clientX);});
+  cv.addEventListener('pointermove',function(e){if(e.buttons||e.pointerType==='touch')moveTo(e.clientX);});
+  window.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft'){player.x=Math.max(player.w/2,player.x-38);if(!running)draw();}
+    if(e.key==='ArrowRight'){player.x=Math.min(W-player.w/2,player.x+38);if(!running)draw();}
+  });
+
+  $('startBtn').addEventListener('click',start);
+  $('againBtn').addEventListener('click',function(){if(leftToday()<=0){toast('今天的 3 局用完了，明天再来');return;}start();});
+
+  $('shareBtn').addEventListener('click',function(){
+    var code='';try{code=localStorage.getItem(KEY_CODE)||'';}catch(e){}
+    var txt='我在智影接订单拿了 '+score+' 分，积分能抵会员费，你也来试试：https://zhongguogit.github.io/game/'+(code?'?ref='+code:'');
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('战绩和链接已复制，去发给朋友')}).catch(fb);}else fb();
+    function fb(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('战绩和链接已复制');}catch(e){toast('复制失败，请长按选择');}ta.remove();}
+  });
+
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  function star(cx,cy,outer,inner,points){
+    ctx.beginPath();
+    for(var i=0;i<points*2;i++){
+      var r=i%2?inner:outer;
+      var a=Math.PI/points*i-Math.PI/2;
+      var x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.closePath();
+  }
+
+  renderLeft();renderRank();draw();
+})();
+</script>
+</body>
+</html>

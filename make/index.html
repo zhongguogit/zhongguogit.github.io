@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261213a';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V);}})();</script>
+<script>(function(){var V='20261213b';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V);}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>店铺 App 生成器 · 智影</title>
@@ -106,6 +106,11 @@ textarea{resize:vertical;min-height:58px}
   <button class="btn primary" id="togglePreview">预览效果</button>
   <button class="btn export" id="exportBtn">导出成网页文件</button>
   <div class="tip">导出后会下载一个 HTML 文件，用手机浏览器打开就能看，也可以发到微信让对方打开。</div>
+
+  <div class="tip" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+    版本 v2026.12.13 · 本工具持续更新，打开即是新版。<br>
+    更新记录：新增四行业模板 / 内容随时改不限次 / 导出页带更新日期。
+  </div>
 
   <iframe id="preview" sandbox="allow-scripts allow-same-origin"></iframe>
 
@@ -267,7 +272,7 @@ function buildHTML(){
       + '<div><b>共</b><span>'+state.items.length+' '+t.unit+'</span></div></div>\n' : '')
   + itemsHTML
   + phoneHTML
-  + '<footer>本页由店铺 App 生成器制作</footer>\n'
+  + '<footer>本页由店铺 App 生成器制作 · 更新于 '+new Date().toISOString().slice(0,10)+'</footer>\n'
   + '</div>\n</body>\n</html>';
 }
 

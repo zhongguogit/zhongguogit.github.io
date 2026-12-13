@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>(function(){var V='20261213b';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>智影 · 扫码就开工</title>
+<style>
+:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg)}
+body{color:var(--ink);font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+
+.flow{height:100vh;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.screen{
+  height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:calc(28px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px));
+  position:relative;
+}
+
+.step{font-size:12.5px;letter-spacing:.22em;color:var(--red);font-weight:700;margin-bottom:14px}
+h1{font-size:38px;line-height:1.24;letter-spacing:-.5px;font-weight:800}
+h2{font-size:29px;line-height:1.32;letter-spacing:-.3px;font-weight:800}
+p.desc{margin-top:16px;font-size:16px;line-height:1.85;color:var(--muted)}
+.hl{color:var(--red);font-weight:800}
+
+.btns{margin-top:30px;display:flex;flex-direction:column;gap:11px}
+a.big{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:19px 22px;border-radius:15px;text-decoration:none;
+  font-size:17.5px;font-weight:800;letter-spacing:.2px;
+  background:var(--ink);color:#fff;border:1px solid var(--ink);
+  transition:transform .12s ease;
+}
+a.big:active{transform:scale(.985)}
+a.big.red{background:var(--red);border-color:var(--red);box-shadow:0 10px 26px rgba(200,16,46,.26)}
+a.big.ghost{background:#fff;color:var(--ink)}
+a.big small{display:block;font-size:12px;font-weight:500;opacity:.62;margin-top:2px;letter-spacing:.04em}
+a.big b{font-size:20px;opacity:.5;font-weight:400}
+
+.hint{margin-top:22px;font-size:12.5px;color:var(--muted);line-height:1.9}
+.hint i{font-style:normal;color:var(--red)}
+
+.dots{position:absolute;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px}
+.dots span{width:6px;height:6px;border-radius:50%;background:#d8dbe1}
+.dots span.on{background:var(--red);height:18px;border-radius:3px}
+
+.arrow{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:13px;color:var(--muted);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0);opacity:.55}50%{transform:translate(-50%,7px);opacity:1}}
+
+.tag{display:inline-block;padding:4px 11px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted);margin-right:6px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="flow" id="flow">
+
+  <!-- 1 封面 -->
+  <section class="screen">
+    <div class="step">智影 · 扫码就开工</div>
+    <h1>一句话<br>出一部短剧</h1>
+    <p class="desc">不用会技术，不用装软件。<br>手机上扫码进来，<span class="hl">四步</span>就能拿到自己的作品。</p>
+    <div class="btns">
+      <a class="big red" href="https://zhongguogit.github.io/zy/order.html">
+        开始下单 · 59 元
+        <b>›</b>
+      </a>
+    </div>
+    <div class="hint">上滑看完整流程 <i>↓</i></div>
+    <div class="arrow">上滑</div>
+  </section>
+
+  <!-- 2 看案例 -->
+  <section class="screen">
+    <div class="step">第一步 · 先看效果</div>
+    <h2>别人做出来的<br>就是这个样子</h2>
+    <p class="desc">上滑一条一条看，刷到喜欢的就记住它。</p>
+    <div>
+      <span class="tag">一键短剧</span>
+      <span class="tag">老照片复活</span>
+      <span class="tag">门店宣传</span>
+    </div>
+    <div class="btns">
+      <a class="big" href="https://zhongguogit.github.io/zhiying/">
+        刷案例视频
+        <b>›</b>
+      </a>
+    </div>
+    <div class="hint">看完回来，继续上滑 <i>↓</i></div>
+  </section>
+
+  <!-- 3 下单 -->
+  <section class="screen">
+    <div class="step">第二步 · 说一句就行</div>
+    <h2>写一句话<br>要求越简单越好</h2>
+    <p class="desc">比如：<br>“做一部 30 秒的家庭温情短剧，主角是我和爸妈。”</p>
+    <div class="btns">
+      <a class="big red" href="https://zhongguogit.github.io/zy/order.html">
+        选快版 · 59 元下单
+        <b>›</b>
+      </a>
+      <a class="big ghost" href="https://zhongguogit.github.io/zy/easy.html">
+        我不会写，带我一步一步
+        <b>›</b>
+      </a>
+    </div>
+    <div class="hint">先看效果，再付钱 <i>↓</i></div>
+  </section>
+
+  <!-- 4 自己做店铺页 -->
+  <section class="screen">
+    <div class="step">第三步 · 要一个长期用的</div>
+    <h2>自己做一个<br>店铺页面</h2>
+    <p class="desc">餐饮菜单、美容价目、健身课程、维修报价。<br>填内容，导出网页，<span class="hl">永久用、随时改</span>。</p>
+    <div class="btns">
+      <a class="big" href="https://zhongguogit.github.io/make/">
+        打开店铺生成器
+        <b>›</b>
+      </a>
+    </div>
+    <div class="hint">不用付款，直接做 <i>↓</i></div>
+  </section>
+
+  <!-- 5 收尾 -->
+  <section class="screen">
+    <div class="step">第四步 · 拿去用</div>
+    <h2>把链接发出去<br>客户点开就能用</h2>
+    <p class="desc">作品链接发微信，客户打开、加到桌面，<br>就变成一个他自己的 App。</p>
+    <div class="btns">
+      <a class="big" href="https://zhongguogit.github.io/">
+        回到智影首页
+        <b>›</b>
+      </a>
+      <a class="big ghost" href="https://zhongguogit.github.io/c919/">
+        老板作战台
+        <b>›</b>
+      </a>
+    </div>
+    <div class="hint">有问题直接说，别自己猜</div>
+  </section>
+
+  <div class="dots" id="dots">
+    <span class="on"></span><span></span><span></span><span></span><span></span>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var flow = document.getElementById('flow');
+  var dots = document.getElementById('dots').children;
+  var screens = document.querySelectorAll('.screen');
+  flow.addEventListener('scroll', function(){
+    var h = flow.clientHeight;
+    var i = Math.round(flow.scrollTop / h);
+    for(var k=0;k<dots.length;k++){
+      dots[k].className = (k===i) ? 'on' : '';
+    }
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>

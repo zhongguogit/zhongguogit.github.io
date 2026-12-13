@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261214f';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214g';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分类邀请码（以班为准）</title>
@@ -64,7 +64,7 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
 <header class="wrap">
   <div class="k">分类邀请码 · 以班为准</div>
   <h1>一班十人，<br>一班一码。</h1>
-  <p>像部队一样编：以班为准，十个人一个班，班长手里那枚就是码。人多了编新班，三班一排、三排一连。来得晚的人没有码，只能补员进班，自己开不了新班。班满十人，关门。</p>
+  <p>像部队一样编：以班为准，十个人一个班，班长手里那枚就是码。人多了编新班，三班一排、三排一连。来得晚的人没有码，只能补员进班，自己开不了新班。班满十人，关门。级越高越难拿：想要一个师的码，先得带出七千多人。</p>
   <div class="metrics">
     <div><span>已开班</span><b id="mGroups">0</b></div>
     <div><span>在编人数</span><b id="mJoined">0</b></div>
@@ -127,6 +127,22 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
   </section>
 
   <section class="card">
+    <h2>编制级别与影响力门槛</h2>
+    <p class="d">码不只看钱，还看影响力：你实际带过多少人，才配拿那一级的码。喊出来的不算，在编的才算。</p>
+    <div class="org" id="myPower">当前影响力：0 人（在编人数，含班长）</div>
+    <table>
+      <thead><tr><th>级别</th><th>需带人数</th><th>该级码</th><th>我现在</th></tr></thead>
+      <tbody id="lvRows"></tbody>
+    </table>
+    <label>我要申请哪一级</label>
+    <select id="lvPick"></select>
+    <button class="btn red" id="lvBtn" type="button">申请这一级编制码</button>
+    <div class="verdict" id="lvVerdict">选一级，这里告诉你还差多少人。</div>
+    <div class="tip" id="rankTags">还没有获得任何编制码。</div>
+    <div class="tip">班用对象前缀（ZY-V- 等）；排以上用编制前缀 ZY-D2- 到 ZY-D7-。<i>级别不可跳级申请，必须一级一级往上带。</i></div>
+  </section>
+
+  <section class="card">
     <h2>已开的班</h2>
     <table>
       <thead><tr><th>对象 / 班</th><th>人数</th><th>班长码</th><th>日期</th></tr></thead>
@@ -143,6 +159,7 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
       <li>一个对象满 10 人才开班；人越多班越多，三班一排、三排一连、三连一营</li>
       <li>来晚的没有码，只能补员进班，不能自己开班、不能借码开班</li>
       <li>班长退出，班解散或换人接手；码不转让、不买卖</li>
+      <li>排以上按影响力给：带出 30 人才给排级码，90 人连级，师级要 7,290 人</li>
       <li>码绑定对象和班号，跨对象、跨班都无效</li>
     </ul>
     <div class="tip">本页登记存在当前手机本地，用于演示与对账；正式编制以总部台账为准。</div>
@@ -169,6 +186,17 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
     {id:'i',name:'行业 / 商会',prefix:'ZY-I-',hint:'行业 / 商会名称'}
   ];
   var RATIO=10, BAN=10, OWNER=1;
+  var LEVELS=[
+    {n:'班',size:10,   pre:'类型前缀',need:0},
+    {n:'排',size:30,   pre:'ZY-D2-',need:1},
+    {n:'连',size:90,   pre:'ZY-D3-',need:1},
+    {n:'营',size:270,  pre:'ZY-D4-',need:2},
+    {n:'团',size:810,  pre:'ZY-D5-',need:3},
+    {n:'旅',size:2430, pre:'ZY-D6-',need:4},
+    {n:'师',size:7290, pre:'ZY-D7-',need:5}
+  ];
+  var RKEY='zy_ranks_v1';
+  var ranks=[];try{ranks=JSON.parse(localStorage.getItem(RKEY))||[];}catch(e){}
   var $=function(id){return document.getElementById(id)};
   function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},2200);}
   function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h;}
@@ -276,6 +304,50 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
     }
   }
 
+  /* ---------- 编制级别：每级码样自己设计 ---------- */
+  function power(){var n=list.length;list.forEach(function(b){n+=(b.members||[]).length;});return n;}
+  function rankOf(n){for(var i=0;i<ranks.length;i++)if(ranks[i].n===n)return ranks[i];return null;}
+  function canApply(i){
+    var lv=LEVELS[i], p=power();
+    if(rankOf(lv.n))return{ok:false,why:'你已经拿到'+lv.n+'级码了'};
+    if(i===1&&list.length<3)return{ok:false,why:'先开满 3 个班才够一个排'};
+    if(i>=2&&!rankOf(LEVELS[i-1].n))return{ok:false,why:'先拿到'+LEVELS[i-1].n+'级码，不能跳级'};
+    if(p<lv.size)return{ok:false,why:'影响力不够，还差 '+(lv.size-p)+' 人'};
+    return{ok:true,why:''};
+  }
+  function codeSample(i){
+    var lv=LEVELS[i];
+    if(i===0)return 'ZY-V-01-A7K';
+    return lv.pre+'01-'+hash(lv.n).toString(36).toUpperCase().slice(0,3);
+  }
+  function renderLevels(){
+    var p=power();
+    $('myPower').innerHTML='当前影响力：<b>'+p+' 人</b>（在编人数，含班长）'+(p>0?'　·　相当于 '+(p>=7290?'一个师':p>=2430?'一个旅':p>=810?'一个团':p>=270?'一个营':p>=90?'一个连':p>=30?'一个排':'一个班'):'');
+    $('lvRows').innerHTML=LEVELS.map(function(lv,i){
+      var r=canApply(i), st;
+      if(rankOf(lv.n))st='<b style="color:#0b7a45">已获得</b>';
+      else if(r.ok)st='<b style="color:#c8102e">可申请</b>';
+      else st='<span style="color:#9ca3af">'+r.why+'</span>';
+      return '<tr><td>'+lv.n+'</td><td>'+lv.size.toLocaleString('zh-CN')+' 人</td><td><span class="tag">'+codeSample(i)+'</span></td><td>'+st+'</td></tr>';
+    }).join('');
+
+    if(!ranks.length){$('rankTags').textContent='还没有获得任何编制码。';}
+    else{$('rankTags').innerHTML='已获得：'+ranks.map(function(r){return '<span class="tag on" style="margin-right:6px">'+r.n+' '+r.code+'</span>';}).join('');}
+
+    var i=Number($('lvPick').value)-1;
+    if(isNaN(i)||i<0)i=1;
+    var lv=LEVELS[i], r2=canApply(i), v=$('lvVerdict'), btn=$('lvBtn');
+    if(r2.ok){
+      v.className='verdict ok';
+      v.innerHTML='可以申请 <b>'+lv.n+'级</b>码了：影响力 '+p+' 人 ≥ 门槛 '+lv.size.toLocaleString('zh-CN')+' 人。<br>码样：<b>'+codeSample(i)+'</b>（前缀 '+lv.pre+'，第 01 号，后三位是校验）';
+      btn.disabled=false;btn.textContent='申请 '+lv.n+'级码';
+    }else{
+      v.className='verdict no';
+      v.innerHTML='<b>'+lv.n+'级</b>还申请不了：'+r2.why+'。<br>门槛 '+lv.size.toLocaleString('zh-CN')+' 人，你现在 '+p+' 人。';
+      btn.disabled=true;btn.textContent=lv.n+'级还不够';
+    }
+  }
+
   renderTypes();
   $('typeBtns').addEventListener('click',function(e){
     var b=e.target.closest('button[data-t]');if(!b)return;
@@ -306,8 +378,35 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
     b.members=b.members||[];
     b.members.push({at:new Date().toISOString().slice(0,10)});
     try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){}
-    renderJoin();renderMetrics();renderRows();
+    renderJoin();renderMetrics();renderRows();renderLevels();
     toast('已补员，本班 '+(OWNER+b.members.length)+'/'+BAN);
+  });
+
+  $('lvPick').innerHTML=LEVELS.slice(1).map(function(lv,i){
+    return '<option value="'+(i+2)+'">'+lv.n+'级 · 需 '+lv.size.toLocaleString('zh-CN')+' 人</option>';
+  }).join('');
+  $('lvPick').addEventListener('change',renderLevels);
+  $('lvBtn').addEventListener('click',function(){
+    var i=Number($('lvPick').value)-1, lv=LEVELS[i], r=canApply(i);
+    if(!r.ok){toast(r.why);return;}
+    var code=lv.pre+pad(ranks.length+1)+'-'+hash(lv.n+ranks.length).toString(36).toUpperCase().slice(0,3);
+    ranks.push({n:lv.n,code:code,at:new Date().toISOString().slice(0,10)});
+    try{localStorage.setItem(RKEY,JSON.stringify(ranks));}catch(e){}
+    renderLevels();toast('已发 '+lv.n+'级码 '+code);
+  });
+
+  $('lvPick').innerHTML=LEVELS.slice(1).map(function(lv,i){
+    return '<option value="'+(i+2)+'">'+lv.n+'级 · 需 '+lv.size.toLocaleString('zh-CN')+' 人</option>';
+  }).join('');
+  $('lvPick').addEventListener('change',renderLevels);
+  $('lvBtn').addEventListener('click',function(){
+    var i=Number($('lvPick').value)-1, lv=LEVELS[i], r=canApply(i);
+    if(!lv){toast('先选一级');return;}
+    if(!r.ok){toast(r.why);return;}
+    var code=lv.pre+pad(ranks.length+1)+'-'+hash(lv.n+ranks.length).toString(36).toUpperCase().slice(0,3);
+    ranks.push({n:lv.n,code:code,at:new Date().toISOString().slice(0,10)});
+    try{localStorage.setItem(RKEY,JSON.stringify(ranks));}catch(e){}
+    renderLevels();toast('已发 '+lv.n+'级码 '+code);
   });
 
   $('clearBtn').addEventListener('click',function(){
@@ -316,7 +415,7 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
     render();renderMetrics();renderRows();renderJoin();toast('已清空');
   });
 
-  renderMetrics();renderRows();render();renderJoin();
+  renderMetrics();renderRows();render();renderJoin();renderLevels();
 })();
 </script>
 </body>

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261214b';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214h';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <title>接订单 · 玩一局抵会员费</title>
@@ -34,6 +34,12 @@ canvas{display:block;width:100%;height:auto}
 .row{display:flex;gap:9px;width:100%}.row>*{flex:1}
 .rule{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px}
 .rule h3{font-size:15px;font-weight:750}
+.quota{display:flex;gap:8px;margin-top:10px}
+.quota div{flex:1;border:1px solid var(--line);border-radius:11px;padding:10px;text-align:center}
+.quota span{display:block;font-size:11.5px;color:var(--muted)}
+.quota b{display:block;font-size:19px;font-weight:850;font-variant-numeric:tabular-nums}
+.bar{height:7px;margin-top:10px;border-radius:999px;background:#f0f1f4;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0}
 .rule ul{margin:8px 0 0 19px}
 .rule li{margin-top:6px;font-size:13.5px;line-height:1.75;color:#374151}
 .tip{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.8}
@@ -82,6 +88,18 @@ th{color:var(--muted);font-size:12px;font-weight:600}
   </div>
 
   <div class="rule">
+    <h3>我的编制（接单数＝带的人数）</h3>
+    <p class="tip" style="margin-top:6px">接到一单，就等于带了一个人。人够十人算一个班，够三十人升排，一级一级往上带，不能跳级。</p>
+    <div class="quota">
+      <div><span>当前编制</span><b id="rkName">未入编</b></div>
+      <div><span>累计接单</span><b id="rkOrders">0</b></div>
+      <div><span>下一级还差</span><b id="rkGap">10</b></div>
+    </div>
+    <div class="bar"><i id="rkBar"></i></div>
+    <div class="tip" id="rkTip">再带 10 个人，就能编成第一个班。</div>
+  </div>
+
+  <div class="rule">
     <h3>积分怎么抵会员费</h3>
     <ul>
       <li>100 积分 = 1 元，直接抵会员费或续费</li>
@@ -110,8 +128,15 @@ th{color:var(--muted);font-size:12px;font-weight:600}
 
 <script>
 (function(){
-  var KEY_PTS='zy_points', KEY_DAY='zy_game_day', KEY_RANK='zy_game_rank', KEY_CODE='zy_my_code';
+  var KEY_PTS='zy_points', KEY_DAY='zy_game_day', KEY_RANK='zy_game_rank', KEY_CODE='zy_my_code', KEY_ORD='zy_game_orders';
   var DURATION=30, DAILY=3, P_ORDER=10, P_STAR=50, PRICE=199, MAX_OFF=0.5;
+  var LEVELS=[
+    {n:'班',size:10},{n:'排',size:30},{n:'连',size:90},{n:'营',size:270},
+    {n:'团',size:810},{n:'旅',size:2430},{n:'师',size:7290}
+  ];
+  var orders=Number(localStorage.getItem(KEY_ORD)||0)||0;
+  function rankIdx(o){var i=-1;LEVELS.forEach(function(l,k){if(o>=l.size)i=k;});return i;}
+  function bonusGames(){var i=rankIdx(orders);return i>=2?2:(i>=0?1:0);}
   var $=function(id){return document.getElementById(id)};
   function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},2000);}
   function money(n){return '¥'+Math.round(n).toLocaleString('zh-CN');}
@@ -131,18 +156,18 @@ th{color:var(--muted);font-size:12px;font-weight:600}
 
   var day={};try{day=JSON.parse(localStorage.getItem(KEY_DAY))||{};}catch(e){}
   if(day.d!==today()){day={d:today(),n:0};try{localStorage.setItem(KEY_DAY,JSON.stringify(day));}catch(e){}}
-  function leftToday(){return Math.max(0,DAILY-(day.n||0));}
+  function leftToday(){return Math.max(0,DAILY+bonusGames()-(day.n||0));}
   function renderLeft(){var l=leftToday();$('hudLeft').textContent=l;$('endLeft').textContent=l?('今日还剩 '+l+' 局'):'今天的 3 局用完了，明天再来';}
 
   /* ---------- 游戏 ---------- */
   var cv=$('cv'), ctx=cv.getContext('2d');
   var W=cv.width, H=cv.height;
   var player={x:W/2,w:150,h:26,y:H-58};
-  var items=[], score=0, hearts=3, timeLeft=DURATION, running=false, raf=0, last=0, spawnT=0, speed=1;
+  var items=[], score=0, hearts=3, timeLeft=DURATION, running=false, raf=0, last=0, spawnT=0, speed=1, caught=0;
   var maskStart=$('maskStart'), maskEnd=$('maskEnd');
 
   function reset(){
-    items=[];score=0;hearts=3;timeLeft=DURATION;spawnT=0;speed=1;
+    items=[];score=0;hearts=3;timeLeft=DURATION;spawnT=0;speed=1;caught=0;
     player.x=W/2;
     $('hudScore').textContent='0';$('hudTime').textContent=DURATION;
   }
@@ -165,7 +190,7 @@ th{color:var(--muted);font-size:12px;font-weight:600}
         items.splice(i,1);
         if(it.type==='bad'){hearts--;if(hearts<=0){endGame();return;}}
         else if(it.type==='star'){score+=P_STAR;toast('★ +50');}
-        else {score+=P_ORDER;}
+        else {score+=P_ORDER;caught++;}
         $('hudScore').textContent=score;
       }
     }
@@ -223,15 +248,36 @@ th{color:var(--muted);font-size:12px;font-weight:600}
     running=true;last=0;raf=requestAnimationFrame(loop);
   }
 
+  function renderRank(){
+    var i=rankIdx(orders), cur=LEVELS[i], nx=LEVELS[i+1];
+    $('rkOrders').textContent=orders.toLocaleString('zh-CN');
+    $('rkName').textContent=cur?cur.n:'未入编';
+    if(!nx){
+      $('rkGap').textContent='满编';
+      $('rkBar').style.width='100%';
+      $('rkTip').innerHTML='已经是<b>师级</b>，带满 '+LEVELS[LEVELS.length-1].size.toLocaleString('zh-CN')+' 人。每天可玩 '+(DAILY+bonusGames())+' 局。';
+      return;
+    }
+    var base=cur?cur.size:0;
+    var pct=(orders-base)/(nx.size-base)*100;
+    $('rkGap').textContent=Math.max(0,nx.size-orders);
+    $('rkBar').style.width=Math.max(0,Math.min(100,pct))+'%';
+    $('rkTip').innerHTML='再带 <b>'+Math.max(0,nx.size-orders)+'</b> 个人，编成 <b>'+nx.n+'</b>；每天可玩 '+(DAILY+bonusGames())+' 局。';
+  }
+
   function endGame(){
     running=false;cancelAnimationFrame(raf);
     /* 结算 */
     day.n=(day.n||0)+1;try{localStorage.setItem(KEY_DAY,JSON.stringify(day));}catch(e){}
     var gain=score;
+    var before=rankIdx(orders);
+    orders+=caught;try{localStorage.setItem(KEY_ORD,String(orders));}catch(e){}
+    var after=rankIdx(orders);
     pts+=gain;try{localStorage.setItem(KEY_PTS,String(pts));}catch(e){}
-    renderPts();renderLeft();
+    renderPts();renderLeft();renderRank();
+    if(after>before){toast('升编：'+LEVELS[after].n+' 级');}
     $('endScore').textContent=score;
-    $('endPts').textContent='本局 +'+gain+' 积分（累计 '+pts+'）';
+    $('endPts').textContent='本局 +'+gain+' 积分 · 带 '+caught+' 人 · 累计 '+orders+' 人';
     addRank(score,gain);
     maskEnd.classList.remove('hide');
     draw();

@@ -71,10 +71,26 @@
 				//}
 			})();
 		</script>
-		<!--<script src="http://livejs.com/live.js"></script>-->
-		<!--<script src="js/live.js"></script>-->
-		<script src="js/socket.io.min.js"></script>
-		<script src="js/axios0.18.min.js"></script>
+		<!-- 原站引用的 http://livejs.com/live.js 与 js/live.js 已删除：外部脚本可被第三方更换 -->
+		<script>
+		/* 断网补丁：原站用 socket.io 连它的服务器、用 axios 请求它的接口。
+		   这里换成空壳，永远不联网，别人也连不进来。 */
+		window.io = function () {
+			var s = {
+				connected: false,
+				on: function () { return s; },
+				emit: function () { return s; },
+				open: function () { return s; },
+				close: function () { return s; },
+				disconnect: function () { return s; }
+			};
+			return s;
+		};
+		window.axios = {
+			get: function () { return Promise.reject(new Error('offline')); },
+			post: function () { return Promise.reject(new Error('offline')); }
+		};
+		</script>
 		<style>
 		/* 改：白底、去掉登录/聊天/房间，只留下单机下棋 */
 		html,body{background:#fff !important}
@@ -94,7 +110,7 @@
 		<div id="box">
 			<canvas id="map"></canvas>
 			<audio src="audio/MOVE.WAV" hidden="hidden" id="audioClick"></audio>
-			<audio src="audio/go.wav" hidden="hidden" id="audioGo"></audio>
+			<audio src="audio/dong.wav" hidden="hidden" id="audioGo"></audio>
 			<audio src="audio/kill.wav" hidden="hidden" id="audioKill"></audio>
 			<audio src="audio/dong.wav" hidden="hidden" id="audioEat"></audio>
 			<form class="form" id="login">

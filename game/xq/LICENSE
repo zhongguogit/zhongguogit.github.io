@@ -31,3 +31,6 @@ SOFTWARE.
 3. 进入页面自动进入「单机对战」；
 4. 删除了原站引用的外部 live.js（http 外部脚本）和已丢失的 go.wav、图标字体；
 5. 未改动象棋规则与走子逻辑。
+6. 删掉 socket.io、axios 两个联网库，改为空壳（永不联网、不接受外部连接）；
+7. 删掉注释里的 http://livejs.com/live.js 与 js/live.js（外部脚本可被第三方随时替换）；
+8. 原站已丢失的 go.wav 改用现有 dong.wav，避免 404。

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
-<script>(function(){var V='20261214t';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214u';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <title>中国象棋 · 两人对下</title>
@@ -24,6 +24,9 @@ canvas{display:block;width:100%;height:auto}
 .msg{margin-top:9px;font-size:12.5px;color:var(--muted);min-height:20px;text-align:center}
 .msg b{color:var(--red)}
 .row{display:flex;gap:8px;margin-top:8px}
+.mode{display:flex;gap:8px;margin-bottom:9px}
+.mode button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:11px;font:inherit;font-size:13.5px;font-weight:800;color:var(--muted);cursor:pointer}
+.mode button.on{border-color:var(--red);color:var(--red);background:#fff7f8}
 .btn{flex:1;padding:11px;border:0;border-radius:11px;font:inherit;font-size:15px;font-weight:800;background:#111827;color:#fff;cursor:pointer}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .tip{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:12px;color:var(--muted);line-height:1.75}
@@ -39,6 +42,11 @@ canvas{display:block;width:100%;height:auto}
     <h1>中国象棋</h1>
     <div class="turn" id="turnBox"><i></i><span id="turnTxt">红方走</span></div>
     <a href="./">回游戏厅</a>
+  </div>
+
+  <div class="mode">
+    <button class="on" id="mAi" type="button">一个人下（对电脑）</button>
+    <button id="mTwo" type="button">两个人下</button>
   </div>
 
   <div class="stage">
@@ -63,6 +71,7 @@ canvas{display:block;width:100%;height:auto}
 </div>
 
 <script src="./chess.js"></script>
+<script src="./ai.js"></script>
 <script>
 (function(){
   var LW=720,LH=800,X0=72,Y0=92,CELL=72,R=30;
@@ -76,7 +85,7 @@ canvas{display:block;width:100%;height:auto}
     b:{K:'将',A:'士',B:'象',N:'马',R:'车',C:'炮',P:'卒'}
   };
 
-  var bd,turn,sel,moves,history,over,checkFlag,lastMove;
+  var bd,turn,sel,moves,history,over,checkFlag,lastMove,mode='ai',thinking=false;
 
   /* 落子音：WebAudio 现合成，不加载任何音频文件 */
   var ac=null;
@@ -214,6 +223,21 @@ canvas{display:block;width:100%;height:auto}
       return win(turn==='r'?'b':'r',checkFlag?'绝杀':'困毙');
     }
     msgEl.innerHTML=checkFlag?'<b>将军</b>！'+(opp==='r'?'红方':'黑方')+'必须先应将':'';
+    if(mode==='ai'&&turn==='b'&&!over)aiTurn();
+  }
+
+  function aiTurn(){
+    if(mode!=='ai'||turn!=='b'||over||thinking)return;
+    thinking=true;
+    msgEl.textContent='电脑在想…';
+    setTimeout(function(){
+      if(mode!=='ai'||over){thinking=false;return;}
+      var mv=XQAI.bestMove(bd,'b',3,1100);
+      thinking=false;
+      if(mode!=='ai'||over||turn!=='b')return;
+      if(!mv){msgEl.textContent='电脑没棋可走了';return;}
+      doMove(mv.f,mv.t);
+    },80);
   }
 
   function win(side,how){
@@ -225,7 +249,8 @@ canvas{display:block;width:100%;height:auto}
 
   cv.addEventListener('pointerdown',function(ev){
     ev.preventDefault();
-    if(over)return;
+    if(over||thinking)return;
+    if(mode==='ai'&&turn==='b')return;
     var g=toGrid(ev);
     if(!g)return;
     var x=g[0],y=g[1],p=bd[y][x];
@@ -244,9 +269,11 @@ canvas{display:block;width:100%;height:auto}
   },{passive:false});
 
   document.getElementById('undoBtn').addEventListener('click',function(){
+    if(thinking)return;
     if(over){over=false;overEl.classList.add('hide');}
     var h=history.pop();
     if(!h){msgEl.textContent='没有可悔的棋';return;}
+    if(mode==='ai'&&h.turn==='b'){h=history.pop()||h;}
     bd=h.bd;turn=h.turn;sel=null;moves=[];lastMove=null;
     syncTurn();draw();msgEl.textContent='已悔一步';
   });
@@ -257,6 +284,15 @@ canvas{display:block;width:100%;height:auto}
   });
 
   document.getElementById('againBtn').addEventListener('click',reset);
+
+  function setMode(m){
+    mode=m;
+    document.getElementById('mAi').className=(m==='ai'?'on':'');
+    document.getElementById('mTwo').className=(m==='two'?'on':'');
+    if(m==='ai'&&turn==='b'&&!over)aiTurn();
+  }
+  document.getElementById('mAi').addEventListener('click',function(){setMode('ai');});
+  document.getElementById('mTwo').addEventListener('click',function(){setMode('two');});
 
   fit();
   reset();

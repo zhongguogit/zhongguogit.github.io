@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261214i';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214j';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <title>接订单 · 连击越猛积分越多</title>
@@ -97,15 +97,15 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
   </div>
 
   <div class="rule">
-    <h3>我的编制<span style="margin-left:auto"><button class="snd" id="muteBtn" type="button">声音：开</button></span></h3>
-    <p class="tip" style="margin-top:4px">接到一单＝带了一个人。十人成班，三十人成排，一级一级往上带，不能跳级。</p>
+    <h3>我的段位<span style="margin-left:auto"><button class="snd" id="muteBtn" type="button">声音：开</button></span></h3>
+    <p class="tip" style="margin-top:4px">接到一单＝多一个客人。十个客人升一级，一级一级往上做，不能跳。</p>
     <div class="quota">
-      <div><span>当前编制</span><b id="rkName">未入编</b></div>
+      <div><span>当前段位</span><b id="rkName">还没开张</b></div>
       <div><span>累计接单</span><b id="rkOrders">0</b></div>
       <div><span>下一级差</span><b id="rkGap">10</b></div>
     </div>
     <div class="bar"><i id="rkBar"></i></div>
-    <div class="tip" id="rkTip">再带 10 个人，就编成第一个班。</div>
+    <div class="tip" id="rkTip">再接 10 单，就能从摊位升成新摊。</div>
   </div>
 
   <div class="rule">
@@ -120,7 +120,7 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
       <li>100 积分 = 1 元，抵会员费或续费</li>
       <li>单次最多抵会员费的 50%（199 元最多抵 99 元）</li>
       <li>积分永久有效，不清零、不提现、不转卖</li>
-      <li>每天 3 局，升到班多 1 局、升到连多 2 局</li>
+      <li>每天 3 局，升到新摊多 1 局、升到门店多 2 局</li>
     </ul>
     <div class="tip">当前积分：<i id="myPts">0</i>　·　可抵 <i id="myWorth">¥0</i>　·　离抵满还差 <i id="myGap">¥99</i></div>
     <div class="row" style="margin-top:9px">
@@ -146,7 +146,7 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
   var KEY_PTS='zy_points', KEY_DAY='zy_game_day', KEY_RANK='zy_game_rank', KEY_CODE='zy_my_code',
       KEY_ORD='zy_game_orders', KEY_MIS='zy_game_mis', KEY_MUTE='zy_game_mute';
   var DURATION=30, DAILY=3, BASE=10, P_STAR=50, PRICE=199, MAX_OFF=0.5;
-  var LEVELS=[{n:'班',size:10},{n:'排',size:30},{n:'连',size:90},{n:'营',size:270},{n:'团',size:810},{n:'旅',size:2430},{n:'师',size:7290}];
+  var LEVELS=[{n:'新摊',size:10},{n:'小摊',size:30},{n:'门店',size:90},{n:'掌柜',size:270},{n:'老板',size:810},{n:'连锁',size:2430},{n:'城市王',size:7290}];
   var $=function(id){return document.getElementById(id)};
   function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},1800);}
   function money(n){return '¥'+Math.round(n).toLocaleString('zh-CN');}
@@ -190,11 +190,11 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
     $('rkOrders').textContent=orders.toLocaleString('zh-CN');
     $('rkName').textContent=cur?cur.n:'未入编';
     if(!nx){$('rkGap').textContent='满编';$('rkBar').style.width='100%';
-      $('rkTip').innerHTML='已经是<b>师级</b>，带满 7,290 人。每天可玩 '+(DAILY+bonusGames())+' 局。';return;}
+      $('rkTip').innerHTML='已经是<b>城市王</b>，接满 7,290 单。每天可玩 '+(DAILY+bonusGames())+' 局。';return;}
     var base=cur?cur.size:0,pct=(orders-base)/(nx.size-base)*100;
     $('rkGap').textContent=Math.max(0,nx.size-orders);
     $('rkBar').style.width=Math.max(0,Math.min(100,pct))+'%';
-    $('rkTip').innerHTML='再带 <b>'+Math.max(0,nx.size-orders)+'</b> 人，编成 <b>'+nx.n+'</b>；每天可玩 '+(DAILY+bonusGames())+' 局。';
+    $('rkTip').innerHTML='再接 <b>'+Math.max(0,nx.size-orders)+'</b> 单，升到 <b>'+nx.n+'</b>；每天可玩 '+(DAILY+bonusGames())+' 局。';
   }
 
   /* ---------- 每日任务 ---------- */
@@ -373,7 +373,7 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
     if(bestCombo>(Number(mis.combo)||0))mis.combo=bestCombo;
     saveMis();
     renderPts();renderRank();renderLeft();renderMis();
-    if(after>before){tone(760,.14,'sine',.08);setTimeout(function(){tone(980,.2,'sine',.08);},150);toast('升编：'+LEVELS[after].n+' 级');}
+    if(after>before){tone(760,.14,'sine',.08);setTimeout(function(){tone(980,.2,'sine',.08);},150);toast('升级：'+LEVELS[after].n);}
     $('endScore').textContent=score;
     $('endPts').textContent='本局 +'+gain+' 积分 · 最高连击 '+bestCombo+' · 带 '+caught+' 人';
     addRank(score,bestCombo);
@@ -414,7 +414,7 @@ th{color:var(--muted);font-size:11.5px;font-weight:600}
   $('shareBtn').addEventListener('click',function(){
     var code='';try{code=localStorage.getItem(KEY_CODE)||'';}catch(e){}
     var rk=LEVELS[rankIdx(orders)];
-    var txt='我在智影接订单拿了 '+score+' 分，最高连击 '+bestCombo+'，现在是'+(rk?rk.n+'级':'新兵')+'。积分能抵会员费：https://zhongguogit.github.io/game/'+(code?'?ref='+code:'');
+    var txt='我在智影接订单拿了 '+score+' 分，最高连击 '+bestCombo+'，现在是'+(rk?rk.n:'刚开张')+'。积分能抵会员费：https://zhongguogit.github.io/game/'+(code?'?ref='+code:'');
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('战绩已复制')}).catch(fb);}else fb();
     function fb(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('战绩已复制');}catch(e){toast('复制失败，请长按选择');}ta.remove();}
   });

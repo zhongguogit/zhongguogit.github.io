@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8f5">
+<title>菜单 | 臻味</title>
+<style>
+:root{
+  --ink:#1a1a1a; --ink-light:#4a4a4a; --muted:#8a8580;
+  --paper:#faf8f5; --card:#ffffff; --line:#e8e4de;
+  --accent:#b8956a; --accent-dark:#9a7b52;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--paper)}
+body{
+  background:var(--paper);color:var(--ink);
+  font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:40px;
+}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+
+/* 顶部 */
+header{text-align:center;padding:46px 0 26px}
+.eyebrow{
+  font:italic 400 15px/1.4 "Times New Roman",Georgia,serif;
+  letter-spacing:.16em;color:var(--accent);text-transform:uppercase;
+}
+h1{
+  margin-top:10px;
+  font:700 40px/1.25 "Songti SC","SimSun","Noto Serif SC",serif;
+  letter-spacing:.06em;
+}
+.sub{margin-top:12px;font-size:14px;color:var(--muted);letter-spacing:.04em}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:26px 0 0}
+.orn i{display:block;width:54px;height:1px;background:linear-gradient(90deg,transparent,var(--line))}
+.orn i:last-child{background:linear-gradient(90deg,var(--line),transparent)}
+.orn b{width:7px;height:7px;background:var(--accent);transform:rotate(45deg)}
+
+/* 营业信息 */
+.hours{
+  display:flex;margin:24px 0 30px;border:1px solid var(--line);
+  border-radius:14px;background:var(--card);overflow:hidden;
+}
+.hours div{flex:1;padding:16px 8px;text-align:center;border-right:1px solid var(--line)}
+.hours div:last-child{border-right:0}
+.hours b{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-bottom:4px}
+.hours span{display:block;font-size:14.5px;font-weight:600;letter-spacing:.02em}
+
+/* 分类 */
+.tabs{display:flex;gap:9px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 18px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  flex:none;font:inherit;font-size:14px;font-weight:500;
+  padding:9px 20px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-light);
+  transition:.18s;
+}
+.tabs button.on{border-color:var(--accent);color:var(--accent-dark);background:#fdfaf5;font-weight:600}
+
+/* 分类标题 */
+.sectitle{
+  display:flex;align-items:center;gap:12px;
+  margin:26px 0 6px;font:600 15px/1 "Songti SC","SimSun",serif;
+  letter-spacing:.14em;color:var(--accent-dark);
+}
+.sectitle i{display:block;width:22px;height:1px;background:var(--accent);opacity:.55}
+
+/* 菜品 */
+.dish{padding:22px 0;border-bottom:1px solid var(--line)}
+.dish:last-child{border-bottom:0}
+.dish .top{display:flex;align-items:baseline;gap:12px}
+.dish h3{
+  font:600 20px/1.4 "Songti SC","SimSun","Noto Serif SC",serif;
+  letter-spacing:.03em;flex:1;
+}
+.dish .price{
+  flex:none;font:600 18px/1 "Times New Roman",Georgia,serif;
+  color:var(--accent-dark);letter-spacing:.02em;
+}
+.dish p{margin-top:7px;font-size:14px;line-height:1.75;color:var(--ink-light)}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.tags span{
+  font-size:11.5px;padding:3px 10px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);background:#fff;
+}
+.tags span.hot{border-color:#e8c9a8;color:var(--accent-dark);background:#fdf6ec}
+
+/* 底部 */
+footer{
+  text-align:center;padding:38px 0 10px;
+  font-size:12.5px;color:var(--muted);letter-spacing:.06em;line-height:2;
+}
+footer b{display:block;font:600 15px/1.6 "Songti SC",serif;color:var(--ink);letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Chef's Selection</div>
+    <h1>臻味菜单</h1>
+    <div class="sub">甄选时令食材 · 匠心烹饪每一道佳肴</div>
+    <div class="orn"><i></i><b></b><i></i></div>
+  </header>
+
+  <div class="hours">
+    <div><b>午市</b><span>11:30 - 14:00</span></div>
+    <div><b>晚市</b><span>17:30 - 21:30</span></div>
+    <div><b>预订</b><span>建议提前</span></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="on" data-cat="all">全部</button>
+    <button data-cat="cold">冷菜</button>
+    <button data-cat="hot">热菜</button>
+    <button data-cat="soup">汤羹</button>
+    <button data-cat="staple">主食</button>
+  </div>
+
+  <div id="list"></div>
+
+  <footer>
+    <b>臻味小馆</b>
+    本菜单为示例页面 · 价格以店内为准
+  </footer>
+
+</div>
+
+<script>
+var DATA = [
+  {cat:'cold', n:'松露油皮蛋豆腐', p:68, d:'嫩滑日式豆腐配溏心皮蛋，淋黑松露油，口感层次丰富', t:['招牌','素食可选'], hot:true},
+  {cat:'cold', n:'凉拌有机木耳山椒', p:48, d:'云南有机黑木耳，山椒油激发鲜香，脆爽开胃', t:['素食','微辣']},
+  {cat:'cold', n:'醉香桂花糖藕', p:58, d:'糯米填充脆藕，桂花米酒慢炖四小时，甜而不腻', t:['素食','含酒精']},
+  {cat:'hot', n:'清蒸海鲈鱼', p:128, d:'当日鲜活海鲈，葱姜清蒸，只以热油提鲜', t:['招牌','时令'], hot:true},
+  {cat:'hot', n:'黑椒牛柳粒', p:98, d:'澳洲谷饲牛柳，现磨黑椒快炒，汁水锁在肉里', t:['微辣']},
+  {cat:'hot', n:'干锅手撕包菜', p:42, d:'手撕菜心配五花薄片，锅气足，下饭首选', t:['素食','微辣']},
+  {cat:'hot', n:'陈皮红烧肉', p:78, d:'三年陈皮配五花，小火慢收，肥而不腻', t:['招牌'], hot:true},
+  {cat:'soup', n:'松茸炖鸡汤', p:88, d:'云南鲜松茸与老母鸡同炖三小时，汤色清亮', t:['时令']},
+  {cat:'soup', n:'酸辣海鲜羹', p:52, d:'虾仁、蟹柳与豆腐同煮，酸辣开胃', t:['微辣']},
+  {cat:'staple', n:'黑松露菌菇焖饭', p:46, d:'杂菌与黑松露拌入香米，砂锅焖至锅巴焦香', t:['素食']},
+  {cat:'staple', n:'手工虾籽拌面', p:38, d:'每日现擀细面，虾籽与葱油拌匀，简单却是回头客', t:['招牌'], hot:true},
+  {cat:'staple', n:'腊味煲仔饭', p:52, d:'广式腊肠腊肉，砂锅现煲，饭焦香脆', t:[]}
+];
+
+var NAMES = {cold:'凉拌 · 冷菜', hot:'掌勺 · 热菜', soup:'慢炖 · 汤羹', staple:'主食 · 饭面'};
+var cur = 'all';
+var list = document.getElementById('list');
+
+function render(){
+  var cats = cur === 'all' ? ['cold','hot','soup','staple'] : [cur];
+  var html = '';
+  cats.forEach(function(c){
+    var items = DATA.filter(function(x){ return x.cat === c; });
+    if(!items.length) return;
+    html += '<div class="sectitle"><i></i>' + NAMES[c] + '</div>';
+    items.forEach(function(x){
+      html += '<div class="dish"><div class="top"><h3>' + x.n + '</h3>'
+            + '<div class="price">¥' + x.p + '</div></div>'
+            + '<p>' + x.d + '</p>';
+      if(x.t && x.t.length){
+        html += '<div class="tags">' + x.t.map(function(t){
+          return '<span class="' + (x.hot && t === '招牌' ? 'hot' : '') + '">' + t + '</span>';
+        }).join('') + '</div>';
+      }
+      html += '</div>';
+    });
+  });
+  list.innerHTML = html;
+}
+
+document.getElementById('tabs').addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if(!b) return;
+  cur = b.getAttribute('data-cat');
+  [].forEach.call(this.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

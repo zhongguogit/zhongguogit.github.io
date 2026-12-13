@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261214d';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214e';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>智影 · 地区码图（一村一码）</title>
+<title>智影 · 分类邀请码（10 人 1 码）</title>
 <style>
-:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e;--soft:#fff5f6;--green:#0b7a45;--gray:#9ca3af}
+:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e;--soft:#fff5f6;--green:#0b7a45}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
 body{color:var(--ink);font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:44px}
@@ -32,11 +32,19 @@ select:focus,input:focus{border-color:#9aa3b2}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn[disabled]{background:#e7e9ee;color:#9aa1ad;box-shadow:none;cursor:not-allowed}
 .row{display:flex;gap:9px}.row>*{flex:1}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.types button{padding:11px 6px;border:1px solid var(--line);border-radius:11px;background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer}
+.types button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .verdict{margin-top:14px;border-radius:12px;padding:14px;font-size:14px;line-height:1.8;border:1px dashed var(--line);background:#fff}
 .verdict.ok{border-color:#bcdfc9;background:#f4fbf6;color:#0b6b3f}
 .verdict.no{border-color:#efc9ce;background:var(--soft);color:#8f1728}
 .verdict b{font-weight:850}
-.verdict .code{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:7px;background:#fff;border:1px solid var(--line);letter-spacing:.14em;font-weight:800}
+.quota{display:flex;gap:8px;margin-top:12px}
+.quota div{flex:1;border:1px solid var(--line);border-radius:11px;padding:10px;text-align:center}
+.quota span{display:block;font-size:11.5px;color:var(--muted)}
+.quota b{display:block;font-size:19px;font-weight:850;font-variant-numeric:tabular-nums}
+.bar{height:7px;margin-top:10px;border-radius:999px;background:#f0f1f4;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0}
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
 th,td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--muted);font-weight:600;font-size:12px}
@@ -52,66 +60,64 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
 <body>
 
 <header class="wrap">
-  <div class="k">全球地区码图 · 一村一码</div>
-  <h1>这个村有码了，<br>就再也不发第二个。</h1>
-  <p>全球按大区 → 国家/省 → 市 → 县区 → 村/社区 划分到最小一格。每一格只放一枚独家码，谁先领谁锁死，后来的人只能去隔壁村。码越往后越贵，位置越往后越少。</p>
+  <div class="k">分类邀请码 · 10 人 1 码</div>
+  <h1>十个人才有<br>一枚码。</h1>
+  <p>码不按村平均发，也不按企业平摊。先看这一类有多少人，十个人配一枚：村子按常住人口算，企业按员工数算，学校按师生算。发满了就锁，谁也不能多拿一枚。</p>
   <div class="metrics">
-    <div><span>首批放量</span><b id="mTotal">10,000</b></div>
-    <div><span>已登记村</span><b id="mUsed">0</b></div>
-    <div><span>还可申领</span><b id="mLeft">10,000</b></div>
+    <div><span>已登记对象</span><b id="mObj">0</b></div>
+    <div><span>已发码</span><b id="mCodes">0</b></div>
+    <div><span>覆盖人数</span><b id="mPeople">0</b></div>
   </div>
 </header>
 
 <main class="wrap">
 
   <section class="card hi">
-    <h2>查一个村，能不能领</h2>
-    <p class="d">选到村一级，下面立刻告诉你这一格是空的还是已经被占。占了的格子，按钮直接锁死。</p>
+    <h2>算一算这一类能发几枚</h2>
+    <p class="d">先选类型，再填对象和人数，页面立刻算出配额、已发多少、还剩几枚。</p>
+    <div class="types" id="typeBtns"></div>
     <div class="row">
-      <div><label>大区</label><select id="sRegion"></select></div>
-      <div><label>国家 / 省</label><select id="sProv"></select></div>
+      <div><label>所在地（省 / 市 / 县）</label><input id="fRegion" placeholder="例如 江西 赣州 于都"></div>
+      <div><label>覆盖人数</label><input id="fSize" type="number" min="1" step="1" placeholder="例如 320"></div>
     </div>
-    <div class="row">
-      <div><label>市</label><input id="sCity" placeholder="例如 赣州"></div>
-      <div><label>县 / 区</label><input id="sCounty" placeholder="例如 于都"></div>
+    <label id="nameLabel">村 / 社区名称</label>
+    <input id="fName" placeholder="例如 梓山镇潭头村">
+
+    <div class="quota">
+      <div><span>可以发</span><b id="qTotal">0</b></div>
+      <div><span>已经发</span><b id="qUsed">0</b></div>
+      <div><span>还剩</span><b id="qLeft">0</b></div>
     </div>
-    <div class="row">
-      <div><label>村 / 社区</label><input id="sVillage" placeholder="例如 梓山镇潭头村"></div>
-      <div><label>地区等级</label><select id="sLevel">
-        <option value="1">一线城市社区</option>
-        <option value="2">省会 / 直辖市</option>
-        <option value="3" selected>地级市</option>
-        <option value="4">县域</option>
-        <option value="5">乡镇 / 村</option>
-      </select></div>
-    </div>
-    <div class="verdict" id="verdict">填到「村 / 社区」，这里显示这一格的状态。</div>
-    <button class="btn red" id="claimBtn" type="button">申领这一村的独家码</button>
-    <div class="tip">申领后这一格永久归属你，别人再选这个村只会看到「已被领取」。<i>一村一码，跨村不冲突。</i></div>
+    <div class="bar"><i id="qBar"></i></div>
+
+    <div class="verdict" id="verdict">填完上面三项，这里显示这一类还能不能发码。</div>
+    <button class="btn red" id="issueBtn" type="button">发一枚码给这一类</button>
+    <div class="tip">算法：<i>配额 = 覆盖人数 ÷ 10（向下取整，最少 1 枚）</i>。人数填少了，配额就少；填虚了，以后核对会收紧。</div>
   </section>
 
   <section class="card">
-    <h2>地区和价格</h2>
-    <p class="d">级别越高越贵，村一级最便宜但数量最多——先占便宜的，再往上换。</p>
+    <h2>类型和码前缀</h2>
+    <p class="d">每类码分开记，不能混用。对村发的码拿去给企业用，算废码。</p>
     <table>
-      <thead><tr><th>等级</th><th>覆盖范围</th><th>独家码价格</th></tr></thead>
+      <thead><tr><th>类型</th><th>按什么算人数</th><th>码前缀</th></tr></thead>
       <tbody>
-        <tr><td>一线城市社区</td><td>北上广深等</td><td>¥1,999 / 年</td></tr>
-        <tr><td>省会 / 直辖市</td><td>省会城区</td><td>¥1,299 / 年</td></tr>
-        <tr><td>地级市</td><td>地级市城区</td><td>¥899 / 年</td></tr>
-        <tr><td>县域</td><td>县、区</td><td>¥599 / 年</td></tr>
-        <tr><td>乡镇 / 村</td><td>乡镇、村、社区</td><td>¥299 / 年</td></tr>
+        <tr><td>村 / 乡镇</td><td>常住人口</td><td>ZY-V-</td></tr>
+        <tr><td>社区 / 小区</td><td>住户人数</td><td>ZY-C-</td></tr>
+        <tr><td>企业 / 门店</td><td>在职员工</td><td>ZY-E-</td></tr>
+        <tr><td>学校 / 培训</td><td>师生总数</td><td>ZY-S-</td></tr>
+        <tr><td>工地 / 厂区</td><td>在场工人</td><td>ZY-W-</td></tr>
+        <tr><td>园区 / 市场</td><td>入驻商户人数</td><td>ZY-P-</td></tr>
+        <tr><td>行业 / 商会</td><td>会员单位人数</td><td>ZY-I-</td></tr>
       </tbody>
     </table>
-    <div class="tip">已交会员费可全额折抵，只补差额；积分还能再抵一半。见「权限档位」页。</div>
+    <div class="tip">一个对象发几枚，只看它有多少人，不看它多有名。人多码多，人少码少，没人不发。</div>
   </section>
 
   <section class="card">
-    <h2>最近登记的村</h2>
-    <p class="d">登记一条就少一格。同名村不同县算两格，别抢错。</p>
+    <h2>刚发出去的码</h2>
     <table>
-      <thead><tr><th>地区</th><th>专属码</th><th>时间</th></tr></thead>
-      <tbody id="recentRows"><tr><td colspan="3" style="color:#9ca3af">还没有登记</td></tr></tbody>
+      <thead><tr><th>对象</th><th>类型</th><th>码</th><th>时间</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="4" style="color:#9ca3af">还没有发码</td></tr></tbody>
     </table>
     <button class="btn ghost" id="clearBtn" type="button">清空本机登记（演示用）</button>
   </section>
@@ -119,13 +125,13 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
   <section class="card">
     <h2>规则</h2>
     <ul>
-      <li>最小单位是村 / 社区，一格一枚，先到先得，锁死不补</li>
-      <li>同一村不同县不算冲突；跨村、跨县、跨市各占各的位置</li>
-      <li>码跟地区绑定，换村要重新申领，旧码不退不转</li>
-      <li>每年续费保住这一格，断费视为释放，别人可以接手</li>
-      <li>我们只发码、不收客户货款；村里的生意归持码人自己做</li>
+      <li>十个人一枚码，这是硬上限，谁来都不加</li>
+      <li>码与对象绑定：码上写着发给哪个村、哪家企业，换对象即作废</li>
+      <li>人数增加可以补发，直到用完配额；人数减少不回收已发的码</li>
+      <li>对象注销或退出，码回收，可再发给下一个对象</li>
+      <li>码只能用来做页面、接活、带人，不能转让、不能买卖</li>
     </ul>
-    <div class="tip">本页登记存在当前手机本地，用于演示与对账；正式归属以总部台账为准。</div>
+    <div class="tip">本页登记存在当前手机本地，用于演示与对账；正式配额以总部台账为准。</div>
     <div class="row">
       <a class="btn ghost" href="../pass/">看权限档位</a>
       <a class="btn ghost" href="../pool/">看码价走势</a>
@@ -138,107 +144,115 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
 
 <script>
 (function(){
-  var KEY='zy_regions', CAP=10000;
-  var REGIONS={
-    '中国':['北京','天津','河北','山西','内蒙古','辽宁','吉林','黑龙江','上海','江苏','浙江','安徽','福建','江西','山东','河南','湖北','湖南','广东','广西','海南','重庆','四川','贵州','云南','西藏','陕西','甘肃','青海','宁夏','新疆','香港','澳门','台湾'],
-    '东南亚':['越南','泰国','马来西亚','新加坡','印度尼西亚','菲律宾','柬埔寨','老挝','缅甸'],
-    '中东':['阿联酋','沙特阿拉伯','土耳其','埃及','伊朗','以色列'],
-    '非洲':['尼日利亚','肯尼亚','南非','埃塞俄比亚','加纳'],
-    '欧洲':['英国','德国','法国','意大利','西班牙','俄罗斯','波兰'],
-    '北美':['美国','加拿大','墨西哥'],
-    '南美':['巴西','阿根廷','智利','哥伦比亚'],
-    '大洋洲':['澳大利亚','新西兰']
-  };
-  var PRICE={'1':1999,'2':1299,'3':899,'4':599,'5':299};
+  var KEY='zy_codes_v2';
+  var TYPES=[
+    {id:'v',name:'村 / 乡镇',unit:'常住人口',prefix:'ZY-V-',hint:'村 / 社区名称'},
+    {id:'c',name:'社区 / 小区',unit:'住户人数',prefix:'ZY-C-',hint:'小区 / 社区名称'},
+    {id:'e',name:'企业 / 门店',unit:'在职员工',prefix:'ZY-E-',hint:'企业 / 门店名称'},
+    {id:'s',name:'学校 / 培训',unit:'师生总数',prefix:'ZY-S-',hint:'学校 / 机构名称'},
+    {id:'w',name:'工地 / 厂区',unit:'在场工人',prefix:'ZY-W-',hint:'工地 / 厂区名称'},
+    {id:'p',name:'园区 / 市场',unit:'入驻商户',prefix:'ZY-P-',hint:'园区 / 市场名称'},
+    {id:'i',name:'行业 / 商会',unit:'会员单位',prefix:'ZY-I-',hint:'行业 / 商会名称'}
+  ];
+  var RATIO=10;
   var $=function(id){return document.getElementById(id)};
   function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},2200);}
-  function money(n){return '¥'+Number(n).toLocaleString('zh-CN');}
   function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h;}
+  function pad(n){return n<10?'0'+n:''+n;}
 
-  var data={};try{data=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
-  /* 预置几个已占的示例，让页面不空 */
-  var seed=[
-    ['中国|江西|赣州|于都|梓山镇潭头村','张老板','2026-12-10'],
-    ['中国|广东|深圳|南山|粤海街道科技园社区','李姐','2026-12-11'],
-    ['中国|浙江|杭州|西湖|文新街道骆家庄社区','王工','2026-12-12'],
-    ['中国|四川|成都|武侯|玉林街道倪家桥社区','陈姐','2026-12-12'],
-    ['越南|河内|还剑郡|同春坊|同春市场社区','Nguyen','2026-12-13'],
-    ['美国|加利福尼亚|洛杉矶|圣盖博|山谷大道社区','Mike','2026-12-13']
-  ];
-  if(!localStorage.getItem(KEY+'_seeded')){
-    seed.forEach(function(s){
-      if(!data[s[0]]) data[s[0]]={owner:s[1],at:s[2],code:'ZY'+hash(s[0]).toString(36).toUpperCase().slice(0,4)};
-    });
-    try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY+'_seeded','1');}catch(e){}
-  }
+  var list=[];try{list=JSON.parse(localStorage.getItem(KEY))||[];}catch(e){}
+  var cur='v';
 
-  function keyOf(){
-    var r=$('sRegion').value,p=$('sProv').value,c=$('sCity').value.trim(),co=$('sCounty').value.trim(),v=$('sVillage').value.trim();
-    if(!r||!p||!c||!co||!v) return '';
-    return [r,p,c,co,v].join('|');
-  }
-  function renderMetrics(){
-    var used=Object.keys(data).length, left=Math.max(0,CAP-used);
-    $('mUsed').textContent=used.toLocaleString('zh-CN');
-    $('mLeft').textContent=left.toLocaleString('zh-CN');
-    $('mTotal').textContent=CAP.toLocaleString('zh-CN');
-  }
-  function renderRecent(){
-    var keys=Object.keys(data).slice(-20).reverse();
-    if(!keys.length){$('recentRows').innerHTML='<tr><td colspan="3" style="color:#9ca3af">还没有登记</td></tr>';return;}
-    $('recentRows').innerHTML=keys.map(function(k){
-      var d=data[k], parts=k.split('|');
-      return '<tr><td>'+parts.slice(1).join(' · ')+'</td><td><span class="tag on">'+d.code+'</span></td><td>'+d.at+'</td></tr>';
+  function typeById(id){for(var i=0;i<TYPES.length;i++)if(TYPES[i].id===id)return TYPES[i];return TYPES[0];}
+  function keyOf(t,region,name){return t+'|'+region+'|'+name;}
+  function sizeNow(){return Math.max(0,Number($('fSize').value)||0);}
+
+  function renderTypes(){
+    $('typeBtns').innerHTML=TYPES.map(function(t){
+      return '<button type="button" data-t="'+t.id+'" class="'+(t.id===cur?'on':'')+'">'+t.name+'</button>';
     }).join('');
   }
-  function renderVerdict(){
-    var k=keyOf(), v=$('verdict'), btn=$('claimBtn');
-    var lv=$('sLevel').value, price=PRICE[lv];
-    if(!k){v.className='verdict';v.textContent='填到「村 / 社区」，这里显示这一格的状态。';btn.disabled=true;btn.textContent='申领这一村的独家码';return;}
-    if(data[k]){
-      v.className='verdict no';
-      v.innerHTML='这一格已经被占：<b>'+data[k].owner+'</b> 于 '+data[k].at+' 领取。<br>本村不再发新码，只能去隔壁村。<span class="code">'+data[k].code+'</span>';
-      btn.disabled=true;btn.textContent='本村已锁定，不可再发';
-    }else{
+
+  function state(){
+    var t=typeById(cur), region=$('fRegion').value.trim(), name=$('fName').value.trim(), size=sizeNow();
+    var quota=size>0?Math.max(1,Math.floor(size/RATIO)):0;
+    var key=(region&&name)?keyOf(cur,region,name):'';
+    var used=key?list.filter(function(x){return x.key===key;}).length:0;
+    return {t:t,region:region,name:name,size:size,quota:quota,key:key,used:used,left:Math.max(0,quota-used)};
+  }
+
+  function renderMetrics(){
+    var objs={},people={};
+    list.forEach(function(x){objs[x.key]=1;people[x.key]=Number(x.size)||0;});
+    $('mObj').textContent=Object.keys(objs).length;
+    $('mCodes').textContent=list.length;
+    var sum=0;Object.keys(people).forEach(function(k){sum+=people[k];});
+    $('mPeople').textContent=sum.toLocaleString('zh-CN');
+  }
+
+  function renderRows(){
+    if(!list.length){$('rows').innerHTML='<tr><td colspan="4" style="color:#9ca3af">还没有发码</td></tr>';return;}
+    $('rows').innerHTML=list.slice().reverse().slice(0,25).map(function(x){
+      var t=typeById(x.type);
+      return '<tr><td>'+esc(x.name)+'<br><span class="tag">'+esc(x.region)+'</span></td><td>'+t.name+'</td><td><span class="tag on">'+x.code+'</span></td><td>'+x.at+'</td></tr>';
+    }).join('');
+  }
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+  function render(){
+    var s=state();
+    $('nameLabel').textContent='对象名称（'+s.t.hint+'）';
+    $('qTotal').textContent=s.quota;
+    $('qUsed').textContent=s.used;
+    $('qLeft').textContent=s.left;
+    $('qBar').style.width=(s.quota?Math.min(100,s.used/s.quota*100):0)+'%';
+
+    var v=$('verdict'), btn=$('issueBtn');
+    if(!s.region||!s.name||!s.size){
+      v.className='verdict';
+      v.textContent='填完上面三项，这里显示这一类还能不能发码。';
+      btn.disabled=true;btn.textContent='发一枚码给这一类';return;
+    }
+    if(s.left>0){
       v.className='verdict ok';
-      v.innerHTML='这一格还是空的，可以申领。<br>独家价 <b>'+money(price)+' / 年</b>　·　码会绑定到：'+k.split('|').slice(1).join(' · ');
-      btn.disabled=false;btn.textContent='申领这一村的独家码 · '+money(price);
+      v.innerHTML='这一类还能发 <b>'+s.left+'</b> 枚（'+s.size+' 人 ÷ '+RATIO+'，配额 '+s.quota+' 枚，已发 '+s.used+' 枚）。<br>码会写成 '+s.t.prefix+'××××，并绑定「'+esc(s.name)+'」。';
+      btn.disabled=false;btn.textContent='发一枚 '+s.t.name+'码';
+    }else{
+      v.className='verdict no';
+      v.innerHTML='这一类的配额已经发满：<b>'+s.quota+'</b> 枚全部发出（'+s.size+' 人 ÷ '+RATIO+'）。<br>不能再发。要么等这个对象人数增加，要么去相邻对象。';
+      btn.disabled=true;btn.textContent='配额已满，不可再发';
     }
   }
 
-  function fillRegions(){
-    $('sRegion').innerHTML=Object.keys(REGIONS).map(function(r){return '<option>'+r+'</option>'}).join('');
-    fillProv();
-  }
-  function fillProv(){
-    var r=$('sRegion').value;
-    $('sProv').innerHTML=(REGIONS[r]||[]).map(function(p){return '<option>'+p+'</option>'}).join('');
-    renderVerdict();
-  }
-
-  $('sRegion').addEventListener('change',fillProv);
-  ['sProv','sCity','sCounty','sVillage','sLevel'].forEach(function(id){
-    document.getElementById(id).addEventListener('input',renderVerdict);
-    document.getElementById(id).addEventListener('change',renderVerdict);
+  renderTypes();
+  $('typeBtns').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-t]');if(!b)return;
+    cur=b.getAttribute('data-t');renderTypes();render();
   });
 
-  $('claimBtn').addEventListener('click',function(){
-    var k=keyOf();if(!k){toast('先填到村一级');return;}
-    if(data[k]){toast('本村已被占，不可再发');return;}
-    var lv=$('sLevel').value, price=PRICE[lv];
-    data[k]={owner:'我',at:new Date().toISOString().slice(0,10),code:'ZY'+hash(k).toString(36).toUpperCase().slice(0,4),price:price};
-    try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
-    renderMetrics();renderRecent();renderVerdict();
-    toast('已锁定这一村 · '+money(price)+' / 年');
+  ['fRegion','fSize','fName'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',render);
+    document.getElementById(id).addEventListener('change',render);
+  });
+
+  $('issueBtn').addEventListener('click',function(){
+    var s=state();
+    if(!s.key||!s.size){toast('先填对象和人数');return;}
+    if(s.left<=0){toast('配额已满，不可再发');return;}
+    var code=s.t.prefix+pad(s.used+1)+'-'+hash(s.key+':'+s.used).toString(36).toUpperCase().slice(0,3);
+    list.push({key:s.key,type:s.t.id,region:s.region,name:s.name,size:s.size,code:code,at:new Date().toISOString().slice(0,10)});
+    try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){}
+    render();renderMetrics();renderRows();
+    toast('已发 '+code);
   });
 
   $('clearBtn').addEventListener('click',function(){
-    if(!confirm('清空本机全部地区登记？这只影响这台手机上的记录。'))return;
-    data={};try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.removeItem(KEY+'_seeded');}catch(e){}
-    renderMetrics();renderRecent();renderVerdict();toast('已清空');
+    if(!confirm('清空本机全部发码记录？这只影响这台手机。'))return;
+    list=[];try{localStorage.setItem(KEY,'[]');}catch(e){}
+    render();renderMetrics();renderRows();toast('已清空');
   });
 
-  fillRegions();renderMetrics();renderRecent();renderVerdict();
+  renderMetrics();renderRows();render();
 })();
 </script>
 </body>

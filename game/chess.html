@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
-<script>(function(){var V='20261214s';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214t';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <title>中国象棋 · 两人对下</title>
@@ -76,7 +76,20 @@ canvas{display:block;width:100%;height:auto}
     b:{K:'将',A:'士',B:'象',N:'马',R:'车',C:'炮',P:'卒'}
   };
 
-  var bd,turn,sel,moves,history,over,checkFlag;
+  var bd,turn,sel,moves,history,over,checkFlag,lastMove;
+
+  /* 落子音：WebAudio 现合成，不加载任何音频文件 */
+  var ac=null;
+  function tone(f,dur,type,gain){
+    try{
+      if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'sine';o.frequency.value=f;g.gain.value=gain||.05;
+      o.connect(g);g.connect(ac.destination);o.start();
+      g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);
+      o.stop(ac.currentTime+dur);
+    }catch(e){}
+  }
 
   function fit(){
     var dpr=Math.min(2,window.devicePixelRatio||1);
@@ -85,9 +98,13 @@ canvas{display:block;width:100%;height:auto}
   }
   function px(x){return X0+x*CELL;}
   function py(y){return Y0+y*CELL;}
+  function ringAt(p){
+    ctx.strokeStyle='rgba(176,122,42,.85)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(px(p[0]),py(p[1]),R+2,0,Math.PI*2);ctx.stroke();
+  }
 
   function reset(){
-    bd=XQ.parse(XQ.FEN);turn='r';sel=null;moves=[];history=[];over=false;checkFlag=false;
+    bd=XQ.parse(XQ.FEN);turn='r';sel=null;moves=[];history=[];over=false;checkFlag=false;lastMove=null;
     overEl.classList.add('hide');
     msgEl.innerHTML='点自己的棋子，再点它要走的位置';
     syncTurn();draw();
@@ -129,6 +146,12 @@ canvas{display:block;width:100%;height:auto}
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText('楚 河',px(2),py(4.5));
     ctx.fillText('汉 界',px(6),py(4.5));
+
+    if(lastMove){
+      ctx.strokeStyle='rgba(176,122,42,.85)';ctx.lineWidth=3;
+      ringAt(lastMove[0]);
+      ringAt(lastMove[1]);
+    }
 
     if(sel){
       ctx.strokeStyle='#c8102e';ctx.lineWidth=3;
@@ -179,8 +202,9 @@ canvas{display:block;width:100%;height:auto}
     var res=XQ.apply(bd,from,to);
     var cap=res.captured;
     bd=res.bd;
-    sel=null;moves=[];
-    if(cap&&cap.t==='K'){draw();return win(turn);}
+    sel=null;moves=[];lastMove=[from,to];
+    if(cap&&cap.t==='K'){tone(520,.12,'square',.05);draw();return win(turn);}
+    tone(cap?300:620,.09,cap?'sawtooth':'sine',cap?.055:.045);
     turn=turn==='r'?'b':'r';
     var opp=turn;
     checkFlag=XQ.inCheck(bd,opp);
@@ -223,7 +247,7 @@ canvas{display:block;width:100%;height:auto}
     if(over){over=false;overEl.classList.add('hide');}
     var h=history.pop();
     if(!h){msgEl.textContent='没有可悔的棋';return;}
-    bd=h.bd;turn=h.turn;sel=null;moves=[];
+    bd=h.bd;turn=h.turn;sel=null;moves=[];lastMove=null;
     syncTurn();draw();msgEl.textContent='已悔一步';
   });
 

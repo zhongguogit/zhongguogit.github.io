@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261214g';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214h';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分类邀请码（以班为准）</title>
@@ -64,7 +64,7 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
 <header class="wrap">
   <div class="k">分类邀请码 · 以班为准</div>
   <h1>一班十人，<br>一班一码。</h1>
-  <p>像部队一样编：以班为准，十个人一个班，班长手里那枚就是码。人多了编新班，三班一排、三排一连。来得晚的人没有码，只能补员进班，自己开不了新班。班满十人，关门。级越高越难拿：想要一个师的码，先得带出七千多人。</p>
+  <p>像部队一样编：以班为准，十个人一个班，班长手里那枚就是码。人多了编新班，三班一排、三排一连。来得晚的人没有码，只能补员进班，自己开不了新班。班满十人，关门。</p>
   <div class="metrics">
     <div><span>已开班</span><b id="mGroups">0</b></div>
     <div><span>在编人数</span><b id="mJoined">0</b></div>
@@ -91,7 +91,7 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
       <div><span>还没编</span><b id="qLeft">0</b></div>
     </div>
     <div class="bar"><i id="qBar"></i></div>
-    <div class="org" id="orgInfo">填人数后，这里显示按部队编制折算的排、连、营。</div>
+    <div class="org" id="orgInfo">填人数后，这里显示能编几个班、几个排、几个连。</div>
 
     <div class="verdict" id="verdict">填完上面三项，这里显示还能不能开新班。</div>
     <button class="btn red" id="issueBtn" type="button">开一个新班，发一枚班长码</button>
@@ -139,7 +139,7 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
     <button class="btn red" id="lvBtn" type="button">申请这一级编制码</button>
     <div class="verdict" id="lvVerdict">选一级，这里告诉你还差多少人。</div>
     <div class="tip" id="rankTags">还没有获得任何编制码。</div>
-    <div class="tip">班用对象前缀（ZY-V- 等）；排以上用编制前缀 ZY-D2- 到 ZY-D7-。<i>级别不可跳级申请，必须一级一级往上带。</i></div>
+    <div class="tip">班用对象前缀（ZY-V- 等）；排、连用编制前缀 ZY-D2-、ZY-D3-。<i>级别不可跳级申请，必须一级一级往上带。</i>再往上暂不开，等真有这个规模再说。</div>
   </section>
 
   <section class="card">
@@ -156,10 +156,10 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
     <ul>
       <li>以班为准：一班 10 人（含班长），一枚码就是一个班</li>
       <li>班长持码，其余 9 人补员进班；班满 10 人关门，不再进人</li>
-      <li>一个对象满 10 人才开班；人越多班越多，三班一排、三排一连、三连一营</li>
+      <li>一个对象满 10 人才开班；人越多班越多，三班一排、三排一连</li>
       <li>来晚的没有码，只能补员进班，不能自己开班、不能借码开班</li>
       <li>班长退出，班解散或换人接手；码不转让、不买卖</li>
-      <li>排以上按影响力给：带出 30 人才给排级码，90 人连级，师级要 7,290 人</li>
+      <li>排、连按影响力给：带出 30 人才给排级码，90 人才给连级码</li>
       <li>码绑定对象和班号，跨对象、跨班都无效</li>
     </ul>
     <div class="tip">本页登记存在当前手机本地，用于演示与对账；正式编制以总部台账为准。</div>
@@ -189,11 +189,7 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
   var LEVELS=[
     {n:'班',size:10,   pre:'类型前缀',need:0},
     {n:'排',size:30,   pre:'ZY-D2-',need:1},
-    {n:'连',size:90,   pre:'ZY-D3-',need:1},
-    {n:'营',size:270,  pre:'ZY-D4-',need:2},
-    {n:'团',size:810,  pre:'ZY-D5-',need:3},
-    {n:'旅',size:2430, pre:'ZY-D6-',need:4},
-    {n:'师',size:7290, pre:'ZY-D7-',need:5}
+    {n:'连',size:90,   pre:'ZY-D3-',need:1}
   ];
   var RKEY='zy_ranks_v1';
   var ranks=[];try{ranks=JSON.parse(localStorage.getItem(RKEY))||[];}catch(e){}
@@ -253,9 +249,9 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
 
     if(s.size>0){
       var pai=Math.ceil(s.quota/3), lian=Math.ceil(pai/3), ying=Math.ceil(lian/3);
-      $('orgInfo').innerHTML='按编制折算：<b>'+s.quota+' 班</b>　=　'+pai+' 排　=　'+lian+' 连　=　'+ying+' 营<br>每班 '+BAN+' 人（班长 1 人 + 班员 9 人）';
+      $('orgInfo').innerHTML='按编制折算：<b>'+s.quota+' 班</b>　=　'+pai+' 排　=　'+lian+' 连<br>每班 '+BAN+' 人（班长 1 人 + 班员 9 人）';
     }else{
-      $('orgInfo').textContent='填人数后，这里显示按部队编制折算的排、连、营。';
+      $('orgInfo').textContent='填人数后，这里显示能编几个班、几个排、几个连。';
     }
 
     var v=$('verdict'), btn=$('issueBtn');
@@ -322,7 +318,7 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
   }
   function renderLevels(){
     var p=power();
-    $('myPower').innerHTML='当前影响力：<b>'+p+' 人</b>（在编人数，含班长）'+(p>0?'　·　相当于 '+(p>=7290?'一个师':p>=2430?'一个旅':p>=810?'一个团':p>=270?'一个营':p>=90?'一个连':p>=30?'一个排':'一个班'):'');
+    $('myPower').innerHTML='当前影响力：<b>'+p+' 人</b>（在编人数，含班长）'+(p>0?'　·　相当于 '+(p>=90?'一个连':p>=30?'一个排':'一个班'):'');
     $('lvRows').innerHTML=LEVELS.map(function(lv,i){
       var r=canApply(i), st;
       if(rankOf(lv.n))st='<b style="color:#0b7a45">已获得</b>';

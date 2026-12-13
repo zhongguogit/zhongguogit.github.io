@@ -29,7 +29,7 @@ body{font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;colo
 .top a{margin-left:auto;color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.16)}
 .pause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;font-size:24px}
 .slide.paused .pause{display:flex}
-.tabs.dark{display:flex;gap:5px;margin-left:10px;overflow-x:auto}.tabs.dark a{padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-size:11.5px;font-weight:800;white-space:nowrap}.tabs.dark a.on{background:#fff;color:#111827}</style>
+.tabs.dark{display:flex;gap:5px;margin-left:10px;overflow-x:auto}.tabs.dark a{padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-size:11.5px;font-weight:800;white-space:nowrap}.tabs.dark a.on{background:#fff;color:#111827}.halfBar{position:fixed;top:52px;left:10px;right:10px;display:flex;gap:8px;z-index:6}.halfBar a{flex:1;text-align:center;padding:9px 6px;border-radius:12px;font-size:13.5px;font-weight:800;text-decoration:none;color:#fff;background:rgba(255,255,255,.16);line-height:1.3}.halfBar a small{display:block;font-size:10px;font-weight:600;opacity:.8}.halfBar a.ai{background:#c8102e}</style>
 </head>
 <body>
 <div class="top">
@@ -37,6 +37,7 @@ body{font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;colo
   
 </div>
 
+<div class="halfBar"><a href="./">游戏厅<small>四个游戏</small></a><a class="ai" href="../zhiying/">智影 AI<small>说话就出图出视频</small></a></div>
 <div class="feed" id="feed">
   <div class="slide" data-src="../zhiying/movie/feed/drama.mp4" data-t="短剧 · 一分钟一集" data-d="点两下暂停，上滑换下一个">
     <video muted playsinline loop preload="metadata"></video>

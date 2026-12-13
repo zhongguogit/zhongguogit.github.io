@@ -2,10 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261214e';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214f';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>智影 · 分类邀请码（10 人 1 码）</title>
+<title>智影 · 分类邀请码（以班为准）</title>
 <style>
 :root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e;--soft:#fff5f6;--green:#0b7a45}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -45,6 +45,8 @@ select:focus,input:focus{border-color:#9aa3b2}
 .quota b{display:block;font-size:19px;font-weight:850;font-variant-numeric:tabular-nums}
 .bar{height:7px;margin-top:10px;border-radius:999px;background:#f0f1f4;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red);width:0}
+.org{margin-top:10px;padding:11px 12px;border-radius:10px;background:#fafbfc;border:1px solid var(--line);font-size:13px;color:#374151;line-height:1.9}
+.org b{color:var(--red);font-weight:800}
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
 th,td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--muted);font-weight:600;font-size:12px}
@@ -60,44 +62,55 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
 <body>
 
 <header class="wrap">
-  <div class="k">分类邀请码 · 10 人 1 码</div>
-  <h1>十个人才有<br>一枚码。</h1>
-  <p>码不按村平均发，也不按企业平摊。先看这一类有多少人，十个人配一枚：村子按常住人口算，企业按员工数算，学校按师生算。发满了就锁，谁也不能多拿一枚。</p>
+  <div class="k">分类邀请码 · 以班为准</div>
+  <h1>一班十人，<br>一班一码。</h1>
+  <p>像部队一样编：以班为准，十个人一个班，班长手里那枚就是码。人多了编新班，三班一排、三排一连。来得晚的人没有码，只能补员进班，自己开不了新班。班满十人，关门。</p>
   <div class="metrics">
-    <div><span>已登记对象</span><b id="mObj">0</b></div>
-    <div><span>已发码</span><b id="mCodes">0</b></div>
-    <div><span>覆盖人数</span><b id="mPeople">0</b></div>
+    <div><span>已开班</span><b id="mGroups">0</b></div>
+    <div><span>在编人数</span><b id="mJoined">0</b></div>
+    <div><span>空位</span><b id="mOpen">0</b></div>
   </div>
 </header>
 
 <main class="wrap">
 
   <section class="card hi">
-    <h2>算一算这一类能发几枚</h2>
-    <p class="d">先选类型，再填对象和人数，页面立刻算出配额、已发多少、还剩几枚。</p>
+    <h2>算一算能开几个班</h2>
+    <p class="d">先选类型，再填对象和人数，页面算出能编几个班、每班几个人、空位剩多少。</p>
     <div class="types" id="typeBtns"></div>
     <div class="row">
       <div><label>所在地（省 / 市 / 县）</label><input id="fRegion" placeholder="例如 江西 赣州 于都"></div>
       <div><label>覆盖人数</label><input id="fSize" type="number" min="1" step="1" placeholder="例如 320"></div>
     </div>
-    <label id="nameLabel">村 / 社区名称</label>
+    <label id="nameLabel">对象名称</label>
     <input id="fName" placeholder="例如 梓山镇潭头村">
 
     <div class="quota">
-      <div><span>可以发</span><b id="qTotal">0</b></div>
-      <div><span>已经发</span><b id="qUsed">0</b></div>
-      <div><span>还剩</span><b id="qLeft">0</b></div>
+      <div><span>可编班数</span><b id="qTotal">0</b></div>
+      <div><span>已开班</span><b id="qUsed">0</b></div>
+      <div><span>还没编</span><b id="qLeft">0</b></div>
     </div>
     <div class="bar"><i id="qBar"></i></div>
+    <div class="org" id="orgInfo">填人数后，这里显示按部队编制折算的排、连、营。</div>
 
-    <div class="verdict" id="verdict">填完上面三项，这里显示这一类还能不能发码。</div>
-    <button class="btn red" id="issueBtn" type="button">发一枚码给这一类</button>
-    <div class="tip">算法：<i>配额 = 覆盖人数 ÷ 10（向下取整，最少 1 枚）</i>。人数填少了，配额就少；填虚了，以后核对会收紧。</div>
+    <div class="verdict" id="verdict">填完上面三项，这里显示还能不能开新班。</div>
+    <button class="btn red" id="issueBtn" type="button">开一个新班，发一枚班长码</button>
+    <div class="tip">算法：<i>班数 = 人数 ÷ 10（向下取整，最少 1 班）</i>；一班 10 人含班长，班长持码，其余 9 人补员进班。</div>
+  </section>
+
+  <section class="card">
+    <h2>没码的人：补员进班</h2>
+    <p class="d">来晚了就是没码。没码只能进别人的班，当班员，自己开不了班。</p>
+    <label>输入班长码（或班号）</label>
+    <input id="jCode" placeholder="例如 ZY-V-01-6CK">
+    <div class="verdict" id="jVerdict">输入班长码，这里显示这个班还缺不缺人。</div>
+    <button class="btn" id="joinBtn" type="button">补员进这个班</button>
+    <div class="tip">一个班连班长一共 10 人，满 10 人关门，后来的人只能去别的班。</div>
   </section>
 
   <section class="card">
     <h2>类型和码前缀</h2>
-    <p class="d">每类码分开记，不能混用。对村发的码拿去给企业用，算废码。</p>
+    <p class="d">每类分开编班，村码给企业用算废码。</p>
     <table>
       <thead><tr><th>类型</th><th>按什么算人数</th><th>码前缀</th></tr></thead>
       <tbody>
@@ -106,18 +119,18 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
         <tr><td>企业 / 门店</td><td>在职员工</td><td>ZY-E-</td></tr>
         <tr><td>学校 / 培训</td><td>师生总数</td><td>ZY-S-</td></tr>
         <tr><td>工地 / 厂区</td><td>在场工人</td><td>ZY-W-</td></tr>
-        <tr><td>园区 / 市场</td><td>入驻商户人数</td><td>ZY-P-</td></tr>
-        <tr><td>行业 / 商会</td><td>会员单位人数</td><td>ZY-I-</td></tr>
+        <tr><td>园区 / 市场</td><td>入驻商户</td><td>ZY-P-</td></tr>
+        <tr><td>行业 / 商会</td><td>会员单位</td><td>ZY-I-</td></tr>
       </tbody>
     </table>
-    <div class="tip">一个对象发几枚，只看它有多少人，不看它多有名。人多码多，人少码少，没人不发。</div>
+    <div class="tip">一个对象能开几个班，只看它有多少人，不看它多有名。</div>
   </section>
 
   <section class="card">
-    <h2>刚发出去的码</h2>
+    <h2>已开的班</h2>
     <table>
-      <thead><tr><th>对象</th><th>类型</th><th>码</th><th>时间</th></tr></thead>
-      <tbody id="rows"><tr><td colspan="4" style="color:#9ca3af">还没有发码</td></tr></tbody>
+      <thead><tr><th>对象 / 班</th><th>人数</th><th>班长码</th><th>日期</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="4" style="color:#9ca3af">还没有开班</td></tr></tbody>
     </table>
     <button class="btn ghost" id="clearBtn" type="button">清空本机登记（演示用）</button>
   </section>
@@ -125,13 +138,14 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
   <section class="card">
     <h2>规则</h2>
     <ul>
-      <li>十个人一枚码，这是硬上限，谁来都不加</li>
-      <li>码与对象绑定：码上写着发给哪个村、哪家企业，换对象即作废</li>
-      <li>人数增加可以补发，直到用完配额；人数减少不回收已发的码</li>
-      <li>对象注销或退出，码回收，可再发给下一个对象</li>
-      <li>码只能用来做页面、接活、带人，不能转让、不能买卖</li>
+      <li>以班为准：一班 10 人（含班长），一枚码就是一个班</li>
+      <li>班长持码，其余 9 人补员进班；班满 10 人关门，不再进人</li>
+      <li>一个对象满 10 人才开班；人越多班越多，三班一排、三排一连、三连一营</li>
+      <li>来晚的没有码，只能补员进班，不能自己开班、不能借码开班</li>
+      <li>班长退出，班解散或换人接手；码不转让、不买卖</li>
+      <li>码绑定对象和班号，跨对象、跨班都无效</li>
     </ul>
-    <div class="tip">本页登记存在当前手机本地，用于演示与对账；正式配额以总部台账为准。</div>
+    <div class="tip">本页登记存在当前手机本地，用于演示与对账；正式编制以总部台账为准。</div>
     <div class="row">
       <a class="btn ghost" href="../pass/">看权限档位</a>
       <a class="btn ghost" href="../pool/">看码价走势</a>
@@ -144,21 +158,22 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
 
 <script>
 (function(){
-  var KEY='zy_codes_v2';
+  var KEY='zy_codes_v3';
   var TYPES=[
-    {id:'v',name:'村 / 乡镇',unit:'常住人口',prefix:'ZY-V-',hint:'村 / 社区名称'},
-    {id:'c',name:'社区 / 小区',unit:'住户人数',prefix:'ZY-C-',hint:'小区 / 社区名称'},
-    {id:'e',name:'企业 / 门店',unit:'在职员工',prefix:'ZY-E-',hint:'企业 / 门店名称'},
-    {id:'s',name:'学校 / 培训',unit:'师生总数',prefix:'ZY-S-',hint:'学校 / 机构名称'},
-    {id:'w',name:'工地 / 厂区',unit:'在场工人',prefix:'ZY-W-',hint:'工地 / 厂区名称'},
-    {id:'p',name:'园区 / 市场',unit:'入驻商户',prefix:'ZY-P-',hint:'园区 / 市场名称'},
-    {id:'i',name:'行业 / 商会',unit:'会员单位',prefix:'ZY-I-',hint:'行业 / 商会名称'}
+    {id:'v',name:'村 / 乡镇',prefix:'ZY-V-',hint:'村 / 乡镇名称'},
+    {id:'c',name:'社区 / 小区',prefix:'ZY-C-',hint:'小区 / 社区名称'},
+    {id:'e',name:'企业 / 门店',prefix:'ZY-E-',hint:'企业 / 门店名称'},
+    {id:'s',name:'学校 / 培训',prefix:'ZY-S-',hint:'学校 / 机构名称'},
+    {id:'w',name:'工地 / 厂区',prefix:'ZY-W-',hint:'工地 / 厂区名称'},
+    {id:'p',name:'园区 / 市场',prefix:'ZY-P-',hint:'园区 / 市场名称'},
+    {id:'i',name:'行业 / 商会',prefix:'ZY-I-',hint:'行业 / 商会名称'}
   ];
-  var RATIO=10;
+  var RATIO=10, BAN=10, OWNER=1;
   var $=function(id){return document.getElementById(id)};
   function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},2200);}
   function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h;}
   function pad(n){return n<10?'0'+n:''+n;}
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
   var list=[];try{list=JSON.parse(localStorage.getItem(KEY))||[];}catch(e){}
   var cur='v';
@@ -166,6 +181,7 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
   function typeById(id){for(var i=0;i<TYPES.length;i++)if(TYPES[i].id===id)return TYPES[i];return TYPES[0];}
   function keyOf(t,region,name){return t+'|'+region+'|'+name;}
   function sizeNow(){return Math.max(0,Number($('fSize').value)||0);}
+  function fillOf(b){return Math.max(0,BAN-OWNER-(b.members||[]).length);}
 
   function renderTypes(){
     $('typeBtns').innerHTML=TYPES.map(function(t){
@@ -182,22 +198,22 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
   }
 
   function renderMetrics(){
-    var objs={},people={};
-    list.forEach(function(x){objs[x.key]=1;people[x.key]=Number(x.size)||0;});
-    $('mObj').textContent=Object.keys(objs).length;
-    $('mCodes').textContent=list.length;
-    var sum=0;Object.keys(people).forEach(function(k){sum+=people[k];});
-    $('mPeople').textContent=sum.toLocaleString('zh-CN');
+    var joined=list.length;
+    list.forEach(function(b){joined+=(b.members||[]).length;});
+    var open=0;
+    list.forEach(function(b){if(fillOf(b)>0)open++;});
+    $('mGroups').textContent=list.length;
+    $('mJoined').textContent=joined;
+    $('mOpen').textContent=open;
   }
 
   function renderRows(){
-    if(!list.length){$('rows').innerHTML='<tr><td colspan="4" style="color:#9ca3af">还没有发码</td></tr>';return;}
-    $('rows').innerHTML=list.slice().reverse().slice(0,25).map(function(x){
-      var t=typeById(x.type);
-      return '<tr><td>'+esc(x.name)+'<br><span class="tag">'+esc(x.region)+'</span></td><td>'+t.name+'</td><td><span class="tag on">'+x.code+'</span></td><td>'+x.at+'</td></tr>';
+    if(!list.length){$('rows').innerHTML='<tr><td colspan="4" style="color:#9ca3af">还没有开班</td></tr>';return;}
+    $('rows').innerHTML=list.slice().reverse().slice(0,25).map(function(b){
+      var n=OWNER+(b.members||[]).length;
+      return '<tr><td>'+esc(b.name)+'<br><span class="tag">'+esc(b.region)+' · 第'+b.ban+'班</span></td><td>'+n+'/'+BAN+'</td><td><span class="tag on">'+b.code+'</span></td><td>'+b.at+'</td></tr>';
     }).join('');
   }
-  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
   function render(){
     var s=state();
@@ -207,20 +223,56 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
     $('qLeft').textContent=s.left;
     $('qBar').style.width=(s.quota?Math.min(100,s.used/s.quota*100):0)+'%';
 
+    if(s.size>0){
+      var pai=Math.ceil(s.quota/3), lian=Math.ceil(pai/3), ying=Math.ceil(lian/3);
+      $('orgInfo').innerHTML='按编制折算：<b>'+s.quota+' 班</b>　=　'+pai+' 排　=　'+lian+' 连　=　'+ying+' 营<br>每班 '+BAN+' 人（班长 1 人 + 班员 9 人）';
+    }else{
+      $('orgInfo').textContent='填人数后，这里显示按部队编制折算的排、连、营。';
+    }
+
     var v=$('verdict'), btn=$('issueBtn');
     if(!s.region||!s.name||!s.size){
-      v.className='verdict';
-      v.textContent='填完上面三项，这里显示这一类还能不能发码。';
-      btn.disabled=true;btn.textContent='发一枚码给这一类';return;
+      v.className='verdict';v.textContent='填完上面三项，这里显示还能不能开新班。';
+      btn.disabled=true;btn.textContent='开一个新班，发一枚班长码';return;
     }
     if(s.left>0){
       v.className='verdict ok';
-      v.innerHTML='这一类还能发 <b>'+s.left+'</b> 枚（'+s.size+' 人 ÷ '+RATIO+'，配额 '+s.quota+' 枚，已发 '+s.used+' 枚）。<br>码会写成 '+s.t.prefix+'××××，并绑定「'+esc(s.name)+'」。';
-      btn.disabled=false;btn.textContent='发一枚 '+s.t.name+'码';
+      v.innerHTML='还能开 <b>'+s.left+'</b> 个班（'+s.size+' 人 ÷ '+RATIO+' = '+s.quota+' 班，已开 '+s.used+' 班）。<br>新班的码会写成 '+s.t.prefix+'第'+(s.used+1)+'班-×××，绑定「'+esc(s.name)+'」。';
+      btn.disabled=false;btn.textContent='开第 '+(s.used+1)+' 班 · 发班长码';
     }else{
       v.className='verdict no';
-      v.innerHTML='这一类的配额已经发满：<b>'+s.quota+'</b> 枚全部发出（'+s.size+' 人 ÷ '+RATIO+'）。<br>不能再发。要么等这个对象人数增加，要么去相邻对象。';
-      btn.disabled=true;btn.textContent='配额已满，不可再发';
+      v.innerHTML='班已经编满：<b>'+s.quota+'</b> 班全部开完（'+s.size+' 人）。<br>不能再开班。后来的人只能补员进班，或者去相邻对象。';
+      btn.disabled=true;btn.textContent='编制已满，不能再开班';
+    }
+  }
+
+  function findBan(code){
+    code=String(code||'').trim().toUpperCase();
+    if(!code)return null;
+    for(var i=0;i<list.length;i++){if(String(list[i].code).toUpperCase()===code)return list[i];}
+    return null;
+  }
+
+  function renderJoin(){
+    var b=findBan($('jCode').value);
+    var v=$('jVerdict'), btn=$('joinBtn');
+    if(!$('jCode').value.trim()){
+      v.className='verdict';v.textContent='输入班长码，这里显示这个班还缺不缺人。';
+      btn.disabled=true;btn.textContent='补员进这个班';return;
+    }
+    if(!b){
+      v.className='verdict no';v.textContent='没查到这枚码。看错一位就进不去，回去问班长要准确的码。';
+      btn.disabled=true;btn.textContent='码无效';return;
+    }
+    var n=OWNER+(b.members||[]).length, fill=fillOf(b);
+    if(fill>0){
+      v.className='verdict ok';
+      v.innerHTML='「'+esc(b.name)+'」第 '+b.ban+' 班：已在编 <b>'+n+'/'+BAN+'</b> 人，还缺 <b>'+fill+'</b> 人，可以补员。';
+      btn.disabled=false;btn.textContent='补员进这个班';
+    }else{
+      v.className='verdict no';
+      v.innerHTML='「'+esc(b.name)+'」第 '+b.ban+' 班已经满员 <b>'+BAN+'/'+BAN+'</b>，关门了。<br>只能去找别的班。';
+      btn.disabled=true;btn.textContent='这个班已满';
     }
   }
 
@@ -234,25 +286,37 @@ ul{margin:10px 0 0 20px}li{margin-top:7px;font-size:14px;line-height:1.75;color:
     document.getElementById(id).addEventListener('input',render);
     document.getElementById(id).addEventListener('change',render);
   });
+  $('jCode').addEventListener('input',renderJoin);
 
   $('issueBtn').addEventListener('click',function(){
     var s=state();
     if(!s.key||!s.size){toast('先填对象和人数');return;}
-    if(s.left<=0){toast('配额已满，不可再发');return;}
-    var code=s.t.prefix+pad(s.used+1)+'-'+hash(s.key+':'+s.used).toString(36).toUpperCase().slice(0,3);
-    list.push({key:s.key,type:s.t.id,region:s.region,name:s.name,size:s.size,code:code,at:new Date().toISOString().slice(0,10)});
+    if(s.left<=0){toast('编制已满，不能再开班');return;}
+    var ban=s.used+1;
+    var code=s.t.prefix+pad(ban)+'-'+hash(s.key+':'+ban).toString(36).toUpperCase().slice(0,3);
+    list.push({key:s.key,type:s.t.id,region:s.region,name:s.name,size:s.size,code:code,ban:ban,at:new Date().toISOString().slice(0,10),members:[]});
     try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){}
-    render();renderMetrics();renderRows();
-    toast('已发 '+code);
+    render();renderMetrics();renderRows();toast('第 '+ban+' 班开班，码 '+code);
+  });
+
+  $('joinBtn').addEventListener('click',function(){
+    var b=findBan($('jCode').value);
+    if(!b){toast('码无效');return;}
+    if(fillOf(b)<=0){toast('这个班满了');return;}
+    b.members=b.members||[];
+    b.members.push({at:new Date().toISOString().slice(0,10)});
+    try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){}
+    renderJoin();renderMetrics();renderRows();
+    toast('已补员，本班 '+(OWNER+b.members.length)+'/'+BAN);
   });
 
   $('clearBtn').addEventListener('click',function(){
-    if(!confirm('清空本机全部发码记录？这只影响这台手机。'))return;
+    if(!confirm('清空本机全部编班记录？这只影响这台手机。'))return;
     list=[];try{localStorage.setItem(KEY,'[]');}catch(e){}
-    render();renderMetrics();renderRows();toast('已清空');
+    render();renderMetrics();renderRows();renderJoin();toast('已清空');
   });
 
-  renderMetrics();renderRows();render();
+  renderMetrics();renderRows();render();renderJoin();
 })();
 </script>
 </body>

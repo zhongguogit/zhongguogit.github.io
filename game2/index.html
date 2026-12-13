@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>(function(){var V='20261214o';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>接订单 · 30 秒</title>
+<style>
+:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);height:100%}
+body{color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;padding:10px 10px 16px}
+#game{width:100%;max-width:520px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+#game canvas{display:block;width:100%!important;height:auto!important}
+.foot{width:100%;max-width:520px;margin-top:10px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.foot a{margin-left:auto;color:var(--red);text-decoration:none;font-weight:700}
+.snd{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:11px;padding:4px 8px;color:var(--muted);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div class="foot">
+  <span>一单 10 分 · ★ 50 分 · 三颗心</span>
+  <button class="snd" id="muteBtn" type="button">声音：开</button>
+  <a href="../make/">我想做个店铺页 ›</a>
+</div>
+
+<script src="./lib/phaser.min.js"></script>
+<script>
+(function(){
+  var W=720,H=860,BASE=10,P_STAR=50,DURATION=30;
+  var KEY_BEST='zy_game_best', KEY_BOARD='zy_game_board', KEY_MUTE='zy_game_mute';
+  var muted=localStorage.getItem(KEY_MUTE)==='1';
+  var ac=null;
+  function tone(f,dur,type,gain){
+    if(muted)return;
+    try{
+      if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'sine';o.frequency.value=f;g.gain.value=gain||.05;
+      o.connect(g);g.connect(ac.destination);o.start();
+      g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);
+      o.stop(ac.currentTime+dur);
+    }catch(e){}
+  }
+  var muteBtn=document.getElementById('muteBtn');
+  function syncMute(){muteBtn.textContent='声音：'+(muted?'关':'开');}
+  muteBtn.addEventListener('click',function(){
+    muted=!muted;localStorage.setItem(KEY_MUTE,muted?'1':'0');syncMute();
+    if(!muted)tone(660,.08,'sine');
+  });
+  syncMute();
+
+  function best(){return Number(localStorage.getItem(KEY_BEST)||0)||0;}
+  function board(){var l=[];try{l=JSON.parse(localStorage.getItem(KEY_BOARD))||[];}catch(e){}return l;}
+  function pushBoard(s,c){
+    var l=board();l.push({s:s,c:c});
+    l.sort(function(a,b){return b.s-a.s;});
+    localStorage.setItem(KEY_BOARD,JSON.stringify(l.slice(0,5)));
+  }
+
+  /* ---------- 贴图：全部用代码画，不依赖外部素材 ---------- */
+  function tex(scene,key,w,h,draw){
+    var t=scene.textures.createCanvas(key,w,h);
+    var c=t.getContext();
+    c.clearRect(0,0,w,h);
+    draw(c,w,h);
+    t.refresh();
+  }
+  function roundRect(c,x,y,w,h,r){
+    c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+  }
+  function starShape(c,cx,cy,o,inn,p){
+    c.beginPath();
+    for(var i=0;i<p*2;i++){
+      var rad=i%2?inn:o,a=Math.PI/p*i-Math.PI/2;
+      var x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad;
+      i?c.lineTo(x,y):c.moveTo(x,y);
+    }
+    c.closePath();
+  }
+
+  class Boot extends Phaser.Scene{
+    constructor(){super('Boot');}
+    create(){
+      tex(this,'order',58,58,function(c){
+        c.fillStyle='#111827';roundRect(c,0,0,58,58,10);c.fill();
+        c.fillStyle='#fff';c.font='800 30px -apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';
+        c.fillText('¥',29,31);
+      });
+      tex(this,'star',64,64,function(c){
+        c.fillStyle='#f5b301';starShape(c,32,34,29,14,5);c.fill();
+      });
+      tex(this,'bad',58,58,function(c){
+        c.fillStyle='#eceef2';c.beginPath();c.arc(29,29,28,0,Math.PI*2);c.fill();
+        c.fillStyle='#6b7280';c.font='700 17px -apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';
+        c.fillText('差评',29,30);
+      });
+      tex(this,'cart',170,34,function(c){
+        c.fillStyle='#c8102e';roundRect(c,0,0,170,34,14);c.fill();
+        c.fillStyle='#fff';c.font='700 16px -apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';
+        c.fillText('我的摊位',85,18);
+      });
+      this.scene.start('Menu');
+    }
+  }
+
+  class Menu extends Phaser.Scene{
+    constructor(){super('Menu');}
+    create(){
+      this.add.text(W/2,150,'接订单',{fontFamily:'-apple-system,sans-serif',fontSize:'54px',fontStyle:'800',color:'#111827'}).setOrigin(.5);
+      this.add.text(W/2,215,'连击越猛，分数越高',{fontSize:'22px',color:'#6b7280'}).setOrigin(.5);
+      this.add.text(W/2,300,'最高分 '+best(),{fontSize:'26px',color:'#c8102e',fontStyle:'700'}).setOrigin(.5);
+
+      var cart=this.add.image(W/2,H-190,'cart');
+      this.tweens.add({targets:cart,y:H-210,duration:900,yoyo:true,repeat:-1,ease:'Sine.inOut'});
+
+      this.button(W/2,H-110,'开始 · 30 秒',function(){this.scene.start('Play');});
+
+      this.add.text(W/2,H-296,'按住左右滑：接 ¥ 订单，躲 差评',{fontSize:'19px',color:'#9ca3af'}).setOrigin(.5);
+    }
+    button(x,y,label,cb){
+      var w=340,h=76;
+      var g=this.add.rectangle(x,y,w,h,0xc8102e).setInteractive({useHandCursor:true});
+      this.add.text(x,y,label,{fontSize:'28px',color:'#fff',fontStyle:'800'}).setOrigin(.5);
+      g.on('pointerdown',function(){tone(720,.08,'sine');cb.call(this);},this);
+      return g;
+    }
+  }
+
+  class Play extends Phaser.Scene{
+    constructor(){super('Play');}
+    create(){
+      this.score=0;this.combo=0;this.bestCombo=0;this.hearts=3;this.left=DURATION;this.elapsed=0;this.dead=false;
+
+      this.add.rectangle(W/2,H/2,W,H,0xffffff);
+      for(var x=40;x<W;x+=70){this.add.rectangle(x,H-6,34,2,0xf1f2f4);}
+      for(var y=60;y<H;y+=70){this.add.rectangle(W/2,y,W,1,0xf7f8fa);}
+
+      this.player=this.physics.add.image(W/2,H-70,'cart');
+      this.player.body.setAllowGravity(false).setImmovable(true);
+
+      this.items=this.physics.add.group();
+      this.physics.add.overlap(this.player,this.items,this.hit,null,this);
+
+      this.hudScore=this.add.text(24,20,'0',{fontSize:'34px',fontStyle:'800',color:'#111827'});
+      this.heartsTxt=this.add.text(24,62,'♥♥♥',{fontSize:'24px',color:'#c8102e'});
+      this.timeTxt=this.add.text(W-24,20,'30',{fontSize:'34px',fontStyle:'800',color:'#111827'}).setOrigin(1,0);
+      this.comboTxt=this.add.text(W/2,100,'',{fontSize:'30px',fontStyle:'800',color:'#c8102e'}).setOrigin(.5);
+
+      this.spawnEvent=this.time.addEvent({delay:560,loop:true,callback:this.spawn,callbackScope:this});
+
+      this.input.on('pointermove',function(p){
+        if(p.isDown||p.pointerType==='touch')this.moveTo(p.worldX);
+      },this);
+      this.input.on('pointerdown',function(p){this.moveTo(p.worldX);},this);
+      this.cursors=this.input.keyboard.createCursorKeys();
+    }
+    moveTo(x){
+      this.player.x=Phaser.Math.Clamp(x,90,W-90);
+    }
+    spawn(){
+      if(this.dead)return;
+      var r=Math.random(),key='order',type='order';
+      if(r<.2){key='bad';type='bad';}
+      else if(r>.94){key='star';type='star';}
+      var s=this.items.create(Phaser.Math.Between(70,W-70),-40,key);
+      s.body.setAllowGravity(false);
+      s.setData('type',type);
+      var speed=185+Math.min(200,this.elapsed*.35)+Phaser.Math.Between(0,40);
+      s.body.setVelocityY(speed);
+      s.setVelocityX(Phaser.Math.Between(-22,22));
+    }
+    hit(player,item){
+      if(!item.active||this.dead)return;
+      var type=item.getData('type');
+      var x=item.x,y=item.y;
+      item.destroy();
+      if(type==='bad'){
+        this.combo=0;this.hearts--;tone(120,.2,'sawtooth',.06);
+        this.float(x,y,'-1 ♥','#6b7280');
+        this.hudCombo();
+        if(this.hearts<=0)this.gameOver();
+        return;
+      }
+      this.combo++;
+      if(this.combo>this.bestCombo)this.bestCombo=this.combo;
+      var mult=Math.min(3,1+Math.floor(this.combo/5)*.5);
+      var gain=Math.round((type==='star'?P_STAR:BASE)*mult);
+      this.score+=gain;
+      this.hudScore.setText(String(this.score));
+      this.float(x,y,'+'+gain,'#c8102e');
+      this.hudCombo();
+      tone(type==='star'?960:640,.06,'sine',.045);
+    }
+    hudCombo(){
+      if(this.combo>=5){
+        var m=Math.min(3,1+Math.floor(this.combo/5)*.5);
+        this.comboTxt.setText('连击 '+this.combo+' ×'+m);
+      }else{
+        this.comboTxt.setText(this.combo>1?('连击 '+this.combo):'');
+      }
+    }
+    float(x,y,txt,color){
+      var t=this.add.text(x,y,txt,{fontSize:'26px',fontStyle:'800',color:color}).setOrigin(.5);
+      this.tweens.add({targets:t,y:y-70,alpha:0,duration:820,onComplete:function(){t.destroy();}});
+    }
+    update(time,delta){
+      if(this.dead)return;
+      var dt=Math.min(50,delta);
+      this.elapsed+=dt/1000;
+      this.left-=dt/1000;
+      if(this.left<=0){this.left=0;this.timeTxt.setText('0');this.gameOver();return;}
+      this.timeTxt.setText(String(Math.ceil(this.left)));
+
+      if(this.cursors.left.isDown)this.player.x=Phaser.Math.Clamp(this.player.x-8,90,W-90);
+      if(this.cursors.right.isDown)this.player.x=Phaser.Math.Clamp(this.player.x+8,90,W-90);
+
+      this.items.getChildren().forEach(function(s){
+        if(s.y>H+60)s.destroy();
+      });
+      this.heartsTxt.setText('♥'.repeat(Math.max(0,this.hearts))+'♡'.repeat(Math.max(0,3-this.hearts)));
+      if(this.elapsed>18)this.spawnEvent.delay=470;
+      if(this.elapsed>24)this.spawnEvent.delay=400;
+    }
+    gameOver(){
+      if(this.dead)return;
+      this.dead=true;
+      this.spawnEvent.remove();
+      this.items.clear(true,true);
+      this.scene.start('Over',{score:this.score,combo:this.bestCombo});
+    }
+  }
+
+  class Over extends Phaser.Scene{
+    constructor(){super('Over');}
+    init(d){this.score=d.score||0;this.combo=d.combo||0;}
+    create(){
+      pushBoard(this.score,this.combo);
+      var b=Math.max(best(),this.score);
+      localStorage.setItem(KEY_BEST,String(b));
+
+      this.add.text(W/2,180,'这局结束',{fontSize:'30px',color:'#6b7280'}).setOrigin(.5);
+      this.add.text(W/2,265,String(this.score),{fontSize:'96px',fontStyle:'800',color:'#c8102e'}).setOrigin(.5);
+      this.add.text(W/2,345,'最高连击 '+this.combo+'　·　最高分 '+b,{fontSize:'22px',color:'#6b7280'}).setOrigin(.5);
+
+      var list=board();
+      this.add.text(W/2,420,'本机前五',{fontSize:'18px',color:'#9ca3af'}).setOrigin(.5);
+      list.forEach(function(r,i){
+        this.add.text(W/2,460+i*38,(i+1)+'.　'+r.s+' 分　连击 '+r.c,{fontSize:'21px',color:i===0?'#c8102e':'#374151'}).setOrigin(.5);
+      },this);
+
+      this.button(W/2,H-190,'再来一局',function(){this.scene.start('Play');});
+      this.button(W/2,H-100,'发战绩',function(){this.share();},0x111827);
+    }
+    button(x,y,label,cb,color){
+      var g=this.add.rectangle(x,y,340,72,color===undefined?0xc8102e:color).setInteractive({useHandCursor:true});
+      this.add.text(x,y,label,{fontSize:'26px',color:'#fff',fontStyle:'800'}).setOrigin(.5);
+      g.on('pointerdown',function(){tone(720,.08,'sine');cb.call(this);},this);
+    }
+    share(){
+      var txt='我在智影接订单拿了 '+this.score+' 分，最高连击 '+this.combo+'。你能超过我吗：https://zhongguogit.github.io/game/';
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){alert('战绩已复制，去发群里');});
+      }else{
+        var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+        try{document.execCommand('copy');alert('战绩已复制');}catch(e){alert('复制失败，请长按选择');}
+        ta.remove();
+      }
+    }
+  }
+
+  new Phaser.Game({
+    type:Phaser.AUTO,
+    width:W,height:H,
+    parent:'game',
+    backgroundColor:'#ffffff',
+    physics:{default:'arcade',arcade:{debug:false}},
+    scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
+    scene:[Boot,Menu,Play,Over]
+  });
+})();
+</script>
+</body>
+</html>

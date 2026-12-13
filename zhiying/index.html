@@ -246,7 +246,7 @@
 <div class="empire-strip">
   <span class="em"></span><b>PARALLEL CHINA · 平行中国</b>
   <span class="sep"></span>
-  <a href="../">主站</a><a href="../c919/">钱袋作战台</a><a href="pc2/">手机摆摊</a><a href="movie/">电影院</a><a href="creator/">创作者中心</a>
+  <a href="../">主站</a><a href="pc2/">手机摆摊</a><a href="movie/">电影院</a><a href="creator/">创作者中心</a>
   <span class="tag">官方出品</span>
 </div>
 <div class="app">
@@ -281,7 +281,6 @@
       <button onclick="location.href='../zy/invite.html'"><span class="ic">🎟</span>邀请码（¥19 起）</button>
       <button onclick="location.href='about.html'"><span class="ic">i</span>关于智影 AI</button>
       <button onclick="location.href='../app/'"><span class="ic">▤</span>手机 App</button>
-      <button onclick="location.href='../c919/'"><span class="ic">¥</span>钱袋作战台</button>
     </div>
 
     <div class="nav">
@@ -521,7 +520,7 @@ function addTools(){
   wrap.className = "tools";
   wrap.innerHTML =
     '<a class="tool glow" href="https://zhongguogit.github.io/zy/easy.html"><span class="ic">👉</span><b>一步一步</b></a>' +
-    '<a class="tool" href="../c919/"><span class="ic">¥</span><b>钱袋</b></a>' +
+    
     '<a class="tool" href="./movie/"><span class="ic">🎬</span><b>看电影</b></a>' +
     '<a class="tool" href="./pc2/"><span class="ic">🛒</span><b>摆摊</b></a>' +
     '<button class="tool" data-do="img"><span class="ic">🏭</span><b>做图</b></button>' +
@@ -851,7 +850,7 @@ function openMoney(text){
   if(text && text.trim().length > 8){
     try{ localStorage.setItem("zy_money_inbox", text.trim()); }catch(e){}
   }
-  location.href = "../c919/#workspace";
+  location.href = "../street/";
 }
 async function handle(text){
   if(/钱袋|作战台|乱麻|回款|C919/i.test(text) || (/(?:[¥￥]\s*)?\d+(?:\.\d+)?\s*(?:万|千|元|块)/.test(text) && /应收|催款|欠款|到账|报价|成本|支出|节省|支付|延期/.test(text))){

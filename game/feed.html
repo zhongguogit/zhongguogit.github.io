@@ -29,12 +29,12 @@ body{font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;colo
 .top a{margin-left:auto;color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.16)}
 .pause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;font-size:24px}
 .slide.paused .pause{display:flex}
-</style>
+.tabs.dark{display:flex;gap:5px;margin-left:10px;overflow-x:auto}.tabs.dark a{padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-size:11.5px;font-weight:800;white-space:nowrap}.tabs.dark a.on{background:#fff;color:#111827}</style>
 </head>
 <body>
 <div class="top">
-  <b>智影 · 刷视频</b>
-  <a href="./">回游戏厅</a>
+  <b>智影 · 刷视频</b><span class="tabs dark"><a href="./">厅</a><a href="./mahjong.html">麻将</a><a href="./chess.html">象棋</a><a href="./sing.html">唱</a><a href="./feed.html" class="on">视频</a></span>
+  
 </div>
 
 <div class="feed" id="feed">

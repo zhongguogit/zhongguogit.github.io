@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data: https:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 AI 实时磁力获客系统</title>
@@ -52,6 +52,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     <button id="go">🧲</button>
   </div>
 </div>
+<script src="./voice.js"></script>
 <script>
 (function(){
   var cards = document.getElementById('cards');
@@ -114,16 +115,11 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     });
   }
 
-  var timers = [], auto = true, step = 0, voice = false;
+  var timers = [], auto = true, step = 0, voice = true;
   function stopAuto(){ auto = false; timers.forEach(clearTimeout); timers = []; }
   function speak(t){
-    if(!voice || !window.speechSynthesis) return;
-    try{
-      speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(t);
-      u.lang = 'zh-CN'; u.rate = .95; u.pitch = 1;
-      speechSynthesis.speak(u);
-    }catch(e){}
+    if(!voice || !t) return;
+    if(window.zySay) window.zySay(t);
   }
   function loop(){
     if(!auto) return;
@@ -165,11 +161,14 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
   qEl.addEventListener('keydown', function(e){ if(e.key === 'Enter') runTry(); });
   document.getElementById('go').addEventListener('click', runTry);
 
-  document.getElementById('snd').addEventListener('click', function(){
+  var sndBtn = document.getElementById('snd');
+  sndBtn.textContent = '🔊';
+  sndBtn.addEventListener('click', function(){
     voice = !voice;
     this.textContent = voice ? '🔊' : '🔇';
+    this.classList.toggle('on', voice);
     if(voice) speak(qEl.value || SCRIPT[0].q);
-    else if(window.speechSynthesis) speechSynthesis.cancel();
+    else if(window.zySayStop) window.zySayStop();
   });
 
   loop();

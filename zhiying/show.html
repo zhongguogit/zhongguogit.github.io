@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: https:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
 <title>智影 AI 实时磁力获客系统</title>
@@ -41,6 +41,7 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
 <button id="plus" title="加素材">＋</button>
 <button id="voice" class="on" title="语音讲解">🔊</button>
 <input type="file" id="pick" accept="image/*,video/*" multiple style="display:none">
+<script src="./voice.js"></script>
 <script>
 (function(){
   var flow=document.getElementById('flow'), dots=document.getElementById('dots');
@@ -132,46 +133,23 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
     };
   }
 
-  function pickVoice(){
-    try{
-      var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
-      if(!vs.length) return null;
-      var zh=vs.filter(function(v){ return /zh|cmn|Chinese|中文/i.test((v.lang||'')+' '+(v.name||'')) });
-      return zh[0]||vs[0]||null;
-    }catch(e){ return null }
-  }
   function speak(card){
     var btn=document.getElementById('voice');
-    try{
-      if(!window.speechSynthesis) return false;
-      var t=(card.h+', '+card.p).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
-      speechSynthesis.cancel();
-      setTimeout(function(){
-        try{
-          var u=new SpeechSynthesisUtterance(t);
-          u.lang='zh-CN'; u.rate=1.0; u.pitch=1.0; u.volume=1;
-          var v=pickVoice(); if(v) u.voice=v;
-          u.onstart=function(){ btn.classList.add('on','saying') };
-          u.onend=function(){ btn.classList.remove('saying') };
-          u.onerror=function(){ btn.classList.remove('saying') };
-          speechSynthesis.speak(u);
-          setTimeout(function(){
-            try{ if(!speechSynthesis.speaking && !speechSynthesis.pending){
-              btn.classList.add('bad'); btn.title='本机没出声：点一下再试（可能要装中文语音）' } }catch(e){}
-          },1600);
-        }catch(e){}
-      },140);
-      return true;
-    }catch(e){ return false }
+    if(!window.zySay) return false;
+    var t=(card.h+'，'+card.p).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+    window.zySay(t);
+    btn.classList.add('on','saying');
+    setTimeout(function(){ btn.classList.remove('saying') }, 2600);
+    return true;
   }
 
   document.getElementById('voice').onclick=function(){
     if(vOn){
       vOn=false; this.textContent='🔇'; this.classList.remove('on','saying');
-      try{speechSynthesis.cancel()}catch(e){}
+      if(window.zySayStop) window.zySayStop();
       return;
     }
-    vOn=true; this.textContent='🔊'; this.classList.add('on'); this.classList.remove('bad');
+    vOn=true; this.textContent='🔊'; this.classList.add('on');
     speakCur(true);
   };
 

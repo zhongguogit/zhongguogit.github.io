@@ -68,11 +68,11 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
   var qEl = document.getElementById('q');
 
   var SUP = [
-    {c:'J-01', n:'九客堂好酒', d:'好酒 白酒 酱酒 喜酒 酒水 送礼 婚宴 包间 环境 喝酒 招待 聚会',
+    {c:'J-01', k:96, n:'九客堂好酒', d:'好酒 白酒 酱酒 喜酒 酒水 送礼 婚宴 包间 环境 喝酒 招待 聚会',
      syn:['酒','喝','宴','喜事','请客','应酬','瓶','箱','饭局']},
-    {c:'H-01', n:'鸿源种子 · 五金', d:'种子 化肥 育苗 种菜 种植 农活 自力更生 五金 工具 螺丝 水管 电机 维修 配件',
+    {c:'H-01', k:92, n:'鸿源种子 · 五金', d:'种子 化肥 育苗 种菜 种植 农活 自力更生 五金 工具 螺丝 水管 电机 维修 配件',
      syn:['菜','种','农','修','装','锤子','扳手','钻','钳','零件','管件','大棚']},
-    {c:'Z-01', n:'智影 AI · 共创开发', d:'创新 开发 参与 发明 拍片 上架 分钱 建议',
+    {c:'Z-01', k:98, n:'智影 AI · 共创开发', d:'创新 开发 参与 发明 拍片 上架 分钱 建议',
      syn:['做视频','拍','改','合作','点子','想法','一起干']}
   ];
   var SCRIPT = [
@@ -149,7 +149,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
       var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = s2.n;
       d.appendChild(nm);
       var cd = document.createElement('div'); cd.className = 'cd ok';
-      cd.textContent = '码 ' + supCode(s2) + ' · 对上';
+      cd.textContent = '码 ' + supCode(s2) + ' · 契约 ' + (s2.k || 0);
       d.appendChild(cd);
       cards.appendChild(d);
     });
@@ -195,6 +195,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
   function match(txt){
     var out = [];
     SUP.forEach(function(s2){
+      if((s2.k || 0) < 60) return;          /* 契约分不够，码对得上也不吸 */
       var n = scoreOf(s2, txt);
       if(n >= 3) out.push({c:s2.c, n:n});
     });

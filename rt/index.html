@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
-<script>(function(){var V='20261214f';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214j';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <title>实时系统 · 总机接线台</title>
@@ -111,6 +111,30 @@ textarea:focus{border-color:var(--red)}
 .supcard .sc span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
 .supcard .badge{flex:none;font-size:10.5px;font-weight:850;color:var(--teal);background:#ecfdf5;border-radius:999px;padding:3px 8px}
 
+/* 边描述边对：听懂 → 对上 → 吸附 */
+.an{margin-top:9px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fafaf9}
+.anLine{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;line-height:1.6;padding:2px 0}
+.anLb{flex:none;font-weight:850;color:#9ca3af;letter-spacing:.08em;font-size:10.5px;padding-top:1px}
+.anV{flex:1;min-width:0;color:#374151;word-break:break-word}
+.anV i{font-style:normal;display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin:0 3px 3px 0;font-size:10.5px;font-weight:700;color:#4b5563}
+.anV b{color:var(--red);font-weight:850}
+.meter{height:6px;border-radius:999px;background:#e9ebee;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f3c623,#c8102e);transition:width .28s ease}
+.snap{font-size:11px;font-weight:850;color:var(--teal);margin-top:5px}
+.mcode{display:inline-block;font:850 10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.06em;
+  background:#111827;color:#fff;border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.mag{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9ca3af;margin-top:6px}
+.mag i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#d1d5db}
+.mag i.hot{background:var(--red);box-shadow:0 0 6px rgba(200,16,46,.55)}
+.jx{display:inline-block;margin-top:7px;font-size:12px;font-weight:850;color:var(--red);text-decoration:none;
+  border:1px dashed rgba(200,16,46,.45);border-radius:999px;padding:5px 12px;background:#fff7f8}
+.magcard{margin-top:8px;border:1px solid rgba(200,16,46,.28);border-radius:12px;padding:9px 11px;background:#fffafb}
+.magcard .mt{font-size:11px;font-weight:850;color:var(--red);letter-spacing:.04em}
+.magcard .mv{font-size:11px;color:#6b7280;margin-top:2px}
+.magcard .mrow{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#374151;margin-top:6px;padding-top:6px;border-top:1px dashed #f3d9de}
+.magcard .mrow b{font-weight:750}
+.magcard .mrow .pct{margin-left:auto;color:var(--teal);font-weight:850;font-variant-numeric:tabular-nums}
+
 /* API 钥匙 */
 .keybox{background:#fafaf9;border:1px solid var(--line);border-radius:12px;padding:10px}
 .keybox code{display:block;font:600 13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;word-break:break-all;color:#111827}
@@ -151,6 +175,7 @@ textarea:focus{border-color:var(--red)}
         <input class="inp" id="supPrice" placeholder="参考价：例 人均 60" autocomplete="off">
       </div>
       <button class="btn" id="supBtn">上架，开始接单</button>
+      <button class="btn mini ghost" id="autoBtn" style="margin-top:7px">自动吸附：开</button>
     </div>
     <div class="list" id="supList"></div>
     <div class="hint">上架后你就进了总机的供给盘；别人说一句需求，你就出现在他的候选里。</div>
@@ -175,6 +200,11 @@ textarea:focus{border-color:var(--red)}
       <button class="chip" data-t="把我店里的菜单做成能发朋友圈的长图">做菜单图</button>
       <button class="chip" data-t="门店活动写三条抖音标题">写抖音标题</button>
       <button class="chip" data-t="孩子作业照片转成清楚的打印版">修照片</button>
+    </div>
+    <div class="an">
+      <div class="anLine"><span class="anLb">听懂</span><span class="anV" id="anTags">再多说一点，我在听</span></div>
+      <div class="anLine"><span class="anLb">对上</span><span class="anV" id="anBest">还没有对上的</span></div>
+      <div class="meter"><i id="anBar"></i></div>
     </div>
     <button class="btn red" id="sendBtn">摇铃 · 提交需求</button>
     <div class="hint" id="quota">今天还能提 2 单</div>
@@ -278,11 +308,12 @@ textarea:focus{border-color:var(--red)}
         key: typeof o.key === 'string' ? o.key : '',
         nCalls: o.nCalls || 0,
         supply: Array.isArray(o.supply) ? o.supply : [],
-        mode: o.mode || 'both'
+        mode: o.mode || 'both',
+        auto: o.auto === false ? false : true
       };
     }catch(e){
       return {tier:'free', pts:0, orders:[], pool:seedPool(), jacks:blankJacks(),
-              ledger:[], nPlug:0, nDone:0, key:'', nCalls:0, supply:[], mode:'both'};
+              ledger:[], nPlug:0, nDone:0, key:'', nCalls:0, supply:[], mode:'both', auto:true};
     }
   }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
@@ -340,42 +371,75 @@ textarea:focus{border-color:var(--red)}
     toastT = setTimeout(function(){ el.classList.remove('show'); }, 1600);
   }
 
-  /* 接线员找来的候选供给方：一句需求 → 三个能接的人 */
-  function supplyFor(text){
-    if(/餐|吃|订座|饭|位/.test(text)){
-      return [
-        {n:'同福楼 · 湘菜', m:'320 米 · 12:00 有四人桌 · 人均 ¥68', k:'首选'},
-        {n:'老广茶居 · 粤菜', m:'600 米 · 12:00 仅剩 1 桌 · 人均 ¥88', k:'次选'},
-        {n:'巷口面馆 · 快餐', m:'150 米 · 12:30 有位 · 人均 ¥32', k:'备选'}
-      ];
-    }
-    if(/菜单|海报|图|设计|logo|名片/.test(text)){
-      return [
-        {n:'智影出稿线 A', m:'约 3 分钟出图 · 可改两版', k:'首选'},
-        {n:'智影出稿线 B', m:'约 8 分钟 · 便宜一半', k:'次选'},
-        {n:'加急线', m:'约 1 分钟 · 加急费', k:'备选'}
-      ];
-    }
-    if(/视频|短剧|剪辑|抖音|标题|文案/.test(text)){
-      return [
-        {n:'快版短剧线', m:'59 元 · 当天出片', k:'首选'},
-        {n:'口播剪辑线', m:'约 2 小时 · 送字幕', k:'次选'},
-        {n:'图文改视频线', m:'约 30 分钟 · 最省', k:'备选'}
-      ];
-    }
-    if(/打印|照片|修图|转文字/.test(text)){
-      return [
-        {n:'修复线 · 甲', m:'约 5 分钟 · 出高清图', k:'首选'},
-        {n:'修复线 · 乙', m:'约 20 分钟 · 更便宜', k:'次选'},
-        {n:'人工精修线', m:'约 1 小时 · 专人处理', k:'备选'}
-      ];
-    }
-    return [
-      {n:'标准接线线 A', m:'约 3 分钟应答', k:'首选'},
-      {n:'标准接线线 B', m:'约 8 分钟应答', k:'次选'},
-      {n:'人工专线', m:'约 1 小时 · 专人跟进', k:'备选'}
-    ];
+  /* 供给盘：每一类能接的人和他们的关键词 */
+  var LIB = [
+    {g:'吃', tags:['餐','吃','订','座','位','饭','中午','晚上','桌','人','菜','酒'],
+     items:[
+      {c:'C-01', n:'同福楼 · 湘菜', m:'320 米 · 12:00 有四人桌 · 人均 ¥68', k:'首选'},
+      {c:'C-02', n:'老广茶居 · 粤菜', m:'600 米 · 12:00 仅剩 1 桌 · 人均 ¥88', k:'次选'},
+      {c:'C-03', n:'巷口面馆 · 快餐', m:'150 米 · 12:30 有位 · 人均 ¥32', k:'备选'}]},
+    {g:'图', tags:['菜单','海报','图','设计','长图','朋友圈','logo','名片','排版','宣传'],
+     items:[
+      {c:'D-01', n:'智影出稿线 A', m:'约 3 分钟出图 · 可改两版', k:'首选'},
+      {c:'D-02', n:'智影出稿线 B', m:'约 8 分钟 · 便宜一半', k:'次选'},
+      {c:'D-03', n:'加急线', m:'约 1 分钟 · 加急费', k:'备选'}]},
+    {g:'视频', tags:['视频','短剧','抖音','剪','文案','标题','片','口播','直播'],
+     items:[
+      {c:'V-01', n:'快版短剧线', m:'59 元 · 当天出片', k:'首选'},
+      {c:'V-02', n:'口播剪辑线', m:'约 2 小时 · 送字幕', k:'次选'},
+      {c:'V-03', n:'图文改视频线', m:'约 30 分钟 · 最省', k:'备选'}]},
+    {g:'修', tags:['打印','照片','修图','转文字','作业','清晰','修复','老照片'],
+     items:[
+      {c:'R-01', n:'修复线 · 甲', m:'约 5 分钟 · 出高清图', k:'首选'},
+      {c:'R-02', n:'修复线 · 乙', m:'约 20 分钟 · 更便宜', k:'次选'},
+      {c:'R-03', n:'人工精修线', m:'约 1 小时 · 专人处理', k:'备选'}]},
+    {g:'杂', tags:['帮','做','整','弄','要','找','办'],
+     items:[
+      {c:'G-01', n:'标准接线线 A', m:'约 3 分钟应答', k:'首选'},
+      {c:'G-02', n:'标准接线线 B', m:'约 8 分钟应答', k:'次选'},
+      {c:'G-03', n:'人工专线', m:'约 1 小时 · 专人跟进', k:'备选'}]}
+  ];
+
+  /* 不断形容：听出关键词、算对上多少、够准就吸附 */
+  var SNAP_AT = 85, SNAP = null;
+  function analyze(text){
+    var hitTags = [], best = null;
+    LIB.forEach(function(g){
+      var hits = g.tags.filter(function(t){ return text.indexOf(t) >= 0; });
+      hits.forEach(function(t){ if(hitTags.indexOf(t) < 0) hitTags.push(t); });
+      if(!hits.length) return;
+      var score = Math.min(98, 30 + 16 * hits.length + (g.g === '杂' ? -6 : 0));
+      g.items.forEach(function(it){
+        if(!best || score > best.score) best = {c:it.c, n:it.n, m:it.m, score:score, g:g.g};
+      });
+    });
+    return {tags: hitTags.slice(0, 6), best: best};
   }
+  function supplyFor(text){
+    var r = analyze(text);
+    for(var i=0;i<LIB.length;i++){
+      if(r.best && LIB[i].g === r.best.g) return LIB[i].items;
+    }
+    return LIB[LIB.length-1].items;
+  }
+  function analyzeUI(){
+    var txt = (document.getElementById('need').value || '').trim();
+    var r = analyze(txt);
+    document.getElementById('anTags').innerHTML = r.tags.length
+      ? r.tags.map(function(t){ return '<i>' + esc(t) + '</i>'; }).join('')
+      : '再多说一点，我在听';
+    var b = document.getElementById('anBest');
+    if(r.best){
+      b.innerHTML = '<span class="mcode">' + esc(r.best.c) + '</span><b>'
+        + esc(r.best.n) + '</b> · 吸力 ' + r.best.score + '%'
+        + (r.best.score >= SNAP_AT ? '<div class="snap">够吸了，提交就啪一下吸上去</div>' : '');
+    }else{
+      b.textContent = '还没有对上的';
+    }
+    document.getElementById('anBar').style.width = (r.best ? r.best.score : 0) + '%';
+    SNAP = (r.best && r.best.score >= SNAP_AT) ? r.best : null;
+  }
+  document.getElementById('need').addEventListener('input', analyzeUI);
 
   /* ---------- 需求方：摇铃 ---------- */
   document.getElementById('sendBtn').addEventListener('click', function(){
@@ -387,10 +451,20 @@ textarea:focus{border-color:var(--red)}
       toast('今天已经摇了 ' + t.daily + ' 次铃，升档可以多摇');
       return;
     }
+    var snap = SNAP;
     ST.orders.unshift({id:'o'+Date.now().toString(36), text:text, at:Date.now(),
-                       lvl:ST.tier, opts:null, by:'', pickAt:0, done:false});
+                       lvl:ST.tier, opts:null,
+                       by: snap ? snap.n : '', code: snap ? snap.c : '',
+                       pickAt: snap ? Date.now() : 0, done:false});
     el.value = '';
-    sndRing();
+    analyzeUI();
+    if(snap){
+      sndPlug();
+      toast('磁吸 ' + snap.c + ' · ' + snap.n + ' 吸力 ' + snap.score + '%');
+    }else{
+      sndRing();
+      toast('已摇铃，磁力还不够，接线员帮你找');
+    }
     save(); render();
   });
 
@@ -398,6 +472,7 @@ textarea:focus{border-color:var(--red)}
     c.addEventListener('click', function(){
       document.getElementById('need').value = c.getAttribute('data-t');
       document.getElementById('need').focus();
+      analyzeUI();
     });
   });
 
@@ -446,6 +521,23 @@ textarea:focus{border-color:var(--red)}
         o.done = true; changed = true;
       }
     });
+    /* 反向磁力：我上架的能力被某条提示词吸住，就自动接线 */
+    if(ST.auto !== false && !changed && ST.supply.length && ST.pool.length){
+      var free = firstFreeJack();
+      if(free >= 0){
+        for(var i=0;i<ST.pool.length;i++){
+          var best = pullToMe(ST.pool[i].text);
+          if(best && best.score >= 88){
+            var p = ST.pool.splice(i,1)[0];
+            ST.jacks[free] = {text:p.text, from:p.from, lvl:p.lvl, at:Date.now(), code:best.c};
+            ST.nPlug++;
+            sndPlug();
+            toast('提示词吸住 ' + best.c + '，自动接到 ' + ('0'+(free+1)).slice(-2) + ' 号孔');
+            changed = true; break;
+          }
+        }
+      }
+    }
     if(changed){ save(); render(); }
     else { updateLive(); }
   }
@@ -519,7 +611,7 @@ textarea:focus{border-color:var(--red)}
         else { st='振铃中'; cls='queue'; sub='接线员在查谁有空'; }
         oh += '<div class="item" style="display:block">'
             + '<div style="display:flex;gap:10px;align-items:flex-start">'
-            + '<div class="txt"><b>'+esc(o.text)+'</b>'
+            + '<div class="txt"><b>'+(o.code?'<span class="mcode">'+esc(o.code)+'</span>':'')+esc(o.text)+'</b>'
             + '<span>'+hhmm(o.at)+' · '+tier(o.lvl).n+'档 · '+esc(sub)+'</span></div>'
             + '<div class="st '+cls+'">'+esc(st)+'</div></div>';
         if(o.opts && !o.by && !o.done){
@@ -527,10 +619,24 @@ textarea:focus{border-color:var(--red)}
           o.opts.forEach(function(p, i){
             oh += '<div class="op" onclick="rtPick(\''+o.id+'\','+i+')">'
                 + '<div class="rank">'+(i+1)+'</div>'
-                + '<div class="on2"><b>'+esc(p.n)+'</b><span>'+esc(p.m)+'</span></div>'
+                + '<div class="on2"><b>'+(p.c?'<span class="mcode">'+esc(p.c)+'</span>':'')+esc(p.n)+'</b>'
+                + '<span>'+esc(p.m)+'</span></div>'
                 + '<div class="pick">'+esc(p.k||'选')+' ›</div></div>';
           });
           oh += '</div>';
+        }
+        if(o.code && o.code.charAt(0) === 'V'){
+          oh += '<a class="jx" href="../zy/order.html">快版短剧 · 59 元去下单 ›</a>';
+          if(o.done){
+            var caught = pullAll(o.text);
+            oh += '<div class="magcard"><div class="mt">这条片已成磁铁</div>'
+                + '<div class="mv">磁力来自片子里的需求，谁供得上就吸住谁</div>';
+            caught.forEach(function(c){
+              oh += '<div class="mrow"><span class="mcode">'+esc(c.c)+'</span>'
+                  + '<b>'+esc(c.n)+'</b><span class="pct">吸力 '+c.score+'%</span></div>';
+            });
+            oh += '</div>';
+          }
         }
         oh += '</div>';
       });
@@ -541,8 +647,10 @@ textarea:focus{border-color:var(--red)}
     /* 排队的线 */
     var ph = '';
     ST.pool.forEach(function(p){
+      var mine = pullToMe(p.text);
       ph += '<div class="item"><div class="txt"><b>'+esc(p.text)+'</b>'
-          + '<span>'+esc(p.from)+' · 结清 +'+(CFG.REWARD[p.lvl]||20)+' 分</span></div>'
+          + '<span>'+esc(p.from)+' · 结清 +'+(CFG.REWARD[p.lvl]||20)+' 分'
+          + (mine ? ' · 吸你的 ' + esc(mine.c) + ' 吸力 ' + mine.score + '%' : '')+'</span></div>'
           + '<div><button class="btn mini plug" onclick="rtPlug(\''+p.id+'\')">插线</button></div></div>';
     });
     if(!ph) ph = '<div class="empty">暂时没有待接的线</div>';
@@ -670,6 +778,41 @@ textarea:focus{border-color:var(--red)}
     save(); render(); renderKey();
   };
 
+  /* ---------- 反向磁力：这条提示词能不能吸到我 ---------- */
+  function pullAll(text){
+    var tags = analyze(text).tags, out = [];
+    ST.supply.forEach(function(s){
+      var bag = (s.n || '') + (s.d || '');
+      var hits = tags.filter(function(t){ return bag.indexOf(t) >= 0; });
+      if(hits.length) out.push({c:s.c, n:s.n, score:Math.min(96, 32 + 18*hits.length)});
+    });
+    LIB.forEach(function(g){
+      if(tags.indexOf(g.tags[0]) < 0 && tags.length) return;
+      g.items.forEach(function(it){
+        var hits = tags.filter(function(t){ return g.tags.indexOf(t) >= 0; });
+        if(hits.length) out.push({c:it.c, n:it.n, score:Math.min(94, 28 + 15*hits.length)});
+      });
+    });
+    if(!out.length){
+      LIB[0].items.slice(0,3).forEach(function(it){ out.push({c:it.c, n:it.n, score:41}); });
+    }
+    out.sort(function(a,b){ return b.score - a.score; });
+    return out.slice(0,3);
+  }
+  function pullToMe(text){
+    if(!ST.supply.length) return null;
+    var tags = analyze(text).tags;
+    var best = null;
+    ST.supply.forEach(function(s){
+      var bag = (s.n || '') + (s.d || '');
+      var hits = tags.filter(function(t){ return bag.indexOf(t) >= 0; });
+      if(!hits.length) return;
+      var score = Math.min(96, 32 + 18 * hits.length);
+      if(!best || score > best.score) best = {c:s.c, n:s.n, score:score};
+    });
+    return best;
+  }
+
   /* ---------- 双入口：办事 / 接活 ---------- */
   function applyMode(){
     var m = ST.mode || 'both';
@@ -701,7 +844,8 @@ textarea:focus{border-color:var(--red)}
       document.getElementById('supTag').textContent = '未入驻';
     }else{
       ST.supply.forEach(function(s){
-        h += '<div class="supcard"><div class="sc"><b>'+esc(s.n)+'</b>'
+        h += '<div class="supcard"><div class="sc"><b>'
+           + '<span class="mcode">'+esc(s.c||'S-00')+'</span>'+esc(s.n)+'</b>'
            + '<span>'+esc(s.d)+'</span>'
            + '<span>应答 '+esc(s.t)+' · 参考 '+esc(s.p)+'</span></div>'
            + '<div class="badge">在盘</div></div>';
@@ -713,7 +857,8 @@ textarea:focus{border-color:var(--red)}
   document.getElementById('supBtn').addEventListener('click', function(){
     var n = val('supName'), d = val('supDo');
     if(!n || !d){ toast('店名和能办什么都要填'); return; }
-    ST.supply.unshift({n:n, d:d, t:val('supTime') || '随时', p:val('supPrice') || '面议', at:Date.now()});
+    ST.supply.unshift({c:'S-' + ('0'+(ST.supply.length+1)).slice(-2),
+                       n:n, d:d, t:val('supTime') || '随时', p:val('supPrice') || '面议', at:Date.now()});
     ST.supply = ST.supply.slice(0, 8);
     ['supName','supDo','supTime','supPrice'].forEach(function(id){
       document.getElementById(id).value = '';
@@ -723,12 +868,21 @@ textarea:focus{border-color:var(--red)}
     toast('已上架，别人一摇铃你就可能被选中');
   });
 
+  document.getElementById('autoBtn').addEventListener('click', function(){
+    ST.auto = (ST.auto === false);
+    save();
+    this.textContent = '自动吸附：' + (ST.auto === false ? '关' : '开');
+    toast(ST.auto === false ? '关掉自动吸附，改成手动插线' : '开着自动吸附，对上就吸进来');
+  });
+
   setInterval(tick, 1000);
   tick();
   render();
   renderKey();
   renderSupply();
   applyMode();
+  document.getElementById('autoBtn').textContent =
+    '自动吸附：' + (ST.auto === false ? '关' : '开');
 })();
 </script>
 </body>

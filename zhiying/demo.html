@@ -5,325 +5,159 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
-<title>智影 AI · 一句话把会做的人吸过来</title>
+<title>智影 AI 神器 · 说一句，有人接住</title>
 <style>
-:root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e;--gold:#b07a2a;--teal:#0f766e;--bg:#fff}
+:root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e;--ok:#15803d}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
+body{background:#fff;color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
 .wrap{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:14px 16px 16px}
-.top{display:flex;align-items:center;gap:8px;padding-bottom:10px}
+.top{display:flex;align-items:center;gap:10px;padding-bottom:6px}
 .top b{font-size:15px;font-weight:850;letter-spacing:-.2px}
-.top .stp{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
-.bar{height:3px;border-radius:99px;background:#f1f2f4;overflow:hidden;margin-bottom:16px}
-.bar i{display:block;height:100%;width:20%;background:linear-gradient(90deg,#f3c623,var(--red));transition:width .3s ease}
-.stage{flex:1;display:flex;flex-direction:column;justify-content:center}
-.stage>*{animation:in .26s ease both}
-@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.kicker{font-size:12px;font-weight:850;color:var(--red);letter-spacing:.14em;margin-bottom:8px}
-h1{font-size:30px;line-height:1.28;font-weight:900;letter-spacing:-.6px}
-h1 em{font-style:normal;color:var(--red)}
-.lead{font-size:15px;color:#374151;margin-top:12px;line-height:1.75}
-.lead b{color:var(--red)}
-.foot{padding-top:14px}
-.btn{display:block;width:100%;padding:15px;border:0;border-radius:13px;font:inherit;font-size:16.5px;font-weight:850;
-  background:#111827;color:#fff;cursor:pointer}
-.btn.red{background:var(--red);box-shadow:0 10px 24px rgba(200,16,46,.22)}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;margin-top:8px}
-.note{font-size:11px;color:#9ca3af;text-align:center;line-height:1.7;margin-top:10px}
-/* 客户说话 */
-.say{border:1px solid var(--line);border-radius:16px;padding:13px 14px;background:#fafafa;font-size:16.5px;font-weight:700;min-height:58px}
-.say .cur{display:inline-block;width:2px;height:19px;background:var(--red);vertical-align:-3px;animation:bl .9s steps(2) infinite}
-@keyframes bl{50%{opacity:0}}
-.who{font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:6px}
-/* 吸住卡 */
-.hit{border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-top:12px;position:relative;overflow:hidden}
-.hit.snap{animation:snap .5s cubic-bezier(.2,.9,.3,1.2) both}
-@keyframes snap{0%{opacity:0;transform:translateY(26px) scale(.94)}60%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{transform:none}}
-.hit .cd{font:850 12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:#111827;color:#fff;border-radius:6px;padding:2px 8px;display:inline-block}
-.hit h3{font-size:19px;font-weight:900;margin-top:8px;letter-spacing:-.2px}
-.hit .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
-.hit .why{font-size:12px;color:#374151;margin-top:9px;background:#fafaf9;border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.6}
-.hit .why b{color:var(--red)}
-.hit .pw{position:absolute;top:12px;right:12px;font-size:11px;font-weight:850;color:var(--teal);background:#ecfdf5;border-radius:99px;padding:3px 9px}
-.qr{width:70px;height:70px;border:1px solid var(--line);border-radius:8px;background:#fff;image-rendering:pixelated}
-.qrow{display:flex;gap:10px;align-items:center;margin-top:10px}
-.qrow .qt{font-size:11px;color:var(--muted);line-height:1.6}
-/* 候选 */
-.pick{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:9px;display:flex;gap:10px;align-items:center;cursor:pointer}
-.pick.on{border-color:var(--red);background:#fff7f8;box-shadow:0 8px 20px rgba(200,16,46,.10)}
-.pick .k{flex:none;font:850 11px/1.4 ui-monospace,Menlo,monospace;background:#111827;color:#fff;border-radius:5px;padding:2px 6px}
-.pick .t{flex:1;min-width:0}
-.pick .t b{display:block;font-size:14.5px;font-weight:850}
-.pick .t span{display:block;font-size:11.5px;color:var(--muted)}
-.pick .s{flex:none;font-size:12px;font-weight:850;color:var(--teal)}
-/* 契约 */
-.ct{border:2px solid var(--ink);border-radius:14px;padding:12px 13px;margin-top:12px;background:#fff}
-.ct .h{display:flex;align-items:center;gap:8px}
-.ct .h .no{font:850 12px/1.4 ui-monospace,Menlo,monospace;background:var(--ink);color:#fff;border-radius:5px;padding:2px 7px}
-.ct .h .tag{margin-left:auto;font-size:11px;font-weight:850;color:#a16207;background:#fef9c3;border-radius:99px;padding:3px 9px}
-.ct .l{font-size:12px;color:#374151;margin-top:7px;line-height:1.7}
-.ct .l b{color:var(--red)}
-/* 算账 */
-.money{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.money div{border:1px solid var(--line);border-radius:12px;padding:10px 11px}
-.money b{display:block;font-size:21px;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
-.money span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
-.sum{margin-top:11px;font-size:12.5px;color:#374151;line-height:1.8;background:#fafaf9;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
-.sum b{color:var(--red);font-size:15px}
-/* 自己试一句 */
-.trybar{display:flex;gap:8px;margin-top:12px}
-.trybar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px 13px;
-  font:inherit;font-size:15px;outline:none;background:#fff}
+.top small{font-size:11.5px;color:var(--muted)}
+.top button{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:99px;
+  padding:5px 12px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+.flow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:8px 0}
+/* 客户一句 */
+.q{align-self:flex-end;max-width:86%;background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;
+  padding:11px 14px;font-size:16.5px;font-weight:700;line-height:1.5;animation:up .3s ease both}
+/* 结果卡 */
+.a{align-self:flex-start;width:100%;border:1px solid var(--line);border-radius:16px;padding:12px 13px;
+  animation:up .34s ease both;animation-delay:.18s}
+.a .row{display:flex;align-items:center;gap:8px}
+.a .code{font:850 11px/1.4 ui-monospace,Menlo,monospace;background:#f3f4f6;color:#111827;border-radius:5px;padding:2px 7px}
+.a .ok{margin-left:auto;font-size:11.5px;font-weight:850;color:#fff;background:var(--ok);border-radius:99px;padding:3px 9px}
+.a h3{font-size:18px;font-weight:900;margin-top:7px;letter-spacing:-.2px}
+.a p{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.55}
+.a .b{font-size:11.5px;color:var(--red);font-weight:800;margin-top:5px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.foot{padding-top:10px}
+.trybar{display:flex;gap:8px}
+.trybar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:13px;padding:13px;
+  font:inherit;font-size:15px;outline:none}
 .trybar input:focus{border-color:var(--red)}
-.trybar button{flex:none;border:0;border-radius:12px;background:var(--red);color:#fff;font:inherit;
-  font-size:15px;font-weight:850;padding:0 20px;cursor:pointer}
+.trybar button{flex:none;border:0;border-radius:13px;background:var(--red);color:#fff;
+  font:inherit;font-size:15px;font-weight:850;padding:0 20px;cursor:pointer}
+.more{margin-top:9px;text-align:center}
+.more button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+.sell{margin-top:10px;border:1px solid var(--line);border-radius:13px;padding:11px 13px;font-size:12.5px;
+  line-height:1.85;color:#374151;display:none}
+.sell.on{display:block}
+.sell b{color:var(--red)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <b>智影 AI · 演示</b>
-    <span class="stp" id="stp">1 / 6</span>
+    <b>智影 AI</b><small>说一句，有人接住</small>
+    <button id="again">重播</button>
   </div>
-  <div class="bar"><i id="bar"></i></div>
-  <div class="stage" id="stage"></div>
-  <div class="trybar">
-    <input id="q" placeholder="你自己试一句：要好酒 / 要种子 / 要工具" autocomplete="off">
-    <button id="go">试</button>
-  </div>
+
+  <div class="flow" id="flow"></div>
+
   <div class="foot">
-    <button class="btn red" id="next">开始</button>
-    <div class="note" id="note">这是演示，不收款 · 数据全在本机</div>
+    <div class="trybar">
+      <input id="q" placeholder="你也说一句：要好酒 / 要种子五金" autocomplete="off">
+      <button id="go">试</button>
+    </div>
+    <div class="more"><button id="sellBtn">这四样在卖 ›</button></div>
+    <div class="sell" id="sell">
+      现在就卖这四样：<br>
+      · <b>2 家已在架</b>：九客堂好酒 J-01、鸿源种子五金 H-01<br>
+      · <b>30 个上架位</b>：帮你拍片 + 打码 + 挂上盘<br>
+      · <b>会费</b> 39 / 99 / 299（月 / 季 / 年）<br>
+      · <b>每单</b> 59 起，码对上才放款<br>
+      <span style="color:#9ca3af">没有算力、没有云、不承诺秒出片 —— 这些不卖。</span>
+    </div>
   </div>
 </div>
-<script src="./qrcode.js"></script>
 <script>
 (function(){
-  var step = 0, sel = -1, timer = null;
+  var flow = document.getElementById('flow');
+  var qEl = document.getElementById('q');
 
-  var HITS = {
-    wine: {c:'J-01', n:'九客堂好酒', sub:'好酒 · 白酒/喜酒/送礼 · 还能安排安静包间 · 10 分钟应答',
-           why:'你说「<b>好酒、好环境、坐下来喝</b>」，它不止卖酒，<b>连场子一起给你安排</b>；盘上这一类只有它，直接吸住。',
-           pw:'吸力 94%'},
-    seed: {c:'H-01', n:'鸿源种子', sub:'种子 / 化肥 / 育苗 / 种植指导 · 15 分钟应答',
-           why:'你说「<b>种子、自己种菜、自力更生</b>」，它接种子也接<b>怎么种</b>；这一类只有它在盘上，直接吸住。',
-           pw:'吸力 96%'},
-    tool: {c:'H-01', n:'鸿源工具 · 五金', sub:'工具 / 水管 / 电机配件 / 维修 · 送货上门',
-           why:'你说「<b>工具齐全</b>」，它的五金件最全，当场吸住。',
-           pw:'吸力 95%'},
-    co:   {c:'Z-01', n:'智影 AI · 共创线', sub:'把你劳动里的改进拍成片子 · 打码上架 · 参与分账',
-           why:'你说「<b>劳动过程中参与开发创新</b>」，智影 AI 接住：<b>你的改法拍成片、打上码、挂上盘</b>，卖出去你分钱。',
-           pw:'吸力 91%'}
-  };
-  /* 盘上真有的两家：别人输入什么，就按这两家真匹配 */
   var SUP = [
-    {c:'J-01', n:'九客堂好酒', z:'白酒 / 喜酒 / 送礼 · 好环境包间 · 10 分钟应答',
+    {c:'J-01', n:'九客堂好酒', z:'白酒 / 喜酒 / 送礼 · 好环境包间',
      d:'好酒 白酒 酱酒 喜酒 酒水 送礼 婚宴 包间 环境 喝酒 招待 聚会'},
-    {c:'H-01', n:'鸿源种子 · 五金', z:'种子 / 化肥 / 育苗 · 五金工具 / 水管电机配件 · 15 分钟应答',
+    {c:'H-01', n:'鸿源种子 · 五金', z:'种子 / 化肥 / 育苗 · 五金工具 / 水管电机配件',
      d:'种子 化肥 育苗 种菜 种植 农活 自力更生 五金 工具 螺丝 水管 电机 维修 配件'}
   ];
-  var tryMode = false, tryText = '';
 
-  var RECS = [
-    {c:'V-01', n:'快版短剧线', m:'59 元 · 当天出片', s:56},
-    {c:'V-04', n:'探店实拍线', m:'99 元 · 次日交片', s:56},
-    {c:'V-02', n:'口播剪辑线', m:'39 元起 · 约 2 小时', s:38}
+  var SCRIPT = [
+    {q:'我要好酒，还要个安静地方坐下来喝',
+     a:[{c:'J-01', n:'九客堂好酒', z:'酒和包间一起安排 · 10 分钟回', s:94}]},
+    {q:'我要种子，自己种菜，自力更生',
+     a:[{c:'H-01', n:'鸿源种子', z:'种子、化肥、怎么种都教 · 15 分钟回', s:96}]},
+    {q:'我要工具齐全，还想在劳动里参与改进',
+     a:[{c:'H-01', n:'鸿源工具 · 五金', z:'工具 / 水管 / 电机配件 · 送货', s:95},
+        {c:'Z-01', n:'智影 AI · 共创线', z:'你的改法拍成片、打码上架、卖出去分钱', s:91}]}
   ];
 
-  var stage = document.getElementById('stage');
-  var next = document.getElementById('next');
-  var stp = document.getElementById('stp');
-  var bar = document.getElementById('bar');
-  var note = document.getElementById('note');
-
-  function qr(c, code){
-    if(!window.qrcode || !c) return;
-    try{
-      var q = window.qrcode(0, 'M'); q.addData(code); q.make();
-      var n = q.getModuleCount(), pad = 3, u = 4;
-      c.width = (n + pad * 2) * u; c.height = c.width;
-      var x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-      x.fillStyle = '#000';
-      for(var y=0;y<n;y++) for(var xx=0;xx<n;xx++) if(q.isDark(y, xx)) x.fillRect((xx+pad)*u, (y+pad)*u, u, u);
-    }catch(e){}
-  }
-  function hitCard(h){
-    return '<div class="hit snap"><span class="pw">' + h.pw + '</span>'
-      + '<div class="cd">' + h.c + '</div>'
-      + '<h3>' + h.n + '</h3>'
-      + '<div class="sub">' + h.sub + '</div>'
-      + '<div class="why">' + h.why + '</div>'
-      + '<div class="qrow"><canvas class="qr" data-c="' + h.c + '"></canvas>'
-      + '<div class="qt">这个码已经打在他的片子上<br>扫到就对，不用认识彼此</div></div>'
-      + '</div>';
-  }
-  function typeSay(text){
-    var el = document.getElementById('sayTxt');
-    if(!el) return;
-    var i = 0;
-    clearInterval(timer);
-    timer = setInterval(function(){
-      i++;
-      el.innerHTML = text.slice(0, i) + (i < text.length ? '<span class="cur"></span>' : '');
-      if(i >= text.length) clearInterval(timer);
-    }, 55);
-  }
-  function sayBox(who, text){
-    return '<div class="who">' + who + '</div><div class="say"><span id="sayTxt"></span></div>';
-  }
   function esc(s){
     return String(s).replace(/[&<>"]/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
     });
   }
-  function zyMatch(txt){
+  function card(a){
+    return '<div class="a"><div class="row"><span class="code">' + a.c + '</span>'
+      + '<span class="ok">已接住</span></div>'
+      + '<h3>' + esc(a.n) + '</h3><p>' + esc(a.z) + '</p>'
+      + '<div class="b">吸力 ' + a.s + '% · 不用认识，码对上就成交</div></div>';
+  }
+  function sayQ(t){
+    flow.insertAdjacentHTML('beforeend', '<div class="q">' + esc(t) + '</div>');
+  }
+  function sayA(list){
+    list.forEach(function(a){
+      flow.insertAdjacentHTML('beforeend', card(a));
+    });
+    flow.scrollTop = flow.scrollHeight;
+  }
+
+  var timers = [];
+  function clearAll(){
+    timers.forEach(clearTimeout);
+    timers = [];
+    flow.innerHTML = '';
+  }
+  function play(){
+    clearAll();
+    SCRIPT.forEach(function(s, i){
+      timers.push(setTimeout(function(){ sayQ(s.q); }, i * 1500));
+      timers.push(setTimeout(function(){ sayA(s.a); }, i * 1500 + 520));
+    });
+  }
+
+  function match(txt){
     var out = [];
     SUP.forEach(function(s){
       var hits = s.d.split(' ').filter(function(w){ return w && txt.indexOf(w) >= 0; });
       if(!hits.length) return;
-      out.push({s:s, hits:hits, sc:Math.min(97, 70 + 12 * hits.length)});
+      out.push({c:s.c, n:s.n, z:s.z, s:Math.min(97, 70 + 12 * hits.length)});
     });
-    return out.sort(function(a, b){ return b.sc - a.sc; });
-  }
-  function drawTry(){
-    var list = zyMatch(tryText);
-    var h = '<div class="who">你说</div><div class="say">' + esc(tryText) + '</div>';
-    if(!list.length){
-      h += '<div class="lead" style="margin-top:14px">供给盘里现在还没有能接这一句的。<br>'
-         + '<b>我们不硬凑</b>——盘上没有，就是没有。</div>';
-    }else{
-      h += '<div class="who" style="margin-top:12px">立刻吸住 ' + list.length + ' 家</div>';
-      list.forEach(function(x){
-        h += hitCard({c:x.s.c, n:x.s.n, sub:x.s.z,
-          why:'对上「<b>' + x.hits.slice(0, 3).join('」「') + '</b>」，这类活儿只有它在盘上。',
-          pw:'吸力 ' + x.sc + '%'});
-      });
-    }
-    stage.innerHTML = h;
-    stp.textContent = '自己试';
-    bar.style.width = '100%';
-    next.textContent = '回演示';
-    note.textContent = '这是真匹配，不是录好的';
-    Array.prototype.forEach.call(stage.querySelectorAll('canvas.qr'), function(c){
-      qr(c, c.getAttribute('data-c'));
-    });
+    return out.sort(function(a, b){ return b.s - a.s; });
   }
   function runTry(){
-    var t = (document.getElementById('q').value || '').trim();
+    var t = (qEl.value || '').trim();
     if(!t) return;
-    tryMode = true; tryText = t; render();
-  }
-
-  var STEPS = [
-    function(){
-      return '<div class="kicker">智影 AI 神器</div>'
-        + '<h1>你说一句要什么，<br><em>当场有人接住</em>。</h1>'
-        + '<div class="lead">这不是聊天机器人。你在下面说一句，系统<b>当场找出谁能办、多少钱、多久到</b>；'
-        + '双方不用认识，码对上就成交。</div>'
-        + '<div class="money" style="margin-top:14px">'
-        + '<div><b>要好酒</b><span>九客堂接住 · 酒和安静场子一起安排</span></div>'
-        + '<div><b>要种子五金</b><span>鸿源接住 · 种子、化肥、工具一次给齐</span></div>'
-        + '<div><b>想动手改</b><span>你的改法拍成片、打码上架，卖出去分钱</span></div>'
-        + '<div><b>试试看</b><span>下面输入框写一句，点「试」，不用注册</span></div>'
-        + '</div>';
-    },
-    function(){
-      return sayBox('客户 · 想喝一口好的', '我要好酒，还想要个安静的好环境，坐下来慢慢喝')
-        + hitCard(HITS.wine);
-    },
-    function(){
-      return sayBox('客户 · 想自己种菜', '我要种子，自己种菜，自力更生')
-        + hitCard(HITS.seed);
-    },
-    function(){
-      return sayBox('客户 · 想动手干活', '我要工具齐全，还想在劳动过程中参与开发创新')
-        + '<div class="who" style="margin-top:10px">一句话，吸住两家</div>'
-        + hitCard(HITS.tool)
-        + hitCard(HITS.co);
-    },
-    function(){
-      var h = sayBox('客户 · 火锅店老板', '帮我做一个火锅店开业的短视频');
-      h += '<div class="who" style="margin-top:12px">智影 AI 挑出 3 条线</div>';
-      RECS.forEach(function(r, i){
-        h += '<div class="pick' + (sel === i ? ' on' : '') + '" data-i="' + i + '">'
-           + '<span class="k">' + r.c + '</span>'
-           + '<span class="t"><b>' + r.n + '</b><span>' + r.m + '</span></span>'
-           + '<span class="s">吸力 ' + r.s + '%</span></div>';
-      });
-      if(sel >= 0){
-        var r = RECS[sel];
-        h += '<div class="ct"><div class="h"><span class="no">CT-8F3K</span>'
-           + '<span style="font-size:12px;color:#374151">需方 D-07 · 供方 ' + r.c + '</span>'
-           + '<span class="tag">待配对</span></div>'
-           + '<div class="l">托管 <b>¥59</b> 已锁定，码对上才放款<br>限 24 小时 · 双方互不认识，只认码</div></div>';
-      }
-      return h;
-    },
-    function(){
-      return '<div class="kicker">预售 · 只卖我们真有的</div>'
-        + '<h1>现在能卖的，<br><em>就这四样</em>。</h1>'
-        + '<div class="money">'
-        + '<div><b>2 家</b><span>已在架：九客堂好酒 J-01、鸿源种子五金 H-01</span></div>'
-        + '<div><b>30 个</b><span>上架位预售：帮你拍片 + 打码 + 挂上盘</span></div>'
-        + '<div><b>39 / 99 / 299</b><span>会员会费：月 / 季 / 年，含派单</span></div>'
-        + '<div><b>59 起</b><span>每单服务费：码对上才放款</span></div>'
-        + '</div>'
-        + '<div class="sum">已经能交付的只有：<b>两条现成片子</b>、<b>上架打码</b>、<b>会员派单</b>、<b>按单服务</b>。<br>'
-        + '没有算力、没有云、不承诺秒出片 —— 这些我们<b>不卖</b>。</div>';
-    },
-    function(){
-      return '<div class="kicker">就这些</div>'
-        + '<h1>要酒、要种子、要工具、<br><em>要参与创新</em>。</h1>'
-        + '<div class="lead">说一句 → 立刻吸住 → 出契约 → 码对上才放款。<br>'
-        + '酒找九客堂，种子和工具找鸿源，想动手改点什么找 <b>鸿源 + 智影 AI</b>。<br><br>'
-        + '这就是<b>智影 AI</b>。</div>';
+    clearAll();
+    sayQ(t);
+    var list = match(t);
+    if(!list.length){
+      flow.insertAdjacentHTML('beforeend',
+        '<div class="a"><h3>盘上没有能接的</h3><p>我们不硬凑——盘上没有，就是没有。</p></div>');
+      return;
     }
-  ];
-
-  var SAYS = {
-    1: '我要好酒，还想要个安静的好环境，坐下来慢慢喝',
-    2: '我要种子，自己种菜，自力更生',
-    3: '我要工具齐全，还想在劳动过程中参与开发创新',
-    4: '帮我做一个火锅店开业的短视频'
-  };
-
-  function render(){
-    if(tryMode){ drawTry(); return; }
-    sel = (step === 4) ? sel : -1;
-    stage.innerHTML = STEPS[step]();
-    stp.textContent = (step + 1) + ' / ' + STEPS.length;
-    bar.style.width = ((step + 1) / STEPS.length * 100) + '%';
-    next.textContent = step === 0 ? '开始演示' : (step === STEPS.length - 1 ? '再看一遍' : '下一步');
-    note.textContent = step === 5
-      ? '只预售已经能交付的 · 本页不收款'
-      : '这是演示，不收款 · 数据全在本机';
-
-    if(SAYS[step]) typeSay(SAYS[step]);
-
-    Array.prototype.forEach.call(stage.querySelectorAll('canvas.qr'), function(c){
-      qr(c, c.getAttribute('data-c'));
-    });
-    Array.prototype.forEach.call(stage.querySelectorAll('.pick'), function(p){
-      p.addEventListener('click', function(){
-        sel = Number(p.getAttribute('data-i'));
-        render();
-      });
-    });
+    sayA(list);
   }
 
-  next.addEventListener('click', function(){
-    if(tryMode){ tryMode = false; step = 0; sel = -1; render(); return; }
-    if(step === STEPS.length - 1){ step = 0; sel = -1; }
-    else step++;
-    render();
-  });
+  document.getElementById('again').addEventListener('click', play);
   document.getElementById('go').addEventListener('click', runTry);
-  document.getElementById('q').addEventListener('keydown', function(e){
-    if(e.key === 'Enter') runTry();
+  qEl.addEventListener('keydown', function(e){ if(e.key === 'Enter') runTry(); });
+  document.getElementById('sellBtn').addEventListener('click', function(){
+    document.getElementById('sell').classList.toggle('on');
   });
 
-  render();
+  play();
 })();
 </script>
 </body>

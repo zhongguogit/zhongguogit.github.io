@@ -36,6 +36,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
 .dm{position:absolute;left:16px;right:16px;bottom:78px;text-align:center;z-index:4;
   font:800 11.5px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:rgba(255,255,255,.55)}
 .dm b{color:#ff4d63}
+.okline{width:100%;text-align:center;margin-top:12px;font-size:12.5px;font-weight:850;color:#34d399}
 .miss{width:100%;text-align:center;font-size:12.5px;line-height:1.8;color:#8b8f98;padding:26px 10px;
   border:1px dashed rgba(255,255,255,.16);border-radius:14px}
 @keyframes suck{0%{opacity:0;transform:translateY(90px) scale(.6) rotate(-8deg)}
@@ -153,6 +154,12 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
       d.appendChild(cd);
       cards.appendChild(d);
     });
+    if(codes.length){
+      var nc0 = needCode(txt) || '—';
+      var ok = document.createElement('div'); ok.className = 'okline';
+      ok.innerHTML = '✅ 推荐成功 · 两码对上「' + nc0 + '」';
+      cards.appendChild(ok);
+    }
     if(!codes.length){
       var miss = document.createElement('div'); miss.className = 'miss';
       miss.innerHTML = '没吸到 · 说清要什么：<br>好酒 / 种子 / 工具 / 开发';
@@ -160,7 +167,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     }
     var dm = document.getElementById('dm');
     var nc = needCode(txt);
-    dm.innerHTML = nc ? '你的码 <b>' + nc + '</b> · 两码对上才吸' : '你的码 · 说一句就生成';
+    dm.innerHTML = nc ? '你的码 <b>' + nc + '</b> · 一吸即推荐成功' : '你的码 · 说一句就生成';
   }
 
   var timers = [], auto = true, step = 0, voice = true;

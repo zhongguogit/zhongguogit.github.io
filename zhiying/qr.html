@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0b0d">
+<title>磁力二维码 · 打码与配对</title>
+<style>
+:root{--red:#c8102e;--line:rgba(255,255,255,.14);--ink:#e5e7eb;--mut:#8b8f98}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0b0b0d;color:#fff;font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:20px;font-weight:900;letter-spacing:-.3px}
+h1 small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-top:3px;letter-spacing:0}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;background:#121215}
+.t{font-size:12px;font-weight:850;letter-spacing:.08em;color:var(--mut);margin-bottom:10px}
+.inp{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;border-radius:11px;
+  padding:12px;font:inherit;font-size:15px;outline:none;margin-bottom:8px}
+.inp:focus{border-color:var(--red)}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;font:inherit;font-size:15.5px;
+  font-weight:850;background:var(--red);color:#fff;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff}
+.btn:disabled{opacity:.45}
+.qbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}
+#qrCv{width:220px;height:220px;background:#fff;border-radius:10px;image-rendering:pixelated}
+.code{font:850 15px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#34d399}
+.name{font-size:12.5px;color:var(--mut)}
+.res{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;
+  font-size:14px;font-weight:800;color:var(--mut);line-height:1.7}
+.res.ok{border-color:rgba(52,211,153,.55);color:#34d399}
+.res.no{border-color:rgba(248,113,113,.55);color:#f87171}
+.res b{display:block;font-size:20px;letter-spacing:.1em;margin-top:4px}
+#scanCv{display:none}
+.hint{font-size:11.5px;color:var(--mut);line-height:1.7;margin-top:9px}
+a.dl{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:800;color:#fff;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>磁力二维码
+    <small>打码上架 → 两码对上 → 当场配对</small>
+  </h1>
+
+  <div class="card">
+    <div class="t">① 我的码</div>
+    <input class="inp" id="nm" placeholder="我的服务名，例如：九客堂好酒" autocomplete="off">
+    <input class="inp" id="tg" placeholder="标签，空格分开，例如：好酒 包间 婚宴" autocomplete="off">
+    <button class="btn" id="gen">生成我的码</button>
+    <div class="qbox" id="qbox" style="display:none">
+      <canvas id="qrCv"></canvas>
+      <div class="code" id="codeTxt"></div>
+      <div class="name" id="nameTxt"></div>
+      <a class="dl" id="dl" download="magnet-qr.png">长按图或点这里保存</a>
+    </div>
+    <div class="hint">码由标签算出来，同一套标签永远是同一个码；印在片子里，别人扫到就能吸到你。</div>
+  </div>
+
+  <div class="card">
+    <div class="t">② 扫别人的码 · 配对</div>
+    <input type="file" id="file" accept="image/*" style="display:none">
+    <button class="btn ghost" id="pick">拍照 / 选一张带码的图</button>
+    <canvas id="scanCv"></canvas>
+    <div class="res" id="res">还没扫 · 扫到码就自动判</div>
+  </div>
+</div>
+
+<script src="./qrcode.js"></script>
+<script src="./jsQR.js"></script>
+<script>
+(function(){
+  var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  var KEY = 'zymag_mine';
+
+  function hash4(str){
+    var h = 2166136261;
+    for(var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return B32[h & 31] + B32[(h >>> 5) & 31] + B32[(h >>> 10) & 31] + B32[(h >>> 15) & 31];
+  }
+  function codeOf(tags){ return hash4(tags.slice().sort().join('|')); }
+
+  var cv = document.getElementById('qrCv'), ctx = cv.getContext('2d');
+  var box = document.getElementById('qbox'), codeTxt = document.getElementById('codeTxt');
+  var nameTxt = document.getElementById('nameTxt'), dl = document.getElementById('dl');
+  var res = document.getElementById('res'), scanCv = document.getElementById('scanCv');
+
+  function drawQR(text){
+    var qr = new qrcode(0, 'M');
+    qr.addData(text); qr.make();
+    var n = qr.getModuleCount(), pad = 4, size = n + pad * 2, scale = 8;
+    cv.width = size * scale; cv.height = size * scale;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#000';
+    for(var r = 0; r < n; r++){
+      for(var c = 0; c < n; c++){
+        if(qr.isDark(r, c)) ctx.fillRect((c + pad) * scale, (r + pad) * scale, scale, scale);
+      }
+    }
+  }
+
+  function mine(){ try{ return JSON.parse(localStorage.getItem(KEY) || 'null') }catch(e){ return null } }
+
+  document.getElementById('gen').onclick = function(){
+    var nm = (document.getElementById('nm').value || '').trim() || '我的服务';
+    var tags = (document.getElementById('tg').value || '').trim().split(/\s+/).filter(Boolean);
+    if(!tags.length){ alert('先写几个标签，例如：好酒 包间 婚宴'); return; }
+    var code = codeOf(tags);
+    var payload = 'ZYMAG:' + code;
+    drawQR(payload);
+    codeTxt.textContent = code;
+    nameTxt.textContent = nm + ' · ' + tags.join(' ');
+    dl.href = cv.toDataURL('image/png');
+    box.style.display = 'flex';
+    try{ localStorage.setItem(KEY, JSON.stringify({c:code, n:nm, tags:tags})) }catch(e){}
+    res.className = 'res'; res.textContent = '你的码已生成 · 拿它去扫别人的片子吧';
+  };
+
+  document.getElementById('pick').onclick = function(){ document.getElementById('file').click() };
+
+  document.getElementById('file').onchange = function(){
+    var f = this.files && this.files[0];
+    if(!f) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function(){
+      var w = img.naturalWidth, h = img.naturalHeight;
+      scanCv.width = w; scanCv.height = h;
+      var g = scanCv.getContext('2d');
+      g.drawImage(img, 0, 0);
+      var data = g.getImageData(0, 0, w, h);
+      var got = null;
+      try{ if(window.jsQR) got = jsQR(data.data, w, h, { inversionAttempts: 'attemptBoth' }) }catch(e){}
+      URL.revokeObjectURL(url);
+      if(!got || !got.data){ res.className = 'res no'; res.innerHTML = '没读到码<br><small>把码拍清楚一点，或裁掉多余背景</small>'; return }
+      var txt = String(got.data).trim();
+      var m = txt.match(/([0-9A-HJKMNP-TV-Z]{4})/);
+      var c = m ? m[1] : txt;
+      var me = mine();
+      if(me && me.c === c){
+        res.className = 'res ok'; res.innerHTML = '两码对上 · 配对成功<b>' + c + '</b>';
+      }else if(me){
+        res.className = 'res no'; res.innerHTML = '扫到码，但和你的不同<b>' + c + '</b>';
+      }else{
+        res.className = 'res ok'; res.innerHTML = '扫到供给码<b>' + c + '</b><small>（你自己还没生成码）</small>';
+      }
+    };
+    img.onerror = function(){ res.className = 'res no'; res.textContent = '这张图打不开，换一张试试' };
+    img.src = url;
+  };
+
+  var me0 = mine();
+  if(me0){
+    document.getElementById('nm').value = me0.n || '';
+    document.getElementById('tg').value = (me0.tags || []).join(' ');
+    drawQR('ZYMAG:' + me0.c);
+    codeTxt.textContent = me0.c;
+    nameTxt.textContent = (me0.n || '') + ' · ' + (me0.tags || []).join(' ');
+    dl.href = cv.toDataURL('image/png');
+    box.style.display = 'flex';
+  }
+})();
+</script>
+</body>
+</html>

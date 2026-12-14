@@ -42,7 +42,7 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
 (function(){
   var flow=document.getElementById('flow'), dots=document.getElementById('dots');
   var pick=document.getElementById('pick'), tip=document.getElementById('tip');
-  var vOn=true;
+  var vOn=true, vids=[], spk=null;
 
   var SL=[
     {k:'WHAT', h:'客户说一句话，<br><em>系统当场把人吸过来</em>',
@@ -102,6 +102,8 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
         var v=document.createElement('video'); v.src=it.url; v.playsInline=true; v.loop=true; v.muted=false; v.autoplay=true;
         s.appendChild(v);
         v.play().catch(function(){ v.muted=true; v.play().catch(function(){}); });
+        v.onclick=function(){ v.muted=!v.muted; if(!v.muted) v.play().catch(function(){}) };
+        vids.push(v);
       }else{
         var im=document.createElement('img'); im.src=it.url; s.appendChild(im);
       }
@@ -176,7 +178,10 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
   }
   setTimeout(speakCur, 420);
   ['touchstart','click','wheel'].forEach(function(t){
-    document.addEventListener(t, function(){ speakCur(false) }, {passive:true, once:true});
+    document.addEventListener(t, function(){
+      speakCur(false);
+      vids.forEach(function(v){ if(v.muted){ v.muted=false; v.play().catch(function(){}) } });
+    }, {passive:true, once:true});
   });
 })();
 </script>

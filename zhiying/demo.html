@@ -28,8 +28,14 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
 .c{width:108px;border-radius:14px;overflow:hidden;background:#141416;border:1px solid rgba(255,255,255,.14);
   animation:suck .55s cubic-bezier(.2,.9,.25,1.25) both}
 .c canvas{display:block;width:100%;height:132px}
-.c .nm{font-size:11px;line-height:1.4;padding:6px 7px;color:#e5e7eb;text-align:center;
+.c .nm{font-size:11px;line-height:1.4;padding:6px 7px 2px;color:#e5e7eb;text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .cd{font:800 9.5px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center;
+  padding:0 4px 7px;color:#9ca3af;white-space:nowrap}
+.c .cd.ok{color:#34d399}
+.dm{position:absolute;left:16px;right:16px;bottom:78px;text-align:center;z-index:4;
+  font:800 11.5px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:rgba(255,255,255,.55)}
+.dm b{color:#ff4d63}
 @keyframes suck{0%{opacity:0;transform:translateY(90px) scale(.6) rotate(-8deg)}
   70%{opacity:1;transform:translateY(-6px) scale(1.04) rotate(2deg)}100%{transform:none}}
 /* 一句话输入 */
@@ -47,6 +53,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
   <div class="magnet">🧲</div>
   <button class="snd" id="snd" aria-label="语音">🔇</button>
   <div class="cards" id="cards"></div>
+  <div class="dm" id="dm">你的码 · 说一句就生成</div>
   <div class="bar">
     <input id="q" placeholder="客户想要啥？" autocomplete="off">
     <button id="go">🧲</button>
@@ -102,7 +109,32 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     for(var i = 0; i < SUP.length; i++) if(SUP[i].c === c) return SUP[i];
     return {c:c, n:c, d:''};
   }
-  function draw(codes, clear){
+  /* 双向码：供给方的码由它的标签生成；客户的码由他命中的标签生成。两边同一套算法，对上才是同一个码。 */
+  var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  function hash4(str){
+    var h = 2166136261;
+    for(var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return B32[h & 31] + B32[(h >>> 5) & 31] + B32[(h >>> 10) & 31] + B32[(h >>> 15) & 31];
+  }
+  function wordsOf(s){ return (s.d || '').split(' ').filter(Boolean); }
+  function supCode(s){ return hash4(wordsOf(s).sort().join('|')); }
+  function hitWords(txt){
+    var out = [];
+    if(!txt) return out;
+    SUP.forEach(function(s){
+      wordsOf(s).forEach(function(w){
+        if(w && txt.indexOf(w) >= 0 && out.indexOf(w) < 0) out.push(w);
+      });
+    });
+    return out;
+  }
+  function needCode(txt){
+    var w = hitWords(txt);
+    if(!w.length) return '';
+    return hash4(w.slice().sort().join('|'));
+  }
+
+  function draw(codes, clear, txt){
     if(clear) cards.innerHTML = '';
     codes.forEach(function(c, i){
       var s2 = byCode(c);
@@ -111,8 +143,14 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
       d.appendChild(cover(s2));
       var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = s2.n;
       d.appendChild(nm);
+      var cd = document.createElement('div'); cd.className = 'cd ok';
+      cd.textContent = '码 ' + supCode(s2) + ' · 对上';
+      d.appendChild(cd);
       cards.appendChild(d);
     });
+    var dm = document.getElementById('dm');
+    var nc = needCode(txt);
+    dm.innerHTML = nc ? '你的码 <b>' + nc + '</b> · 两码对上才吸' : '你的码 · 说一句就生成';
   }
 
   var timers = [], auto = true, step = 0, voice = true;
@@ -126,7 +164,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     if(step >= SCRIPT.length){ step = 0; cards.innerHTML = ''; }
     var s2 = SCRIPT[step];
     qEl.value = s2.q;
-    draw(s2.hit, false);
+    draw(s2.hit, false, s2.q);
     speak(s2.q);
     step++;
     timers.push(setTimeout(loop, 4300));
@@ -145,7 +183,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     var t = (qEl.value || '').trim();
     if(!t) return;
     stopAuto();
-    draw(match(t), true);
+    draw(match(t), true, t);
     speak(t);
   }
 

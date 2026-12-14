@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
-<script>(function(){var V='20261214c';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261214d';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <title>实时系统 · 总机接线台</title>
@@ -81,6 +81,22 @@ textarea:focus{border-color:var(--red)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);max-width:calc(100% - 40px);padding:9px 15px;border-radius:999px;background:#17191d;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* 一句话快捷示例 */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;color:#4b5563;cursor:pointer}
+.chip:active{border-color:var(--red);color:var(--red)}
+
+/* 接线员给出的候选供给方 */
+.opts{margin:4px 0 8px;display:flex;flex-direction:column;gap:6px}
+.op{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#fff;cursor:pointer}
+.op:active{border-color:var(--red);background:#fff7f8}
+.op .on2{flex:1;min-width:0}
+.op .on2 b{display:block;font-size:13.5px;font-weight:800}
+.op .on2 span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.op .pick{flex:none;font-size:11.5px;font-weight:850;color:var(--red)}
+.op .rank{flex:none;width:18px;height:18px;border-radius:50%;background:#f3f4f6;color:#6b7280;font-size:10.5px;font-weight:850;display:flex;align-items:center;justify-content:center}
+.pickHint{font-size:11px;color:var(--gold);margin:2px 0 6px}
+
 /* API 钥匙 */
 .keybox{background:#fafaf9;border:1px solid var(--line);border-radius:12px;padding:10px}
 .keybox code{display:block;font:600 13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;word-break:break-all;color:#111827}
@@ -96,7 +112,7 @@ textarea:focus{border-color:var(--red)}
 <div class="wrap">
 
   <div class="hd">
-    <h1>实时系统<small>总机接线台 · 插上就通，拔下就交付</small></h1>
+    <h1>实时系统<small>万物智联 · 你说一句，接线员替你找齐供给方</small></h1>
     <div class="live"><i></i>在线 <b id="online">12</b> 人<br>待接 <b id="waiting">0</b> 单</div>
   </div>
 
@@ -118,7 +134,13 @@ textarea:focus{border-color:var(--red)}
 
   <section class="card">
     <div class="cardT">说一句话，摇铃找接线员</div>
-    <textarea id="need" placeholder="例：把我店里的菜单做成一张能发朋友圈的图"></textarea>
+    <textarea id="need" placeholder="例：帮我订中午十二点的餐厅，两个人"></textarea>
+    <div class="chips">
+      <button class="chip" data-t="帮我订中午十二点的餐厅，两个人">订餐厅</button>
+      <button class="chip" data-t="把我店里的菜单做成能发朋友圈的长图">做菜单图</button>
+      <button class="chip" data-t="门店活动写三条抖音标题">写抖音标题</button>
+      <button class="chip" data-t="孩子作业照片转成清楚的打印版">修照片</button>
+    </div>
     <button class="btn red" id="sendBtn">摇铃 · 提交需求</button>
     <div class="hint" id="quota">今天还能提 2 单</div>
   </section>
@@ -187,7 +209,6 @@ textarea:focus{border-color:var(--red)}
     QUEUE_MS: 3000,
     DONE_MS: 8000
   };
-  var NAMES = ['阿凯','小林','老周','Momo','阿芸','大飞'];
   var SEED = [
     {text:'把这张菜单做成能发朋友圈的长图', from:'水果店 王姐', lvl:'std'},
     {text:'孩子作业照片转成清楚的打印版', from:'陈女士', lvl:'free'},
@@ -282,6 +303,43 @@ textarea:focus{border-color:var(--red)}
     toastT = setTimeout(function(){ el.classList.remove('show'); }, 1600);
   }
 
+  /* 接线员找来的候选供给方：一句需求 → 三个能接的人 */
+  function supplyFor(text){
+    if(/餐|吃|订座|饭|位/.test(text)){
+      return [
+        {n:'同福楼 · 湘菜', m:'320 米 · 12:00 有四人桌 · 人均 ¥68', k:'首选'},
+        {n:'老广茶居 · 粤菜', m:'600 米 · 12:00 仅剩 1 桌 · 人均 ¥88', k:'次选'},
+        {n:'巷口面馆 · 快餐', m:'150 米 · 12:30 有位 · 人均 ¥32', k:'备选'}
+      ];
+    }
+    if(/菜单|海报|图|设计|logo|名片/.test(text)){
+      return [
+        {n:'智影出稿线 A', m:'约 3 分钟出图 · 可改两版', k:'首选'},
+        {n:'智影出稿线 B', m:'约 8 分钟 · 便宜一半', k:'次选'},
+        {n:'加急线', m:'约 1 分钟 · 加急费', k:'备选'}
+      ];
+    }
+    if(/视频|短剧|剪辑|抖音|标题|文案/.test(text)){
+      return [
+        {n:'快版短剧线', m:'59 元 · 当天出片', k:'首选'},
+        {n:'口播剪辑线', m:'约 2 小时 · 送字幕', k:'次选'},
+        {n:'图文改视频线', m:'约 30 分钟 · 最省', k:'备选'}
+      ];
+    }
+    if(/打印|照片|修图|转文字/.test(text)){
+      return [
+        {n:'修复线 · 甲', m:'约 5 分钟 · 出高清图', k:'首选'},
+        {n:'修复线 · 乙', m:'约 20 分钟 · 更便宜', k:'次选'},
+        {n:'人工精修线', m:'约 1 小时 · 专人处理', k:'备选'}
+      ];
+    }
+    return [
+      {n:'标准接线线 A', m:'约 3 分钟应答', k:'首选'},
+      {n:'标准接线线 B', m:'约 8 分钟应答', k:'次选'},
+      {n:'人工专线', m:'约 1 小时 · 专人跟进', k:'备选'}
+    ];
+  }
+
   /* ---------- 需求方：摇铃 ---------- */
   document.getElementById('sendBtn').addEventListener('click', function(){
     var el = document.getElementById('need');
@@ -293,10 +351,17 @@ textarea:focus{border-color:var(--red)}
       return;
     }
     ST.orders.unshift({id:'o'+Date.now().toString(36), text:text, at:Date.now(),
-                       lvl:ST.tier, by:'', done:false});
+                       lvl:ST.tier, opts:null, by:'', pickAt:0, done:false});
     el.value = '';
     sndRing();
     save(); render();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){
+    c.addEventListener('click', function(){
+      document.getElementById('need').value = c.getAttribute('data-t');
+      document.getElementById('need').focus();
+    });
   });
 
   /* ---------- 接线员：插线 / 拔线 ---------- */
@@ -331,20 +396,36 @@ textarea:focus{border-color:var(--red)}
     save(); render();
   };
 
-  /* ---------- 需求方的单：排队 → 派单 → 交付 ---------- */
+  /* ---------- 需求方的单：振铃 → 给候选 → 接通 → 交付 ---------- */
   function tick(){
     var now = Date.now(), changed = false;
     ST.orders.forEach(function(o){
       var age = now - o.at;
-      if(!o.by && age > CFG.QUEUE_MS){
-        o.by = NAMES[Math.floor(Math.random()*NAMES.length)];
+      if(!o.opts && age > CFG.QUEUE_MS){
+        o.opts = supplyFor(o.text);
         changed = true;
       }
-      if(!o.done && age > CFG.DONE_MS){ o.done = true; changed = true; }
+      if(o.by && !o.done && now - (o.pickAt || o.at) > CFG.DONE_MS){
+        o.done = true; changed = true;
+      }
     });
     if(changed){ save(); render(); }
     else { updateLive(); }
   }
+
+  window.rtPick = function(id, i){
+    for(var j=0;j<ST.orders.length;j++){
+      var o = ST.orders[j];
+      if(o.id !== id) continue;
+      if(!o.opts || o.done || o.by) return;
+      o.by = o.opts[i].n;
+      o.pickAt = Date.now();
+      sndPlug();
+      toast('已接通 ' + o.by + '，正在办');
+      save(); render();
+      return;
+    }
+  };
 
   function updateLive(){
     document.getElementById('online').textContent = 9 + Math.floor(Math.random()*8);
@@ -394,13 +475,27 @@ textarea:focus{border-color:var(--red)}
       oh = '<div class="empty">还没有提交过</div>';
     }else{
       ST.orders.slice(0,12).forEach(function(o){
-        var st, cls;
-        if(o.done){ st='已交付'; cls='done'; }
-        else if(o.by){ st='通话中 · '+o.by; cls='taken'; }
-        else { st='振铃中'; cls='queue'; }
-        oh += '<div class="item"><div class="txt"><b>'+esc(o.text)+'</b>'
-            + '<span>'+hhmm(o.at)+' · '+tier(o.lvl).n+'档 · 接线员按档位给方案</span></div>'
+        var st, cls, sub;
+        if(o.done){ st='已交付'; cls='done'; sub='接线员已办完'; }
+        else if(o.by){ st='通话中 · '+o.by; cls='taken'; sub='已接通，正在办'; }
+        else if(o.opts){ st='待你选'; cls='queue'; sub='找到 '+o.opts.length+' 个能接的，挑一个就接通'; }
+        else { st='振铃中'; cls='queue'; sub='接线员在查谁有空'; }
+        oh += '<div class="item" style="display:block">'
+            + '<div style="display:flex;gap:10px;align-items:flex-start">'
+            + '<div class="txt"><b>'+esc(o.text)+'</b>'
+            + '<span>'+hhmm(o.at)+' · '+tier(o.lvl).n+'档 · '+esc(sub)+'</span></div>'
             + '<div class="st '+cls+'">'+esc(st)+'</div></div>';
+        if(o.opts && !o.by && !o.done){
+          oh += '<div class="opts">';
+          o.opts.forEach(function(p, i){
+            oh += '<div class="op" onclick="rtPick(\''+o.id+'\','+i+')">'
+                + '<div class="rank">'+(i+1)+'</div>'
+                + '<div class="on2"><b>'+esc(p.n)+'</b><span>'+esc(p.m)+'</span></div>'
+                + '<div class="pick">'+esc(p.k||'选')+' ›</div></div>';
+          });
+          oh += '</div>';
+        }
+        oh += '</div>';
       });
     }
     document.getElementById('orders').innerHTML = oh;

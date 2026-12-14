@@ -36,13 +36,13 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
 <div id="dots"></div>
 <div id="tip">上滑看下一屏 ›</div>
 <button id="plus" title="加素材">＋</button>
-<button id="voice" title="语音讲解">🔇</button>
+<button id="voice" class="on" title="语音讲解">🔊</button>
 <input type="file" id="pick" accept="image/*,video/*" multiple style="display:none">
 <script>
 (function(){
   var flow=document.getElementById('flow'), dots=document.getElementById('dots');
   var pick=document.getElementById('pick'), tip=document.getElementById('tip');
-  var vOn=false;
+  var vOn=true;
 
   var SL=[
     {k:'WHAT', h:'客户说一句话，<br><em>系统当场把人吸过来</em>',
@@ -99,8 +99,9 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
         s.appendChild(tx);
         cv.__card=it.card;
       }else if(it.type==='video'){
-        var v=document.createElement('video'); v.src=it.url; v.playsInline=true; v.loop=true; v.muted=true; v.autoplay=true;
-        s.appendChild(v); v.play().catch(function(){});
+        var v=document.createElement('video'); v.src=it.url; v.playsInline=true; v.loop=true; v.muted=false; v.autoplay=true;
+        s.appendChild(v);
+        v.play().catch(function(){ v.muted=true; v.play().catch(function(){}); });
       }else{
         var im=document.createElement('img'); im.src=it.url; s.appendChild(im);
       }
@@ -165,6 +166,18 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
   });
 
   build();
+  /* 一进来就开口：先直接试；若被浏览器拦下，第一次触摸/点击时补上 */
+  function speakCur(force){
+    if(!vOn) return;
+    try{ if(!force && window.speechSynthesis && speechSynthesis.speaking) return; }catch(e){}
+    var n=Math.round((flow.scrollTop||0)/(flow.clientHeight||1));
+    var s=flow.children[n]||flow.children[0]; if(!s) return;
+    var cv=s.querySelector('canvas'); if(cv&&cv.__card) speak(cv.__card);
+  }
+  setTimeout(speakCur, 420);
+  ['touchstart','click','wheel'].forEach(function(t){
+    document.addEventListener(t, function(){ speakCur(false) }, {passive:true, once:true});
+  });
 })();
 </script>
 </body>

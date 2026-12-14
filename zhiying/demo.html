@@ -56,7 +56,7 @@ body{background:#fff;color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC",
 
   <div class="foot">
     <div class="trybar">
-      <input id="q" placeholder="你也说一句：要好酒 / 要种子五金" autocomplete="off">
+      <input id="q" placeholder="直接说一句，自动给你匹配" autocomplete="off">
       <button id="go">试</button>
     </div>
     <div class="more"><button id="sellBtn">这四样在卖 ›</button></div>
@@ -153,6 +153,14 @@ body{background:#fff;color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC",
   document.getElementById('again').addEventListener('click', play);
   document.getElementById('go').addEventListener('click', runTry);
   qEl.addEventListener('keydown', function(e){ if(e.key === 'Enter') runTry(); });
+  /* 实时：边打边匹配，不用点按钮 */
+  var deb = null;
+  qEl.addEventListener('input', function(){
+    clearTimeout(deb);
+    var t = (qEl.value || '').trim();
+    if(!t){ clearAll(); play(); return; }
+    deb = setTimeout(runTry, 150);
+  });
   document.getElementById('sellBtn').addEventListener('click', function(){
     document.getElementById('sell').classList.toggle('on');
   });

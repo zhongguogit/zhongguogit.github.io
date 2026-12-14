@@ -5,63 +5,71 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0b0d">
-<title>磁力二维码 · 打码与配对</title>
+<title>磁力公母码 · 自动吸附</title>
 <style>
-:root{--red:#c8102e;--line:rgba(255,255,255,.14);--ink:#e5e7eb;--mut:#8b8f98}
+:root{--red:#c8102e;--line:rgba(255,255,255,.14);--mut:#8b8f98;--ok:#34d399}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#0b0b0d;color:#fff;font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
-.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 44px}
 h1{font-size:20px;font-weight:900;letter-spacing:-.3px}
 h1 small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-top:3px;letter-spacing:0}
-.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;background:#121215}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:13px;background:#121215}
 .t{font-size:12px;font-weight:850;letter-spacing:.08em;color:var(--mut);margin-bottom:10px}
 .inp{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;border-radius:11px;
   padding:12px;font:inherit;font-size:15px;outline:none;margin-bottom:8px}
 .inp:focus{border-color:var(--red)}
 .btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;font:inherit;font-size:15.5px;
   font-weight:850;background:var(--red);color:#fff;cursor:pointer}
-.btn.ghost{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff}
-.btn:disabled{opacity:.45}
-.qbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}
-#qrCv{width:220px;height:220px;background:#fff;border-radius:10px;image-rendering:pixelated}
-.code{font:850 15px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#34d399}
-.name{font-size:12.5px;color:var(--mut)}
-.res{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;
-  font-size:14px;font-weight:800;color:var(--mut);line-height:1.7}
-.res.ok{border-color:rgba(52,211,153,.55);color:#34d399}
-.res.no{border-color:rgba(248,113,113,.55);color:#f87171}
-.res b{display:block;font-size:20px;letter-spacing:.1em;margin-top:4px}
-#scanCv{display:none}
-.hint{font-size:11.5px;color:var(--mut);line-height:1.7;margin-top:9px}
-a.dl{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:800;color:#fff;text-decoration:underline}
+.btn.ghost{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.qbox{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:12px}
+#qrCv{width:200px;height:200px;background:#fff;border-radius:10px;image-rendering:pixelated}
+.code{font:850 14px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--ok);word-break:break-all;text-align:center}
+.name{font-size:12px;color:var(--mut);text-align:center}
+.res{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:center;font-size:13px;color:var(--mut);line-height:1.7}
+.res.ok{border-color:rgba(52,211,153,.5);color:var(--ok)}
+.res.no{border-color:rgba(248,113,113,.5);color:#f87171}
+.hit{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,.03)}
+.hit .h1n{flex:1;min-width:0}
+.hit .h1n b{display:block;font-size:14px;font-weight:800}
+.hit .h1n span{display:block;font:700 10.5px/1.7 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:var(--mut);word-break:break-all}
+.hit .sc{flex:none;font-size:12px;font-weight:900;color:var(--ok)}
+.hint{font-size:11.5px;color:var(--mut);line-height:1.7;margin-top:8px}
+.empty{font-size:12.5px;color:#6b7280;text-align:center;padding:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>磁力二维码
-    <small>打码上架 → 两码对上 → 当场配对</small>
+  <h1>磁力公母码
+    <small>供给方拿母码 · 客户拿公码 · 码片对上就自动吸</small>
   </h1>
 
   <div class="card">
-    <div class="t">① 我的码</div>
-    <input class="inp" id="nm" placeholder="我的服务名，例如：九客堂好酒" autocomplete="off">
-    <input class="inp" id="tg" placeholder="标签，空格分开，例如：好酒 包间 婚宴" autocomplete="off">
-    <button class="btn" id="gen">生成我的码</button>
+    <div class="t">① 生成母码（供给方 · 上架用）</div>
+    <input class="inp" id="nm" placeholder="服务名，例如：九客堂好酒" autocomplete="off">
+    <input class="inp" id="tg" placeholder="标签，空格分开：好酒 包间 婚宴" autocomplete="off">
+    <button class="btn" id="gen">生成母码 · 印进片子</button>
     <div class="qbox" id="qbox" style="display:none">
       <canvas id="qrCv"></canvas>
       <div class="code" id="codeTxt"></div>
       <div class="name" id="nameTxt"></div>
-      <a class="dl" id="dl" download="magnet-qr.png">长按图或点这里保存</a>
     </div>
-    <div class="hint">码由标签算出来，同一套标签永远是同一个码；印在片子里，别人扫到就能吸到你。</div>
+    <div class="hint">母码 = 每个标签一小段码拼起来（如 A7 K3 M9）。同一套标签永远同一个码串，印在片子里、写进二维码都行。</div>
   </div>
 
   <div class="card">
-    <div class="t">② 扫别人的码 · 配对</div>
+    <div class="t">② 客户说需求 → 自动吸附</div>
+    <input class="inp" id="need" placeholder="例如：要好酒，还要个安静地方喝" autocomplete="off">
+    <button class="btn" id="pull">🧲 自动配</button>
+    <div id="hits"></div>
+    <div class="hint">公码 = 需求里命中的标签码片。和母码比交集，对上越多排越前；一个都对不上就不吸。</div>
+  </div>
+
+  <div class="card">
+    <div class="t">③ 扫片子里的码 · 收进码库</div>
     <input type="file" id="file" accept="image/*" style="display:none">
     <button class="btn ghost" id="pick">拍照 / 选一张带码的图</button>
-    <canvas id="scanCv"></canvas>
-    <div class="res" id="res">还没扫 · 扫到码就自动判</div>
+    <canvas id="scanCv" style="display:none"></canvas>
+    <div class="res" id="res">还没扫</div>
   </div>
 </div>
 
@@ -70,94 +78,119 @@ a.dl{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:800;color:
 <script>
 (function(){
   var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  var KEY = 'zymag_mine';
+  var POOL = 'zymag_pool';
 
-  function hash4(str){
+  function pair(tag){
     var h = 2166136261;
-    for(var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
-    return B32[h & 31] + B32[(h >>> 5) & 31] + B32[(h >>> 10) & 31] + B32[(h >>> 15) & 31];
+    for(var i = 0; i < tag.length; i++){ h ^= tag.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return B32[h & 31] + B32[(h >>> 5) & 31];
   }
-  function codeOf(tags){ return hash4(tags.slice().sort().join('|')); }
+  function codesOf(tags){ return tags.map(pair); }
+  function pool(){ try{ return JSON.parse(localStorage.getItem(POOL) || '[]') }catch(e){ return [] } }
+  function savePool(a){ try{ localStorage.setItem(POOL, JSON.stringify(a)) }catch(e){} }
 
   var cv = document.getElementById('qrCv'), ctx = cv.getContext('2d');
   var box = document.getElementById('qbox'), codeTxt = document.getElementById('codeTxt');
-  var nameTxt = document.getElementById('nameTxt'), dl = document.getElementById('dl');
-  var res = document.getElementById('res'), scanCv = document.getElementById('scanCv');
+  var nameTxt = document.getElementById('nameTxt'), res = document.getElementById('res');
+  var hitsEl = document.getElementById('hits'), scanCv = document.getElementById('scanCv');
 
   function drawQR(text){
-    var qr = new qrcode(0, 'M');
-    qr.addData(text); qr.make();
-    var n = qr.getModuleCount(), pad = 4, size = n + pad * 2, scale = 8;
-    cv.width = size * scale; cv.height = size * scale;
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    var q = new qrcode(0, 'M');
+    q.addData(text); q.make();
+    var n = q.getModuleCount(), pad = 4, scale = 8, size = (n + pad * 2) * scale;
+    cv.width = size; cv.height = size;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
     ctx.fillStyle = '#000';
-    for(var r = 0; r < n; r++){
-      for(var c = 0; c < n; c++){
-        if(qr.isDark(r, c)) ctx.fillRect((c + pad) * scale, (r + pad) * scale, scale, scale);
-      }
+    for(var r = 0; r < n; r++) for(var c = 0; c < n; c++){
+      if(q.isDark(r, c)) ctx.fillRect((c + pad) * scale, (r + pad) * scale, scale, scale);
     }
   }
-
-  function mine(){ try{ return JSON.parse(localStorage.getItem(KEY) || 'null') }catch(e){ return null } }
 
   document.getElementById('gen').onclick = function(){
     var nm = (document.getElementById('nm').value || '').trim() || '我的服务';
     var tags = (document.getElementById('tg').value || '').trim().split(/\s+/).filter(Boolean);
-    if(!tags.length){ alert('先写几个标签，例如：好酒 包间 婚宴'); return; }
-    var code = codeOf(tags);
-    var payload = 'ZYMAG:' + code;
+    if(!tags.length){ alert('先写几个标签，例如：好酒 包间 婚宴'); return }
+    var cs = codesOf(tags);
+    var payload = 'ZYG:' + cs.join('');
     drawQR(payload);
-    codeTxt.textContent = code;
+    codeTxt.textContent = cs.join(' ');
     nameTxt.textContent = nm + ' · ' + tags.join(' ');
-    dl.href = cv.toDataURL('image/png');
     box.style.display = 'flex';
-    try{ localStorage.setItem(KEY, JSON.stringify({c:code, n:nm, tags:tags})) }catch(e){}
-    res.className = 'res'; res.textContent = '你的码已生成 · 拿它去扫别人的片子吧';
+    var p = pool().filter(function(x){ return x.n !== nm });
+    p.push({n:nm, tags:tags, cs:cs});
+    savePool(p);
+    res.className = 'res'; res.textContent = '已收进本机码库 · 共 ' + p.length + ' 家';
   };
 
-  document.getElementById('pick').onclick = function(){ document.getElementById('file').click() };
+  function hitList(needTxt){
+    var nc = [];
+    pool().forEach(function(x){
+      x.tags.forEach(function(t, i){
+        if(needTxt.indexOf(t) >= 0 && nc.indexOf(x.cs[i]) < 0) nc.push(x.cs[i]);
+      });
+    });
+    var out = [];
+    pool().forEach(function(x){
+      var n = 0;
+      x.cs.forEach(function(c){ if(nc.indexOf(c) >= 0) n++ });
+      if(n > 0) out.push({n:x.n, cs:x.cs, hit:n, tot:x.cs.length});
+    });
+    return out.sort(function(a, b){ return b.hit - a.hit });
+  }
 
+  function render(needTxt){
+    var list = hitList(needTxt);
+    if(!list.length){
+      hitsEl.innerHTML = '<div class="empty">没吸到 · 码库是空的，或需求里没有对得上的标签</div>';
+      return;
+    }
+    hitsEl.innerHTML = list.map(function(o){
+      return '<div class="hit"><div class="h1n"><b>' + o.n + '</b><span>' + o.cs.join(' ') +
+        ' · 对上 ' + o.hit + '/' + o.tot + '</span></div><div class="sc">✅ 吸住</div></div>';
+    }).join('') + '<div class="res ok">自动吸附 ' + list.length + ' 家 · 两码对上即推荐成功</div>';
+  }
+
+  document.getElementById('pull').onclick = function(){
+    var t = (document.getElementById('need').value || '').trim();
+    if(!t){ render(''); return }
+    render(t);
+  };
+  document.getElementById('need').addEventListener('input', function(){
+    var t = this.value.trim();
+    if(!t){ hitsEl.innerHTML = ''; return }
+    clearTimeout(this._d);
+    this._d = setTimeout(function(){ render(t) }, 140);
+  });
+
+  document.getElementById('pick').onclick = function(){ document.getElementById('file').click() };
   document.getElementById('file').onchange = function(){
-    var f = this.files && this.files[0];
-    if(!f) return;
-    var url = URL.createObjectURL(f);
-    var img = new Image();
+    var f = this.files && this.files[0]; if(!f) return;
+    var url = URL.createObjectURL(f), img = new Image();
     img.onload = function(){
       var w = img.naturalWidth, h = img.naturalHeight;
       scanCv.width = w; scanCv.height = h;
-      var g = scanCv.getContext('2d');
-      g.drawImage(img, 0, 0);
-      var data = g.getImageData(0, 0, w, h);
-      var got = null;
+      var g = scanCv.getContext('2d'); g.drawImage(img, 0, 0);
+      var data = g.getImageData(0, 0, w, h), got = null;
       try{ if(window.jsQR) got = jsQR(data.data, w, h, { inversionAttempts: 'attemptBoth' }) }catch(e){}
       URL.revokeObjectURL(url);
-      if(!got || !got.data){ res.className = 'res no'; res.innerHTML = '没读到码<br><small>把码拍清楚一点，或裁掉多余背景</small>'; return }
-      var txt = String(got.data).trim();
-      var m = txt.match(/([0-9A-HJKMNP-TV-Z]{4})/);
-      var c = m ? m[1] : txt;
-      var me = mine();
-      if(me && me.c === c){
-        res.className = 'res ok'; res.innerHTML = '两码对上 · 配对成功<b>' + c + '</b>';
-      }else if(me){
-        res.className = 'res no'; res.innerHTML = '扫到码，但和你的不同<b>' + c + '</b>';
-      }else{
-        res.className = 'res ok'; res.innerHTML = '扫到供给码<b>' + c + '</b><small>（你自己还没生成码）</small>';
+      if(!got || !got.data){ res.className = 'res no'; res.innerHTML = '没读到码<br><small>拍清楚一点，或裁掉多余背景</small>'; return }
+      var txt = String(got.data).trim(), m = txt.match(/ZYG:([0-9A-HJKMNP-TV-Z]+)/);
+      var cs = m ? (m[1].match(/.{2}/g) || []) : [];
+      if(!cs.length){
+        var m2 = txt.match(/([0-9A-HJKMNP-TV-Z]{4,})/);
+        cs = m2 ? (m2[1].match(/.{2}/g) || []) : [];
       }
+      if(!cs.length){ res.className = 'res no'; res.textContent = '扫到了，但不是磁力码'; return }
+      var p = pool(), exist = false;
+      p.forEach(function(x){ if(x.cs.join('') === cs.join('')) exist = true });
+      if(!exist){ p.push({n:'扫到的供给 ' + cs.join(' ').slice(0, 12), tags:[], cs:cs}); savePool(p) }
+      res.className = 'res ok';
+      res.innerHTML = '已收进码库 · 母码<b style="font:900 16px ui-monospace,Menlo,monospace;letter-spacing:.14em;display:block;margin-top:4px">' +
+        cs.join(' ') + '</b>';
     };
-    img.onerror = function(){ res.className = 'res no'; res.textContent = '这张图打不开，换一张试试' };
+    img.onerror = function(){ res.className = 'res no'; res.textContent = '这张图打不开，换一张' };
     img.src = url;
   };
-
-  var me0 = mine();
-  if(me0){
-    document.getElementById('nm').value = me0.n || '';
-    document.getElementById('tg').value = (me0.tags || []).join(' ');
-    drawQR('ZYMAG:' + me0.c);
-    codeTxt.textContent = me0.c;
-    nameTxt.textContent = (me0.n || '') + ' · ' + (me0.tags || []).join(' ');
-    dl.href = cv.toDataURL('image/png');
-    box.style.display = 'flex';
-  }
 })();
 </script>
 </body>

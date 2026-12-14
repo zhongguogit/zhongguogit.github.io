@@ -16,6 +16,8 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
 /* 大磁铁 */
 .magnet{font-size:74px;line-height:1;filter:drop-shadow(0 0 26px rgba(200,16,46,.55));
   animation:mp 1.9s ease-in-out infinite;z-index:3}
+.snd{position:absolute;top:14px;right:14px;z-index:5;width:40px;height:40px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer}
 @keyframes mp{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.08) rotate(4deg)}}
 .ring{position:absolute;top:calc(50% - 120px);width:190px;height:190px;border-radius:50%;
   border:1px solid rgba(200,16,46,.35);animation:rp 2.4s ease-out infinite;pointer-events:none}
@@ -43,6 +45,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
 <div class="wrap">
   <div class="ring"></div><div class="ring" style="animation-delay:.8s"></div>
   <div class="magnet">🧲</div>
+  <button class="snd" id="snd" aria-label="语音">🔇</button>
   <div class="cards" id="cards"></div>
   <div class="bar">
     <input id="q" placeholder="客户想要啥？" autocomplete="off">
@@ -57,12 +60,12 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
   var SUP = [
     {c:'J-01', n:'九客堂好酒', d:'好酒 白酒 酱酒 喜酒 酒水 送礼 婚宴 包间 环境 喝酒 招待 聚会'},
     {c:'H-01', n:'鸿源种子 · 五金', d:'种子 化肥 育苗 种菜 种植 农活 自力更生 五金 工具 螺丝 水管 电机 维修 配件'},
-    {c:'Z-01', n:'智影 AI · 共创', d:'创新 改进 开发 参与 发明 拍片 上架 分钱'}
+    {c:'Z-01', n:'智影 AI · 共创开发', d:'创新 开发 参与 发明 拍片 上架 分钱 建议'}
   ];
   var SCRIPT = [
     {q:'我要好酒，安静地方坐下来喝', hit:['J-01']},
     {q:'我要种子，自己种菜自力更生', hit:['H-01']},
-    {q:'我要工具齐全，还想参与改进', hit:['H-01','Z-01']}
+    {q:'我要工具齐全，还想参与创新开发', hit:['H-01','Z-01']}
   ];
 
   /* 封面：只画面，不放解释文字 */
@@ -98,8 +101,8 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     for(var i = 0; i < SUP.length; i++) if(SUP[i].c === c) return SUP[i];
     return {c:c, n:c, d:''};
   }
-  function draw(codes){
-    cards.innerHTML = '';
+  function draw(codes, clear){
+    if(clear) cards.innerHTML = '';
     codes.forEach(function(c, i){
       var s2 = byCode(c);
       var d = document.createElement('div'); d.className = 'c';
@@ -111,15 +114,26 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     });
   }
 
-  var timers = [], auto = true, step = 0;
+  var timers = [], auto = true, step = 0, voice = false;
   function stopAuto(){ auto = false; timers.forEach(clearTimeout); timers = []; }
+  function speak(t){
+    if(!voice || !window.speechSynthesis) return;
+    try{
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'zh-CN'; u.rate = .95; u.pitch = 1;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
   function loop(){
     if(!auto) return;
-    var s2 = SCRIPT[step % SCRIPT.length];
+    if(step >= SCRIPT.length){ step = 0; cards.innerHTML = ''; }
+    var s2 = SCRIPT[step];
     qEl.value = s2.q;
-    draw(s2.hit);
+    draw(s2.hit, false);
+    speak(s2.q);
     step++;
-    timers.push(setTimeout(loop, 2300));
+    timers.push(setTimeout(loop, 4300));
   }
 
   function match(txt){
@@ -135,17 +149,28 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     var t = (qEl.value || '').trim();
     if(!t) return;
     stopAuto();
-    draw(match(t));
+    draw(match(t), true);
+    speak(t);
   }
 
   qEl.addEventListener('input', function(){
     var t = (qEl.value || '').trim();
-    if(!t){ if(!auto){ auto = true; step = 0; loop(); } return; }
+    if(!t){
+      if(!auto){ auto = true; step = 0; cards.innerHTML = ''; loop(); }
+      return;
+    }
     clearTimeout(qEl._d);
     qEl._d = setTimeout(runTry, 140);
   });
   qEl.addEventListener('keydown', function(e){ if(e.key === 'Enter') runTry(); });
   document.getElementById('go').addEventListener('click', runTry);
+
+  document.getElementById('snd').addEventListener('click', function(){
+    voice = !voice;
+    this.textContent = voice ? '🔊' : '🔇';
+    if(voice) speak(qEl.value || SCRIPT[0].q);
+    else if(window.speechSynthesis) speechSynthesis.cancel();
+  });
 
   loop();
 })();

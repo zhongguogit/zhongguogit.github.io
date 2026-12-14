@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261214a';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='202612141153';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -119,6 +119,30 @@
   .bubble .ad{display:block;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);
     font-size:11.5px;color:var(--muted);text-decoration:none;letter-spacing:.2px}
   .bubble .ad:hover{color:var(--text)}
+  /* 智影 AI 派单：视频推荐横排卡片 */
+  .rec{display:flex;gap:8px;overflow-x:auto;margin:4px 0 2px;padding-bottom:5px;-webkit-overflow-scrolling:touch}
+  .rec .rc{flex:none;width:134px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+  .rec .rc .cv{position:relative;height:188px;background:linear-gradient(160deg,#1f2937,#6b7280);
+    color:#fff;display:flex;align-items:flex-end;padding:8px;overflow:hidden}
+  .rec .rc .cv img,.rec .rc .cv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .rec .rc .cv b{position:relative;z-index:2;font-size:12px;font-weight:800;line-height:1.35;
+    text-shadow:0 1px 7px rgba(0,0,0,.9)}
+  .rec .rc .m{padding:6px 8px;font-size:11px;line-height:1.5;color:var(--muted)}
+  .rec .rc .m .mc{font-weight:800;color:var(--text);font-size:12px}
+  .rec .rc .m .sc{color:#0f766e;font-weight:800;margin-top:1px}
+  .rec .rc .go{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fff;
+    padding:8px;font-size:12.5px;font-weight:800;color:#c8102e;cursor:pointer}
+  /* 右侧：智影 AI 神器 */
+  .artp{position:fixed;top:0;right:0;height:100%;width:min(94vw,540px);background:var(--bg);
+    border-left:1px solid var(--line);transform:translateX(103%);transition:transform .26s ease;
+    z-index:90;display:flex;flex-direction:column;box-shadow:-12px 0 34px rgba(0,0,0,.10)}
+  .artp.on{transform:none}
+  .arth{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line)}
+  .arth b{font-size:14.5px;font-weight:800}
+  .arth small{font-size:11px;color:var(--muted)}
+  .arth button{margin-left:auto;width:32px;height:32px;border:0;border-radius:8px;background:var(--soft);
+    color:var(--text);font-size:17px;line-height:1;cursor:pointer}
+  .artp iframe{flex:1;width:100%;border:0;background:#fff}
   .tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
   .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
     border:1px solid var(--line);border-radius:9px;padding:7px 2px;min-width:0;
@@ -274,6 +298,8 @@
     <div class="nav">
       <div class="lab">功能</div>
       <button class="on" data-view="chat"><span class="ic">▣</span>对话</button>
+      <button id="btnArt" type="button"><span class="ic">🧲</span>智影 AI 神器</button>
+      <button id="btnZfPanel" type="button"><span class="ic">F</span>聚合通道</button>
       <button data-view="price"><span class="ic">¥</span>会员价格</button>
       <button data-view="vip"><span class="ic">✓</span>开通 / 激活</button>
       <button data-view="join"><span class="ic">☰</span>下单聊天</button>
@@ -540,7 +566,8 @@ window.zyDo = function(k){
     if(t){ msgInput.value = ""; doImage(t); }
     else{ bubble("工厂做图", true); bubble("先写一句想画什么，发给我就开画。比如：古装女子站在城墙上，黄昏。"); }
   } else {
-    doOrder("照片变视频");
+    if(t){ if(memberOK()){ msgInput.value = ""; zyVideoRecommend(t); } else { msgInput.value = ""; zyPaywall(t); } }
+    else { memberOK() ? zyVideoRecommend("做一条门店宣传短视频") : zyPaywall(""); }
   }
 };
 /* 事件委托：卡片重建也不会点不动 */
@@ -819,7 +846,7 @@ function quickChips(){
     { label: "画张图", onClick: ()=> { bubble("画张图", true); bubble("想画什么？说一句描述就行，比如「古装女子站在城墙上，黄昏」。"); } },
     { label: "修图", onClick: ()=> { bubble("修图", true); bubble("把照片发我（点左下角 ＋），我帮你处理或记成人工订单。"); } },
     { label: "照片说话", onClick: ()=> { bubble("照片说话", true); doOrder("照片说话"); } },
-    { label: "图片变视频", onClick: ()=> { bubble("图片变视频", true); doOrder("图片变视频"); } },
+    { label: "图片变视频", onClick: ()=> { bubble("图片变视频", true); memberOK() ? zyVideoRecommend("把照片做成短视频") : zyPaywall(""); } },
     { label: "怎么收费", onClick: ()=> { bubble("怎么收费", true); showPrice(); } }
   ];
 }
@@ -831,6 +858,168 @@ function doOrder(kind){
     return;
   }
   newOrder(kind);
+}
+
+/* ---------- 智影 AI 派单：客户说需求，立即跑起来，出视频推荐 ---------- */
+const VSUP = [
+  {c:'V-01', n:'快版短剧线', m:'59 元 · 当天出片', s:'竖屏口播 · 大字幕 · 15 秒',
+   t:['视频','短剧','抖音','口播','开业','宣传','门店','竖屏']},
+  {c:'V-02', n:'口播剪辑线', m:'39 元起 · 约 2 小时', s:'真人感口播 · 自动字幕 · 30 秒',
+   t:['视频','口播','剪辑','字幕','介绍','讲解','老板']},
+  {c:'V-03', n:'图文改视频线', m:'29 元 · 约 30 分钟', s:'几张图推拉转场 · 配乐 · 20 秒',
+   t:['视频','图片','照片','相册','产品','主图','电商','货']},
+  {c:'V-04', n:'探店实拍线', m:'99 元 · 次日交片', s:'门头到包间 · 实拍运镜 · 40 秒',
+   t:['探店','门店','餐厅','饭店','火锅','菜','开业','实拍','吃']},
+  {c:'V-05', n:'分身出演线', m:'69 元 · 当天出片', s:'数字人出镜说话 · 换装 · 30 秒',
+   t:['分身','出镜','数字人','口播','介绍','老板']},
+  {c:'V-06', n:'老照片动起来', m:'19 元 · 约 10 分钟', s:'老照片轻微动效 · 修复上色 · 10 秒',
+   t:['老照片','修复','动起来','照片','纪念','回忆']},
+  {c:'V-07', n:'活动快剪线', m:'129 元 · 当天出片', s:'快剪 + 卡点 + 花字 · 60 秒',
+   t:['活动','年会','婚礼','聚会','庆典','促销','开业']}
+];
+function zyUnderstand(t){
+  const txt = String(t || ''), kinds = [];
+  if(/火锅|餐厅|饭店|饭馆|馆子|菜|吃|餐|门店|开业|开店/.test(txt)) kinds.push('餐饮');
+  if(/服装|衣服|鞋|包|产品|货|电商|主图/.test(txt)) kinds.push('电商');
+  if(/活动|年会|婚礼|聚会|庆典|促销/.test(txt)) kinds.push('活动');
+  if(/老照片|纪念|回忆|修复/.test(txt)) kinds.push('纪念');
+  if(/口播|介绍|讲解|老板|数字人|分身/.test(txt)) kinds.push('口播');
+  const tm = txt.match(/(今天|明天|本周|月底|当天|马上|急)/);
+  const bm = txt.match(/(\d{2,4})\s*(元|块)/);
+  return {txt, kinds, time: tm ? tm[0] : '', budget: bm ? bm[1] : '', urgent:/急|马上|尽快/.test(txt)};
+}
+function zyVideoRecs(text){
+  const u = zyUnderstand(text);
+  const out = VSUP.map(s => {
+    let sc = 20; const why = [];
+    const hits = s.t.filter(x => u.txt.indexOf(x) >= 0);
+    if(hits.length){ sc += 18 * hits.length; why.push('对上「' + hits.slice(0,2).join('」「') + '」'); }
+    const same = u.kinds.filter(k => s.t.indexOf(k) >= 0);
+    if(same.length){ sc += 14; why.push('擅长' + same.join('、')); }
+    if(u.urgent && /当天|马上|急/.test(s.m)){ sc += 10; why.push('能赶时间'); }
+    if(u.budget && Number(u.budget) <= 100 && /19|29|39|59|69/.test(s.m)){ sc += 6; why.push('价在预算内'); }
+    return {s, sc: Math.min(96, sc), why};
+  }).sort((a, b) => b.sc - a.sc);
+  return {u, list: out.slice(0, 3)};
+}
+/* ---------- 会费门槛 + 演示 ---------- */
+let zyDemoBusy = false;
+function zyPaywall(text){
+  bubble('「说需求 → 自动匹配提供商 → 出视频推荐」是会员功能。\n会费：月卡 39 / 季卡 99 / 年卡 299，交完给你激活码。\n没交费也能先看一遍演示，再决定值不值得交。');
+  setChips([
+    {label:'▶ 看演示（不花钱）', onClick: zyDemoAgent},
+    {label:'交会费 / 有激活码', onClick: ()=> go('vip')},
+    {label:'去下单聊天', onClick: ()=> openChat()}
+  ]);
+}
+function zyDemoAgent(){
+  if(zyDemoBusy) return;
+  zyDemoBusy = true;
+  const steps = [
+    ()=> bubble('帮我做一个火锅店开业的短视频', true),
+    ()=> zyVideoRecommend('帮我做一个火锅店开业的短视频', true),
+    ()=> bubble('这三张就是系统替你挑的：谁便宜、谁能当天出、谁适合火锅店，都写在卡片上。\n你不认识他们，也不用挨个问。'),
+    ()=> bubble('点「就这条」，系统出契约号 CT-xxxx，码对上才放款。\n交会费以后，你每次说一句，都是这么用。'),
+    ()=> {
+      zyDemoBusy = false;
+      setChips([
+        {label:'交会费 · 去开通', onClick: ()=> go('vip')},
+        {label:'🔑 我有激活码', onClick: ()=> go('vip')},
+        {label:'去下单聊天', onClick: ()=> openChat()}
+      ]);
+    }
+  ];
+  let i = 0;
+  (function next(){
+    if(i >= steps.length) return;
+    steps[i++]();
+    setTimeout(next, 1000);
+  })();
+}
+
+/* 封面：先在本地画一张（不等网络），再依次换多家图源，谁回得快用谁 */
+const COVER_HOSTS = [
+  p => "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=" + encodeURIComponent(p) + "&image_size=portrait_4_3",
+  p => "https://image.pollinations.ai/prompt/" + encodeURIComponent(p) + "?width=540&height=960&nologo=true&seed=" + Math.floor(Math.random() * 1e6)
+];
+function zyWrap(x, text, lx, ly, maxW, lh){
+  let line = "";
+  for(let i = 0; i < text.length; i++){
+    const t = line + text[i];
+    if(x.measureText(t).width > maxW){ x.fillText(line, lx, ly); line = text[i]; ly += lh; }
+    else line = t;
+  }
+  if(line) x.fillText(line, lx, ly);
+}
+function zyCover(host, sup, demand){
+  const W = 268, H = 376;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; c.className = "cimg";
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#111827"); g.addColorStop(.55, "#3f1d1d"); g.addColorStop(1, "#7f1d1d");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.globalAlpha = .07; x.fillStyle = "#fff";
+  for(let i = -H; i < W; i += 26){
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.lineTo(i + H + 14, H); x.lineTo(i + 14, 0); x.fill();
+  }
+  x.globalAlpha = 1; x.fillStyle = "#fff";
+  x.font = "800 26px -apple-system,sans-serif"; x.fillText(sup.c, 16, 44);
+  x.font = "600 13px -apple-system,sans-serif"; x.globalAlpha = .82;
+  x.fillText(sup.n, 16, 66); x.globalAlpha = 1;
+  x.font = "800 20px -apple-system,sans-serif";
+  zyWrap(x, demand.slice(0, 22), 16, 300, 236, 27);
+  x.font = "600 12px -apple-system,sans-serif"; x.globalAlpha = .7;
+  x.fillText("智影 AI · 派单", 16, 356); x.globalAlpha = 1;
+  host.appendChild(c);
+  let k = 0;
+  const prompt = "竖屏短视频封面：" + demand.slice(0, 40) + "，" + sup.s;
+  (function tryNext(){
+    if(k >= COVER_HOSTS.length) return;
+    const img = new Image();
+    img.className = "cimg"; img.loading = "lazy";
+    img.onload = ()=> host.appendChild(img);
+    img.onerror = ()=> { k++; tryNext(); };
+    img.src = COVER_HOSTS[k](prompt);
+  })();
+}
+function zyVideoRecommend(text, demo){
+  const {u, list} = zyVideoRecs(text);
+  const b = addRow(false);
+  const h = document.createElement('div'); h.className = 'hint';
+  h.textContent = (demo ? '（演示）' : '') + '智影 AI 听懂：' + (u.kinds.join('、') || '你的需求')
+    + (u.time ? ' · ' + u.time : '') + '｜给你挑了 ' + list.length + ' 段';
+  b.appendChild(h);
+  const wrap = document.createElement('div'); wrap.className = 'rec';
+  list.forEach(it => {
+    const card = document.createElement('div'); card.className = 'rc';
+    const cv = document.createElement('div'); cv.className = 'cv';
+    zyCover(cv, it.s, u.txt);
+    const cap = document.createElement('b'); cap.textContent = it.s.s; cv.appendChild(cap);
+    card.appendChild(cv);
+    const m = document.createElement('div'); m.className = 'm';
+    const l1 = document.createElement('div'); l1.className = 'mc'; l1.textContent = it.s.c + ' · ' + it.s.n;
+    const l2 = document.createElement('div'); l2.textContent = it.s.m;
+    const l3 = document.createElement('div'); l3.className = 'sc'; l3.textContent = '吸力 ' + it.sc + '%';
+    m.appendChild(l1); m.appendChild(l2); m.appendChild(l3);
+    card.appendChild(m);
+    const go = document.createElement('button'); go.className = 'go'; go.textContent = '就这条 ›';
+    go.onclick = () => zyPickRec(it);
+    card.appendChild(go);
+    wrap.appendChild(card);
+  });
+  b.appendChild(wrap);
+  const why = document.createElement('div'); why.className = 'hint';
+  why.textContent = '为什么是这几条：' + list.map(x => x.s.n + '「' + (x.why[0] || '覆盖面广') + '」').join('；');
+  b.appendChild(why);
+  pushAd(b); scrollDown();
+}
+function zyPickRec(it){
+  bubble('收到：' + it.s.c + ' ' + it.s.n + ' · ' + it.s.m
+    + '\n把素材（照片或一句话想说啥）发到下单页聊天窗口，我按这条给你做。');
+  setChips([
+    {label:'去下单聊天', onClick: ()=> openChat()},
+    {label:'继续聊', onClick: ()=> { bubble('继续聊', true); setChips(quickChips()); }}
+  ]);
 }
 
 function showPrice(){
@@ -870,7 +1059,7 @@ async function handle(text){
     await doImage(prompt);
     return;
   }
-  if(isVideoAsk(text)){ doOrder("图片变视频"); return; }
+  if(isVideoAsk(text)){ memberOK() ? zyVideoRecommend(text) : zyPaywall(text); return; }
   if(isEditAsk(text)){
     if(!pendingSrc){ bubble("把照片发我（点左下角 ＋），我看了再告诉你能不能直接修。"); return; }
     doOrder("修图 / 改图");
@@ -1840,6 +2029,12 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   border-right:0;border-radius:12px 0 0 12px;padding:14px 8px;font-size:13px;font-weight:700;cursor:pointer;
   box-shadow:0 8px 24px rgba(0,0,0,.45);user-select:none}
 #zyf-tab:hover{filter:brightness(1.15)}
+#artTab{position:fixed;right:0;top:32%;z-index:9990;writing-mode:vertical-rl;letter-spacing:3px;
+  background:linear-gradient(180deg,#c8102e,#7f0b1e);color:#fff;border:1px solid rgba(255,255,255,.28);
+  border-right:0;border-radius:12px 0 0 12px;padding:15px 9px;font-size:13.5px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(200,16,46,.45);user-select:none;text-align:center}
+#artTab:hover{filter:brightness(1.1)}
+#artTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#f3c623;border-radius:12px 0 0 12px}
 #zyf-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:100%;z-index:9991;
   background:linear-gradient(180deg,#0a1020,#070b14);border-left:1px solid rgba(255,255,255,.12);
   box-shadow:-18px 0 50px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .28s ease;
@@ -1878,7 +2073,9 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 .tool.glow b{color:#fff!important;font-weight:800}
 @keyframes zyToolGlow{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}50%{box-shadow:0 0 18px 6px rgba(200,16,46,.38)}}
 </style>
-<div id="zyf-tab" title="F 聚合通道">F 聚合</div>
+<div id="zyf-tab" title="F 聚合通道" style="display:none">F 聚合</div>
+<!-- 右侧悬浮入口：智影 AI 神器（占原来那个看不出用途的位置） -->
+<div id="artTab" title="智影 AI 神器">智影 AI 神器</div>
 <div id="zyf-panel">
   <div id="zyf-head">
     <div><b>F 聚合通道</b><small>FreeLLMAPI / OpenAI 兼容 · 独立窗口</small></div>
@@ -1907,6 +2104,37 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     <button id="zyf-send">发送</button>
   </div>
 </div>
+<!-- 右侧窗口：智影 AI 神器 -->
+<div class="artp" id="artPanel" aria-hidden="true">
+  <div class="arth"><b>智影 AI 神器</b><small>说一句，供给自己吸过来</small>
+    <button id="artX" aria-label="关闭">×</button></div>
+  <iframe id="artF" title="智影 AI 神器"></iframe>
+</div>
+<script>
+(function(){
+  var p = document.getElementById('artPanel'), f = document.getElementById('artF');
+  function openArt(){
+    if(!f.getAttribute('src')) f.setAttribute('src', './demo.html');
+    p.classList.add('on');
+    p.setAttribute('aria-hidden', 'false');
+    try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
+  }
+  function closeArt(){
+    p.classList.remove('on');
+    p.setAttribute('aria-hidden', 'true');
+  }
+  var b = document.getElementById('btnArt');
+  if(b) b.addEventListener('click', openArt);
+  var t = document.getElementById('artTab');
+  if(t) t.addEventListener('click', openArt);
+  var z = document.getElementById('btnZfPanel');
+  if(z) z.addEventListener('click', function(){
+    var zp = document.getElementById('zyf-panel');
+    if(zp) zp.classList.toggle('open');
+  });
+  document.getElementById('artX').addEventListener('click', closeArt);
+})();
+</script>
 <script>
 (function(){
   var K={b:'zyf_base',k:'zyf_key',m:'zyf_model'};

@@ -26,6 +26,9 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
 #plus{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.42);color:#fff;font-size:22px;line-height:1;z-index:20;cursor:pointer}
 #voice{position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.42);color:#fff;font-size:17px;line-height:1;z-index:20;cursor:pointer}
 #voice.on{background:#c8102e;border-color:#c8102e}
+#voice.saying{animation:vz 1.1s infinite}
+@keyframes vz{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}50%{box-shadow:0 0 0 9px rgba(200,16,46,0)}}
+#voice.bad{background:#4b5563;border-color:#4b5563}
 #dots{position:fixed;right:9px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px;z-index:9}
 #dots i{width:4px;height:14px;border-radius:2px;background:rgba(255,255,255,.24)}
 #dots i.on{background:#c8102e}
@@ -129,22 +132,47 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
     };
   }
 
-  var spk=null;
-  function speak(card){
+  function pickVoice(){
     try{
-      if(!window.speechSynthesis) return;
+      var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+      if(!vs.length) return null;
+      var zh=vs.filter(function(v){ return /zh|cmn|Chinese|中文/i.test((v.lang||'')+' '+(v.name||'')) });
+      return zh[0]||vs[0]||null;
+    }catch(e){ return null }
+  }
+  function speak(card){
+    var btn=document.getElementById('voice');
+    try{
+      if(!window.speechSynthesis) return false;
+      var t=(card.h+', '+card.p).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
       speechSynthesis.cancel();
-      var t=(card.h+','+card.p).replace(/<[^>]+>/g,'').replace(/\s+/g,' ');
-      var u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; u.rate=1.02;
-      speechSynthesis.speak(u);
-    }catch(e){}
+      setTimeout(function(){
+        try{
+          var u=new SpeechSynthesisUtterance(t);
+          u.lang='zh-CN'; u.rate=1.0; u.pitch=1.0; u.volume=1;
+          var v=pickVoice(); if(v) u.voice=v;
+          u.onstart=function(){ btn.classList.add('on','saying') };
+          u.onend=function(){ btn.classList.remove('saying') };
+          u.onerror=function(){ btn.classList.remove('saying') };
+          speechSynthesis.speak(u);
+          setTimeout(function(){
+            try{ if(!speechSynthesis.speaking && !speechSynthesis.pending){
+              btn.classList.add('bad'); btn.title='本机没出声：点一下再试（可能要装中文语音）' } }catch(e){}
+          },1600);
+        }catch(e){}
+      },140);
+      return true;
+    }catch(e){ return false }
   }
 
   document.getElementById('voice').onclick=function(){
-    vOn=!vOn; this.classList.toggle('on',vOn); this.textContent=vOn?'🔊':'🔇';
-    if(!vOn){ try{speechSynthesis.cancel()}catch(e){} return; }
-    var s=flow.children[Math.round(flow.scrollTop/(flow.clientHeight||1))];
-    var cv=s&&s.querySelector('canvas'); if(cv&&cv.__card) speak(cv.__card);
+    if(vOn){
+      vOn=false; this.textContent='🔇'; this.classList.remove('on','saying');
+      try{speechSynthesis.cancel()}catch(e){}
+      return;
+    }
+    vOn=true; this.textContent='🔊'; this.classList.add('on'); this.classList.remove('bad');
+    speakCur(true);
   };
 
   document.getElementById('plus').onclick=function(){ pick.click() };
@@ -168,15 +196,20 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
   });
 
   build();
-  /* 一进来就开口：先直接试；若被浏览器拦下，第一次触摸/点击时补上 */
+  /* 一进来就开口：先直接试；被拦就在第一次触摸时补上 */
+  setTimeout(function(){ speakCur(true) }, 600);
+  try{
+    if(window.speechSynthesis) speechSynthesis.onvoiceschanged=function(){
+      try{ if(vOn && !speechSynthesis.speaking && !speechSynthesis.pending) speakCur(true) }catch(e){}
+    };
+  }catch(e){}
   function speakCur(force){
     if(!vOn) return;
-    try{ if(!force && window.speechSynthesis && speechSynthesis.speaking) return; }catch(e){}
+    try{ if(!force && window.speechSynthesis && (speechSynthesis.speaking||speechSynthesis.pending)) return; }catch(e){}
     var n=Math.round((flow.scrollTop||0)/(flow.clientHeight||1));
     var s=flow.children[n]||flow.children[0]; if(!s) return;
     var cv=s.querySelector('canvas'); if(cv&&cv.__card) speak(cv.__card);
   }
-  setTimeout(speakCur, 420);
   ['touchstart','click','wheel'].forEach(function(t){
     document.addEventListener(t, function(){
       speakCur(false);

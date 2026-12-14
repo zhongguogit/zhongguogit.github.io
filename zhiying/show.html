@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>智影 AI 实时磁力获客系统 · 宣传窗</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;overflow:hidden}
+body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
+#st{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#st canvas,#st img,#st video{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#st .hide{display:none}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75));z-index:5}
+#dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+#dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.32);transition:.2s}
+#dots i.on{background:#c8102e;transform:scale(1.4)}
+#dots i.v{background:rgba(255,255,255,.55)}
+#dots i.v.on{background:#fff}
+.tb{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:6px 13px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;flex:none}
+.tb.on{background:#c8102e;border-color:#c8102e}
+#plus{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.42);color:#fff;font-size:22px;line-height:1;z-index:6;cursor:pointer}
+#brand{position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top));font-size:11px;font-weight:800;letter-spacing:.06em;color:rgba(255,255,255,.55);z-index:5}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="cv"></canvas></div>
+<div id="brand">智影 AI · 实时磁力获客系统</div>
+<button id="plus" title="加素材：图片或视频">＋</button>
+<input type="file" id="pick" accept="image/*,video/*" multiple style="display:none">
+<div id="bar">
+  <div id="dots"></div>
+  <button class="tb" id="pause">暂停</button>
+  <button class="tb" id="next">下一个</button>
+</div>
+<script>
+(function(){
+  var cv=document.getElementById('cv'), st=document.getElementById('st');
+  var dots=document.getElementById('dots'), pick=document.getElementById('pick');
+  var DUR=4500;
+  var cards=[
+    {code:'🧲', name:'磁力获客系统', sub:'客户说一句，供给自己吸过来', c1:'#7f1024', c2:'#140207'},
+    {code:'J-01', name:'九客堂好酒', sub:'好酒 + 安静场子，一起安排', c1:'#7a1f16', c2:'#1a0503'},
+    {code:'H-01', name:'鸿源种子 · 五金', sub:'种子、化肥、工具，一次给齐', c1:'#155e46', c2:'#03150f'},
+    {code:'Z-01', name:'智影 AI · 共创开发', sub:'你的改法拍成片、打码上架', c1:'#123a63', c2:'#03070f'}
+  ];
+  var queue=[], idx=-1, timer=null, paused=false, vi=null;
+
+  function layout(){
+    var dpr=Math.min(2, window.devicePixelRatio||1);
+    var w=cv.clientWidth||window.innerWidth, h=cv.clientHeight||window.innerHeight;
+    if(!w||!h){ w=window.innerWidth; h=window.innerHeight; }
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.width=w+'px'; cv.style.height=h+'px';
+    var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+    return {g:g,w:w,h:h};
+  }
+  function drawCard(o){
+    var L=layout(), g=L.g, w=L.w, h=L.h;
+    var gr=g.createLinearGradient(0,0,w,h); gr.addColorStop(0,o.c1); gr.addColorStop(1,o.c2);
+    g.fillStyle=gr; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(255,255,255,.10)'; g.lineWidth=1;
+    for(var x=0;x<w;x+=28){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
+    for(var y=0;y<h;y+=28){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+    var cx=w/2, cy=h/2;
+    if(o.code==='🧲'){
+      g.font='700 '+Math.min(w,h)*0.26+'px sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+      g.globalAlpha=.22; g.fillStyle='#fff'; g.fillText('🧲',cx,cy-h*0.13); g.globalAlpha=1;
+      g.strokeStyle='rgba(200,16,46,.9)'; g.lineWidth=Math.max(2,w*0.008);
+      for(var r=1;r<=3;r++){ g.globalAlpha=.5-r*0.13; g.beginPath(); g.arc(cx,cy-h*0.13,Math.min(w,h)*(0.17+r*0.1),0,7); g.stroke(); }
+      g.globalAlpha=1;
+    }
+    g.textAlign='center'; g.textBaseline='middle';
+    g.fillStyle='#fff';
+    g.font='800 '+Math.min(w*0.17,h*0.19)+'px -apple-system,"PingFang SC",sans-serif';
+    g.fillText(o.code,cx,o.code==='🧲'?cy+h*0.10:cy-h*0.05);
+    g.font='700 '+Math.min(w*0.062,h*0.05)+'px -apple-system,"PingFang SC",sans-serif';
+    g.fillText(o.name,cx,cy+h*0.10);
+    g.globalAlpha=.72; g.font='500 '+Math.min(w*0.040,h*0.032)+'px -apple-system,"PingFang SC",sans-serif';
+    g.fillText(o.sub,cx,cy+h*0.16); g.globalAlpha=1;
+  }
+  function clearStage(){
+    if(vi){ try{vi.pause()}catch(e){} try{URL.revokeObjectURL(vi.src)}catch(e){} 
+      if(vi.parentNode) vi.parentNode.removeChild(vi); vi=null; }
+    var olds=st.querySelectorAll('img'); for(var i=0;i<olds.length;i++) olds[i].remove();
+    cv.classList.remove('hide');
+  }
+  function renderDots(){
+    dots.innerHTML='';
+    queue.forEach(function(it,i){
+      var d=document.createElement('i');
+      if(it.type!=='card') d.className='v';
+      if(i===idx) d.className+=' on';
+      dots.appendChild(d);
+    });
+  }
+  function step(){
+    clearTimeout(timer);
+    if(paused) return;
+    idx++; if(idx>=queue.length) idx=0;
+    var it=queue[idx]; if(!it) return;
+    renderDots();
+    clearStage();
+    if(it.type==='card'){ drawCard(it.data); timer=setTimeout(step,DUR); return; }
+    if(it.type==='img'){
+      var im=document.createElement('img'); im.src=it.url; st.appendChild(im);
+      timer=setTimeout(step,DUR+1200); return;
+    }
+    if(it.type==='video'){
+      cv.classList.add('hide');
+      var v=document.createElement('video'); v.src=it.url; v.playsInline=true; v.autoplay=true; v.muted=false;
+      v.onended=function(){ step() };
+      v.onerror=function(){ step() };
+      st.appendChild(v); vi=v;
+      try{ v.play() }catch(e){}
+      timer=setTimeout(step, 60000);
+    }
+  }
+  function start(from){
+    clearTimeout(timer);
+    var cs=cards.map(function(c){return {type:'card',data:c}});
+    queue=from&&from.length? from.concat(cs) : cs;
+    idx=-1; paused=false; document.getElementById('pause').textContent='暂停';
+    document.getElementById('pause').classList.remove('on');
+    step();
+  }
+
+  window.addEventListener('resize', function(){
+    var it=queue[idx];
+    if(it && it.type==='card' && !paused) drawCard(it.data);
+  });
+
+  document.getElementById('pause').onclick=function(){
+    paused=!paused; this.textContent=paused?'继续':'暂停'; this.classList.toggle('on',paused);
+    if(paused){ clearTimeout(timer); if(vi) try{vi.pause()}catch(e){} }
+    else { if(vi && vi.paused) try{vi.play()}catch(e){} else if(!vi) step(); }
+  };
+  document.getElementById('next').onclick=function(){ paused=false;
+    document.getElementById('pause').textContent='暂停';
+    document.getElementById('pause').classList.remove('on'); step(); };
+
+  document.getElementById('plus').onclick=function(){ pick.click() };
+  pick.onchange=function(){
+    var fs=pick.files, add=[];
+    for(var i=0;i<fs.length;i++){
+      var f=fs[i], url=URL.createObjectURL(f);
+      add.push({type: /^video\//.test(f.type)?'video':'img', url:url, name:f.name});
+    }
+    pick.value='';
+    if(!add.length) return;
+    start(add);
+  };
+
+  start();
+})();
+</script>
+</body>
+</html>

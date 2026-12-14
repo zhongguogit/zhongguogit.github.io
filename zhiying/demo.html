@@ -36,6 +36,8 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
 .dm{position:absolute;left:16px;right:16px;bottom:78px;text-align:center;z-index:4;
   font:800 11.5px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:rgba(255,255,255,.55)}
 .dm b{color:#ff4d63}
+.miss{width:100%;text-align:center;font-size:12.5px;line-height:1.8;color:#8b8f98;padding:26px 10px;
+  border:1px dashed rgba(255,255,255,.16);border-radius:14px}
 @keyframes suck{0%{opacity:0;transform:translateY(90px) scale(.6) rotate(-8deg)}
   70%{opacity:1;transform:translateY(-6px) scale(1.04) rotate(2deg)}100%{transform:none}}
 /* 一句话输入 */
@@ -66,9 +68,12 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
   var qEl = document.getElementById('q');
 
   var SUP = [
-    {c:'J-01', n:'九客堂好酒', d:'好酒 白酒 酱酒 喜酒 酒水 送礼 婚宴 包间 环境 喝酒 招待 聚会'},
-    {c:'H-01', n:'鸿源种子 · 五金', d:'种子 化肥 育苗 种菜 种植 农活 自力更生 五金 工具 螺丝 水管 电机 维修 配件'},
-    {c:'Z-01', n:'智影 AI · 共创开发', d:'创新 开发 参与 发明 拍片 上架 分钱 建议'}
+    {c:'J-01', n:'九客堂好酒', d:'好酒 白酒 酱酒 喜酒 酒水 送礼 婚宴 包间 环境 喝酒 招待 聚会',
+     syn:['酒','喝','宴','喜事','请客','应酬','瓶','箱','饭局']},
+    {c:'H-01', n:'鸿源种子 · 五金', d:'种子 化肥 育苗 种菜 种植 农活 自力更生 五金 工具 螺丝 水管 电机 维修 配件',
+     syn:['菜','种','农','修','装','锤子','扳手','钻','钳','零件','管件','大棚']},
+    {c:'Z-01', n:'智影 AI · 共创开发', d:'创新 开发 参与 发明 拍片 上架 分钱 建议',
+     syn:['做视频','拍','改','合作','点子','想法','一起干']}
   ];
   var SCRIPT = [
     {q:'我要好酒，安静地方坐下来喝', hit:['J-01']},
@@ -117,12 +122,12 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     return B32[h & 31] + B32[(h >>> 5) & 31] + B32[(h >>> 10) & 31] + B32[(h >>> 15) & 31];
   }
   function wordsOf(s){ return (s.d || '').split(' ').filter(Boolean); }
-  function supCode(s){ return hash4(wordsOf(s).sort().join('|')); }
+  function supCode(s){ return hash4((s.d + ' ' + (s.syn || []).join(' ')).split(' ').filter(Boolean).sort().join('|')); }
   function hitWords(txt){
     var out = [];
     if(!txt) return out;
     SUP.forEach(function(s){
-      wordsOf(s).forEach(function(w){
+      (s.d + ' ' + (s.syn || []).join(' ')).split(' ').forEach(function(w){
         if(w && txt.indexOf(w) >= 0 && out.indexOf(w) < 0) out.push(w);
       });
     });
@@ -148,6 +153,11 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
       d.appendChild(cd);
       cards.appendChild(d);
     });
+    if(!codes.length){
+      var miss = document.createElement('div'); miss.className = 'miss';
+      miss.innerHTML = '没吸到 · 说清要什么：<br>好酒 / 种子 / 工具 / 开发';
+      cards.appendChild(miss);
+    }
     var dm = document.getElementById('dm');
     var nc = needCode(txt);
     dm.innerHTML = nc ? '你的码 <b>' + nc + '</b> · 两码对上才吸' : '你的码 · 说一句就生成';
@@ -170,12 +180,23 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     timers.push(setTimeout(loop, 4300));
   }
 
+  /* 配对打分：整词 3 分；两字片段 1 分；够 3 分才吸，宁缺不乱吸 */
+  function scoreOf(s2, txt){
+    var n = 0, all = (s2.d + ' ' + (s2.syn || []).join(' ')).split(' ');
+    all.forEach(function(w){
+      if(!w) return;
+      if(txt.indexOf(w) >= 0){ n += 3; return; }
+      for(var i = 0; i < w.length - 1; i++){
+        if(txt.indexOf(w.substr(i, 2)) >= 0){ n += 1; break; }
+      }
+    });
+    return n;
+  }
   function match(txt){
     var out = [];
     SUP.forEach(function(s2){
-      var n = 0;
-      s2.d.split(' ').forEach(function(w){ if(w && txt.indexOf(w) >= 0) n++; });
-      if(n) out.push({c:s2.c, n:n});
+      var n = scoreOf(s2, txt);
+      if(n >= 3) out.push({c:s2.c, n:n});
     });
     return out.sort(function(a, b){ return b.n - a.n; }).map(function(o){ return o.c; });
   }

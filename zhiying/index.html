@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='202612141401';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='202612141405';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -2109,11 +2109,39 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 <script>
 (function(){
   var p = document.getElementById('artPanel'), f = document.getElementById('artF');
+
+  /* 统一发音：走网络语音（百度→有道），点击手势内播放最不容易被拦 */
+  function zySpeak(text){
+    if(!text) return;
+    try{ if(window.speechSynthesis) speechSynthesis.cancel() }catch(e){}
+    var t = encodeURIComponent(String(text).replace(/<[^>]+>/g, '').slice(0, 110));
+    var srcs = [
+      'https://tts.baidu.com/text2audio?cuid=baike&lan=zh&ctp=1&pdt=301&vol=9&rate=32&per=0&tex=' + t,
+      'https://dict.youdao.com/dictvoice?le=zh&type=2&audio=' + t
+    ];
+    var i = 0;
+    (function tryNext(){
+      if(i >= srcs.length) return;
+      var a = new Audio(srcs[i++]);
+      a.onerror = tryNext;
+      var pr = a.play();
+      if(pr && pr.catch) pr.catch(function(){ tryNext() });
+    })();
+  }
+  window.zySpeak = zySpeak;
+  try{
+    window.addEventListener('message', function(e){
+      if(e && e.data && e.data.zy === 'say' && e.data.t) zySpeak(e.data.t);
+    });
+  }catch(e){}
+
   function openArt(){
     if(!f.getAttribute('src')) f.setAttribute('src', './demo.html');
     p.classList.add('on');
     p.setAttribute('aria-hidden', 'false');
     try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
+    /* 这一下点击就是手势，趁授权还在立刻出声 */
+    setTimeout(function(){ zySpeak('智影AI，磁力获客。说一句你要什么，系统当场把人吸过来。') }, 260);
   }
   function closeArt(){
     p.classList.remove('on');

@@ -174,6 +174,12 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
   function stopAuto(){ auto = false; timers.forEach(clearTimeout); timers = []; }
   function speak(t){
     if(!voice || !t) return;
+    /* 在面板里(iframe)时交给父页面发声：父页面是点击打开的，浏览器放行 */
+    try{
+      if(window.parent && window.parent !== window && window.parent.zySpeak){
+        window.parent.zySpeak(t); return;
+      }
+    }catch(e){}
     if(window.zySay) window.zySay(t);
   }
   function loop(){

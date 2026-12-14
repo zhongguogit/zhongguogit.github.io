@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0b0d">
 <title>磁力公母码 · 自动吸附</title>
@@ -82,6 +82,7 @@ h1 small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-
   </div>
 </div>
 
+<script src="./pool.js"></script>
 <script src="./qrcode.js"></script>
 <script src="./jsQR.js"></script>
 <script>
@@ -189,25 +190,21 @@ h1 small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-
     this._d = setTimeout(function(){ render(t) }, 140);
   });
 
-  /* 云端共享盘：从同目录 pool.json 拉取（GitHub Pages 自带，无额外服务） */
-  function loadCloud(){
-    fetch('./pool.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : null }).then(function(d){
-      if(!d || !d.pool || !d.pool.length) return;
-      var p = pool();
-      d.pool.forEach(function(x){
-        var i = -1;
-        for(var j = 0; j < p.length; j++) if(p[j].n === x.n){ i = j; break }
-        if(i >= 0) p[i] = x; else p.push(x);
-      });
-      savePool(p);
-      var el = document.getElementById('cloud');
-      if(el) el.textContent = '云端盘已载入 · ' + d.pool.length + ' 家 · 本机共 ' + p.length + ' 家';
-    }).catch(function(){
-      var el = document.getElementById('cloud');
-      if(el) el.textContent = '云端盘没拉下来（离线也能用本机码库）';
+  /* 共享盘：同目录 pool.js 里的 window.ZY_POOL，改文件即改全体码库 */
+  function mergeCloud(){
+    var d = window.ZY_POOL;
+    if(!d || !d.pool || !d.pool.length) return;
+    var p = pool();
+    d.pool.forEach(function(x){
+      var i = -1;
+      for(var j = 0; j < p.length; j++) if(p[j].n === x.n){ i = j; break }
+      if(i >= 0) p[i] = x; else p.push(x);
     });
+    savePool(p);
+    var el = document.getElementById('cloud');
+    if(el) el.textContent = '共享盘已载入 · ' + d.pool.length + ' 家 · 本机共 ' + p.length + ' 家';
   }
-  loadCloud();
+  mergeCloud();
 
   document.getElementById('pick').onclick = function(){ document.getElementById('file').click() };
   document.getElementById('file').onchange = function(){

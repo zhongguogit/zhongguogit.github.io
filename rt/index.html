@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<script>(function(){var V='20261214c';var m=location.search.match(/[?&]v=([^&#]*)/);var c=m?m[1]:'';if(c!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>实时系统 · 总机接线台</title>
+<style>
+:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#c8102e;--gold:#b07a2a;--teal:#0f766e}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 34px}
+.hd{display:flex;align-items:flex-end;gap:10px;padding:4px 2px 12px}
+.hd h1{font-size:21px;font-weight:850;letter-spacing:-.3px}
+.hd h1 small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:1px}
+.hd .live{margin-left:auto;text-align:right;font-size:11px;color:var(--muted);line-height:1.5;flex:none}
+.hd .live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a;margin-right:4px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(200,16,46,.35)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(200,16,46,0)}}
+.card{border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:11px;background:#fff}
+.cardT{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.03em;margin-bottom:9px}
+.cardT b{color:var(--red);font-size:19px;font-variant-numeric:tabular-nums}
+.cardT .tag{margin-left:auto;font-size:11px;font-weight:800;color:var(--teal);background:#ecfdf5;border-radius:999px;padding:2px 9px}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;resize:vertical;outline:none}
+textarea:focus{border-color:var(--red)}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:850;background:#111827;color:#fff;cursor:pointer;margin-top:9px}
+.btn.red{background:var(--red);box-shadow:0 10px 22px rgba(200,16,46,.20)}
+.btn.mini{width:auto;display:inline-block;padding:6px 13px;font-size:12.5px;border-radius:999px;margin:0}
+.btn.mini.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.mini.plug{background:var(--red);color:#fff}
+.btn:disabled{opacity:.4}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.65;margin-top:8px}
+.list{margin-top:2px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #eef0f3}
+.item:last-child{border-bottom:0}
+.item .txt{flex:1;min-width:0}
+.item .txt b{display:block;font-size:14.5px;font-weight:700;line-height:1.45;word-break:break-word}
+.item .txt span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.item .st{flex:none;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#f3f4f6;color:var(--muted);margin-top:2px;white-space:nowrap}
+.st.queue{background:#fff7ed;color:#c2410c}
+.st.taken{background:#fef9c3;color:#a16207}
+.st.done{background:#ecfdf5;color:#0f766e}
+.empty{font-size:12.5px;color:#9ca3af;padding:8px 0}
+.led{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed #eef0f3;font-size:12.5px}
+.led:last-child{border-bottom:0}
+.led .t{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.led .d{font-weight:850;font-variant-numeric:tabular-nums;color:var(--teal)}
+.tier{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.tier.on{border-color:var(--red);box-shadow:0 6px 16px rgba(200,16,46,.10)}
+.tier .th{display:flex;align-items:baseline;gap:8px}
+.tier .th b{font-size:15px;font-weight:850}
+.tier .th .fee{margin-left:auto;font-size:14px;font-weight:850;color:var(--red)}
+.tier .sm{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:3px}
+.tier .meta{font-size:11px;color:#374151;margin-top:5px}
+.tier .meta em{font-style:normal;color:var(--teal);font-weight:800}
+.foot{margin-top:14px;font-size:11px;color:#9ca3af;line-height:1.8;text-align:center}
+.foot a{color:var(--red);text-decoration:none;font-weight:700}
+.bar{display:flex;gap:8px;margin-bottom:11px}
+.bar a{flex:1;text-align:center;padding:11px 6px;border-radius:12px;font-size:14.5px;font-weight:850;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:#fff;line-height:1.3}
+.bar a small{display:block;font-size:10.5px;font-weight:600;opacity:.75;margin-top:2px}
+.bar a.ai{background:var(--red);border-color:var(--red);color:#fff}
+
+/* 总机接线台 */
+.board{background:#fafaf9;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:2px}
+.jacks{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.jack{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 5px 8px;text-align:center;cursor:pointer;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.jack .no{font-size:9.5px;color:#9ca3af;font-weight:800;letter-spacing:.1em}
+.jack .ring{width:15px;height:15px;border-radius:50%;border:2px solid #d1d5db;margin:5px 0 4px;position:relative}
+.jack.free .ring::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#e5e7eb}
+.jack.busy{border-color:var(--red);background:#fff7f8}
+.jack.busy .ring{border-color:var(--red);animation:blink 1.2s infinite}
+.jack.busy .ring::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--red)}
+.jack .tx{font-size:10.5px;line-height:1.35;color:#4b5563;max-height:29px;overflow:hidden}
+.jack .tm{font-size:11px;font-weight:850;color:var(--teal);font-variant-numeric:tabular-nums;margin-top:2px}
+.jack .lb{font-size:10px;color:#9ca3af;margin-top:2px}
+.plate{display:flex;gap:10px;align-items:center;margin-top:9px;font-size:11px;color:var(--muted)}
+.plate b{color:var(--teal);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);max-width:calc(100% - 40px);padding:9px 15px;border-radius:999px;background:#17191d;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* API 钥匙 */
+.keybox{background:#fafaf9;border:1px solid var(--line);border-radius:12px;padding:10px}
+.keybox code{display:block;font:600 13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;word-break:break-all;color:#111827}
+.keyrow{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.keyrow .btn.mini{flex:none}
+.api{margin-top:10px;border-top:1px dashed #eef0f3;padding-top:9px}
+.apiT{font-size:11px;color:var(--muted);letter-spacing:.1em;font-weight:800;margin-bottom:5px}
+.api pre{margin:0;background:#111827;color:#e5e7eb;border-radius:10px;padding:10px;font:11.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre}
+.api .btn{margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hd">
+    <h1>实时系统<small>总机接线台 · 插上就通，拔下就交付</small></h1>
+    <div class="live"><i></i>在线 <b id="online">12</b> 人<br>待接 <b id="waiting">0</b> 单</div>
+  </div>
+
+  <div class="bar">
+    <a href="../game/">游戏厅<small>四个游戏</small></a>
+    <a class="ai" href="../zhiying/">智影 AI<small>说话就出图出视频</small></a>
+  </div>
+
+  <section class="card">
+    <div class="cardT">接线台 <span class="tag" id="jackTag">0 / 8 占线</span></div>
+    <div class="board">
+      <div class="jacks" id="jacks"></div>
+      <div class="plate">
+        <span>本班接线 <b id="cntPlug">0</b> 次 · 累计 <b id="cntDone">0</b> 单交付</span>
+      </div>
+    </div>
+    <div class="hint">点空孔插线，接通后计时；事情办完点「拔线」，这单就结清，积分当场到账。</div>
+  </section>
+
+  <section class="card">
+    <div class="cardT">说一句话，摇铃找接线员</div>
+    <textarea id="need" placeholder="例：把我店里的菜单做成一张能发朋友圈的图"></textarea>
+    <button class="btn red" id="sendBtn">摇铃 · 提交需求</button>
+    <div class="hint" id="quota">今天还能提 2 单</div>
+  </section>
+
+  <section class="card">
+    <div class="cardT">我的需求 <span class="tag" id="myCnt">0 单</span></div>
+    <div class="list" id="orders"><div class="empty">还没有提交过</div></div>
+  </section>
+
+  <section class="card">
+    <div class="cardT">排队的线 <span class="tag" id="poolCnt">0 单</span></div>
+    <div class="list" id="pool"><div class="empty">暂时没有待接的线</div></div>
+    <div class="hint">点「插线」自动接到第一个空孔；按需求方档位给分：体验 20、标准 24、专业 30、总部 40。</div>
+  </section>
+
+  <section class="card">
+    <div class="cardT">我的积分 <b id="pts">0</b></div>
+    <div class="list" id="ledger"><div class="empty">还没有记录</div></div>
+    <div class="hint">100 分抵 1 元会费，单次最多抵差额的一半；积分不清零、不提现、不转卖。</div>
+  </section>
+
+  <section class="card">
+    <div class="cardT">API 钥匙 <span class="tag" id="keyTag">未生成</span></div>
+    <div class="keybox">
+      <code id="keyVal">— — — —</code>
+      <div class="keyrow">
+        <button class="btn mini ghost" id="keyShow">显示</button>
+        <button class="btn mini ghost" id="keyCopy">复制</button>
+        <button class="btn mini plug" id="keyNew">生成新钥匙</button>
+      </div>
+    </div>
+    <div class="hint" id="keyScope">按你的会费档位开放接口权限与每日调用次数。</div>
+    <div class="api">
+      <div class="apiT">三个接口</div>
+      <pre id="apiDemo"></pre>
+      <button class="btn mini ghost" id="apiCopy">复制调用示例</button>
+    </div>
+    <div class="hint">钥匙只存在你这台手机里；生成新钥匙=旧钥匙立即作废。正式对外钥匙由服务端签发、可吊销、按次计费。</div>
+  </section>
+
+  <section class="card">
+    <div class="cardT">会费档位 · 决定替你接得多聪明</div>
+    <div id="tiers"></div>
+    <div class="hint">已交会费可全额折抵升级，只补差额；正式开通由人工确认，本页只记在本机。</div>
+  </section>
+
+  <div class="foot">
+    实时系统 · 智影 &nbsp;|&nbsp; <a href="../game/">游戏厅</a> &nbsp;|&nbsp; <a href="../zhiying/">智影 AI</a><br>
+    数据只存在你这台手机里，不上传任何地方。
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var CFG = {
+    REWARD: {free:20, std:24, pro:30, hq:40},
+    TIERS: [
+      {k:'free', n:'体验', fee:0,    daily:2,  smart:'模板自助：总机给你模板，你自己填，机器不思考'},
+      {k:'std',  n:'标准', fee:199,  daily:6,  smart:'AI 先接线：AI 先出稿，人工过一遍再交付'},
+      {k:'pro',  n:'专业', fee:599,  daily:20, smart:'AI + 专人：AI 出三版，专人挑一版送到你手上'},
+      {k:'hq',   n:'总部', fee:1299, daily:99, smart:'专属小组：AI 打底，专人全程跟，改到满意为止'}
+    ],
+    JACKS: 8,
+    QUEUE_MS: 3000,
+    DONE_MS: 8000
+  };
+  var NAMES = ['阿凯','小林','老周','Momo','阿芸','大飞'];
+  var SEED = [
+    {text:'把这张菜单做成能发朋友圈的长图', from:'水果店 王姐', lvl:'std'},
+    {text:'孩子作业照片转成清楚的打印版', from:'陈女士', lvl:'free'},
+    {text:'门店活动写三条抖音标题', from:'修车铺 老李', lvl:'pro'},
+    {text:'一段语音转成文字稿并排版', from:'培训班 周老师', lvl:'free'},
+    {text:'做一张招聘海报，A4 打印', from:'小饭馆 老赵', lvl:'std'}
+  ];
+
+  var KEY = 'rt_state_v2';
+  var ST = load();
+
+  function blankJacks(){
+    var a = [];
+    for(var i=0;i<CFG.JACKS;i++) a.push(null);
+    return a;
+  }
+  function load(){
+    try{
+      var o = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if(!o || typeof o !== 'object') throw 0;
+      var j = Array.isArray(o.jacks) ? o.jacks.slice(0, CFG.JACKS) : [];
+      while(j.length < CFG.JACKS) j.push(null);
+      return {
+        tier: o.tier || 'free',
+        pts: typeof o.pts === 'number' ? o.pts : 0,
+        orders: Array.isArray(o.orders) ? o.orders : [],
+        pool: Array.isArray(o.pool) && o.pool.length ? o.pool : seedPool(),
+        jacks: j,
+        ledger: Array.isArray(o.ledger) ? o.ledger : [],
+        nPlug: o.nPlug || 0,
+        nDone: o.nDone || 0,
+        key: typeof o.key === 'string' ? o.key : '',
+        nCalls: o.nCalls || 0
+      };
+    }catch(e){
+      return {tier:'free', pts:0, orders:[], pool:seedPool(), jacks:blankJacks(),
+              ledger:[], nPlug:0, nDone:0, key:'', nCalls:0};
+    }
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+  function seedPool(){
+    return SEED.map(function(s,i){
+      return {id:'s'+i+'_'+Date.now().toString(36), text:s.text, from:s.from, lvl:s.lvl};
+    });
+  }
+  function tier(k){
+    for(var i=0;i<CFG.TIERS.length;i++) if(CFG.TIERS[i].k===k) return CFG.TIERS[i];
+    return CFG.TIERS[0];
+  }
+  function todayOrders(){
+    var d = new Date(); d.setHours(0,0,0,0);
+    return ST.orders.filter(function(o){ return o.at >= d.getTime(); }).length;
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+  function hhmm(ts){
+    var d = new Date(ts);
+    return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+  }
+  function dur(ms){
+    var s = Math.max(0, Math.floor(ms/1000));
+    return ('0'+Math.floor(s/60)).slice(-2) + ':' + ('0'+(s%60)).slice(-2);
+  }
+
+  /* 接线音：插头咔哒、拔线叮 */
+  var AC = null;
+  function tone(freq, len, type, vol){
+    try{
+      if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if(AC.state === 'suspended') AC.resume();
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.value = vol || 0.05;
+      o.connect(g); g.connect(AC.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + len);
+      o.stop(AC.currentTime + len + 0.02);
+    }catch(e){}
+  }
+  function sndPlug(){ tone(170, .07, 'square', .07); setTimeout(function(){ tone(320,.05,'square',.04); }, 45); }
+  function sndUnplug(){ tone(520, .08, 'sine', .05); setTimeout(function(){ tone(780,.10,'sine',.04); }, 70); }
+  function sndRing(){ tone(880, .09, 'sine', .04); setTimeout(function(){ tone(660,.09,'sine',.035); }, 110); }
+
+  var toastT = null;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ el.classList.remove('show'); }, 1600);
+  }
+
+  /* ---------- 需求方：摇铃 ---------- */
+  document.getElementById('sendBtn').addEventListener('click', function(){
+    var el = document.getElementById('need');
+    var text = (el.value || '').trim();
+    if(text.length < 3){ toast('再多说几个字，接线员才听得懂'); return; }
+    var t = tier(ST.tier);
+    if(todayOrders() >= t.daily){
+      toast('今天已经摇了 ' + t.daily + ' 次铃，升档可以多摇');
+      return;
+    }
+    ST.orders.unshift({id:'o'+Date.now().toString(36), text:text, at:Date.now(),
+                       lvl:ST.tier, by:'', done:false});
+    el.value = '';
+    sndRing();
+    save(); render();
+  });
+
+  /* ---------- 接线员：插线 / 拔线 ---------- */
+  function firstFreeJack(){
+    for(var i=0;i<ST.jacks.length;i++) if(!ST.jacks[i]) return i;
+    return -1;
+  }
+  window.rtPlug = function(id){
+    var i = -1;
+    for(var j=0;j<ST.pool.length;j++) if(ST.pool[j].id===id) i=j;
+    if(i<0) return;
+    var k = firstFreeJack();
+    if(k<0){ toast('八个孔全占线了，先拔一根'); return; }
+    var p = ST.pool.splice(i,1)[0];
+    ST.jacks[k] = {text:p.text, from:p.from, lvl:p.lvl, at:Date.now()};
+    ST.nPlug++;
+    sndPlug();
+    toast('已插到 ' + ('0'+(k+1)).slice(-2) + ' 号孔，开始计时');
+    save(); render();
+  };
+  window.rtUnplug = function(k){
+    var j = ST.jacks[k];
+    if(!j) return;
+    var gain = CFG.REWARD[j.lvl] || CFG.REWARD.free;
+    ST.pts += gain;
+    ST.nDone++;
+    ST.ledger.unshift({t:Date.now(), txt:'拔线交付 · ' + j.text.slice(0,13), d:gain});
+    ST.ledger = ST.ledger.slice(0, 40);
+    ST.jacks[k] = null;
+    sndUnplug();
+    toast('拔线结清，+ ' + gain + ' 分');
+    save(); render();
+  };
+
+  /* ---------- 需求方的单：排队 → 派单 → 交付 ---------- */
+  function tick(){
+    var now = Date.now(), changed = false;
+    ST.orders.forEach(function(o){
+      var age = now - o.at;
+      if(!o.by && age > CFG.QUEUE_MS){
+        o.by = NAMES[Math.floor(Math.random()*NAMES.length)];
+        changed = true;
+      }
+      if(!o.done && age > CFG.DONE_MS){ o.done = true; changed = true; }
+    });
+    if(changed){ save(); render(); }
+    else { updateLive(); }
+  }
+
+  function updateLive(){
+    document.getElementById('online').textContent = 9 + Math.floor(Math.random()*8);
+    document.getElementById('waiting').textContent = ST.pool.length;
+    var now = Date.now();
+    ST.jacks.forEach(function(j, k){
+      if(!j) return;
+      var el = document.getElementById('jt' + k);
+      if(el) el.textContent = dur(now - j.at);
+    });
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render(){
+    var t = tier(ST.tier);
+
+    document.getElementById('pts').textContent = ST.pts;
+    document.getElementById('cntPlug').textContent = ST.nPlug;
+    document.getElementById('cntDone').textContent = ST.nDone;
+    document.getElementById('waiting').textContent = ST.pool.length;
+    document.getElementById('quota').textContent =
+      '今天还能摇 ' + Math.max(0, t.daily - todayOrders()) + ' 次铃（' + t.n + '档每天 ' + t.daily + ' 次）';
+
+    /* 接线台八个孔 */
+    var busy = 0, jh = '', now = Date.now();
+    ST.jacks.forEach(function(j, k){
+      var no = ('0'+(k+1)).slice(-2);
+      if(j){
+        busy++;
+        jh += '<div class="jack busy" onclick="rtUnplug('+k+')">'
+            + '<div class="no">'+no+' 号线</div><div class="ring"></div>'
+            + '<div class="tx">'+esc(j.text.slice(0,10))+'</div>'
+            + '<div class="tm" id="jt'+k+'">'+dur(now-j.at)+'</div>'
+            + '<div class="lb">点此拔线</div></div>';
+      }else{
+        jh += '<div class="jack free" onclick="rtPlugNext()">'
+            + '<div class="no">'+no+' 号线</div><div class="ring"></div>'
+            + '<div class="tx">空闲</div><div class="lb">点此插线</div></div>';
+      }
+    });
+    document.getElementById('jacks').innerHTML = jh;
+    document.getElementById('jackTag').textContent = busy + ' / ' + CFG.JACKS + ' 占线';
+
+    /* 我的需求 */
+    var oh = '';
+    if(!ST.orders.length){
+      oh = '<div class="empty">还没有提交过</div>';
+    }else{
+      ST.orders.slice(0,12).forEach(function(o){
+        var st, cls;
+        if(o.done){ st='已交付'; cls='done'; }
+        else if(o.by){ st='通话中 · '+o.by; cls='taken'; }
+        else { st='振铃中'; cls='queue'; }
+        oh += '<div class="item"><div class="txt"><b>'+esc(o.text)+'</b>'
+            + '<span>'+hhmm(o.at)+' · '+tier(o.lvl).n+'档 · 接线员按档位给方案</span></div>'
+            + '<div class="st '+cls+'">'+esc(st)+'</div></div>';
+      });
+    }
+    document.getElementById('orders').innerHTML = oh;
+    document.getElementById('myCnt').textContent = ST.orders.length + ' 单';
+
+    /* 排队的线 */
+    var ph = '';
+    ST.pool.forEach(function(p){
+      ph += '<div class="item"><div class="txt"><b>'+esc(p.text)+'</b>'
+          + '<span>'+esc(p.from)+' · 结清 +'+(CFG.REWARD[p.lvl]||20)+' 分</span></div>'
+          + '<div><button class="btn mini plug" onclick="rtPlug(\''+p.id+'\')">插线</button></div></div>';
+    });
+    if(!ph) ph = '<div class="empty">暂时没有待接的线</div>';
+    document.getElementById('pool').innerHTML = ph;
+    document.getElementById('poolCnt').textContent = ST.pool.length + ' 单';
+
+    /* 积分 */
+    var lh = '';
+    if(!ST.ledger.length){
+      lh = '<div class="empty">还没有记录</div>';
+    }else{
+      ST.ledger.slice(0,8).forEach(function(l){
+        lh += '<div class="led"><span>'+esc(l.txt)+'</span>'
+            + '<span class="d">+'+l.d+'</span><span class="t">'+hhmm(l.t)+'</span></div>';
+      });
+    }
+    document.getElementById('ledger').innerHTML = lh;
+
+    /* 档位 */
+    var th = '';
+    CFG.TIERS.forEach(function(x){
+      var on = x.k === ST.tier;
+      th += '<div class="tier'+(on?' on':'')+'" onclick="rtTier(\''+x.k+'\')">'
+          + '<div class="th"><b>'+x.n+'</b>'
+          + '<span class="fee">'+(x.fee?('¥'+x.fee+'/年'):'免费')+'</span></div>'
+          + '<div class="sm">'+x.smart+'</div>'
+          + '<div class="meta">每天可摇 <em>'+x.daily+'</em> 次 · 接线员完成一单得 <em>'
+          + CFG.REWARD[x.k]+'</em> 分'+(on?' · <em>当前档位</em>':'')+'</div>'
+          + '</div>';
+    });
+    document.getElementById('tiers').innerHTML = th;
+  }
+
+  window.rtPlugNext = function(){
+    if(!ST.pool.length){ toast('没有排队的线，等有人摇铃'); return; }
+    rtPlug(ST.pool[0].id);
+  };
+
+  /* ---------- API 钥匙 ---------- */
+  var KEY_SHOW = false;
+  var SCOPE = {
+    free: {txt:'只读：查工单状态', calls:60},
+    std:  {txt:'摇铃 + 查工单状态', calls:300},
+    pro:  {txt:'摇铃 + 查单 + 拔线结清', calls:1200},
+    hq:   {txt:'全部接口 + 批量摇铃', calls:5000}
+  };
+  function genKey(){
+    var CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
+    for(var i=0;i<16;i++){
+      out += CH.charAt(Math.floor(Math.random()*CH.length));
+      if(i%4===3 && i<15) out += '-';
+    }
+    return 'ZY-RT-' + out;
+  }
+  function maskKey(k){
+    return k.slice(0,6) + ' · · · · · · ' + k.slice(-4);
+  }
+  function copyText(txt, okMsg){
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta);
+      toast(okMsg);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); }, fallback);
+    }else{ fallback(); }
+  }
+  function apiDemo(){
+    var k = ST.key || '（先生成一把钥匙）';
+    return 'curl -X POST https://zhongguogit.github.io/rt/api/v1/ring \\\n'
+      + '  -H "Authorization: Bearer ' + k + '" \\\n'
+      + '  -H "Content-Type: application/json" \\\n'
+      + '  -d \'{"text":"帮我做一张菜单图"}\'\n'
+      + '# → {"ticket":"RT-8F3C21","queue":3}\n\n'
+      + 'curl https://zhongguogit.github.io/rt/api/v1/ticket/RT-8F3C21 \\\n'
+      + '  -H "Authorization: Bearer ' + k + '"\n'
+      + '# → {"state":"通话中","operator":"小林"}\n\n'
+      + 'curl -X POST https://zhongguogit.github.io/rt/api/v1/unplug \\\n'
+      + '  -H "Authorization: Bearer ' + k + '" \\\n'
+      + '  -d \'{"jack":1}\'\n'
+      + '# → {"done":true,"points":24}';
+  }
+  function renderKey(){
+    document.getElementById('keyVal').textContent =
+      ST.key ? (KEY_SHOW ? ST.key : maskKey(ST.key)) : '— — — —';
+    document.getElementById('keyTag').textContent =
+      ST.key ? (KEY_SHOW ? '显示中' : '已隐藏') : '未生成';
+    document.getElementById('keyShow').textContent = ST.key ? (KEY_SHOW ? '隐藏' : '显示') : '生成';
+    var sc = SCOPE[ST.tier] || SCOPE.free;
+    document.getElementById('keyScope').textContent =
+      '当前' + tier(ST.tier).n + '档权限：' + sc.txt + ' · 每天 ' + sc.calls + ' 次调用'
+      + (ST.nCalls ? ' · 本机已调用 ' + ST.nCalls + ' 次' : '');
+    document.getElementById('apiDemo').textContent = apiDemo();
+  }
+  document.getElementById('keyShow').addEventListener('click', function(){
+    if(!ST.key){ ST.key = genKey(); KEY_SHOW = true; save(); }
+    else { KEY_SHOW = !KEY_SHOW; }
+    renderKey();
+  });
+  document.getElementById('keyNew').addEventListener('click', function(){
+    if(ST.key && !confirm('生成新钥匙？旧钥匙立刻作废，正在用旧钥匙的调用会全部失败。')) return;
+    ST.key = genKey(); KEY_SHOW = true;
+    save(); renderKey();
+    toast('新钥匙已生成，旧钥匙作废');
+  });
+  document.getElementById('keyCopy').addEventListener('click', function(){
+    if(!ST.key){ toast('先生成一把钥匙'); return; }
+    copyText(ST.key, '钥匙已复制');
+  });
+  document.getElementById('apiCopy').addEventListener('click', function(){
+    copyText(apiDemo(), '调用示例已复制');
+  });
+
+  window.rtTier = function(k){
+    var cur = tier(ST.tier), nxt = tier(k);
+    if(cur.k === nxt.k) return;
+    var msg = nxt.fee
+      ? '开通「'+nxt.n+'」档？补差 ¥' + Math.max(0, nxt.fee - cur.fee) + '（已交 ' + cur.fee + ' 元全额折抵）'
+      : '切回体验档？';
+    if(!confirm(msg)) return;
+    ST.tier = k;
+    save(); render(); renderKey();
+  };
+
+  setInterval(tick, 1000);
+  tick();
+  render();
+  renderKey();
+})();
+</script>
+</body>
+</html>

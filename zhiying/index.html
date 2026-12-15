@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='202612141405';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='202612160614';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -135,7 +135,7 @@
   /* 右侧：智影 AI 神器 */
   .artp{position:fixed;top:0;right:0;height:100%;width:min(94vw,540px);background:var(--bg);
     border-left:1px solid var(--line);transform:translateX(103%);transition:transform .26s ease;
-    z-index:90;display:flex;flex-direction:column;box-shadow:-12px 0 34px rgba(0,0,0,.10)}
+    z-index:9995;display:flex;flex-direction:column;box-shadow:-12px 0 34px rgba(0,0,0,.10)}
   .artp.on{transform:none}
   .arth{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line)}
   .arth b{font-size:14.5px;font-weight:800}
@@ -1907,8 +1907,6 @@ updateState();
     document.addEventListener('click',function(e){if(!m.contains(e.target)&&e.target!==b)m.classList.remove('on')});
     window.zyCloseMore=function(){m.classList.remove('on')};
   }
-  /* 一进智影首页 = 上滑看电影 */
-  setTimeout(function(){try{if(window.zyOpenFeed)window.zyOpenFeed()}catch(e){}},500);
 })();
 </script>
 

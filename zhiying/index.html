@@ -299,6 +299,7 @@
       <div class="lab">功能</div>
       <button class="on" data-view="chat"><span class="ic">▣</span>对话</button>
       <button id="btnArt" type="button"><span class="ic">🧲</span>磁力获客</button>
+      <button id="btnLead" type="button"><span class="ic">🧲</span>磁力获客 · 真实版</button>
       <button onclick="window.open('./show.html','_blank')" type="button"><span class="ic">🖼</span>宣传片（上滑）</button>
       <button onclick="window.open('./qr.html','_blank')" type="button"><span class="ic">▩</span>磁力二维码</button>
       <button id="btnZfPanel" type="button"><span class="ic">F</span>聚合通道</button>
@@ -2106,9 +2107,16 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     <button id="artX" aria-label="关闭">×</button></div>
   <iframe id="artF" title="智影 AI 神器"></iframe>
 </div>
+<!-- 右侧窗口：磁力获客 · 真实版 -->
+<div class="artp" id="leadPanel" aria-hidden="true">
+  <div class="arth"><b>磁力获客 · 真实版</b><small>线索清洗 / 去重 / 评分 / 导出</small>
+    <button id="leadX" aria-label="关闭">×</button></div>
+  <iframe id="leadF" title="磁力获客 · 真实版"></iframe>
+</div>
 <script>
 (function(){
   var p = document.getElementById('artPanel'), f = document.getElementById('artF');
+  var lp = document.getElementById('leadPanel'), lf = document.getElementById('leadF');
 
   /* 统一发音：走网络语音（百度→有道），点击手势内播放最不容易被拦 */
   function zySpeak(text){
@@ -2137,6 +2145,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 
   function openArt(){
     if(!f.getAttribute('src')) f.setAttribute('src', './demo.html');
+    if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden', 'true'); }
     p.classList.add('on');
     p.setAttribute('aria-hidden', 'false');
     try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
@@ -2147,8 +2156,27 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     p.classList.remove('on');
     p.setAttribute('aria-hidden', 'true');
   }
+  function openLead(){
+    if(!lp || !lf) return;
+    if(!lf.getAttribute('src')) lf.setAttribute('src', './lead-app.html');
+    p.classList.remove('on');
+    p.setAttribute('aria-hidden', 'true');
+    lp.classList.add('on');
+    lp.setAttribute('aria-hidden', 'false');
+    try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
+    setTimeout(function(){ zySpeak('智影AI，真实版磁力获客。线索自动纠错、去重、评分、导出。') }, 260);
+  }
+  function closeLead(){
+    if(!lp) return;
+    lp.classList.remove('on');
+    lp.setAttribute('aria-hidden', 'true');
+  }
   var b = document.getElementById('btnArt');
   if(b) b.addEventListener('click', openArt);
+  var lb = document.getElementById('btnLead');
+  if(lb) lb.addEventListener('click', openLead);
+  var lx = document.getElementById('leadX');
+  if(lx) lx.addEventListener('click', closeLead);
   var t = document.getElementById('artTab');
   if(t) t.addEventListener('click', openArt);
   var z = document.getElementById('btnZfPanel');

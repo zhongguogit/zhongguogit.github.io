@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>磁力获客 · 前沿纠错</title>
+<style>
+  :root { --bg:#f3f1ec; --card:#fffdf9; --ink:#22201c; --muted:#8a8377; --line:#e7e0d4; --accent:#d9482f; --ok:#2e8b67; --warn:#a86a12; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif; color:var(--ink);
+    background: radial-gradient(900px 520px at 100% 0%, #fde8e1, transparent 60%), var(--bg); }
+  .wrap { width:min(980px, 100%); margin:0 auto; padding:36px 18px 48px; }
+  header h1 { margin:0; font-size:22px; letter-spacing:.02em; }
+  header p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+  .grid { display:grid; grid-template-columns:1.05fr .95fr; gap:18px; margin-top:22px; align-items:start; }
+  .card { background:var(--card); border:1px solid #fff; border-radius:22px; padding:24px;
+    box-shadow:0 24px 60px -36px rgba(70,45,20,.35); }
+  h2 { margin:0 0 14px; font-size:16px; }
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:5px; }
+  .field input, .field select, .field textarea { width:100%; height:42px; border:1.5px solid var(--line); border-radius:12px;
+    padding:0 12px; font:inherit; font-size:14px; background:#fff; color:var(--ink); outline:none; }
+  .field textarea { height:74px; padding:10px 12px; resize:vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(217,72,47,.12); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .actions { display:flex; gap:10px; margin-top:16px; }
+  button { height:44px; padding:0 18px; border-radius:12px; border:none; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .btn-primary { background:var(--accent); color:#fff; flex:1; }
+  .btn-primary:hover { background:#c53e26; }
+  .btn-ghost { background:#f5f0e7; color:#6b6357; }
+  .btn-ghost:hover { background:#ece5d8; }
+  .stats { display:flex; gap:22px; margin-bottom:14px; }
+  .stat b { display:block; font-size:20px; line-height:1.3; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:12px; color:var(--muted); }
+  .errors { margin:10px 0 0; padding:10px 12px; border-radius:10px; background:#fdf1ed; color:#b23a24; font-size:12.5px; line-height:1.6; display:none; }
+  .errors.show { display:block; }
+  ul.list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; max-height:440px; overflow:auto; }
+  .empty { padding:34px 12px; text-align:center; color:#a79c8c; font-size:13px; line-height:1.7;
+    border:1.5px dashed var(--line); border-radius:14px; background:rgba(250,246,239,.6); }
+  .item { position:relative; border:1px solid var(--line); background:#faf7f1; border-radius:14px; padding:12px 14px; font-size:13.5px; line-height:1.6; }
+  .item .name { font-weight:600; }
+  .item .meta { color:var(--muted); font-size:12px; word-break:break-all; }
+  .tag { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:99px; background:#e8f4ee; color:var(--ok); font-size:11px; vertical-align:1px; }
+  .tag.warn { background:#fdf3dd; color:var(--warn); }
+  .item .del { position:absolute; right:10px; top:10px; height:auto; padding:2px 6px; background:transparent; color:#b6ab9a; font-size:12px; font-weight:400; }
+  .item .del:hover { color:#c53e26; }
+  .item .name { padding-right:44px; }
+  .item .status { height:26px; margin-left:8px; border:1px solid var(--line); border-radius:8px; background:#fff; font:inherit; font-size:11.5px; font-weight:400; color:var(--ink); padding:0 4px; vertical-align:1px; }
+  .meta.attr { color:#9a8f7e; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; pointer-events:none; }
+  .attr-hint { margin:8px 0 0; font-size:11.5px; color:var(--muted); line-height:1.5; word-break:break-all; }
+  .toolbar { display:flex; gap:8px; margin-bottom:12px; }
+  .toolbar input, .toolbar select { height:36px; min-width:0; border:1.5px solid var(--line); border-radius:10px; padding:0 10px; font:inherit; font-size:12.5px; background:#fff; color:var(--ink); outline:none; }
+  .toolbar input { flex:1; }
+  .toolbar input:focus, .toolbar select:focus { border-color:var(--accent); }
+  .btn-small { height:36px; padding:0 12px; border-radius:10px; background:#2e2821; color:#fff; font-size:12.5px; font-weight:600; white-space:nowrap; flex:none; }
+  .btn-small:hover { background:#423930; }
+  footer { margin-top:18px; text-align:center; color:#b1a695; font-size:12px; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+  @media (max-width:440px) {
+    .wrap { padding:22px 12px 36px; }
+    .card { padding:16px; border-radius:16px; }
+    .row { grid-template-columns:1fr; }
+    .actions { flex-wrap:wrap; }
+    .btn-primary { flex:1 1 100%; }
+    .toolbar { flex-wrap:wrap; }
+    .toolbar input { flex:1 1 100%; }
+    .toolbar select { flex:1; }
+    .stats { gap:14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>磁力获客 · 前沿纠错</h1>
+    <p>录入线索时自动清洗与纠错：全半角、手机号、邮箱、重复客户识别</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="线索录入">
+      <h2>线索录入</h2>
+      <form id="leadForm" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="name">姓名 *</label>
+            <input id="name" name="name" type="text" maxlength="30" placeholder="如：张三">
+          </div>
+          <div class="field">
+            <label for="phone">手机号 *</label>
+            <input id="phone" name="phone" type="text" maxlength="30" placeholder="138 0013 8000 / +86-...">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="email">邮箱</label>
+            <input id="email" name="email" type="text" maxlength="60" placeholder="name@example.com">
+          </div>
+          <div class="field">
+            <label for="source">来源渠道</label>
+            <select id="source" name="source">
+              <option value="抖音磁力">抖音磁力</option>
+              <option value="微信">微信</option>
+              <option value="小红书">小红书</option>
+              <option value="转介绍">转介绍</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="company">公司</label>
+          <input id="company" name="company" type="text" maxlength="60" placeholder="选填">
+        </div>
+        <div class="field">
+          <label for="note">需求备注</label>
+          <textarea id="note" name="note" maxlength="200" placeholder="选填，可直接粘贴聊天原文"></textarea>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="hpWebsite">网站</label>
+          <input id="hpWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div id="attrHint" class="attr-hint"></div>
+        <div id="formErrors" class="errors" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn-primary">纠错并入库</button>
+          <button type="button" id="exportBtn" class="btn-ghost">复制 JSON</button>
+          <button type="button" id="clearBtn" class="btn-ghost">清空</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-label="线索列表">
+      <h2>线索池</h2>
+      <div class="stats">
+        <div class="stat"><b id="statTotal">0</b><span>总线索</span></div>
+        <div class="stat"><b id="statFixed">0</b><span>累计纠错</span></div>
+        <div class="stat"><b id="statHigh">0</b><span>高意向</span></div>
+      </div>
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="搜索姓名 / 手机 / 公司 / 备注" aria-label="搜索线索">
+        <select id="statusFilter" aria-label="按状态筛选">
+          <option value="">全部状态</option>
+          <option value="新线索">新线索</option>
+          <option value="跟进中">跟进中</option>
+          <option value="已成交">已成交</option>
+          <option value="无效">无效</option>
+        </select>
+        <button type="button" id="csvBtn" class="btn-small">导出 CSV</button>
+      </div>
+      <ul id="leadList" class="list"></ul>
+      <div id="emptyState" class="empty">暂无线索，提交左侧表单试试（可试试给手机号加空格或全角数字）</div>
+    </section>
+  </div>
+
+  <footer id="footNote">数据仅保存在当前浏览器本地</footer>
+</div>
+
+<script>
+/* ============================================================
+   开头区域（已完成，请勿修改）
+   ============================================================ */
+'use strict';
+
+const STORAGE_KEY = 'magnetic-lead-v1';
+const $ = s => document.querySelector(s);
+
+const state = { leads: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  if (Array.isArray(saved)) state.leads = saved;
+} catch (err) { /* 损坏数据忽略 */ }
+
+const els = {
+  form: $('#leadForm'),
+  name: $('#name'), phone: $('#phone'), email: $('#email'),
+  company: $('#company'), source: $('#source'), note: $('#note'),
+  errors: $('#formErrors'),
+  list: $('#leadList'), empty: $('#emptyState'),
+  statTotal: $('#statTotal'), statFixed: $('#statFixed'), statHigh: $('#statHigh'),
+  exportBtn: $('#exportBtn'), clearBtn: $('#clearBtn')
+};
+
+/* ============================================================
+   ↓↓↓ 中间区域：已补全 ↓↓↓
+   ============================================================ */
+
+const toHalf = s => String(s)
+  .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+  .replace(/\u3000/g, ' ');
+const clean = s => toHalf(s).trim().replace(/\s+/g, ' ');
+const maskPhone = p => String(p).replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+const persist = () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.leads)); } catch (err) {}
+};
+
+const STATUSES = ['新线索', '跟进中', '已成交', '无效'];
+
+// 来源归因：捕获 URL 的 UTM 参数与 referrer（参考 OpenFunnels 的 lead attribution）
+const attr = {};
+try {
+  const params = new URLSearchParams(location.search);
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(k => {
+    const v = clean(params.get(k) || '');
+    if (v) attr[k] = v.slice(0, 80);
+  });
+  if (document.referrer) attr.referrer = String(document.referrer).slice(0, 180);
+} catch (err) {}
+const hasAttr = () => Object.keys(attr).length > 0;
+const formatAttr = lead => {
+  const a = lead && lead.attribution;
+  if (!a) return '';
+  if (typeof a === 'string') return a;
+  return Object.keys(a).map(k => `${k}=${a[k]}`).join('; ');
+};
+
+function showErrors(list) {
+  els.errors.textContent = list.join('；');
+  els.errors.classList.add('show');
+}
+function clearErrors() {
+  els.errors.textContent = '';
+  els.errors.classList.remove('show');
+}
+
+function visibleLeads() {
+  const keyword = els.search ? els.search.value.trim().toLowerCase() : '';
+  const statusFilter = els.statusFilter ? els.statusFilter.value : '';
+  return state.leads.filter(l => {
+    if (statusFilter && (l.status || '新线索') !== statusFilter) return false;
+    if (!keyword) return true;
+    return [l.name, l.phone, l.email, l.company, l.note, l.source].some(v => String(v || '').toLowerCase().includes(keyword));
+  });
+}
+
+function render() {
+  const all = state.leads;
+  const leads = visibleLeads();
+  els.list.innerHTML = '';
+  els.empty.style.display = leads.length ? 'none' : '';
+  els.empty.textContent = all.length ? '没有匹配的线索，试试调整搜索或筛选条件' : '暂无线索，提交左侧表单试试（可试试给手机号加空格或全角数字）';
+  els.statTotal.textContent = all.length;
+  els.statFixed.textContent = all.reduce((n, l) => n + (Array.isArray(l.fixed) ? l.fixed.length : 0), 0);
+  els.statHigh.textContent = all.filter(l => l.score >= 70).length;
+
+  leads.forEach(lead => {
+    const li = document.createElement('li');
+    li.className = 'item';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'name';
+    nameEl.textContent = lead.name;
+    const high = lead.score >= 70;
+    const tag = document.createElement('span');
+    tag.className = high ? 'tag' : 'tag warn';
+    tag.textContent = high ? `高意向 · ${lead.score}` : `评分 ${lead.score}`;
+    nameEl.appendChild(tag);
+
+    const statusSel = document.createElement('select');
+    statusSel.className = 'status';
+    statusSel.setAttribute('aria-label', '线索状态');
+    STATUSES.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = s;
+      statusSel.appendChild(opt);
+    });
+    statusSel.value = STATUSES.includes(lead.status) ? lead.status : '新线索';
+    statusSel.addEventListener('change', () => {
+      lead.status = statusSel.value;
+      persist();
+      render();
+    });
+    nameEl.appendChild(statusSel);
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const parts = [maskPhone(lead.phone)];
+    if (lead.email) parts.push(lead.email);
+    if (lead.company) parts.push(lead.company);
+    parts.push('来源：' + lead.source);
+    meta.textContent = parts.join(' · ');
+
+    li.append(nameEl, meta);
+
+    const attrLine = formatAttr(lead);
+    if (attrLine) {
+      const attrEl = document.createElement('div');
+      attrEl.className = 'meta attr';
+      attrEl.textContent = '归因：' + attrLine;
+      li.appendChild(attrEl);
+    }
+
+    if (lead.note) {
+      const noteEl = document.createElement('div');
+      noteEl.className = 'meta';
+      noteEl.textContent = '备注：' + lead.note;
+      li.appendChild(noteEl);
+    }
+
+    const fixedCount = Array.isArray(lead.fixed) ? lead.fixed.length : 0;
+    if (fixedCount) {
+      const fixedEl = document.createElement('div');
+      fixedEl.className = 'meta';
+      fixedEl.textContent = `自动纠错 ${fixedCount} 处`;
+      li.appendChild(fixedEl);
+    }
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del';
+    del.textContent = '删除';
+    del.addEventListener('click', () => {
+      if (!confirm('确定删除这条线索吗？')) return;
+      state.leads = state.leads.filter(l => l.id !== lead.id);
+      persist();
+      render();
+    });
+    li.appendChild(del);
+
+    els.list.appendChild(li);
+  });
+}
+
+function handleSubmit(event) {
+  event.preventDefault();
+  if (els.hp && els.hp.value.trim()) { clearErrors(); return; } // 蜜罐字段被填写：静默丢弃
+  const errors = [];
+  const fixed = [];
+
+  const rawName = els.name.value;
+  const name = clean(rawName);
+  if (name.length < 2) errors.push('姓名必填，至少 2 个字符');
+  if (name && rawName !== name) fixed.push('姓名清洗');
+
+  const rawPhone = els.phone.value;
+  const phone = toHalf(rawPhone).replace(/[\s\-()]/g, '').replace(/^\+?86/, '');
+  if (!/^1[3-9]\d{9}$/.test(phone)) errors.push('手机号格式不正确（需为 11 位大陆手机号）');
+  if (phone && rawPhone.trim() !== phone) fixed.push('手机号规范化');
+
+  const rawEmail = els.email.value;
+  const email = clean(rawEmail).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.push('邮箱格式不正确');
+  if (email && rawEmail !== email) fixed.push('邮箱规范化');
+
+  const rawCompany = els.company.value;
+  const company = clean(rawCompany);
+  if (company && rawCompany !== company) fixed.push('公司名称清洗');
+
+  const rawNote = els.note.value;
+  const note = clean(rawNote);
+  if (note && rawNote !== note) fixed.push('备注清洗');
+
+  const source = els.source.value;
+
+  if (!errors.length) {
+    const dup = state.leads.some(l => l.phone === phone || (email && l.email === email));
+    if (dup) errors.push('疑似重复客户：手机号或邮箱已存在');
+  }
+  if (errors.length) {
+    showErrors(errors);
+    return;
+  }
+
+  let score = 30;
+  if (email) score += 20;
+  if (company) score += 20;
+  if (note) score += 10;
+  if (['抖音磁力', '小红书', '转介绍'].includes(source)) score += 10;
+
+  state.leads.unshift({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    name, phone, email, company, source, note, score, fixed,
+    status: '新线索',
+    attribution: hasAttr() ? Object.assign({}, attr) : null,
+    createdAt: new Date().toISOString()
+  });
+  persist();
+  if (els.search) els.search.value = '';
+  if (els.statusFilter) els.statusFilter.value = '';
+  render();
+  els.form.reset();
+  clearErrors();
+}
+
+async function copyAll() {
+  const text = JSON.stringify(state.leads, null, 2);
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('已复制 ' + state.leads.length + ' 条线索');
+  } catch (err) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    alert(ok ? '已复制 ' + state.leads.length + ' 条线索' : '复制失败，请手动导出');
+  }
+}
+
+function exportCsv() {
+  const rows = visibleLeads();
+  if (!rows.length) { alert('暂无可导出的线索'); return; }
+
+  const cell = v => {
+    const s = String(v == null ? '' : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const header = ['姓名', '手机号', '邮箱', '公司', '来源渠道', '状态', '评分', '意向', '归因', '纠错数', '备注', '创建时间'];
+  const lines = [header].concat(rows.map(l => [
+    l.name, l.phone, l.email, l.company, l.source, l.status || '新线索', l.score,
+    l.score >= 70 ? '高意向' : '普通', formatAttr(l),
+    Array.isArray(l.fixed) ? l.fixed.length : 0, l.note,
+    l.createdAt ? new Date(l.createdAt).toLocaleString('zh-CN', { hour12: false }) : ''
+  ])).map(r => r.map(cell).join(','));
+
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'leads-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function clearAll() {
+  if (!state.leads.length) return;
+  if (!confirm('确定清空全部线索吗？此操作不可恢复。')) return;
+  state.leads = [];
+  try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+  render();
+  clearErrors();
+}
+
+function initApp() {
+  els.hp = $('#hpWebsite');
+  els.attrHint = $('#attrHint');
+  els.search = $('#searchInput');
+  els.statusFilter = $('#statusFilter');
+  els.csvBtn = $('#csvBtn');
+
+  let migrated = false;
+  state.leads.forEach(l => { if (!STATUSES.includes(l.status)) { l.status = '新线索'; migrated = true; } });
+  if (migrated) persist();
+
+  if (els.attrHint) {
+    els.attrHint.textContent = hasAttr()
+      ? '本次来源归因：' + Object.keys(attr).map(k => `${k}=${attr[k]}`).join(' · ')
+      : '本次来源归因：无（URL 带 utm_source 等参数可自动记录）';
+  }
+
+  els.form.addEventListener('submit', handleSubmit);
+  els.exportBtn.addEventListener('click', copyAll);
+  els.clearBtn.addEventListener('click', clearAll);
+  if (els.csvBtn) els.csvBtn.addEventListener('click', exportCsv);
+  if (els.search) els.search.addEventListener('input', render);
+  if (els.statusFilter) els.statusFilter.addEventListener('change', render);
+  render();
+}
+
+/* ============================================================
+   ↑↑↑ 中间区域结束 ↑↑↑
+   ============================================================ */
+
+/* ============================================================
+   结尾区域（已完成，请勿修改）
+   ============================================================ */
+(function boot() {
+  if (typeof initApp === 'function') {
+    initApp();
+  } else {
+    console.warn('核心逻辑尚未补全：请让 Claude Code 完成中间区域');
+  }
+})();
+</script>
+</body>
+</html>

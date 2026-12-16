@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>应用中心 · 平行中国</title>
-<meta name="description" content="平行中国应用中心：说一句话直达打车、外卖、团购小应用。纯静态页面，不联网、不登录、不收费。">
+<title>智影 AI 香香小应用集群 · 平行中国</title>
+<meta name="description" content="智影 AI 香香小应用集群：说一句话直达打车、外卖、团购小应用。纯静态页面，不联网、不登录、不收费。">
 <meta name="theme-color" content="#f4ecdc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b23a30'/%3E%3Cpath d='M18 20h28v7H18zm0 13h20v7H18zm0 13h28v7H18z' fill='%23fffaf0'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="平行中国 · 应用中心">
-<meta property="og:title" content="应用中心 · 一句话直达小应用">
+<meta property="og:site_name" content="平行中国 · 智影 AI 香香小应用集群">
+<meta property="og:title" content="智影 AI 香香小应用集群 · 一句话直达小应用">
 <meta property="og:description" content="打车、外卖、团购，说一句话直达。手机端优先，打开即用，不联网。">
 <link rel="stylesheet" href="./apps.css">
 <style>
@@ -55,6 +55,21 @@
 .footnote{margin-top:26px;text-align:center;font-size:12.5px;line-height:1.85;color:var(--ink-3);padding:0 10px}
 .footnote b{color:var(--ink-2);font-weight:700}
 
+.slogan-banner{margin-top:14px;padding:12px 14px;border-radius:16px;background:linear-gradient(100deg,rgba(178,58,48,.09),rgba(185,143,62,.14));border:1px solid rgba(185,143,62,.35);font-size:14px;font-weight:800;line-height:1.8;letter-spacing:.03em;color:var(--seal)}
+.slogan-banner em{display:block;margin-top:3px;font-style:normal;font-size:15px;font-weight:800;letter-spacing:.14em;color:var(--ink)}
+
+.zx-sec{margin-top:28px}
+.zx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.zx-link{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 8px;border-radius:14px;background:var(--card);border:1px solid var(--line-soft);box-shadow:0 4px 12px rgba(43,33,27,.05);font-size:14.5px;font-weight:700;letter-spacing:.02em;color:var(--ink);white-space:nowrap;transition:transform .14s ease,border-color .14s ease,color .14s ease,background .14s ease}
+.zx-link:hover{border-color:var(--gold);color:var(--seal);background:#fffdf7}
+.zx-link:active{transform:scale(.98)}
+.zx-all{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:14px;background:var(--seal);color:#fffaf0;font-size:14.5px;font-weight:800;letter-spacing:.08em;box-shadow:0 8px 18px rgba(178,58,48,.22)}
+
+@media (max-width:400px){
+  .zx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slogan-banner{font-size:13.5px;padding:11px 12px}
+}
+
 @media (max-width:360px){
   .smart{padding:14px}
   .smart-row{flex-direction:column}
@@ -72,9 +87,10 @@
 
 <main class="wrap page center-wrap">
   <header class="center-head">
-    <div class="kicker">Parallel Apps · 应用中心</div>
+    <div class="kicker">智影 AI 香香小应用集群</div>
     <h1>今天想做什么？<br><em>说一句</em>，直达小应用</h1>
     <p class="lead">只保留最常用的三步：说需求、点一下、完成。手机竖屏优先，不联网也能用。</p>
+    <p class="slogan-banner">香香抖音香香百度香香快手香香微信香香小红书香香微博香香哔哩哔哩香香知乎香香头条香香网易香香啥都有<em>凡是别人有的无所不有</em></p>
   </header>
 
   <section class="smart" aria-labelledby="smartLabel">
@@ -90,6 +106,26 @@
       <button type="button" class="chip quick-chip" data-q="打车去火车站">打车去火车站</button>
       <button type="button" class="chip quick-chip" data-q="点外卖">点外卖</button>
       <button type="button" class="chip quick-chip" data-q="团购火锅">团购火锅</button>
+    </div>
+  </section>
+
+  <section class="zx-sec" aria-labelledby="zxTitle">
+    <div class="sec-head">
+      <h2 id="zxTitle">香香直达</h2>
+      <span>新窗口打开</span>
+    </div>
+    <div class="zx-grid">
+      <a class="zx-link" href="https://www.douyin.com" target="_blank" rel="noopener noreferrer">香香抖音</a>
+      <a class="zx-link" href="https://www.baidu.com" target="_blank" rel="noopener noreferrer">香香百度</a>
+      <a class="zx-link" href="https://www.kuaishou.com" target="_blank" rel="noopener noreferrer">香香快手</a>
+      <a class="zx-link" href="https://weixin.qq.com" target="_blank" rel="noopener noreferrer">香香微信</a>
+      <a class="zx-link" href="https://www.xiaohongshu.com" target="_blank" rel="noopener noreferrer">香香小红书</a>
+      <a class="zx-link" href="https://weibo.com" target="_blank" rel="noopener noreferrer">香香微博</a>
+      <a class="zx-link" href="https://www.bilibili.com" target="_blank" rel="noopener noreferrer">香香哔哩哔哩</a>
+      <a class="zx-link" href="https://www.zhihu.com" target="_blank" rel="noopener noreferrer">香香知乎</a>
+      <a class="zx-link" href="https://www.toutiao.com" target="_blank" rel="noopener noreferrer">香香头条</a>
+      <a class="zx-link" href="https://www.163.com" target="_blank" rel="noopener noreferrer">香香网易</a>
+      <span class="zx-all">香香啥都有</span>
     </div>
   </section>
 

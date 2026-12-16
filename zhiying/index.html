@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='202612161615';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='202612162319';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -143,6 +143,9 @@
   .arth button{margin-left:auto;width:32px;height:32px;border:0;border-radius:8px;background:var(--soft);
     color:var(--text);font-size:17px;line-height:1;cursor:pointer}
   .artp iframe{flex:1;width:100%;border:0;background:#fff}
+  #appsPanel .arth b{flex:none}
+  #appsPanel .arth small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media(max-width:520px){#appsPanel .arth small{display:none}}
   .tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
   .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
     border:1px solid var(--line);border-radius:9px;padding:7px 2px;min-width:0;
@@ -300,6 +303,7 @@
       <button class="on" data-view="chat"><span class="ic">▣</span>对话</button>
       <button id="btnArt" type="button"><span class="ic">🧲</span>磁力获客</button>
       <button id="btnLead" type="button"><span class="ic">🧲</span>磁力获客 · 真实版</button>
+      <button id="btnApps" type="button"><span class="ic">▦</span>智影 AI 香香小应用集群</button>
       <button onclick="window.open('./show.html','_blank')" type="button"><span class="ic">🖼</span>宣传片（上滑）</button>
       <button onclick="window.open('./qr.html','_blank')" type="button"><span class="ic">▩</span>磁力二维码</button>
       <button id="btnZfPanel" type="button"><span class="ic">F</span>聚合通道</button>
@@ -2119,11 +2123,18 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     <button id="leadX" aria-label="关闭">×</button></div>
   <iframe id="leadF" title="磁力获客 · 真实版"></iframe>
 </div>
+<!-- 右侧窗口：智影 AI 香香小应用集群 -->
+<div class="artp" id="appsPanel" aria-hidden="true">
+  <div class="arth"><b>智影 AI 香香小应用集群</b><small>打车 · 外卖 · 团购，一句话直达</small>
+    <button id="appsX" aria-label="关闭">×</button></div>
+  <iframe id="appsF" title="智影 AI 香香小应用集群"></iframe>
+</div>
 <script src="./voice.js?v=202612161615"></script>
 <script>
 (function(){
   var p = document.getElementById('artPanel'), f = document.getElementById('artF');
   var lp = document.getElementById('leadPanel'), lf = document.getElementById('leadF');
+  var ap = document.getElementById('appsPanel'), af = document.getElementById('appsF');
 
   function stopSpeak(){
     try{ if(window.zySayStop) window.zySayStop(); }catch(e){}
@@ -2153,6 +2164,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   function openArt(){
     stopSpeak();
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden', 'true'); }
+    if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden', 'true'); }
     if(!f.getAttribute('src')) f.setAttribute('src', './demo.html?v=202612161615');
     p.classList.add('on');
     p.setAttribute('aria-hidden', 'false');
@@ -2172,6 +2184,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     if(!lf.getAttribute('src')) lf.setAttribute('src', './lead-app.html');
     p.classList.remove('on');
     p.setAttribute('aria-hidden', 'true');
+    if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden', 'true'); }
     lp.classList.add('on');
     lp.setAttribute('aria-hidden', 'false');
     try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
@@ -2183,12 +2196,34 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     lp.setAttribute('aria-hidden', 'true');
     stopSpeak();
   }
+  function openApps(){
+    if(!ap || !af) return;
+    stopSpeak();
+    pauseDemo();
+    p.classList.remove('on');
+    p.setAttribute('aria-hidden', 'true');
+    if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden', 'true'); }
+    if(!af.getAttribute('src')) af.setAttribute('src', '../apps/');
+    ap.classList.add('on');
+    ap.setAttribute('aria-hidden', 'false');
+    try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
+  }
+  function closeApps(){
+    if(!ap) return;
+    ap.classList.remove('on');
+    ap.setAttribute('aria-hidden', 'true');
+    stopSpeak();
+  }
   var b = document.getElementById('btnArt');
   if(b) b.addEventListener('click', openArt);
   var lb = document.getElementById('btnLead');
   if(lb) lb.addEventListener('click', openLead);
   var lx = document.getElementById('leadX');
   if(lx) lx.addEventListener('click', closeLead);
+  var ab = document.getElementById('btnApps');
+  if(ab) ab.addEventListener('click', openApps);
+  var ax = document.getElementById('appsX');
+  if(ax) ax.addEventListener('click', closeApps);
   var t = document.getElementById('artTab');
   if(t) t.addEventListener('click', openArt);
   var lt = document.getElementById('leadTab');

@@ -23,5 +23,11 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
   }
+  try {
+    if (window.self !== window.top && document.body.classList.contains('page-center')) {
+      var back = document.querySelector('.topbar .back');
+      if (back) back.setAttribute('target', '_top');
+    }
+  } catch (e) {}
   window.Apps = { $: $, $$: $$, param: param, money: money, toast: toast };
 })();

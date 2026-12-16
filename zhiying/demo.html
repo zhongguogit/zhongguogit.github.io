@@ -18,6 +18,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
   animation:mp 1.9s ease-in-out infinite;z-index:3}
 .snd{position:absolute;top:14px;right:14px;z-index:5;width:40px;height:40px;border-radius:50%;
   border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer}
+.snd.bad{border-color:#c8102e;background:rgba(200,16,46,.25)}
 @keyframes mp{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.08) rotate(4deg)}}
 .ring{position:absolute;top:calc(50% - 120px);width:190px;height:190px;border-radius:50%;
   border:1px solid rgba(200,16,46,.35);animation:rp 2.4s ease-out infinite;pointer-events:none}
@@ -62,7 +63,7 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     <button id="go">🧲</button>
   </div>
 </div>
-<script src="./voice.js"></script>
+<script src="./voice.js?v=202612161130"></script>
 <script>
 (function(){
   var cards = document.getElementById('cards');
@@ -170,27 +171,55 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     dm.innerHTML = nc ? '你的码 <b>' + nc + '</b> · 一吸即推荐成功' : '你的码 · 说一句就生成';
   }
 
-  var timers = [], auto = true, step = 0, voice = true;
+  var timers = [], auto = true, step = 0, voice = true, paused = false;
+  var AUTO_MS = 4300, RESUME_MS = 4800;
+  var sndBtn = document.getElementById('snd');
   function stopAuto(){ auto = false; timers.forEach(clearTimeout); timers = []; }
+  function stopVoice(){
+    try{ if(window.zySayStop) window.zySayStop(); }catch(e){}
+    try{ if(window.parent && window.parent !== window && window.parent.zySpeakStop) window.parent.zySpeakStop(); }catch(e){}
+  }
   function speak(t){
     if(!voice || !t) return;
+    var opts = {
+      onstart: function(){
+        if(!voice) return;
+        sndBtn.classList.remove('bad');
+        sndBtn.textContent = '🔊';
+        sndBtn.title = '关闭语音';
+      },
+      onblocked: function(){
+        if(!voice) return;
+        sndBtn.classList.add('bad');
+        sndBtn.textContent = '🔇';
+        sndBtn.title = '浏览器拦截了语音，点一下开始播放';
+      }
+    };
     /* 在面板里(iframe)时交给父页面发声：父页面是点击打开的，浏览器放行 */
     try{
       if(window.parent && window.parent !== window && window.parent.zySpeak){
-        window.parent.zySpeak(t); return;
+        window.parent.zySpeak(t, opts); return;
       }
     }catch(e){}
-    if(window.zySay) window.zySay(t);
+    if(window.zySay) window.zySay(t, opts);
+  }
+  function resumeLoop(ms){
+    if(paused) return;
+    timers.push(setTimeout(function(){
+      if(paused) return;
+      auto = true;
+      loop();
+    }, ms));
   }
   function loop(){
-    if(!auto) return;
+    if(!auto || paused) return;
     if(step >= SCRIPT.length){ step = 0; cards.innerHTML = ''; }
     var s2 = SCRIPT[step];
     qEl.value = s2.q;
     draw(s2.hit, false, s2.q);
     speak(s2.q);
     step++;
-    timers.push(setTimeout(loop, 4300));
+    timers.push(setTimeout(loop, AUTO_MS));
   }
 
   /* 配对打分：整词 3 分；两字片段 1 分；够 3 分才吸，宁缺不乱吸 */
@@ -214,34 +243,73 @@ body{background:#0b0b0d;color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Mi
     });
     return out.sort(function(a, b){ return b.n - a.n; }).map(function(o){ return o.c; });
   }
+  var lastTryText = '', lastTryAt = 0;
   function runTry(){
     var t = (qEl.value || '').trim();
     if(!t) return;
+    clearTimeout(qEl._d);
+    var now = Date.now();
+    if(t === lastTryText && now - lastTryAt < 400) return;
+    lastTryText = t; lastTryAt = now;
     stopAuto();
     draw(match(t), true, t);
     speak(t);
+    resumeLoop(RESUME_MS);
   }
 
   qEl.addEventListener('input', function(){
     var t = (qEl.value || '').trim();
+    clearTimeout(qEl._d);
     if(!t){
-      if(!auto){ auto = true; step = 0; cards.innerHTML = ''; loop(); }
+      if(!paused && !auto){ stopAuto(); auto = true; step = 0; cards.innerHTML = ''; loop(); }
       return;
     }
-    clearTimeout(qEl._d);
+    stopAuto();
     qEl._d = setTimeout(runTry, 140);
   });
-  qEl.addEventListener('keydown', function(e){ if(e.key === 'Enter') runTry(); });
-  document.getElementById('go').addEventListener('click', runTry);
+  qEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ clearTimeout(qEl._d); runTry(); } });
+  document.getElementById('go').addEventListener('click', function(){ clearTimeout(qEl._d); runTry(); });
 
-  var sndBtn = document.getElementById('snd');
   sndBtn.textContent = '🔊';
+  sndBtn.title = '关闭语音';
   sndBtn.addEventListener('click', function(){
+    if(voice && sndBtn.classList.contains('bad')){
+      sndBtn.classList.remove('bad');
+      sndBtn.textContent = '🔊';
+      var retried = false;
+      try{ retried = !!(window.parent && window.parent !== window && window.parent.zyVoiceRetry && window.parent.zyVoiceRetry()); }catch(e){}
+      if(!retried && window.zyVoiceRetry) retried = window.zyVoiceRetry();
+      if(!retried) speak((qEl.value || '').trim() || SCRIPT[0].q);
+      return;
+    }
     voice = !voice;
     this.textContent = voice ? '🔊' : '🔇';
+    this.title = voice ? '关闭语音' : '打开语音';
     this.classList.toggle('on', voice);
-    if(voice) speak(qEl.value || SCRIPT[0].q);
-    else if(window.zySayStop) window.zySayStop();
+    if(voice){ this.classList.remove('bad'); speak((qEl.value || '').trim() || SCRIPT[0].q); }
+    else { stopVoice(); }
+  });
+
+  window.zyDemoPause = function(){
+    paused = true;
+    stopAuto();
+    stopVoice();
+    if(voice){ sndBtn.classList.remove('bad'); sndBtn.textContent = '🔊'; }
+  };
+  window.zyDemoResume = function(){
+    if(!paused && auto) return;
+    paused = false;
+    stopAuto();
+    auto = true;
+    loop();
+  };
+
+  ['pointerdown','touchstart','click'].forEach(function(ev){
+    document.addEventListener(ev, function(e){
+      if(e.target && e.target.closest && e.target.closest('#snd')) return;
+      try{ if(window.parent && window.parent !== window && window.parent.zyVoiceRetry) window.parent.zyVoiceRetry(); }catch(e){}
+      if(window.zyVoiceRetry) window.zyVoiceRetry();
+    }, {capture:true, passive:true});
   });
 
   loop();

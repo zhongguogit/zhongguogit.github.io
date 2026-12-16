@@ -44,7 +44,7 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
 <button id="plus" title="加素材">＋</button>
 <button id="voice" class="on" title="语音讲解">🔊</button>
 <input type="file" id="pick" accept="image/*,video/*" multiple style="display:none">
-<script src="./voice.js"></script>
+<script src="./voice.js?v=202612161130"></script>
 <script>
 (function(){
   var flow=document.getElementById('flow'), dots=document.getElementById('dots');
@@ -151,23 +151,47 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
     };
   }
 
+  function markBlocked(btn){
+    if(!vOn) return;
+    btn.textContent='🔇';
+    btn.classList.remove('on','saying');
+    btn.classList.add('bad');
+    btn.title='浏览器拦截了自动播报，点一下这里或屏幕开始语音';
+  }
   function speak(card){
     var btn=document.getElementById('voice');
     if(!window.zySay) return false;
     var t=(card.h+'，'+card.p).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
-    window.zySay(t);
-    btn.classList.add('on','saying');
-    setTimeout(function(){ btn.classList.remove('saying') }, 2600);
+    window.zySay(t, {
+      onstart: function(){
+        if(!vOn) return;
+        btn.textContent='🔊';
+        btn.classList.remove('bad');
+        btn.classList.add('on','saying');
+        btn.title='语音讲解';
+      },
+      onend: function(){ btn.classList.remove('saying'); },
+      onblocked: function(){ markBlocked(btn); }
+    });
     return true;
   }
 
   document.getElementById('voice').onclick=function(){
+    if(vOn && this.classList.contains('bad')){
+      this.classList.remove('bad');
+      this.textContent='🔊';
+      var retried = window.zyVoiceRetry ? window.zyVoiceRetry() : false;
+      if(!retried) speakCur(true);
+      return;
+    }
     if(vOn){
-      vOn=false; this.textContent='🔇'; this.classList.remove('on','saying');
+      vOn=false; this.textContent='🔇'; this.classList.remove('on','saying','bad');
+      this.title='打开语音';
       if(window.zySayStop) window.zySayStop();
       return;
     }
-    vOn=true; this.textContent='🔊'; this.classList.add('on');
+    vOn=true; this.textContent='🔊'; this.classList.add('on'); this.classList.remove('bad');
+    this.title='语音讲解';
     speakCur(true);
   };
 
@@ -196,12 +220,12 @@ body{color:#fff;font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans
   setTimeout(function(){ speakCur(true) }, 600);
   try{
     if(window.speechSynthesis) speechSynthesis.onvoiceschanged=function(){
-      try{ if(vOn && !speechSynthesis.speaking && !speechSynthesis.pending) speakCur(true) }catch(e){}
+      try{ if(vOn && !(window.zyVoiceBusy && window.zyVoiceBusy())) speakCur(true) }catch(e){}
     };
   }catch(e){}
   function speakCur(force){
     if(!vOn) return;
-    try{ if(!force && window.speechSynthesis && (speechSynthesis.speaking||speechSynthesis.pending)) return; }catch(e){}
+    try{ if(!force && window.zyVoiceBusy && window.zyVoiceBusy()) return; }catch(e){}
     var n=Math.round((flow.scrollTop||0)/(flow.clientHeight||1));
     var s=flow.children[n]||flow.children[0]; if(!s) return;
     var cv=s.querySelector('canvas'); if(cv&&cv.__card) speak(cv.__card);

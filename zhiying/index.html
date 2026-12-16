@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='202612160614';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='202612161130';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -2030,6 +2030,11 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   box-shadow:0 8px 24px rgba(200,16,46,.45);user-select:none;text-align:center}
 #artTab:hover{filter:brightness(1.1)}
 #artTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#f3c623;border-radius:12px 0 0 12px}
+#leadTab{position:fixed;right:0;top:calc(32% + 132px);z-index:9990;writing-mode:vertical-rl;letter-spacing:2px;
+  background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;border:1px solid rgba(255,255,255,.28);
+  border-right:0;border-radius:12px 0 0 12px;padding:13px 8px;font-size:12.5px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(180,83,9,.4);user-select:none;text-align:center}
+#leadTab:hover{filter:brightness(1.08)}
 #zyf-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:100%;z-index:9991;
   background:linear-gradient(180deg,#0a1020,#070b14);border-left:1px solid rgba(255,255,255,.12);
   box-shadow:-18px 0 50px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .28s ease;
@@ -2071,6 +2076,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 <div id="zyf-tab" title="F 聚合通道" style="display:none">F 聚合</div>
 <!-- 右侧悬浮入口：智影 AI 神器（占原来那个看不出用途的位置） -->
 <div id="artTab" title="智影 AI 实时磁力获客系统">🧲 磁力获客</div>
+<div id="leadTab" title="磁力获客 · 真实版（线索清洗 / 去重 / 评分 / 导出）">🧲 真实版</div>
 <div id="zyf-panel">
   <div id="zyf-head">
     <div><b>F 聚合通道</b><small>FreeLLMAPI / OpenAI 兼容 · 独立窗口</small></div>
@@ -2111,63 +2117,69 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     <button id="leadX" aria-label="关闭">×</button></div>
   <iframe id="leadF" title="磁力获客 · 真实版"></iframe>
 </div>
+<script src="./voice.js?v=202612161130"></script>
 <script>
 (function(){
   var p = document.getElementById('artPanel'), f = document.getElementById('artF');
   var lp = document.getElementById('leadPanel'), lf = document.getElementById('leadF');
 
-  /* 统一发音：走网络语音（百度→有道），点击手势内播放最不容易被拦 */
-  function zySpeak(text){
+  function stopSpeak(){
+    try{ if(window.zySayStop) window.zySayStop(); }catch(e){}
+  }
+  function zySpeak(text, opts){
     if(!text) return;
-    try{ if(window.speechSynthesis) speechSynthesis.cancel() }catch(e){}
-    var t = encodeURIComponent(String(text).replace(/<[^>]+>/g, '').slice(0, 110));
-    var srcs = [
-      'https://tts.baidu.com/text2audio?cuid=baike&lan=zh&ctp=1&pdt=301&vol=9&rate=32&per=0&tex=' + t,
-      'https://dict.youdao.com/dictvoice?le=zh&type=2&audio=' + t
-    ];
-    var i = 0;
-    (function tryNext(){
-      if(i >= srcs.length) return;
-      var a = new Audio(srcs[i++]);
-      a.onerror = tryNext;
-      var pr = a.play();
-      if(pr && pr.catch) pr.catch(function(){ tryNext() });
-    })();
+    if(window.zySay) window.zySay(text, opts);
   }
   window.zySpeak = zySpeak;
+  window.zySpeakStop = stopSpeak;
   try{
     window.addEventListener('message', function(e){
       if(e && e.data && e.data.zy === 'say' && e.data.t) zySpeak(e.data.t);
     });
   }catch(e){}
 
+  function pauseDemo(){
+    try{
+      if(f && f.contentWindow && typeof f.contentWindow.zyDemoPause === 'function') f.contentWindow.zyDemoPause();
+    }catch(e){}
+  }
+  function resumeDemo(){
+    try{
+      if(f && f.contentWindow && typeof f.contentWindow.zyDemoResume === 'function') f.contentWindow.zyDemoResume();
+    }catch(e){}
+  }
   function openArt(){
-    if(!f.getAttribute('src')) f.setAttribute('src', './demo.html');
+    stopSpeak();
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden', 'true'); }
+    if(!f.getAttribute('src')) f.setAttribute('src', './demo.html?v=202612161130');
     p.classList.add('on');
     p.setAttribute('aria-hidden', 'false');
     try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
-    /* 这一下点击就是手势，趁授权还在立刻出声 */
-    setTimeout(function(){ zySpeak('智影AI，磁力获客。说一句你要什么，系统当场把人吸过来。') }, 260);
+    resumeDemo();
   }
   function closeArt(){
     p.classList.remove('on');
     p.setAttribute('aria-hidden', 'true');
+    pauseDemo();
+    stopSpeak();
   }
   function openLead(){
     if(!lp || !lf) return;
+    stopSpeak();
+    pauseDemo();
     if(!lf.getAttribute('src')) lf.setAttribute('src', './lead-app.html');
     p.classList.remove('on');
     p.setAttribute('aria-hidden', 'true');
     lp.classList.add('on');
     lp.setAttribute('aria-hidden', 'false');
     try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
-    setTimeout(function(){ zySpeak('智影AI，真实版磁力获客。线索自动纠错、去重、评分、导出。') }, 260);
+    zySpeak('智影AI，真实版磁力获客。线索自动纠错、去重、评分、导出。');
   }
   function closeLead(){
     if(!lp) return;
     lp.classList.remove('on');
     lp.setAttribute('aria-hidden', 'true');
+    stopSpeak();
   }
   var b = document.getElementById('btnArt');
   if(b) b.addEventListener('click', openArt);
@@ -2177,6 +2189,8 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   if(lx) lx.addEventListener('click', closeLead);
   var t = document.getElementById('artTab');
   if(t) t.addEventListener('click', openArt);
+  var lt = document.getElementById('leadTab');
+  if(lt) lt.addEventListener('click', openLead);
   var z = document.getElementById('btnZfPanel');
   if(z) z.addEventListener('click', function(){
     var zp = document.getElementById('zyf-panel');

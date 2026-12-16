@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>应用中心 · 平行中国</title>
+<meta name="description" content="平行中国应用中心：说一句话直达打车、外卖、团购小应用。纯静态页面，不联网、不登录、不收费。">
+<meta name="theme-color" content="#f4ecdc">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b23a30'/%3E%3Cpath d='M18 20h28v7H18zm0 13h20v7H18zm0 13h28v7H18z' fill='%23fffaf0'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="平行中国 · 应用中心">
+<meta property="og:title" content="应用中心 · 一句话直达小应用">
+<meta property="og:description" content="打车、外卖、团购，说一句话直达。手机端优先，打开即用，不联网。">
+<link rel="stylesheet" href="./apps.css">
+<style>
+.center-head{padding:26px 2px 20px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.kicker:before{content:"";width:22px;height:2px;border-radius:2px;background:var(--gold)}
+.center-head h1{margin-top:12px;font-size:clamp(32px,9vw,42px);line-height:1.14;font-weight:800;letter-spacing:.02em}
+.center-head h1 em{font-style:normal;color:var(--seal)}
+.center-head .lead{margin-top:12px;font-size:15.5px;line-height:1.7;color:var(--ink-2);max-width:26em}
+
+.smart{margin-top:22px;padding:18px;border-radius:24px;background:var(--card);border:1px solid var(--line-soft);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.smart:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--seal),var(--gold))}
+.smart-label{display:block;font-size:13.5px;font-weight:700;color:var(--ink-2);letter-spacing:.04em;margin-bottom:10px}
+.smart-row{display:flex;gap:10px;align-items:stretch}
+.smart-row .field{flex:1;min-width:0;font-size:17px;min-height:56px}
+.smart-go{flex:none;min-height:56px;padding:0 20px;border-radius:16px;white-space:nowrap}
+.smart-hint{margin-top:11px;min-height:22px;font-size:13.5px;line-height:1.55;color:var(--ink-3);transition:color .15s}
+.smart-hint.is-ok{color:var(--ok);font-weight:700}
+.smart-hint.is-err{color:var(--seal);font-weight:700}
+.quick{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.quick .chip{min-height:40px;font-size:13.5px;padding:0 13px}
+
+.apps-sec{margin-top:30px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;padding:0 2px}
+.sec-head h2{font-size:20px;font-weight:800;letter-spacing:.04em}
+.sec-head span{font-size:12.5px;color:var(--ink-3)}
+.app-list{display:flex;flex-direction:column;gap:12px}
+.app-card{display:flex;align-items:center;gap:14px;min-height:104px;padding:16px 14px 16px 18px;border-radius:22px;background:var(--card);border:1px solid var(--line-soft);box-shadow:0 8px 24px rgba(43,33,27,.06);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;position:relative;overflow:hidden}
+.app-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.app-card:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 14px 30px rgba(43,33,27,.1)}
+.app-card:active{transform:scale(.99)}
+.app-ico{flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:var(--c);background:var(--cs)}
+.app-ico svg{width:31px;height:31px;display:block}
+.app-main{flex:1;min-width:0}
+.app-title{display:flex;align-items:baseline;gap:8px;font-size:21px;font-weight:800;letter-spacing:.04em;line-height:1.2}
+.app-title em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.16em;color:var(--ink-3)}
+.app-desc{margin-top:5px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.app-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.app-tags span{font-size:11.5px;font-weight:700;color:var(--c);background:var(--cs);padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+.app-go{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(43,33,27,.05);color:var(--c);font-size:19px;font-weight:700;transition:transform .16s,background .16s}
+.app-card:hover .app-go{transform:translateX(3px);background:var(--cs)}
+
+.footnote{margin-top:26px;text-align:center;font-size:12.5px;line-height:1.85;color:var(--ink-3);padding:0 10px}
+.footnote b{color:var(--ink-2);font-weight:700}
+
+@media (max-width:360px){
+  .smart{padding:14px}
+  .smart-row{flex-direction:column}
+  .smart-go{width:100%}
+  .app-card{min-height:96px;gap:12px;padding-left:15px}
+  .app-ico{width:52px;height:52px}
+}
+</style>
+</head>
+<body class="page-center">
+<div class="topbar"><div class="topbar-in">
+  <a class="back" href="../">← 平行中国</a>
+  <span class="demo-pill">无需登录</span>
+</div></div>
+
+<main class="wrap page center-wrap">
+  <header class="center-head">
+    <div class="kicker">Parallel Apps · 应用中心</div>
+    <h1>今天想做什么？<br><em>说一句</em>，直达小应用</h1>
+    <p class="lead">只保留最常用的三步：说需求、点一下、完成。手机竖屏优先，不联网也能用。</p>
+  </header>
+
+  <section class="smart" aria-labelledby="smartLabel">
+    <form id="smartForm" novalidate>
+      <label class="smart-label" id="smartLabel" for="smartInput">一句话直达</label>
+      <div class="smart-row">
+        <input id="smartInput" class="field" type="text" name="q" placeholder="例如：打车去火车站" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="40" aria-describedby="smartHint">
+        <button type="submit" id="smartGo" class="btn btn-primary smart-go">出发</button>
+      </div>
+      <p id="smartHint" class="smart-hint" role="status" aria-live="polite">试试：打车去火车站、点外卖、团购火锅套餐</p>
+    </form>
+    <div class="quick" aria-label="快捷示例">
+      <button type="button" class="chip quick-chip" data-q="打车去火车站">打车去火车站</button>
+      <button type="button" class="chip quick-chip" data-q="点外卖">点外卖</button>
+      <button type="button" class="chip quick-chip" data-q="团购火锅">团购火锅</button>
+    </div>
+  </section>
+
+  <section class="apps-sec" aria-labelledby="appsTitle">
+    <div class="sec-head">
+      <h2 id="appsTitle">三个小应用</h2>
+      <span>点开即用</span>
+    </div>
+    <div class="app-list">
+      <a class="app-card" href="./ride/" style="--c:#1f5548;--cs:#e1eee8">
+        <span class="app-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 16v-3.2l1.8-4A2 2 0 0 1 7.6 7.6h8.8a2 2 0 0 1 1.8 1.2l1.8 4V16"/>
+            <path d="M3.5 16h17"/>
+            <path d="M5.5 16v2a1 1 0 0 0 1 1h1.6a1 1 0 0 0 1-1v-2"/>
+            <path d="M14.9 16v2a1 1 0 0 0 1 1h1.6a1 1 0 0 0 1-1v-2"/>
+            <path d="M9.5 7.8L8.4 12h7.2l-1.1-4.2"/>
+            <circle cx="7.6" cy="12.9" r=".9" fill="currentColor" stroke="none"/>
+            <circle cx="16.4" cy="12.9" r=".9" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="app-main">
+          <span class="app-title">打车 <em>RIDE</em></span>
+          <span class="app-desc">输入目的地，一键叫车，模拟司机接单</span>
+          <span class="app-tags"><span>填目的地</span><span>模拟接单</span></span>
+        </span>
+        <span class="app-go" aria-hidden="true">→</span>
+      </a>
+
+      <a class="app-card" href="./food/" style="--c:#c2410c;--cs:#fbe6d6">
+        <span class="app-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h16a8 8 0 0 1-16 0Z"/>
+            <path d="M9 8.6c0-1 .9-1.4.9-2.5M12 8.6c0-1 .9-1.4.9-2.5M15 8.6c0-1 .9-1.4.9-2.5"/>
+            <path d="M7 20h10"/>
+          </svg>
+        </span>
+        <span class="app-main">
+          <span class="app-title">外卖 <em>FOOD</em></span>
+          <span class="app-desc">选几样爱吃的，模拟下单送到家</span>
+          <span class="app-tags"><span>选菜加购</span><span>模拟下单</span></span>
+        </span>
+        <span class="app-go" aria-hidden="true">→</span>
+      </a>
+
+      <a class="app-card" href="./group/" style="--c:#b23a30;--cs:#f6e2d6">
+        <span class="app-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h14a1.5 1.5 0 0 1 1.5 1.5v1.2a2.3 2.3 0 0 0 0 4.6v1.2A1.5 1.5 0 0 1 19 17H5a1.5 1.5 0 0 1-1.5-1.5v-1.2a2.3 2.3 0 0 0 0-4.6z"/>
+            <path d="M14.5 7v1.8M14.5 11.1v1.8M14.5 15.2V17"/>
+          </svg>
+        </span>
+        <span class="app-main">
+          <span class="app-title">团购 <em>DEALS</em></span>
+          <span class="app-desc">好价套餐，到店即用，模拟购买出券码</span>
+          <span class="app-tags"><span>套餐展示</span><span>模拟购买</span></span>
+        </span>
+        <span class="app-go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <p class="footnote"><b>纯静态页面</b> · 不联网 · 不收费 · 无需登录<br>所有流程均为本地演示，不会产生真实订单或扣款。</p>
+</main>
+
+<script src="./common.js"></script>
+<script>
+(function () {
+  var $ = Apps.$;
+  var form = $('#smartForm');
+  var input = $('#smartInput');
+  var hint = $('#smartHint');
+  var goBtn = $('#smartGo');
+  var DEFAULT_HINT = '试试：打车去火车站、点外卖、团购火锅套餐';
+  var busy = false;
+
+  var APPS = {
+    ride: {
+      name: '打车',
+      url: './ride/',
+      primary: ['打车', '打个车', '叫车', '叫个车', '叫辆车', '打出租车', '叫出租车', '出租车', '的士', '网约车', '快车', '专车', '顺风车', '拼车', '滴滴', '接我', '送我', '乘车', '坐车'],
+      extra: ['去火车站', '去机场', '去市中心', '去大学城', '去商场', '去医院', '回家']
+    },
+    food: {
+      name: '外卖',
+      url: './food/',
+      primary: ['外卖', '点外卖', '点餐', '叫外卖', '送餐', '订餐', '吃饭', '饿了', '夜宵', '早餐', '午餐', '晚餐', '快餐', '盒饭'],
+      extra: ['奶茶', '咖啡', '汉堡', '炒饭', '盖饭', '面条', '拉面', '米粉', '小笼包', '饺子', '鸡排', '柠檬茶', '烧烤', '炸鸡', '可乐', '果汁', '甜品']
+    },
+    group: {
+      name: '团购',
+      url: './group/',
+      primary: ['团购', '拼团', '抢购', '套餐', '优惠', '优惠券', '折扣', '打折', '特价', '券'],
+      extra: ['火锅', '烤肉', '自助餐', '自助', '电影票', '看电影', '洗剪吹', '理发', '剪头发', 'ktv', '唱歌', '按摩', '足疗', '下午茶', '双人餐']
+    }
+  };
+
+  function normalize(text) {
+    return String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function matchApp(raw) {
+    var text = normalize(raw);
+    if (!text) return null;
+    var keys = Object.keys(APPS);
+    var scores = {};
+    keys.forEach(function (key) {
+      var app = APPS[key];
+      var score = 0;
+      app.primary.forEach(function (w) {
+        if (text.indexOf(w.toLowerCase()) !== -1) score += 10 + Math.min(w.length, 4);
+      });
+      app.extra.forEach(function (w) {
+        if (text.indexOf(w.toLowerCase()) !== -1) score += 3 + Math.min(w.length, 3);
+      });
+      scores[key] = score;
+    });
+    var best = null;
+    keys.forEach(function (key) {
+      if (scores[key] > 0 && (best === null || scores[key] > scores[best])) best = key;
+    });
+    return best;
+  }
+
+  function cleanTail(s) {
+    return s.replace(/[吧呢啊呀哦嘛啦]+$/g, '').replace(/(一下|谢谢|多谢)$/g, '').trim();
+  }
+
+  function extractTo(raw) {
+    var text = String(raw || '').trim();
+    var m = text.match(/(?:去|到|前往|目的地[:：]?)\s*([^\s，。,.!?！？]{1,20})/);
+    if (m) {
+      var dest = cleanTail(m[1]);
+      if (dest && !/^(哪|哪里|哪儿|哪都行)$/.test(dest)) return dest;
+    }
+    var rest = text;
+    ['我要', '我想', '帮我', '请', '打个车', '打出租车', '叫出租车', '叫辆车', '叫个车', '打车', '叫车', '出租车', '的士', '网约车', '快车', '专车', '顺风车', '拼车', '滴滴', '接我', '送我', '乘车', '坐车', '一下'].forEach(function (w) {
+      rest = rest.split(w).join('');
+    });
+    rest = cleanTail(rest.replace(/[，。,.!?！？\s]/g, ''));
+    if (rest.length >= 2 && rest.length <= 12 && !/^[辆个台次下一]+$/.test(rest)) return rest;
+    return '';
+  }
+
+  function extractQuery(key, raw) {
+    var text = normalize(raw);
+    var stop = ['点外卖', '叫外卖', '点餐', '订餐', '外卖', '送餐', '吃饭', '我想', '我要', '帮我', '来点', '来份', '来一个', '想吃', '想喝', '喝', '吃', '点', '买', '找', '看看', '一下', '的', '吧', '呢', '啊', '呀', '，', ',', '。', '.', '！', '!', '？', '?'];
+    if (key === 'group') {
+      stop = stop.concat(['团购', '拼团', '抢购', '优惠', '套餐', '券', '有没有', '附近', '今天', '想']);
+    }
+    var rest = text;
+    stop.forEach(function (w) { rest = rest.split(w).join(''); });
+    rest = rest.trim();
+    if (rest.length >= 1 && rest.length <= 12 && !/^[个份杯碗些只张位台辆下点]+$/.test(rest)) return rest;
+    return '';
+  }
+
+  function buildUrl(key, raw) {
+    var base = APPS[key].url;
+    if (key === 'ride') {
+      var to = extractTo(raw);
+      return to ? base + '?to=' + encodeURIComponent(to) : base;
+    }
+    var q = extractQuery(key, raw);
+    return q ? base + '?q=' + encodeURIComponent(q) : base;
+  }
+
+  function handleSubmit() {
+    if (busy) return;
+    var raw = input.value.trim();
+    if (!raw) {
+      hint.className = 'smart-hint is-err';
+      hint.textContent = '先输入一句话，比如「打车去火车站」';
+      input.focus();
+      return;
+    }
+    var key = matchApp(raw);
+    if (!key) {
+      hint.className = 'smart-hint is-err';
+      hint.textContent = '没认出「' + raw.slice(0, 18) + '」，试试说：打车 / 外卖 / 团购';
+      return;
+    }
+    busy = true;
+    var url = buildUrl(key, raw);
+    hint.className = 'smart-hint is-ok';
+    hint.textContent = '已识别：' + APPS[key].name + ' · 正在打开…';
+    goBtn.disabled = true;
+    setTimeout(function () { location.href = url; }, 320);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    handleSubmit();
+  });
+
+  Apps.$$('.quick-chip').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (busy) return;
+      input.value = btn.getAttribute('data-q') || '';
+      handleSubmit();
+    });
+  });
+
+  input.addEventListener('input', function () {
+    if (busy) return;
+    if (hint.className !== 'smart-hint') {
+      hint.className = 'smart-hint';
+      hint.textContent = DEFAULT_HINT;
+    }
+  });
+})();
+</script>
+</body>
+</html>

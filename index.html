@@ -117,6 +117,17 @@ h1 .g{background:linear-gradient(100deg,#f6e2b0 0%,#e8c87a 38%,#b8934a 70%,#f6e2
 .bandbox h3{position:relative;z-index:1;font-size:clamp(24px,3.6vw,38px);letter-spacing:.5px}
 .bandbox p{position:relative;z-index:1;margin-top:14px;color:#a8a396;font-size:13.5px}
 .bandbox .cta{position:relative;z-index:1;margin-top:32px}
+/* 应用中心入口 */
+.appbar{padding:20px 0 0}
+.appbar-in{display:flex;align-items:center;gap:14px;padding:15px 20px;border:1px solid rgba(232,200,122,.35);background:linear-gradient(100deg,rgba(232,200,122,.13),rgba(232,200,122,.04));border-radius:3px;font-family:-apple-system,sans-serif;transition:.25s}
+.appbar-in:hover{border-color:var(--gold);background:rgba(232,200,122,.12);transform:translateY(-1px)}
+.appbar-ico{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(232,200,122,.5);color:var(--gold)}
+.appbar-ico svg{display:block}
+.appbar-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.4}
+.appbar-t b{font-size:15px;letter-spacing:2px;color:#f6e2b0;font-weight:700}
+.appbar-t small{font-size:11.5px;color:#a8a396;letter-spacing:.4px}
+.appbar-go{flex:none;margin-left:auto;color:var(--gold);font-size:12px;letter-spacing:1.5px;white-space:nowrap}
+@media(max-width:480px){.appbar{padding:14px 0 0}.appbar-in{padding:13px 15px;gap:11px}.appbar-t b{font-size:14px}.appbar-t small{font-size:11px}.appbar-go{font-size:11px;letter-spacing:.4px}}
 /* 页脚 */
 footer{border-top:1px solid var(--line);margin-top:100px;padding:64px 0 40px;background:#03040a}
 .fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
@@ -140,6 +151,7 @@ footer{border-top:1px solid var(--line);margin-top:100px;padding:64px 0 40px;bac
   <a class="brand" href="./"><span class="emblem"></span>
     <span><b>平行中国</b><small>PARALLEL CHINA</small></span></a>
   <div class="menu sans">
+    <a href="./apps/">应用中心</a>
     <a href="./zhiying/">智影 AI</a>
     <a href="./zhiying/pc2/">手机摆摊</a>
     <a href="./zhiying/movie/">电影院</a>
@@ -174,6 +186,14 @@ footer{border-top:1px solid var(--line);margin-top:100px;padding:64px 0 40px;bac
   <div><b>30′</b><span>举牌自动消失</span></div>
   <div><b>7:3</b><span>创作者分成</span></div>
 </div>
+
+<div class="appbar"><div class="wrap">
+  <a class="appbar-in" href="./apps/">
+    <span class="appbar-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span>
+    <span class="appbar-t"><b>应用中心</b><small>打车 · 外卖 · 团购，一句话直达</small></span>
+    <span class="appbar-go">打开 →</span>
+  </a>
+</div></div>
 
 <main>
   <section class="sec"><div class="wrap">
@@ -238,7 +258,8 @@ footer{border-top:1px solid var(--line);margin-top:100px;padding:64px 0 40px;bac
     </div>
     <div class="fcol"><h5 class="sans">版图</h5>
       <a href="./zhiying/">智影 AI</a><a href="./zhiying/pc2/">手机摆摊</a>
-      <a href="./zhiying/movie/">平行电影院</a><a href="./zhiying/creator/">创作者中心</a></div>
+      <a href="./zhiying/movie/">平行电影院</a><a href="./zhiying/creator/">创作者中心</a>
+      <a href="./apps/">应用中心</a></div>
     <div class="fcol"><h5 class="sans">支持</h5>
       <a href="./zhiying/">帮助与客服</a><a href="./zhiying/creator/">投稿规则</a>
       <a href="./advertise/">广告合作</a><a href="./zhiying/siteadmin/">站点管理</a></div>

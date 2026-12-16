@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='202612161130';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='202612161615';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -1906,6 +1906,8 @@ updateState();
     b.onclick=function(e){e.stopPropagation();m.classList.toggle('on')};
     document.addEventListener('click',function(e){if(!m.contains(e.target)&&e.target!==b)m.classList.remove('on')});
     window.zyCloseMore=function(){m.classList.remove('on')};
+    /* 一进智影首页 = 上滑看电影 */
+    setTimeout(function(){try{if(window.zyOpenFeed)window.zyOpenFeed()}catch(e){}},500);
   }
 })();
 </script>
@@ -2117,7 +2119,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     <button id="leadX" aria-label="关闭">×</button></div>
   <iframe id="leadF" title="磁力获客 · 真实版"></iframe>
 </div>
-<script src="./voice.js?v=202612161130"></script>
+<script src="./voice.js?v=202612161615"></script>
 <script>
 (function(){
   var p = document.getElementById('artPanel'), f = document.getElementById('artF');
@@ -2151,7 +2153,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   function openArt(){
     stopSpeak();
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden', 'true'); }
-    if(!f.getAttribute('src')) f.setAttribute('src', './demo.html?v=202612161130');
+    if(!f.getAttribute('src')) f.setAttribute('src', './demo.html?v=202612161615');
     p.classList.add('on');
     p.setAttribute('aria-hidden', 'false');
     try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}

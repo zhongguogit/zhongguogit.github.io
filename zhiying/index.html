@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='202612162319';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='202612170359';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -2306,6 +2306,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .moremenu{background:#fff!important;color:#17191d!important;border:1px solid #d7dbe2!important;box-shadow:0 12px 36px rgba(0,0,0,.22)!important}
 .moremenu button{color:#17191d!important;background:#fff!important;line-height:1.45}
 .moremenu button:hover{background:#f3f4f6!important}
+#dotsMenu.menu{top:46px;right:10px;z-index:80;min-width:200px;max-width:calc(100vw - 16px);max-height:calc(100vh - 120px - env(safe-area-inset-top,0px));max-height:calc(100dvh - 120px - env(safe-area-inset-top,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px;background:#fff!important;color:#17191d!important;border:1px solid #d7dbe2!important;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.28)!important}
+#dotsMenu.menu button{display:block;width:100%;min-height:44px;padding:11px 12px;text-align:left;white-space:nowrap;color:#17191d!important;background:#fff!important;border:0!important;border-radius:10px;font-size:14.5px;line-height:1.45;font-family:inherit;cursor:pointer}
+#dotsMenu.menu button:hover{background:#f3f4f6!important;color:#111827!important}
+#dotsMenu.menu button:active{background:#e9ecf1!important}
+#dotsMenu.menu button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
 #zy_box{width:min(920px,94vw);max-height:92vh;max-height:92dvh}
 #zy_feed{height:min(74vh,740px);height:min(74dvh,740px)}
 .zslide video{object-fit:contain}
@@ -2315,6 +2320,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .zslide video{object-fit:cover}
   .moremenu{right:8px;top:calc(60px + env(safe-area-inset-top,0px));width:min(260px,calc(100vw - 16px));min-width:0;max-height:70vh;max-height:70dvh;overflow-y:auto}
   .moremenu button{padding:12px;font-size:14px;white-space:nowrap}
+  #dotsMenu.menu{right:8px;top:44px;min-width:min(220px,calc(100vw - 16px));max-height:calc(100vh - 76px - env(safe-area-inset-top,0px));max-height:calc(100dvh - 76px - env(safe-area-inset-top,0px))}
+  #dotsMenu.menu button{min-height:46px;padding:12px;font-size:15px}
   .topbar{gap:6px;padding-left:10px;padding-right:10px}
   .who{flex:1;min-width:0}
   .who .st{display:none}
@@ -2349,6 +2356,15 @@ html.zy-phone #msg{height:44px;font-size:14px;padding:0 10px}
 html.zy-phone .send{height:44px;padding:0 14px;font-size:14px}
 html.zy-phone #micBtn{width:44px;min-width:44px!important}
 html.zy-phone,html.zy-phone body{overflow-x:hidden;max-width:100%}
+/* 右侧悬浮获客入口避让「一句话短剧」等底部模式按钮，避免窄屏/矮屏遮挡文字与点击 */
+.dramaTabs{padding-right:48px}
+@media(max-width:640px){
+  .dramaTabs{padding-right:48px}
+  html.zy-phone .dramaTabs{padding-right:48px;padding-left:10px}
+}
+@media(max-width:350px){
+  .dramaTabs button,html.zy-phone .dramaTabs button{font-size:11px;padding-left:2px;padding-right:2px}
+}
 </style>
 <script id="zy-phone-fit">
 /* 仅标记手机端用于紧凑布局。

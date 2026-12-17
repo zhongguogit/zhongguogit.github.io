@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='202612170359';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='202612170529';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -2365,6 +2365,38 @@ html.zy-phone,html.zy-phone body{overflow-x:hidden;max-width:100%}
 @media(max-width:350px){
   .dramaTabs button,html.zy-phone .dramaTabs button{font-size:11px;padding-left:2px;padding-right:2px}
 }
+/* 左侧抽屉菜单：整体不透明深色实底，内部控件同样实色，确保文字不与底层页面重叠 */
+aside#sidebar,html.zy-phone aside#sidebar{
+  background:#0a0f1c!important;background-image:none!important;color:#eef2ff!important;
+  border-right:1px solid rgba(255,255,255,.16)!important;overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+aside#sidebar.hide,html.zy-phone aside#sidebar.hide{overflow:hidden!important}
+aside#sidebar .top{background:#0a0f1c!important;border-bottom:1px solid rgba(255,255,255,.1)}
+aside#sidebar .brand{color:#fff!important}
+aside#sidebar .brand small{color:#a8b7d6!important}
+aside#sidebar .dots,aside#sidebar .asideclose{
+  background:#182238!important;color:#eef2ff!important;border:1px solid rgba(255,255,255,.24)!important;
+}
+aside#sidebar .newchat{
+  background:#182238!important;color:#f1f5ff!important;border:1px solid rgba(255,255,255,.24)!important;
+}
+aside#sidebar .newchat:hover{background:#22304d!important}
+aside#sidebar .nav{
+  background:#0a0f1c!important;flex:none!important;overflow:visible!important;
+}
+aside#sidebar .nav .lab{color:#a8b7d6!important}
+aside#sidebar .nav button{background:#0f1626!important;color:#e6ecff!important}
+aside#sidebar .nav button .ic{color:#a8b7d6!important}
+aside#sidebar .nav button:hover{background:#1b2740!important;color:#fff!important}
+aside#sidebar .nav button.on{
+  background:#23345a!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+}
+aside#sidebar .status{
+  background:#111a2c!important;color:#bccae5!important;border:1px solid rgba(255,255,255,.18)!important;
+}
+aside#sidebar .status b{color:#fff!important}
 </style>
 <script id="zy-phone-fit">
 /* 仅标记手机端用于紧凑布局。

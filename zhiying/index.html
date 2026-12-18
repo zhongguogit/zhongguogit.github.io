@@ -2168,12 +2168,19 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
       if(f && f.contentWindow && typeof f.contentWindow.zyDemoResume === 'function') f.contentWindow.zyDemoResume();
     }catch(e){}
   }
+  function stopGuideDemo(){
+    try{
+      if(gf && gf.contentWindow && typeof gf.contentWindow.zyDemoPause === 'function') gf.contentWindow.zyDemoPause();
+    }catch(e){}
+    stopSpeak();
+    try{ if(gf) gf.setAttribute('src', 'about:blank'); }catch(e){}
+  }
   function openArt(){
     stopSpeak();
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden', 'true'); }
     if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden', 'true'); }
     if(np){ np.classList.remove('on'); np.setAttribute('aria-hidden', 'true'); }
-    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden', 'true'); }
+    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden', 'true'); stopGuideDemo(); }
     if(!f.getAttribute('src')) f.setAttribute('src', './demo.html?v=202612161615');
     p.classList.add('on');
     p.setAttribute('aria-hidden', 'false');
@@ -2195,7 +2202,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     p.setAttribute('aria-hidden', 'true');
     if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden', 'true'); }
     if(np){ np.classList.remove('on'); np.setAttribute('aria-hidden', 'true'); }
-    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden', 'true'); }
+    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden', 'true'); stopGuideDemo(); }
     lp.classList.add('on');
     lp.setAttribute('aria-hidden', 'false');
     try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
@@ -2215,7 +2222,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     p.setAttribute('aria-hidden', 'true');
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden', 'true'); }
     if(np){ np.classList.remove('on'); np.setAttribute('aria-hidden', 'true'); }
-    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden', 'true'); }
+    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden', 'true'); stopGuideDemo(); }
     if(!af.getAttribute('src')) af.setAttribute('src', '../apps/');
     ap.classList.add('on');
     ap.setAttribute('aria-hidden', 'false');
@@ -2233,7 +2240,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     p.classList.remove('on'); p.setAttribute('aria-hidden','true');
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden','true'); }
     if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden','true'); }
-    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden','true'); }
+    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden','true'); stopGuideDemo(); }
     if(!nf.getAttribute('src')) nf.setAttribute('src','./need.html');
     np.classList.add('on'); np.setAttribute('aria-hidden','false');
     try{ if(typeof toggleSidebar==='function') toggleSidebar(true); }catch(e){}
@@ -2249,20 +2256,14 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden','true'); }
     if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden','true'); }
     if(np){ np.classList.remove('on'); np.setAttribute('aria-hidden','true'); }
-    if(!gf.getAttribute('src')) gf.setAttribute('src','./guide.html');
-    else {
-      try{
-        if(gf.contentWindow && gf.contentWindow.location.pathname.indexOf('guide.html') < 0){
-          gf.contentWindow.location.replace('./guide.html');
-        }
-      }catch(e){}
-    }
+    gf.setAttribute('src','./guide.html');
     gp.classList.add('on'); gp.setAttribute('aria-hidden','false');
     try{ if(typeof toggleSidebar==='function') toggleSidebar(true); }catch(e){}
   }
   function closeGuide(){
     if(!gp) return;
-    gp.classList.remove('on'); gp.setAttribute('aria-hidden','true'); stopSpeak();
+    gp.classList.remove('on'); gp.setAttribute('aria-hidden','true');
+    stopGuideDemo();
   }
   var b = document.getElementById('btnArt');
   if(b) b.addEventListener('click', openArt);

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>我爱发明</title>
+<style>
+  :root{
+    --green:#0f6b4f;
+    --green-dark:#0a523c;
+    --green-soft:#f4fbf8;
+    --line:#d8eee6;
+    --soft:#e3f4ec;
+    --yellow-bg:#fff8ef;
+    --yellow-line:#e0b98a;
+    --yellow-ink:#6b5330;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:#ffffff;
+    color:var(--green);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.65;
+  }
+  .page{
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+    padding:12px 10px 24px;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+  .hero{padding:2px 2px 8px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .seal{
+    flex:0 0 38px;width:38px;height:38px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:800;color:#fff;background:var(--green);
+    box-shadow:0 8px 18px rgba(15,107,79,.18);
+  }
+  h1{margin:0;font-size:21px;line-height:1.3;font-weight:850;letter-spacing:.01em;}
+  .subtitle{margin:3px 0 0;font-size:12.5px;line-height:1.55;color:var(--green);opacity:.8;}
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:0 10px 28px rgba(15,107,79,.07);
+    padding:13px 12px;
+    margin-top:12px;
+  }
+  .toc{
+    background:var(--green-soft);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:11px 12px;
+    margin-top:12px;
+  }
+  .toc-title{font-size:11.5px;font-weight:800;letter-spacing:.08em;opacity:.72;margin-bottom:6px;}
+  .toc a{
+    display:block;
+    padding:7px 10px;
+    margin-top:6px;
+    border:1px solid var(--line);
+    border-radius:11px;
+    background:#fff;
+    color:var(--green);
+    text-decoration:none;
+    font-size:13.5px;
+    font-weight:750;
+    line-height:1.5;
+  }
+  .toc a:active{background:var(--soft);}
+  .legend{
+    margin-top:10px;
+    padding:8px 11px;
+    border:1px dashed var(--line);
+    border-radius:12px;
+    font-size:11.5px;
+    line-height:1.8;
+    opacity:.85;
+  }
+  .legend .pill{margin-right:4px;}
+  .section-title{margin:0 0 4px;font-size:18px;line-height:1.4;font-weight:850;}
+  .block{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);}
+  .block:first-of-type{border-top:0;padding-top:0;}
+  .block-title{
+    margin:0 0 6px;font-size:15px;line-height:1.45;font-weight:850;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  }
+  .sub-title{
+    margin:11px 0 4px;font-size:13.5px;line-height:1.5;font-weight:800;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  }
+  .pill{
+    display:inline-block;
+    font-size:11px;line-height:1.4;font-weight:800;
+    border-radius:999px;padding:2px 9px;
+    white-space:nowrap;vertical-align:middle;
+    letter-spacing:.02em;
+  }
+  .pill.fact{background:var(--soft);color:var(--green);border:1px solid #cfe8dd;}
+  .pill.diy{background:var(--yellow-bg);color:var(--yellow-ink);border:1px solid var(--yellow-line);}
+  p{margin:6px 0;font-size:13.5px;line-height:1.7;}
+  ul,ol{margin:6px 0 0;padding-left:1.35em;}
+  li{margin:5px 0;font-size:13.5px;line-height:1.7;}
+  strong{font-weight:800;}
+  a{color:var(--green);}
+  .ref{
+    font-size:11.5px;font-weight:700;text-decoration:none;
+    border-bottom:1px solid rgba(15,107,79,.35);white-space:nowrap;
+  }
+  .note{font-size:12px;line-height:1.7;opacity:.78;}
+  .mono{
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+    background:var(--green-soft);border:1px solid var(--line);
+    border-radius:6px;padding:1px 5px;word-break:break-word;
+  }
+  pre{
+    margin:8px 0 0;
+    padding:11px 12px;
+    background:var(--green-soft);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--green-dark);
+    tab-size:2;
+  }
+  pre code{white-space:pre;font-family:inherit;}
+  .refs{padding-left:1.5em;}
+  .refs li{font-size:12px;line-height:1.7;word-break:break-all;}
+  .placeholder{
+    border:1px dashed var(--line);
+    background:var(--green-soft);
+    border-radius:12px;
+    padding:11px 12px;
+    font-size:13px;
+    line-height:1.6;
+    opacity:.82;
+  }
+  .foot{
+    margin-top:16px;padding:10px 2px 0;border-top:1px dashed var(--line);
+  }
+  .foot-back{margin:0;font-size:12.5px;font-weight:700;}
+  .foot-back a{color:var(--green);text-decoration:none;border-bottom:1px solid rgba(15,107,79,.35);}
+  .foot-note{margin:7px 0 0;font-size:11.5px;line-height:1.65;color:var(--green);opacity:.62;}
+  section[id]{scroll-margin-top:10px;}
+  @media (min-width:640px){
+    .page{padding:14px 14px 28px;}
+    .card{padding:15px 14px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">💡</div>
+      <div>
+        <h1>💡 我爱发明</h1>
+        <p class="subtitle">想到就做出来 · 材料 · 制作 · 代码 · 控制</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="页内目录">
+    <div class="toc-title">页内目录</div>
+    <a href="#butterfly">① 蝴蝶机器人（仿生扑翼）</a>
+    <a href="#exoskeleton">② 腰部助力外骨骼</a>
+  </nav>
+
+  <div class="legend">
+    <span class="pill fact">事实（有来源）</span>公开项目与资料可查证；
+    <span class="pill diy">DIY 建议</span>动手经验与选型建议，仅供参考。
+  </div>
+
+  <main>
+    <section class="card" id="butterfly">
+      <h2 class="section-title">🦋 蝴蝶机器人（仿生扑翼）</h2>
+
+      <div class="block">
+        <h3 class="block-title">一、典型项目 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>Festo eMotionButterflies（2015）</strong>：翼展 50cm、约 32g；碳纤维骨架 + 弹性电容膜；双电机独立驱动左右翼；扑频约 1–2Hz，最高 2.5m/s；机载 IMU，室内红外标记/相机+主机定位，多机协同。<a class="ref" href="https://www.festo.com/us/en/e/about-festo/research-and-development/bionic-learning-network/bionic-flying-objects/emotionbutterflies-id_33454" target="_blank" rel="noopener">[1]</a></li>
+          <li><strong>Festo BionicBee（2024）</strong>：约 34g，长 22cm、翼展 24cm；1 无刷电机 + 3 舵机 + 减速器，4 自由度，扑频 15–20Hz、拍动约 180°；衍生式设计 + SLS 3D 打印，UWB 定位。<a class="ref" href="https://www.festo.com.cn/cn/zh/e/about-festo/research-and-development/bionic-learning-network/bionic-flying-objects/bionicbee-id_1659889" target="_blank" rel="noopener">[2]</a></li>
+          <li><strong>MetaFly（Aerix，约 2019，航模玩具）</strong>：翼展 29cm、机长 19cm、整机 &lt;10g；碳纤维 + LCP/OPP 薄膜；微型空心杯电机 + 减速器；2 通道遥控（速度/方向），靠尾翼/不对称扭翼转向；约 18–20km/h，续航约 8 分钟。<a class="ref" href="http://www.chinadaily.com.cn/a/202005/11/WS5eb89fcfa310a8b241154a08.html" target="_blank" rel="noopener">[3]</a></li>
+          <li><strong>DelFly（TU Delft）</strong>：DelFly II 28cm/16g/约 15min；Micro 10cm/3.07g 带摄像头；Explorer 28cm/20g 立体视觉自主避障；Nimble 33cm/29g、17Hz、约 25km/h、无尾，STM32+MPU6000，可带 4g 载荷。<a class="ref" href="https://en.wikipedia.org/wiki/DelFly" target="_blank" rel="noopener">[4]</a></li>
+          <li><strong>RoboBee（Harvard Wyss）</strong>：2013 版约 80mg、翼展 3cm、120Hz，压电驱动、有线供电；X-Wing（2019）整机 259mg、3.5cm、170Hz、四翼+太阳能，需 3–7 倍太阳光强。<a class="ref" href="https://en.wikipedia.org/wiki/RoboBee" target="_blank" rel="noopener">[5]</a></li>
+          <li><strong>开源/国内</strong>：ESP-FLUTTER（XIAO ESP32-C3/S3 + 双数字舵机，约 70g，无 IMU，支持 ELRS/CRSF、ESP-NOW、WiFi Web）<a class="ref" href="https://github.com/maximagination1/ESP-FLUTTER" target="_blank" rel="noopener">[6]</a>；立创「高性能仿生蝴蝶驱动板」（STM32 HAL、4 路空心杯 + 磁编码器、26×15.5mm）<a class="ref" href="https://oshwhub.com/sguan606/high-performance-bionic-butterfl" target="_blank" rel="noopener">[8]</a>；立创「仿生蝴蝶飞控板」（ESP32-C3-MINI-1 + LSM6DSRTR，示例样机翼展约 85cm/75g/3–5Hz）<a class="ref" href="https://oshwhub.com/ni_hao_a/zh_fangshenghudie_1" target="_blank" rel="noopener">[9]</a>；上海交大课程样机 30.9g，碳纤维 + 聚酰亚胺膜、PTK 7350MG-D 舵机、1:1 齿轮同相扑翼、-20°~+40° 非对称扑翼和相位差转向 <a class="ref" href="https://me.sjtu.edu.cn/bkjx/me3220/Projects2026/913.html" target="_blank" rel="noopener">[10]</a>；大学生机械创新设计大赛「高性能仿生蝴蝶」题目（约 4 翅 + 6 足、尺寸 ≤0.4m、电池 ≤24V、整机 ≤2kg）<a class="ref" href="https://wdxy.jsu.edu.cn/tzgg/1a7b460d8b9e4a22be55c8a2fcf5e66f.htm" target="_blank" rel="noopener">[12]</a>。</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">二、材料与部件 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>骨架/机架</strong>：碳纤维杆/片为主（eMotionButterflies、MetaFly、ESP-FLUTTER、交大样机），也可轻木或 3D 打印；BionicBee 衍生式设计 + SLS 打印。</li>
+          <li><strong>翼膜</strong>：弹性电容膜（Festo）、LCP/OPP 薄膜（MetaFly）、透明聚酯膜（DelFly Nimble）、聚酰亚胺薄膜（交大）、保鲜袋膜或 20D 风筝布（ESP-FLUTTER）。</li>
+          <li><strong>驱动</strong>：微型空心杯 + 减速（MetaFly；立创驱动板 4 路空心杯）；微型舵机 + 摆臂/齿轮联动（ESP-FLUTTER、交大 1:1 齿轮同相）；无刷电机 + 舵机调翼型（BionicBee）；压电弯曲驱动（RoboBee）。</li>
+          <li><strong>电池</strong>：小机常用 LiPo 1S/2S；ESP-FLUTTER 用 2S 约 200mAh；立创飞控板示例 2S 180mAh 50C。按电流和重心选容量。</li>
+          <li><strong>主控/接收/电调</strong>：ESP32-C3/S3、STM32、Arduino；遥控链路 ELRS/CRSF、ESP-NOW、WiFi/BLE；MetaFly 为 2 通道。舵机 PWM 脉宽直驱；空心杯需有刷驱动/H 桥，无刷需电调。</li>
+          <li><strong>传感器/辅助</strong>：6 轴 IMU（LSM6DSRTR、MPU6000）、电机磁编码器、电池电压采样；室内编队定位用 UWB 或红外相机系统；机构含舵机摆臂、连杆、铰链、翼根补强。</li>
+        </ul>
+        <h4 class="sub-title">DIY 选型建议 <span class="pill diy">DIY 建议</span></h4>
+        <p>按「目标重量 → 所需升力/扑频 → 驱动→电源 → 翼面积/膜材」反推；左右翼对称等重、翼根补强；双舵机简单但受带宽/齿隙/电流限制；空心杯+减速效率高但需机械限位和耐冲击齿轮；压电不适合常规 DIY；锂电按峰值电流留余量，2S 舵机注意降压和低压截止。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">三、制作过程 <span class="pill diy">DIY 建议</span></h3>
+        <ol>
+          <li><strong>方案/图纸</strong>：定翼展、整机目标重量、扑频和驱动；优先复用 ESP-FLUTTER 等的 STL/STEP、Gerber、BOM；CAD 布置舵机/齿轮/电池仓，预留重心前后调节。</li>
+          <li><strong>打印/切割</strong>：3D 打印支架、摆臂、齿轮；按图切碳纤维杆作主梁和翼脉；左右件成对配对称重，打磨铰点，转动顺滑无卡滞。</li>
+          <li><strong>制作翅膀</strong>：碳杆作前缘/翼脉，夹具张紧后贴膜，边缘粘牢后裁齐；翼根加胶带/薄片补强，检查左右张力、面积、重量一致。</li>
+          <li><strong>总装传动</strong>：先装舵机/电机/减速器，摆臂放中位；手动扫全行程确认不顶死、无明显虚位；再连翼根和连杆，走线留活动余量。</li>
+          <li><strong>电气/固件</strong>：限流电源先查短路和空载电流；烧录固件，校准中位、舵机方向、最小/最大脉宽和遥控通道；设低压告警与失联保护，装翼前再做全行程测试。</li>
+          <li><strong>重心配平</strong>：横向和前后配平；移动电池或少量配重调 CG，目标靠近翅根并略偏前（试飞修正）；静止时左右翼应处相同中位角。</li>
+          <li><strong>台架→试飞</strong>：低频小幅台架测升力、电流、温升和共振；软地面/有防护处短时低油门试飞；按「直线配平→油门/扑频→小幅度转向→俯仰/升降」逐项调，每次只改一个变量并记录。</li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">四、控制代码与扑翼驱动信号 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>可查仓库</strong>：ESP-FLUTTER（ESP32-C3/S3、Arduino/PlatformIO 固件，config.h / wing_motion.cpp / wifi_control.cpp / main.cpp；控制律约 1kHz，油门映射扑频，支持正弦/三角波，频率/幅值/上下行程/中位角可调；非商用许可 PolyForm Noncommercial 1.0.0）<a class="ref" href="https://www.elektormagazine.fr/news/ornithoptere-un-papillon-bionique-volant-construit-avec-esp32-c3" target="_blank" rel="noopener">[7]</a>；立创开源驱动板 <a class="ref" href="https://oshwhub.com/sguan606/high-performance-bionic-butterfl" target="_blank" rel="noopener">[8]</a>、飞控板 <a class="ref" href="https://oshwhub.com/ni_hao_a/zh_fangshenghudie_1" target="_blank" rel="noopener">[9]</a>；Arduino 示例用 <span class="mono">Servo.writeMicroseconds()</span> 驱动双舵机 <a class="ref" href="https://m.blog.csdn.net/A469333242/article/details/136739053" target="_blank" rel="noopener">[11]</a><span class="ref">[13]</span><span class="ref">[14]</span>。</li>
+          <li><strong>信号原理</strong>：舵机方案刷新率 50Hz（20ms），脉宽约 500–2500µs 对应 0–180°（占空比 2.5%–12.5%），中位 1500µs；用 <span class="mono">writeMicroseconds()</span> 分辨率更高；部分数字舵机支持更高刷新率需查手册。</li>
+          <li><strong>扑翼角</strong>：<span class="mono">θ_i(t)=θ0_i + A_i·w(2πf t + ψ_i)</span>，w 取 sin 或三角波并归一化到 [-1,1]；f 是扑频（小型舵机蝴蝶约 1–7Hz；BionicBee 15–20Hz；RoboBee 120–170Hz），A_i 幅值，ψ_i 相位，θ0_i 中位/偏置角；别把 f 和舵机 PWM 的 50Hz 刷新率混淆。</li>
+          <li><strong>软件通常</strong>油门映射 f，左右分别给 A_L/A_R 与 ψ_L/ψ_R；ESP-FLUTTER 默认扑频上限 4Hz（硬上限 7Hz）、常规幅值 40–90°、左右幅值差动最多 ±50% 当前幅值，控制律约 1kHz。</li>
+          <li><strong>空心杯/无刷方案</strong>：驱动器 PWM 占空比调电机转速/功率，扑频来自转速/减速比，幅值来自曲柄半径或连杆几何，左右相位由曲柄/齿轮机械关系决定。</li>
+        </ul>
+        <h4 class="sub-title">示例代码（台架演示，不是可直飞固件） <span class="pill diy">DIY 建议</span></h4>
+<pre><code>#include &lt;Servo.h&gt;
+Servo leftWing, rightWing;
+const int PIN_L = 9, PIN_R = 10, STEER_PIN = A0;
+const float F_HZ = 4.0f;
+const float NEUTRAL = 92.0f;
+const float AMP = 28.0f;
+const float DIR_L = 1.0f, DIR_R = 1.0f;
+float phase = 0.0f;
+int toUs(int deg) { return 500 + (2000 * deg) / 180; }
+void setup() {
+  leftWing.attach(PIN_L, 500, 2500);
+  rightWing.attach(PIN_R, 500, 2500);
+}
+void loop() {
+  float steer = (analogRead(STEER_PIN) - 512) / 512.0f;
+  steer = constrain(steer, -1.0f, 1.0f);
+  float ampL = AMP * (1.0f - 0.5f * steer);
+  float ampR = AMP * (1.0f + 0.5f * steer);
+  float s = sin(phase);
+  int aL = (int)constrain(NEUTRAL + DIR_L * ampL * s, 0.0f, 180.0f);
+  int aR = (int)constrain(NEUTRAL + DIR_R * ampR * s, 0.0f, 180.0f);
+  leftWing.writeMicroseconds(toUs(aL));
+  rightWing.writeMicroseconds(toUs(aR));
+  phase += 2.0f * PI * F_HZ * 0.001f;
+  if (phase >= 2.0f * PI) phase -= 2.0f * PI;
+  delay(1);
+}</code></pre>
+        <p class="note">说明：演示左右幅值差动；实际项目还需油门→频率、相位混控、启动斜坡、失联保护和电压截止。ESP32 用 ESP32Servo/LEDC，STM32 用定时器 PWM + 更新 CCR。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">五、怎么控制飞行 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>升力/油门</strong>：靠扑频和幅值；尺度越大扑频越低（eMotionButterflies 1–2Hz、BionicBee 15–20Hz、RoboBee 120–170Hz）。ESP-FLUTTER 油门主要映射到频率，启动 300ms 斜坡、失联 100ms 故障保护、松杆 250ms 回中；2S 示例低压告警/截止约 7.4/7.0V。</li>
+          <li><strong>转向</strong>：ESP-FLUTTER 左右幅值差动（最多 ±50% 当前幅值）+ 转向升力补偿（默认 0.15，上限 0.30）；交大样机用相位差转向；DelFly Nimble 用翼根/副翼控制面分配偏航/俯仰/滚转；BionicBee 4 自由度翼运动；MetaFly 尾翼角度/不对称扭翼。</li>
+          <li><strong>俯仰/偏航/滚转</strong>：左右幅值/相位差、两翼平均角或非对称行程、翼根舵面/尾翼、重心前后位置；交大样机 -20°~+40° 非对称扑翼；DelFly Nimble 无尾；MetaFly 两通道靠尾翼配平。</li>
+          <li><strong>重心</strong>：ESP-FLUTTER 电池仓可前后移动调重心；重心改变影响俯仰配平。</li>
+          <li><strong>遥控/开闭环</strong>：MetaFly 2 通道开环；ESP-FLUTTER 支持 ELRS/CRSF、ESP-NOW、手机 WiFi Web，无 IMU 开环；DelFly Nimble 板载 STM32+MPU6000 闭环姿态控制；eMotionButterflies 机载 IMU + 室内红外相机；BionicBee 用 UWB 定位。</li>
+        </ul>
+        <h4 class="sub-title">DIY 调试 <span class="pill diy">DIY 建议</span></h4>
+        <p>先「2 通道开环 + 机械配平」（油门→扑频；方向→左右幅值差 <span class="mono">A_L=A(1-k·u), A_R=A(1+k·u)</span>，k 从 0.2–0.5 试起）；俯仰先用两翼共同中位角偏置和电池前后位置微调；左右先调机械中位再独立微调消偏航；转向加少量升力补偿；闭环先从角速度阻尼（滤波陀螺仪→小增益回中）做起，IMU 要减振，带宽先低后高；只靠 IMU 不能定点（需光流/UWB/视觉/动捕）。调试顺序：限幅台架→称重配平→低油门测电流温升压降→系绳/低空短飞调直线→小幅转向→增大权限→测失联/低压保护；每次只改一个变量并记录；首飞远离人员和易损物。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">六、参考来源 <span class="pill fact">事实（有来源）</span></h3>
+        <ol class="refs">
+          <li><a href="https://www.festo.com/us/en/e/about-festo/research-and-development/bionic-learning-network/bionic-flying-objects/emotionbutterflies-id_33454" target="_blank" rel="noopener">https://www.festo.com/us/en/e/about-festo/research-and-development/bionic-learning-network/bionic-flying-objects/emotionbutterflies-id_33454</a></li>
+          <li><a href="https://www.festo.com.cn/cn/zh/e/about-festo/research-and-development/bionic-learning-network/bionic-flying-objects/bionicbee-id_1659889" target="_blank" rel="noopener">https://www.festo.com.cn/cn/zh/e/about-festo/research-and-development/bionic-learning-network/bionic-flying-objects/bionicbee-id_1659889</a></li>
+          <li><a href="http://www.chinadaily.com.cn/a/202005/11/WS5eb89fcfa310a8b241154a08.html" target="_blank" rel="noopener">http://www.chinadaily.com.cn/a/202005/11/WS5eb89fcfa310a8b241154a08.html</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/DelFly" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/DelFly</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/RoboBee" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/RoboBee</a></li>
+          <li><a href="https://github.com/maximagination1/ESP-FLUTTER" target="_blank" rel="noopener">https://github.com/maximagination1/ESP-FLUTTER</a></li>
+          <li><a href="https://www.elektormagazine.fr/news/ornithoptere-un-papillon-bionique-volant-construit-avec-esp32-c3" target="_blank" rel="noopener">https://www.elektormagazine.fr/news/ornithoptere-un-papillon-bionique-volant-construit-avec-esp32-c3</a></li>
+          <li><a href="https://oshwhub.com/sguan606/high-performance-bionic-butterfl" target="_blank" rel="noopener">https://oshwhub.com/sguan606/high-performance-bionic-butterfl</a></li>
+          <li><a href="https://oshwhub.com/ni_hao_a/zh_fangshenghudie_1" target="_blank" rel="noopener">https://oshwhub.com/ni_hao_a/zh_fangshenghudie_1</a></li>
+          <li><a href="https://me.sjtu.edu.cn/bkjx/me3220/Projects2026/913.html" target="_blank" rel="noopener">https://me.sjtu.edu.cn/bkjx/me3220/Projects2026/913.html</a></li>
+          <li><a href="https://m.blog.csdn.net/A469333242/article/details/136739053" target="_blank" rel="noopener">https://m.blog.csdn.net/A469333242/article/details/136739053</a></li>
+          <li><a href="https://wdxy.jsu.edu.cn/tzgg/1a7b460d8b9e4a22be55c8a2fcf5e66f.htm" target="_blank" rel="noopener">https://wdxy.jsu.edu.cn/tzgg/1a7b460d8b9e4a22be55c8a2fcf5e66f.htm</a></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card" id="exoskeleton">
+      <h2 class="section-title">② 腰部助力外骨骼</h2>
+      <div class="placeholder">外骨骼资料整理中，稍后补充。</div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-back"><a href="./guide.html">← 返回磁力获客全域引导</a></p>
+    <p class="foot-note">资料整理自公开网络，仅供学习参考；动手制作注意安全，医疗康复请遵医嘱。</p>
+  </footer>
+</div>
+</body>
+</html>

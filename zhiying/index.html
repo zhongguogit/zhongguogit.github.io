@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='202612170529';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='202612180800';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -1570,6 +1570,7 @@ updateState();
     ids.forEach(function(id){var el=document.getElementById(id);if(el)box.appendChild(el)});
     document.getElementById('zy_title').textContent=TITLE[k]||TITLE.movie;
     panel.classList.add('on');dock.classList.remove('show');
+    document.body.classList.add('zy-video-open');
     try{document.getElementById(ids[0]).scrollIntoView({block:'start'})}catch(e){}
     setTimeout(function(){
       var feed=document.getElementById('zy_feed');
@@ -1579,6 +1580,7 @@ updateState();
   };
   window.zyClose=function(){
     panel.classList.remove('on');dock.classList.remove('show');pauseAll();
+    document.body.classList.remove('zy-video-open');
     if(toast)toast.classList.remove('on');
   };
   window.zyReopen=function(){zyMode(lastMode)};
@@ -2031,12 +2033,25 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   border-right:0;border-radius:12px 0 0 12px;padding:14px 8px;font-size:13px;font-weight:700;cursor:pointer;
   box-shadow:0 8px 24px rgba(0,0,0,.45);user-select:none}
 #zyf-tab:hover{filter:brightness(1.15)}
-#guideTab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:9990;writing-mode:vertical-rl;letter-spacing:2px;
-  background:linear-gradient(180deg,#0f6b4f,#0a4a37);color:#fff;border:1px solid rgba(255,255,255,.28);
-  border-right:0;border-radius:12px 0 0 12px;padding:13px 8px;font-size:12.5px;font-weight:800;cursor:pointer;
-  box-shadow:0 8px 24px rgba(15,107,79,.4);user-select:none;text-align:center}
-#guideTab:hover{filter:brightness(1.08)}
-#guideTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#7ee2b8;border-radius:12px 0 0 12px}
+#zyEntryRail{position:fixed;right:0;top:47%;transform:translateY(-50%);z-index:9990;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+body.zy-video-open #zyEntryRail{z-index:99993}
+#guideTab,#inventionTab{position:relative;writing-mode:vertical-rl;letter-spacing:2px;color:#fff;
+  border:1px solid rgba(255,255,255,.28);border-right:0;border-radius:12px 0 0 12px;padding:13px 8px;
+  font-size:12.5px;font-weight:800;cursor:pointer;user-select:none;text-align:center;text-decoration:none}
+#guideTab{background:linear-gradient(180deg,#0f6b4f,#0a4a37);box-shadow:0 8px 24px rgba(15,107,79,.4)}
+#inventionTab{background:linear-gradient(180deg,#ff7a00,#c8102e);box-shadow:0 8px 24px rgba(200,16,46,.4)}
+#guideTab:hover,#inventionTab:hover{filter:brightness(1.08)}
+#guideTab::after,#inventionTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#7ee2b8;border-radius:12px 0 0 12px}
+#inventionTab::after{background:#ffe08a}
+@media(max-height:520px){
+  #zyEntryRail{top:45%}
+  #guideTab,#inventionTab{font-size:11.5px;letter-spacing:1px;padding:9px 6px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #zyEntryRail{top:110px;bottom:auto;transform:none;flex-direction:row;align-items:center;gap:6px;padding-right:6px}
+  #guideTab,#inventionTab{writing-mode:horizontal-tb;border-right:1px solid rgba(255,255,255,.28);border-radius:10px;padding:6px 9px;letter-spacing:0;white-space:nowrap}
+  #guideTab::after,#inventionTab::after{display:none}
+}
 #zyf-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:100%;z-index:9991;
   background:linear-gradient(180deg,#0a1020,#070b14);border-left:1px solid rgba(255,255,255,.12);
   box-shadow:-18px 0 50px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .28s ease;
@@ -2076,8 +2091,11 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 @keyframes zyToolGlow{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}50%{box-shadow:0 0 18px 6px rgba(200,16,46,.38)}}
 </style>
 <div id="zyf-tab" title="F 聚合通道" style="display:none">F 聚合</div>
-<!-- 右侧悬浮入口：磁力获客全域引导 -->
-<div id="guideTab" title="磁力获客全域引导">🧲 磁力获客全域引导</div>
+<!-- 右侧悬浮入口：我爱发明 + 磁力获客全域引导 -->
+<div id="zyEntryRail">
+  <a id="inventionTab" href="./invention.html" title="💡 我爱发明">💡 我爱发明</a>
+  <div id="guideTab" title="磁力获客全域引导">🧲 磁力获客全域引导</div>
+</div>
 <div id="zyf-panel">
   <div id="zyf-head">
     <div><b>F 聚合通道</b><small>FreeLLMAPI / OpenAI 兼容 · 独立窗口</small></div>
@@ -2252,11 +2270,12 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   function openGuide(){
     if(!gp || !gf) return;
     stopSpeak(); pauseDemo();
+    if(window.zyClose) window.zyClose();
     p.classList.remove('on'); p.setAttribute('aria-hidden','true');
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden','true'); }
     if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden','true'); }
     if(np){ np.classList.remove('on'); np.setAttribute('aria-hidden','true'); }
-    gf.setAttribute('src','./guide.html');
+    gf.setAttribute('src','./guide.html?v=202612180800');
     gp.classList.add('on'); gp.setAttribute('aria-hidden','false');
     try{ if(typeof toggleSidebar==='function') toggleSidebar(true); }catch(e){}
   }

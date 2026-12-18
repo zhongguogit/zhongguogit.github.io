@@ -218,6 +218,7 @@
     <a href="#butterfly">① 蝴蝶机器人（仿生扑翼）</a>
     <a href="#exo">② 腰部助力外骨骼</a>
     <a href="#care">③ 护理机器人</a>
+    <a href="#mecha">④ 功夫机甲保镖</a>
   </nav>
 
   <div class="legend">
@@ -710,6 +711,346 @@ while not nav.isTaskComplete():
         nav.cancelTask(); safe_stop(); break</code></pre>
         <p>关键函数：read_inputs()、safety_monitor()、update_state_machine()、preconditions_ok()、run_bed_to_chair()、move_axis(axis, target, max_current)、wait_limit(switch, timeout)、verify_lock()、voice_to_intent()、confirm_action()、safe_stop()、fault_latch()、manual_reset()。</p>
         <p class="notice">以上代码/清单是教学和台架验证思路，不能直接用于失能老人的床椅转移、排泄护理或医疗康复；实际产品需专业结构/电气/软件安全设计、风险管理、测试验证及相应 NMPA/ISO 合规评估。</p>
+      </div>
+    </section>
+
+    <section class="card" id="mecha">
+      <h2 class="section-title">🥋 功夫机甲保镖机器人（保护主人的安全保镖）</h2>
+      <p class="notice">结论先行：公开信息中尚未见合规量产、可在开放场景自主搏斗并保护主人的功夫机甲保镖；现实中最接近的是轮式/履带式安防巡逻机器人、四足巡检机器人（辅助安防工具，不是格斗保镖）；人形武术/拳击展示多为遥控、预编排或受控表演；载人机甲主要是娱乐展示/原型验证。DIY 现实起点是室内/封闭园区低速轮式巡检车（巡航+录像+障碍停车+声光提示+手机通知+硬件急停），不装武器、不主动碰撞、不喷火、不限制人身自由。</p>
+
+      <div class="block">
+        <h3 class="block-title">一、典型项目/产品 <span class="pill fact">事实（有来源）</span></h3>
+        <h4 class="sub-title">1) 现实安防巡逻产品</h4>
+        <ul>
+          <li><strong>Knightscope K5/K7（美国）</strong>：K5 轮式巡逻机器人，公开资料约 1.5m、约 140–190kg（不同代际），最高约 3mph，360°摄像头、热成像、激光测距、雷达、气象/空气传感器、超声和麦克风，支持地理围栏与运营中心接入；K7 多地形、K1 固定式、K3 室内。做的是巡逻监控与预警，不是格斗。<a class="ref" href="https://en.wikipedia.org/wiki/Knightscope" target="_blank" rel="noopener">[1]</a></li>
+          <li><strong>SMP Robotics S5（俄罗斯/美国市场）</strong>：公开产品页以 6 个高清摄像头 360°全景、自主巡逻、Wi‑Fi 远程视频和避障为卖点，定位园区、步道等低人流铺装场地；后续型号具备人物/入侵检测和多机协同（以厂商型号为准）。<a class="ref" href="https://www.directindustry-china.cn/prod/smp-robotics-systems-corp/product-207027-2091825.html" target="_blank" rel="noopener">[2]</a></li>
+          <li><strong>高新兴机器人「千巡」系列（中国）</strong>：企业公开资料称覆盖安全巡逻和工业巡检，400 余项专利，2015 年推出国内较早室内巡逻机器人，并列出 CR/CE、警用机器人通用技术标准、Ex d IIC T6 Gb 等资质/检测；F2 等型号被介绍为 360°双光云台、热成像、16 线激光雷达、IPX5、20 余种 AI 算法。<a class="ref" href="https://www.gosunyun.com/about/" target="_blank" rel="noopener">[3]</a><a class="ref" href="https://www.gorobotop.com/about/index.html" target="_blank" rel="noopener">[4]</a><a class="ref" href="http://news.21csp.com.cn/C15/202111/11410264.html" target="_blank" rel="noopener">[5]</a></li>
+          <li><strong>优必选 ATRIS「安巡士」（中国）</strong>：2018 履带式安防巡检机器人，公开资料称 U‑SLAM、可见光与热成像、人脸识别、约 1m/s、可爬楼，并有 120dB 强声驱散功能。强声可能损伤听力，属高风险专用功能，民用原型不应自行加装。<a class="ref" href="https://baike.baidu.com/item/%E4%BC%98%E5%BF%85%E9%80%89ATRIS%E6%9C%BA%E5%99%A8%E4%BA%BA/22989716" target="_blank" rel="noopener">[6]</a><a class="ref" href="https://2d.csa-expo.com/view/productmgr/productdetail?productId=38619" target="_blank" rel="noopener">[7]</a></li>
+          <li><strong>Boston Dynamics Spot（美国）</strong>：四足工业巡检平台，可用于周界巡检，搭载视觉、热成像、气体或声学载荷；是工业巡检工具，不是拟人「保镖」。<a class="ref" href="https://bostondynamics.com/solutions/inspection/perimeter/" target="_blank" rel="noopener">[8]</a></li>
+        </ul>
+        <p>共同点：感知—巡逻—记录—告警—通知，而不是格斗—击倒—控制人。</p>
+
+        <h4 class="sub-title">2) 人形「功夫/格斗」机器人（现实展示，不是自主保镖）</h4>
+        <ul>
+          <li><strong>宇树 Unitree G1</strong>：官方起售价 8.5 万元；公开规格 1320×450×200mm、约 35kg、23–43 自由度，膝关节最大扭矩 90/120 N·m，手臂负载约 2/3kg，深度相机+3D 激光雷达，9000mAh 电池约 2 小时，EDU 版可选 Jetson Orin；官方有格斗展示页。<a class="ref" href="https://www.unitree.com/cn/g1/" target="_blank" rel="noopener">[18]</a><a class="ref" href="http://www.unitree.com/boxing" target="_blank" rel="noopener">[19]</a> 2025-05-25 CMG 世界机器人大赛人形机器人格斗赛在杭州举行，公开报道四支队伍遥控 G1 参赛。<a class="ref" href="https://www.chinanews.com.cn/shipin/spfts/20250524/5919.shtml" target="_blank" rel="noopener">[20]</a></li>
+          <li><strong>众擎 EngineAI PM01</strong>：公开报道约 1.38m、40kg、24 自由度、最高 2m/s，腰部可 320°旋转，展示前空翻和《功夫》斧头舞，8.8 万元起。这些是受控舞台/测试展示，不代表开放环境自主格斗。<a class="ref" href="https://www.ithome.com/tags/%E4%BC%97%E6%93%8E%E6%9C%BA%E5%99%A8%E4%BA%BA/" target="_blank" rel="noopener">[21]</a></li>
+          <li><strong>智元 Agibot 灵犀 X2</strong>：公开资料 31 自由度，面向文娱表演、展厅、科研、交互与陪伴；2026 年媒体画面中出现在联合国活动和河南春晚的太极/功夫表演中。<a class="ref" href="https://next.ithome.com/archiver/0/921/046.htm" target="_blank" rel="noopener">[22]</a><a class="ref" href="https://finance.sina.cn/stock/jdts/2026-02-11/detail-inhmmmmk0563612.d.html" target="_blank" rel="noopener">[23]</a></li>
+        </ul>
+        <p>结论：人形可完成高难度动作、拳击对抗或舞蹈表演，但公开视频不等于自主防护能力，不能当可信保镖指标。</p>
+
+        <h4 class="sub-title">3) 载人机甲（娱乐、原型或探索概念，不是安防保镖）</h4>
+        <ul>
+          <li><strong>KURATAS（日本 Suidobashi）</strong>：2012 展示，约 4m 高、4–4.4t，驾驶舱、30 余关节，娱乐配置含 BB 弹加特林，约 135 万美元，定制娱乐机甲。<a class="ref" href="https://en.wikipedia.org/wiki/Kuratas" target="_blank" rel="noopener">[9]</a></li>
+          <li><strong>METHOD-2（韩国 Hankook Mirae）</strong>：2016/2017 原型，约 4m、1.5t，驾驶舱有人操作，线缆供电，平衡与行走能力有限；危险环境作业验证方向，未大众商业化。<a class="ref" href="https://lynceans.org/all-posts/mechs-are-not-just-for-science-fiction-any-more/" target="_blank" rel="noopener">[10]</a><a class="ref" href="https://digitalpaper.stdaily.com/http_www.kjrb.com/kjrb/html/2017-03/23/content_365742.htm" target="_blank" rel="noopener">[11]</a></li>
+          <li><strong>MegaBots Mark II / Eagle Prime（美国）</strong>：Mark II 约 4.57m、6.8t，履带底盘；2017 年与 KURATAS 娱乐性机甲对抗表演后升级 Eagle Prime，赛事/娱乐展示。<a class="ref" href="https://en.wikipedia.org/wiki/MegaBots_Inc." target="_blank" rel="noopener">[12]</a><a class="ref" href="https://games.sina.cn/pi/gp/2017-10-18/detail-ifymyyxw3557871.d.html" target="_blank" rel="noopener">[13]</a></li>
+          <li><strong>中国载人机甲</strong>：智造未来 NK01（2015，外骨骼式娱乐机甲，约 2.2m/100kg，演出互动）、参水猿 XX21（2017，驾驶舱式娱乐机甲，有行驶、机械臂和特效「炮击」表演模式）。<a class="ref" href="https://baike.baidu.com/item/NK-01" target="_blank" rel="noopener">[14]</a><a class="ref" href="https://baike.quark.cn/baike?id=a3ff7b84115245aebc071aae03a972d7" target="_blank" rel="noopener">[15]</a></li>
+          <li><strong>宇树 GD01（2026 媒体关注）</strong>：2026-05 媒体报道发布载人变形机甲 GD01，称双足/四足变形、载重/载人约 500kg，390 万元起，定位「民用交通工具」；2026-09 媒体称其尚未售出。即使量产，属大型载人探索/展示产品，不是保镖；能否上路需属地法规、路权、保险和安全员。<a class="ref" href="https://finance.sina.cn/2026-05-12/detail-inhxrwqf8209083.d.html" target="_blank" rel="noopener">[16]</a><a class="ref" href="https://finance.sina.cn/2026-09-27/detail-inithcyi4669077.d.html" target="_blank" rel="noopener">[17]</a></li>
+        </ul>
+        <p>结论：「钢铁侠式保镖」目前是科幻设定，不是可购买的现成合规产品。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">二、材料与部件及常见规格差异 <span class="pill fact">事实（有来源）</span></h3>
+        <p><strong>可查实例规格</strong>：</p>
+        <ul>
+          <li>Unitree Go2 四足约 15kg，额定载荷约 8kg，峰值关节扭矩约 45 N·m，4D LiDAR L2，起售价约 1600 美元。<a class="ref" href="https://www.unitree.com/go2" target="_blank" rel="noopener">[24]</a></li>
+          <li>Unitree G1 人形约 35kg、23–43 自由度，膝关节 90/120 N·m，手臂负载约 2/3kg。<a class="ref" href="https://www.unitree.com/cn/g1/" target="_blank" rel="noopener">[18]</a></li>
+          <li>NVIDIA Jetson Orin Nano Super：67 TOPS、8GB、7–25W、102GB/s。<a class="ref" href="https://www.nvidia.cn/autonomous-machines/embedded-systems/" target="_blank" rel="noopener">[26]</a></li>
+          <li>Slamtec RPLIDAR S3：40m 测距、32K 采样、0.1125° 角度分辨率，室内外可用。<a class="ref" href="https://www.slamtec.com/cn/s3" target="_blank" rel="noopener">[25]</a></li>
+          <li>SimpleFOC 支持 BLDC/步进及 STM32/ESP32 等平台，核心接口 BLDCMotor、BLDCDriver3PWM、Encoder、loopFOC()。<a class="ref" href="https://github.com/simplefoc/Arduino-FOC" target="_blank" rel="noopener">[27]</a></li>
+        </ul>
+        <h4 class="sub-title">DIY 选型建议 <span class="pill diy">DIY 建议</span></h4>
+        <ol>
+          <li><strong>移动形式</strong>：轮式差速/四轮转向（便宜、稳定、易调试，适合平坦室内/园区，不能上下楼梯）；履带（越障楼梯好，但重、转向摩擦大、能耗高、需防夹伤）；四足（可走台阶/草地/碎石，但控制复杂、载荷续航有限、跌倒风险要评估）；双足人形（最吸睛，但平衡、关节成本、散热、跌倒安全和维护难度最高；第一台原型不要做载人双足机甲）。</li>
+          <li><strong>电机与减速器</strong>：小扭矩舵机只适合轻载演示；轮式巡检常用 24V 带编码器减速电机，驱动力矩要覆盖坡道、地毯和急停制动；人形/机械臂需高扭矩密度电机+谐波/行星减速器，看额定扭矩（不是只看峰值）、背隙、温升、寿命和抱闸；按 1.5–2 倍峰值负载留余量，做限流、过温、堵转保护。</li>
+          <li><strong>传感器</strong>：室内低速 2D LiDAR+轮速编码器+IMU+超声/ToF 冗余起步；户外关注日照雨雾和量程，加 GNSS/RTK 做电子围栏但不能只依赖 GNSS；夜间热成像需合法目的和提示标识；跟随用 RGB‑D 或视觉检测+跟踪，目标丢失立即停车/告警，不能高速追人。</li>
+          <li><strong>材料与结构</strong>：承力底盘用 6061 铝合金/钢，外壳 ABS/PC 或聚碳酸酯；3D 打印适合工装和非承力罩壳，不建议作承力/载人结构；电池用带 BMS、保险丝、充放电保护的 LiFePO4，电池仓阻燃、防撞、可快速断电；轮子橡胶/聚氨酯，重心低，四角留碰撞条，外壳边缘倒圆防夹伤锐边。</li>
+          <li><strong>安全相关硬件</strong>：独立硬件急停+串联接触器/继电器切电机动力（软件 StopMove() 只是软停不能替代）；碰撞条、超声/ToF 近距冗余、看门狗、倾覆/跌落检测、限速与地理围栏；重型/人形/载人平台需机械支撑、阻尼卸力、护栏或安全绳、专业人员受控场地测试。</li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">三、制作过程与法律安全边界 <span class="pill fact">事实（有来源）</span></h3>
+        <h4 class="sub-title">DIY 流程 <span class="pill diy">DIY 建议</span></h4>
+        <ol>
+          <li>场景与风险定义（巡逻范围、速度上限、地面条件、周围人员、数据保存期限、责任人；先写书面风险评估）；</li>
+          <li>仿真先行（ROS 2/Gazebo/Nav2 或 MuJoCo；人形/足式先在 unitree_rl_gym 等仿真，不直接上实机）；</li>
+          <li>机械与电气原型（轮式差速底盘→低重心+防撞条→电源分断+保险+急停→架空测试轮子）；</li>
+          <li>感知与定位（雷达/相机标定、建图、定位、电子围栏、声光提示，先低速单区域跑通）；</li>
+          <li>软件状态机（自检→巡逻→异常告警→返回充电→急停，状态切换写日志）；</li>
+          <li>安全验证（空载、低速、软障碍、断电、通信中断、急停、电池温升，全程安全员和物理急停）；</li>
+          <li>合规复核（摄像头角度与提示标识、隐私区域遮挡、数据加密保留期限，公共道路/对外安保服务先咨询主管部门）。</li>
+        </ol>
+        <h4 class="sub-title">法律边界（事实） <span class="pill fact">事实（有来源）</span></h4>
+        <ul>
+          <li>《个人信息保护法》第 26 条：公共场所安装图像采集、个人身份识别设备，应为维护公共安全所必需，遵守国家规定并设显著提示标识；收集的个人图像、身份识别信息只能用于维护公共安全目的，不得用于其他目的，取得单独同意除外。<a class="ref" href="https://public.zhengzhou.gov.cn/D40Y/10406195.jhtml" target="_blank" rel="noopener">[33]</a></li>
+          <li>《公共安全视频图像信息系统管理条例》（国务院令第 799 号，2025-04-01 施行）：合理确定安装位置、角度和范围并设显著提示标识；禁止在旅馆客房、宿舍、更衣室、浴室等涉及隐私区域安装图像采集设备。<a class="ref" href="https://www.gov.cn/gongbao/2025/issue_11866/202502/content_7004054.html" target="_blank" rel="noopener">[34]</a></li>
+          <li>《人脸识别技术应用安全管理办法》（2025-06-01 施行）：不得把人脸识别作为唯一验证方式；公共场所使用须为公共安全所必需并履行提示义务；不得在私密空间内部安装；处理人脸信息达规定数量（公开解读 10 万人以上）需备案等。<a class="ref" href="https://nic.ecjtu.edu.cn/info/1018/1876.htm" target="_blank" rel="noopener">[35]</a></li>
+          <li>《保安服务管理条例》第 30 条：保安员不得限制人身自由、搜查身体、侮辱殴打他人、扣押证件财物等；机器人不是执法人员，也不能成绕过上述限制的工具；对外提供保安服务涉及保安服务经营许可要求。<a class="ref" href="https://www.bayiqu.gov.cn/byq/c102594/202103/60db3e8ac34747528a8ad6087447c688.shtml" target="_blank" rel="noopener">[36]</a></li>
+          <li>标准边界：GA/T 1776‑2021《警用机器人系统通用技术要求》是推荐性行业标准，不是民用「保镖」许可证<a class="ref" href="https://std.samr.gov.cn/db/search/stdDBDetailedCNF?id=CB99D117233A5961E05397BE0A0AE1B6" target="_blank" rel="noopener">[37]</a>；GB/T 41527‑2022《家用和类似用途服务机器人安全通用要求》不等同安防武器标准<a class="ref" href="https://baike.baidu.com/item/%E5%AE%B6%E7%94%A8%E5%92%8C%E7%B1%BB%E4%BC%BC%E7%94%A8%E9%80%94%E6%9C%8D%E5%8A%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%AE%89%E5%85%A8%E9%80%9A%E7%94%A8%E8%A6%81%E6%B1%82/61739733" target="_blank" rel="noopener">[38]</a>；ISO 13482:2014 是个人护理机器人安全设计参考，不是格斗保镖认证<a class="ref" href="https://www.iso.org/standard/53820.html" target="_blank" rel="noopener">[39]</a>；道路边界：低速无人车/轮式机器人上路不能想当然，公开报道显示涉及属地试点、路权许可、安全员、保险和车辆技术要求，私人园区/封闭场地相对可控，公共道路须先取得合规依据。<a class="ref" href="http://www.news.cn/law/20260106/18643438141c4171b4e20845e0e4bce8/c.html" target="_blank" rel="noopener">[40]</a></li>
+        </ul>
+        <h4 class="sub-title">民用原型安全红线 <span class="pill diy">DIY 建议</span></h4>
+        <ol>
+          <li>不装武器、不主动碰伤、不追撞、不喷火/喷射刺激物、不抛网/不限制人身自由；合规功能边界是录像、照明、语音提示、声光告警、远程通话、通知主人/物业/警方。</li>
+          <li>强声与激光慎用：ATRIS 的 120dB 强声可能造成听力损伤，激光致盲更不可民用，DIY 只建议合规音量蜂鸣器和语音播报。</li>
+          <li>默认不启用身份识别：先做「有人/人形/入侵/跌倒/火焰/温度异常」检测；熟人识别用不敏感设备配对或经同意的局部模板，不上传陌生人脸库。</li>
+          <li>隐私默认保护：摄像头避开邻居门窗、卧室、卫生间；必要区域设提示牌；录像本地加密、最小化保存、按需覆盖；麦克风避免采集无关对话。</li>
+          <li>远程控制安全：加密链路、认证与权限分级，失控/断连默认停机，禁止公网裸奔的 MQTT/HTTP 控制口。</li>
+          <li>不能免责：机器人造成人身或财产损害，使用者仍可能承担侵权等责任，「机器人自己动的」不是免责理由。</li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">四、开源代码、SDK 与示例 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>ROS 2 Navigation2 / nav2_simple_commander</strong>：BasicNavigator、goToPose、followWaypoints、followPath、isTaskComplete、getResult，仓库自带安防巡逻示例 demo_security.py。<a class="ref" href="https://github.com/ros-navigation/navigation2/blob/main/nav2_simple_commander/README.md" target="_blank" rel="noopener">[28]</a><a class="ref" href="https://docs.nav2.org/" target="_blank" rel="noopener">[29]</a></li>
+          <li><strong>Unitree SDK2 Python</strong>：Go2 高层运动客户端 SportClient（Init、StandUp、Move、StopMove、RecoveryStand、FreeAvoid 等）、G1 LocoClient（Damp、Squat2StandUp、StandUp2Squat、Move、Lie2StandUp、WaveHand、ShakeHand 等）；是高层运动接口，不等于底层关节扭矩控制；StopMove() 不是硬件急停。<a class="ref" href="https://github.com/unitreerobotics/unitree_sdk2_python" target="_blank" rel="noopener">[30]</a></li>
+          <li><strong>Unitree RL Gym</strong>：面向 Go2、G1、H1、H1_2 的仿真训练到实机部署（Train → Play → Sim2Sim → Sim2Real；示例 train.py、MuJoCo 部署脚本、deploy_real.py）。<a class="ref" href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener">[31]</a></li>
+          <li><strong>Ultralytics YOLO 跟踪</strong>：YOLO(...).track(..., persist=True)，支持 ByteTrack、BoT‑SORT，boxes.id 为跟踪 ID；商业闭源使用可能涉及企业许可。<a class="ref" href="https://docs.ultralytics.com/modes/track/" target="_blank" rel="noopener">[32]</a></li>
+          <li><strong>SimpleFOC</strong>：BLDCMotor、BLDCDriver3PWM、Encoder、motor.initFOC()、loopFOC()、move()；适合轮式底盘驱动和调试，不应直接用于未经验证的载人/重型关节。<a class="ref" href="https://github.com/simplefoc/Arduino-FOC" target="_blank" rel="noopener">[27]</a></li>
+          <li><strong>许可证提醒</strong>：把开源代码用于产品前，逐项检查仓库 LICENSE、模型权重许可、数据集许可和第三方依赖许可；「代码可下载」不等于可无条件商用。</li>
+        </ul>
+        <p><strong>Nav2 巡逻片段</strong>：</p>
+<pre><code>import math
+from geometry_msgs.msg import PoseStamped
+from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
+nav = BasicNavigator()
+def make_pose(x, y, yaw):
+    p = PoseStamped()
+    p.header.frame_id = "map"
+    p.header.stamp = nav.get_clock().now().to_msg()
+    p.pose.position.x = x; p.pose.position.y = y
+    p.pose.orientation.z = math.sin(yaw / 2.0); p.pose.orientation.w = math.cos(yaw / 2.0)
+    return p
+nav.waitUntilNav2Active()
+nav.followWaypoints([make_pose(0.0, 0.0, 0.0), make_pose(3.0, 0.0, 0.0), make_pose(3.0, 3.0, 1.57)])
+while not nav.isTaskComplete():
+    print(nav.getFeedback())
+print("result:", nav.getResult())</code></pre>
+        <p><strong>Go2 片段</strong>：</p>
+<pre><code>from unitree_sdk2py.core.channel import ChannelFactoryInitialize
+from unitree_sdk2py.go2.sport.sport_client import SportClient
+ChannelFactoryInitialize(0, "enp3s0")   # 改成实际网卡名
+client = SportClient(); client.Init(); client.StandUp()
+client.Move(0.3, 0.0, 0.0)   # 低速示例；实机前必须清场、架空验证
+client.StopMove()            # 软件停止；不能代替硬件急停</code></pre>
+        <p><strong>主循环/状态机伪码（要点：急停优先、默认安全）</strong>：</p>
+<pre><code>from enum import Enum
+import time
+class State(Enum):
+    SELF_CHECK = 1; PATROL = 2; FOLLOW = 3; ALERT = 4; RETURN = 5; CHARGING = 6
+SAFE_DIST = 1.5      # 示例安全距离，需按现场标定
+LOST_TIMEOUT = 2.0   # 秒；目标丢失立即停车
+state = State.SELF_CHECK; lost_since = None
+while state != State.CHARGING:
+    if hw_estop_pressed() or watchdog_expired() or comm_lost():
+        motor_power_off(); log_event("ESTOP", read_logs()); break
+    s = read_all_sensors()
+    if s.battery_low: state = State.RETURN
+    if state == State.SELF_CHECK:
+        check_estop_and_sensors(s); state = State.PATROL
+    elif state == State.PATROL:
+        if s.human_close or s.intrusion or s.smoke_or_fire: state = State.ALERT
+        elif s.follow_request and s.target_visible: state = State.FOLLOW
+        elif route_finished(): state = State.RETURN
+        else: nav_follow_waypoints_slowly(s)
+    elif state == State.FOLLOW:
+        if not s.target_visible:
+            if lost_since is None: lost_since = time.time()
+            if time.time() - lost_since &gt; LOST_TIMEOUT:
+                stop_and_hold(); alert_owner("目标丢失"); state = State.PATROL
+        else:
+            lost_since = None
+            if s.target_distance &lt; SAFE_DIST:
+                stop_and_hold(); alert_owner("请保持距离")
+            else: drive_closed_loop_velocity(follower_speed(s.target_distance))
+    elif state == State.ALERT:
+        start_recording(); turn_on_strobe_and_buzzer(volume_safe=True)
+        speak("正在录像并通知主人"); notify_owner_with_snapshot()
+        if s.is_clear: turn_off_alert(); state = State.PATROL
+    elif state == State.RETURN:
+        go_to_charging_dock()
+        if docked(): state = State.CHARGING; charge_battery()
+    sleep(0.02)   # 约 50Hz 任务循环；底层驱动/看门狗独立运行</code></pre>
+        <p>实现要点：hw_estop_pressed() 必须来自真实硬件回路/独立看门狗，不能只用 StopMove() 或脚本变量模拟；目标丢失、定位丢失、通信丢失、碰撞、低电量都设计成安全状态；所有 Move/速度指令加限幅和斜坡，告警加冷却时间；先仿真和架空测试，再接轮子低速，最后才无人封闭场地巡航；实机保留物理急停、安全员、日志和人工接管，禁止直接部署到公共道路或人群。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">五、怎么控制：巡逻、跟随、告警、急停与运动调试 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>总体架构</strong>：感知层（LiDAR、相机、热成像、IMU、超声/碰撞条、编码器）→ 状态估计与定位（SLAM/AMCL/里程计融合）→ 任务层（有限状态机/行为树）→ 路径规划与避障（Nav2）→ 底盘速度闭环或关节控制器 → 电机驱动 → 电源与硬件急停。频率分层：视觉/任务层 5–30Hz、路径/局部规划 1–20Hz、轮速/关节闭环数百 Hz–kHz，别拿视觉延迟直接做高速闭环。</li>
+          <li><strong>巡逻</strong>：封闭场地先建图，设航点、禁行区、电子围栏、限速区；Nav2 followWaypoints/followPath；低电、碰撞、定位丢失、通信丢失时「停车—告警—返回/原地等待」；记录视频/日志，异常事件前后各留一段；固定点云台巡检；回充进入 CHARGING，再出发前自检急停、电量和地图版本。</li>
+          <li><strong>跟随</strong>：YOLO/人体检测 + 跟踪 ID + 深度测距；目标在视野内且距离合适才前进，默认限速，倒车/转向看后方；丢失目标超过设定时间（如 1–2s）立即停车告警，禁止盲追；小于安全距离停止；只做「保持距离的助手」，不贴身搏斗；拥挤场景不用。</li>
+          <li><strong>告警三级</strong>：①黄灯/语音提示「前方有人，请保持距离」；②频闪灯+蜂鸣器+本地录像+推送主人/物业；③远程对讲/人工接管决定是否报警。不主动追人、不喷东西、不发射弹丸/强光/强声伤害设备；音量合规、听力安全。</li>
+          <li><strong>急停与失效安全</strong>：硬件急停优先（蘑菇头急停 + 继电器/接触器直接切断电机动力，可加无线急停作补充）；软件看门狗（心跳超时、通信超时、传感器异常、定位丢失、路径偏离、急停状态都要安全停机，急停需手动复位不能自动恢复）；轮式切断驱动后靠机械刹车/摩擦减速，避免高速急停侧翻，低速原型更安全；足式/人形直接断电可能摔倒，需卸力/阻尼、护架、安全绳和限制动量，Damp/StopMove 仅为软件保护。</li>
+          <li><strong>人形平衡/遥操作</strong>：先仿真后实机（MuJoCo/Isaac，unitree_rl_gym 的 Train→Sim2Sim→Sim2Real 流程）<a class="ref" href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener">[31]</a>；先遥操作再自主（动作库+遥控/脚本触发，清场、安全绳、硬件急停、急停操作员就位），不要宣称自主功夫保镖；开环调试（架空轮子/关节，低速正弦或阶跃，测电流、温度、编码器方向和共振，只识别方向/死区/摩擦）；闭环调试（轮速用编码器 PID，姿态 IMU 滤波+限幅，关节伺服内环频率远高于规划层，人形行走可用 ZMP/MPC 或 RL 策略；先限速、限扭、限工作空间+跌倒检测）；安全验证：每次改参数前记录版本，先低速再加速、先无负载再带负载、先单轴再多轴，任何异常先急停再分析日志。</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">六、主要来源 <span class="pill fact">事实（有来源）</span></h3>
+        <ol class="refs">
+          <li><a href="https://en.wikipedia.org/wiki/Knightscope" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/Knightscope</a></li>
+          <li><a href="https://www.directindustry-china.cn/prod/smp-robotics-systems-corp/product-207027-2091825.html" target="_blank" rel="noopener">https://www.directindustry-china.cn/prod/smp-robotics-systems-corp/product-207027-2091825.html</a></li>
+          <li><a href="https://www.gosunyun.com/about/" target="_blank" rel="noopener">https://www.gosunyun.com/about/</a></li>
+          <li><a href="https://www.gorobotop.com/about/index.html" target="_blank" rel="noopener">https://www.gorobotop.com/about/index.html</a></li>
+          <li><a href="http://news.21csp.com.cn/C15/202111/11410264.html" target="_blank" rel="noopener">http://news.21csp.com.cn/C15/202111/11410264.html</a></li>
+          <li><a href="https://baike.baidu.com/item/%E4%BC%98%E5%BF%85%E9%80%89ATRIS%E6%9C%BA%E5%99%A8%E4%BA%BA/22989716" target="_blank" rel="noopener">https://baike.baidu.com/item/%E4%BC%98%E5%BF%85%E9%80%89ATRIS%E6%9C%BA%E5%99%A8%E4%BA%BA/22989716</a></li>
+          <li><a href="https://2d.csa-expo.com/view/productmgr/productdetail?productId=38619" target="_blank" rel="noopener">https://2d.csa-expo.com/view/productmgr/productdetail?productId=38619</a></li>
+          <li><a href="https://bostondynamics.com/solutions/inspection/perimeter/" target="_blank" rel="noopener">https://bostondynamics.com/solutions/inspection/perimeter/</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Kuratas" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/Kuratas</a></li>
+          <li><a href="https://lynceans.org/all-posts/mechs-are-not-just-for-science-fiction-any-more/" target="_blank" rel="noopener">https://lynceans.org/all-posts/mechs-are-not-just-for-science-fiction-any-more/</a></li>
+          <li><a href="https://digitalpaper.stdaily.com/http_www.kjrb.com/kjrb/html/2017-03/23/content_365742.htm" target="_blank" rel="noopener">https://digitalpaper.stdaily.com/http_www.kjrb.com/kjrb/html/2017-03/23/content_365742.htm</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/MegaBots_Inc." target="_blank" rel="noopener">https://en.wikipedia.org/wiki/MegaBots_Inc.</a></li>
+          <li><a href="https://games.sina.cn/pi/gp/2017-10-18/detail-ifymyyxw3557871.d.html" target="_blank" rel="noopener">https://games.sina.cn/pi/gp/2017-10-18/detail-ifymyyxw3557871.d.html</a></li>
+          <li><a href="https://baike.baidu.com/item/NK-01" target="_blank" rel="noopener">https://baike.baidu.com/item/NK-01</a></li>
+          <li><a href="https://baike.quark.cn/baike?id=a3ff7b84115245aebc071aae03a972d7" target="_blank" rel="noopener">https://baike.quark.cn/baike?id=a3ff7b84115245aebc071aae03a972d7</a></li>
+          <li><a href="https://finance.sina.cn/2026-05-12/detail-inhxrwqf8209083.d.html" target="_blank" rel="noopener">https://finance.sina.cn/2026-05-12/detail-inhxrwqf8209083.d.html</a></li>
+          <li><a href="https://finance.sina.cn/2026-09-27/detail-inithcyi4669077.d.html" target="_blank" rel="noopener">https://finance.sina.cn/2026-09-27/detail-inithcyi4669077.d.html</a></li>
+          <li><a href="https://www.unitree.com/cn/g1/" target="_blank" rel="noopener">https://www.unitree.com/cn/g1/</a></li>
+          <li><a href="http://www.unitree.com/boxing" target="_blank" rel="noopener">http://www.unitree.com/boxing</a></li>
+          <li><a href="https://www.chinanews.com.cn/shipin/spfts/20250524/5919.shtml" target="_blank" rel="noopener">https://www.chinanews.com.cn/shipin/spfts/20250524/5919.shtml</a></li>
+          <li><a href="https://www.ithome.com/tags/%E4%BC%97%E6%93%8E%E6%9C%BA%E5%99%A8%E4%BA%BA/" target="_blank" rel="noopener">https://www.ithome.com/tags/%E4%BC%97%E6%93%8E%E6%9C%BA%E5%99%A8%E4%BA%BA/</a></li>
+          <li><a href="https://next.ithome.com/archiver/0/921/046.htm" target="_blank" rel="noopener">https://next.ithome.com/archiver/0/921/046.htm</a></li>
+          <li><a href="https://finance.sina.cn/stock/jdts/2026-02-11/detail-inhmmmmk0563612.d.html" target="_blank" rel="noopener">https://finance.sina.cn/stock/jdts/2026-02-11/detail-inhmmmmk0563612.d.html</a></li>
+          <li><a href="https://www.unitree.com/go2" target="_blank" rel="noopener">https://www.unitree.com/go2</a></li>
+          <li><a href="https://www.slamtec.com/cn/s3" target="_blank" rel="noopener">https://www.slamtec.com/cn/s3</a></li>
+          <li><a href="https://www.nvidia.cn/autonomous-machines/embedded-systems/" target="_blank" rel="noopener">https://www.nvidia.cn/autonomous-machines/embedded-systems/</a></li>
+          <li><a href="https://github.com/simplefoc/Arduino-FOC" target="_blank" rel="noopener">https://github.com/simplefoc/Arduino-FOC</a></li>
+          <li><a href="https://github.com/ros-navigation/navigation2/blob/main/nav2_simple_commander/README.md" target="_blank" rel="noopener">https://github.com/ros-navigation/navigation2/blob/main/nav2_simple_commander/README.md</a></li>
+          <li><a href="https://docs.nav2.org/" target="_blank" rel="noopener">https://docs.nav2.org/</a></li>
+          <li><a href="https://github.com/unitreerobotics/unitree_sdk2_python" target="_blank" rel="noopener">https://github.com/unitreerobotics/unitree_sdk2_python</a></li>
+          <li><a href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener">https://github.com/unitreerobotics/unitree_rl_gym</a></li>
+          <li><a href="https://docs.ultralytics.com/modes/track/" target="_blank" rel="noopener">https://docs.ultralytics.com/modes/track/</a></li>
+          <li><a href="https://public.zhengzhou.gov.cn/D40Y/10406195.jhtml" target="_blank" rel="noopener">https://public.zhengzhou.gov.cn/D40Y/10406195.jhtml</a></li>
+          <li><a href="https://www.gov.cn/gongbao/2025/issue_11866/202502/content_7004054.html" target="_blank" rel="noopener">https://www.gov.cn/gongbao/2025/issue_11866/202502/content_7004054.html</a></li>
+          <li><a href="https://nic.ecjtu.edu.cn/info/1018/1876.htm" target="_blank" rel="noopener">https://nic.ecjtu.edu.cn/info/1018/1876.htm</a></li>
+          <li><a href="https://www.bayiqu.gov.cn/byq/c102594/202103/60db3e8ac34747528a8ad6087447c688.shtml" target="_blank" rel="noopener">https://www.bayiqu.gov.cn/byq/c102594/202103/60db3e8ac34747528a8ad6087447c688.shtml</a></li>
+          <li><a href="https://std.samr.gov.cn/db/search/stdDBDetailedCNF?id=CB99D117233A5961E05397BE0A0AE1B6" target="_blank" rel="noopener">https://std.samr.gov.cn/db/search/stdDBDetailedCNF?id=CB99D117233A5961E05397BE0A0AE1B6</a></li>
+          <li><a href="https://baike.baidu.com/item/%E5%AE%B6%E7%94%A8%E5%92%8C%E7%B1%BB%E4%BC%BC%E7%94%A8%E9%80%94%E6%9C%8D%E5%8A%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%AE%89%E5%85%A8%E9%80%9A%E7%94%A8%E8%A6%81%E6%B1%82/61739733" target="_blank" rel="noopener">https://baike.baidu.com/item/%E5%AE%B6%E7%94%A8%E5%92%8C%E7%B1%BB%E4%BC%BC%E7%94%A8%E9%80%94%E6%9C%8D%E5%8A%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%AE%89%E5%85%A8%E9%80%9A%E7%94%A8%E8%A6%81%E6%B1%82/61739733</a></li>
+          <li><a href="https://www.iso.org/standard/53820.html" target="_blank" rel="noopener">https://www.iso.org/standard/53820.html</a></li>
+          <li><a href="http://www.news.cn/law/20260106/18643438141c4171b4e20845e0e4bce8/c.html" target="_blank" rel="noopener">http://www.news.cn/law/20260106/18643438141c4171b4e20845e0e4bce8/c.html</a></li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">🛒 要买的材料（室内/封闭园区低速轮式巡检原型；不含武器、强声驱散、主动撞击或载人结构；四足/人形不能照搬此表） <span class="pill diy">DIY 建议</span></h3>
+        <p class="opt-title">必买（部件 | 规格 | 数量 | 用途）：</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">部件</th><th scope="col">规格</th><th scope="col">数量</th><th scope="col">用途</th></tr></thead>
+            <tbody>
+              <tr><td>底盘与轮组</td><td>铝合金/钢板底盘约 500×400mm；2×24V 带编码器减速电机 + 2 万向轮</td><td>1 套</td><td>差速移动、里程计反馈</td></tr>
+              <tr><td>主控计算板</td><td>Jetson Orin Nano Super 8GB 或同级 Linux 主板</td><td>1</td><td>跑 ROS 2、视觉检测、任务调度</td></tr>
+              <tr><td>实时控制板</td><td>STM32F4/ESP32 等</td><td>1–2</td><td>电机闭环、传感器采集、看门狗</td></tr>
+              <tr><td>2D 激光雷达</td><td>思岚 RPLIDAR S3 或同级，约 40m 量程</td><td>1</td><td>建图、定位、避障</td></tr>
+              <tr><td>摄像头</td><td>1080p 宽角 USB/CSI，前向 1 个、侧向可选</td><td>2</td><td>录像、人体/异常检测</td></tr>
+              <tr><td>IMU</td><td>6 轴或 9 轴模块</td><td>1</td><td>航向、速度、倾斜监测</td></tr>
+              <tr><td>电机驱动</td><td>24V 双路 H 桥或 SimpleFOC 驱动板，持续电流留 2 倍余量</td><td>2</td><td>电机闭环驱动</td></tr>
+              <tr><td>电池与保护</td><td>24V LiFePO4 20Ah，带 BMS、主保险丝、主开关</td><td>1</td><td>供电与过流保护</td></tr>
+              <tr><td>独立急停套件</td><td>蘑菇头急停按钮×2、接触器/继电器、无线急停、保险丝</td><td>1 套</td><td>硬件切断动力</td></tr>
+              <tr><td>近距避障</td><td>超声/ToF 模块 + 防撞条微动开关</td><td>2–4 套</td><td>前向/侧向冗余防撞</td></tr>
+              <tr><td>声光提示</td><td>12/24V 频闪灯、蜂鸣器、小功率扬声器</td><td>1 套</td><td>巡逻提示与告警</td></tr>
+              <tr><td>结构件</td><td>2020/2040 铝型材、PC/ABS 外壳、支架、防松紧固件</td><td>1 套</td><td>固定、防护与重心布置</td></tr>
+              <tr><td>线束与连接器</td><td>导线、保险座、XT60/端子、热缩管、扎带</td><td>1 套</td><td>布线绝缘</td></tr>
+              <tr><td>充电器</td><td>与 LiFePO4 匹配的专用充电器</td><td>1</td><td>安全充电</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="opt-title">可选：</p>
+        <ul>
+          <li>热成像模组｜160×120 或 256×192，USB/SPI｜1｜夜间/热点检测，注意隐私合规</li>
+          <li>RGB‑D 深度相机｜0.3–5m 室内，USB｜1｜测距/跟随/避障</li>
+          <li>云台｜2 轴小云台｜1｜扩大视野</li>
+          <li>远程通信｜4G/5G 路由或独立 Wi‑Fi AP｜1｜远程视频与告警</li>
+          <li>GNSS/RTK｜双频｜1｜户外电子围栏辅助，不能单独依赖</li>
+          <li>自动充电座｜与底盘触点匹配低压充电座｜1｜自动回充</li>
+          <li>安全激光扫描仪｜具区域安全功能｜1｜更高等级人员防护</li>
+          <li>后备电源｜12V 小容量备电或超级电容｜1｜急停后保持日志/通信片刻</li>
+          <li>环境传感器｜温湿度、烟雾/可燃气体｜1 套｜环境异常辅助巡检</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">🧰 要用的工具 <span class="pill diy">DIY 建议</span></h3>
+        <ul>
+          <li>设计与软件：电脑（Ubuntu + ROS 2 虚拟机/双系统）、FreeCAD 或 Fusion 360、串口调试工具、Git、示波器/逻辑分析仪（可选）。</li>
+          <li>电装：数字万用表、可限流直流稳压电源、电烙铁/热风枪、压线钳、剥线钳、退针器、热缩管、绝缘胶带、杜邦线/连接器。</li>
+          <li>机械：内六角/十字螺丝刀套装、扭矩扳手、钻机、丝锥、钢尺/卷尺、角尺、3D 打印机（外壳/工装）、台钳、打磨工具。</li>
+          <li>装配：扎带、热熔胶/螺纹胶、标签机、线号管、尼龙垫片、防松螺母。</li>
+          <li>安全与测试：护目镜、绝缘垫、灭火器、电池防爆袋/防火盒、防割手套、急停标识、安全围栏/锥桶、测试支架或架空架、电子秤。</li>
+          <li>调试环境：可信 Wi‑Fi/交换机、带急停开关的延长电源线、日志存储硬盘/U 盘。</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">💻 代码怎么写（一步步） <span class="pill diy">DIY 建议</span></h3>
+        <ul>
+          <li>可选库/SDK 与关键函数：ROS 2 Navigation2 + nav2_simple_commander（BasicNavigator；waitUntilNav2Active()、setInitialPose()、goToPose()、followWaypoints()、followPath()、isTaskComplete()、getResult()）；unitree_sdk2_python（Go2 SportClient：Init、StandUp、Move、StopMove、RecoveryStand、FreeAvoid；G1 LocoClient：Damp、Squat2StandUp、StandUp2Squat、Move、Lie2StandUp 等）；Ultralytics YOLO(...).track(source, persist=True, classes=[0]) 读 boxes.id/conf；SimpleFOC（BLDCMotor、BLDCDriver3PWM、Encoder；init()→initFOC()，loopFOC()→move()）。</li>
+        </ul>
+        <p><strong>代码示例（Nav2 巡逻）</strong>：</p>
+<pre><code>import math
+from geometry_msgs.msg import PoseStamped
+from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
+nav = BasicNavigator()
+def make_pose(x, y, yaw):
+    p = PoseStamped()
+    p.header.frame_id = "map"
+    p.header.stamp = nav.get_clock().now().to_msg()
+    p.pose.position.x = x; p.pose.position.y = y
+    p.pose.orientation.z = math.sin(yaw / 2.0); p.pose.orientation.w = math.cos(yaw / 2.0)
+    return p
+nav.waitUntilNav2Active()
+nav.followWaypoints([make_pose(0.0, 0.0, 0.0), make_pose(3.0, 0.0, 0.0), make_pose(3.0, 3.0, 1.57)])
+while not nav.isTaskComplete():
+    print(nav.getFeedback())
+print("result:", nav.getResult())</code></pre>
+        <p><strong>代码示例（Go2 高层运动）</strong>：</p>
+<pre><code>from unitree_sdk2py.core.channel import ChannelFactoryInitialize
+from unitree_sdk2py.go2.sport.sport_client import SportClient
+ChannelFactoryInitialize(0, "enp3s0")   # 改成实际网卡名
+client = SportClient(); client.Init(); client.StandUp()
+client.Move(0.3, 0.0, 0.0)   # 低速示例；实机前必须清场、架空验证
+client.StopMove()            # 软件停止；不能代替硬件急停</code></pre>
+        <p><strong>代码示例（主循环状态机伪码）</strong>：</p>
+<pre><code>from enum import Enum
+import time
+class State(Enum):
+    SELF_CHECK = 1; PATROL = 2; FOLLOW = 3; ALERT = 4; RETURN = 5; CHARGING = 6
+SAFE_DIST = 1.5      # 示例安全距离，需按现场标定
+LOST_TIMEOUT = 2.0   # 秒；目标丢失立即停车
+state = State.SELF_CHECK; lost_since = None
+while state != State.CHARGING:
+    if hw_estop_pressed() or watchdog_expired() or comm_lost():
+        motor_power_off(); log_event("ESTOP", read_logs()); break
+    s = read_all_sensors()
+    if s.battery_low: state = State.RETURN
+    if state == State.SELF_CHECK:
+        check_estop_and_sensors(s); state = State.PATROL
+    elif state == State.PATROL:
+        if s.human_close or s.intrusion or s.smoke_or_fire: state = State.ALERT
+        elif s.follow_request and s.target_visible: state = State.FOLLOW
+        elif route_finished(): state = State.RETURN
+        else: nav_follow_waypoints_slowly(s)
+    elif state == State.FOLLOW:
+        if not s.target_visible:
+            if lost_since is None: lost_since = time.time()
+            if time.time() - lost_since &gt; LOST_TIMEOUT:
+                stop_and_hold(); alert_owner("目标丢失"); state = State.PATROL
+        else:
+            lost_since = None
+            if s.target_distance &lt; SAFE_DIST:
+                stop_and_hold(); alert_owner("请保持距离")
+            else: drive_closed_loop_velocity(follower_speed(s.target_distance))
+    elif state == State.ALERT:
+        start_recording(); turn_on_strobe_and_buzzer(volume_safe=True)
+        speak("正在录像并通知主人"); notify_owner_with_snapshot()
+        if s.is_clear: turn_off_alert(); state = State.PATROL
+    elif state == State.RETURN:
+        go_to_charging_dock()
+        if docked(): state = State.CHARGING; charge_battery()
+    sleep(0.02)   # 约 50Hz 任务循环；底层驱动/看门狗独立运行</code></pre>
+        <p>实现要点：hw_estop_pressed() 必须来自真实硬件回路/独立看门狗，不能只用 StopMove() 或脚本变量模拟；目标丢失、定位丢失、通信丢失、碰撞、低电量都设计成安全状态；所有 Move/速度指令加限幅和斜坡，告警加冷却时间避免抖动；先离线仿真和架空测试，再接轮子低速测试，最后才允许无人封闭场地巡航；实机运行保留物理急停、安全员、日志和人工接管，禁止直接部署到公共道路或人群。</p>
       </div>
     </section>
   </main>

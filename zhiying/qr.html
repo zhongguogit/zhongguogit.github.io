@@ -61,7 +61,7 @@ h1 small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-
       <div class="code" id="codeTxt"></div>
       <div class="name" id="nameTxt"></div>
     </div>
-    <div class="hint">母码 = 每个标签一小段码拼起来（如 A7 K3 M9）。同一套标签永远同一个码串，印在片子里、写进二维码都行。</div>
+    <div class="hint">母码 = 每个标签一小段码拼起来（如 ECZN WJC2 8KWH）。同一套标签永远同一个码串，印在片子里、写进二维码都行。</div>
   </div>
 
   <div class="card">
@@ -87,30 +87,48 @@ h1 small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-
 <script src="./jsQR.js"></script>
 <script>
 (function(){
-  var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  var B32 = (window.ZY_POOL && window.ZY_POOL.B32) || '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   var POOL = 'zymag_pool';
+  var memPool = null;
 
   function pair(tag){
     var h = 2166136261;
     for(var i = 0; i < tag.length; i++){ h ^= tag.charCodeAt(i); h = (h * 16777619) >>> 0; }
-    return B32[h & 31] + B32[(h >>> 5) & 31];
+    return B32[h & 31] + B32[(h >>> 5) & 31] + B32[(h >>> 10) & 31] + B32[(h >>> 15) & 31];
   }
-  function codesOf(tags){ return tags.map(pair); }
+  function codesOf(tags){ return (tags || []).map(pair); }
+  function validCodes(cs){
+    return Array.isArray(cs) && cs.length > 0 && cs.every(function(c){ return typeof c === 'string' && c.length === 4 });
+  }
+  function norm(x){
+    if(!x || !x.n) return null;
+    var tags = Array.isArray(x.tags) ? x.tags.filter(function(t){ return typeof t === 'string' && t; }) : [];
+    var cs = tags.length ? codesOf(tags) : (validCodes(x.cs) ? x.cs.slice() : []);
+    if(!cs.length) return null;
+    var out = { n:x.n, tags:tags, cs:cs, k:(typeof x.k === 'number' ? x.k : 0) };
+    if(x.id) out.id = x.id;
+    if(x.role) out.role = x.role;
+    if(x.d) out.d = x.d;
+    return out;
+  }
   function seed(){
-    var tags = ['好酒', '包间', '婚宴'];
-    return [
-      {n:'九客堂好酒', tags:tags, cs:tags.map(pair), k:96},
-      {n:'万能代办（示例 · 什么都能接）', tags:['好酒', '包间', '婚宴'], cs:tags.map(pair), k:28}
-    ];
+    var d = window.ZY_POOL || {};
+    var list = d.providers || d.pool || [];
+    return list.map(norm).filter(Boolean);
   }
   function pool(){
+    if(memPool) return memPool;
     try{
       var raw = localStorage.getItem(POOL);
-      if(!raw){ var s0 = seed(); localStorage.setItem(POOL, JSON.stringify(s0)); return s0 }
-      return JSON.parse(raw);
-    }catch(e){ return [] }
+      if(!raw){ var s0 = seed(); memPool = s0; localStorage.setItem(POOL, JSON.stringify(s0)); return s0 }
+      var arr = JSON.parse(raw);
+      if(!Array.isArray(arr)) arr = [];
+      memPool = arr.map(norm).filter(Boolean);
+      if(JSON.stringify(memPool) !== JSON.stringify(arr)) savePool(memPool);
+      return memPool;
+    }catch(e){ memPool = memPool || []; return memPool }
   }
-  function savePool(a){ try{ localStorage.setItem(POOL, JSON.stringify(a)) }catch(e){} }
+  function savePool(a){ memPool = a; try{ localStorage.setItem(POOL, JSON.stringify(a)) }catch(e){} }
 
   var cv = document.getElementById('qrCv'), ctx = cv.getContext('2d');
   var box = document.getElementById('qbox'), codeTxt = document.getElementById('codeTxt');
@@ -190,19 +208,22 @@ h1 small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-
     this._d = setTimeout(function(){ render(t) }, 140);
   });
 
-  /* 共享盘：同目录 pool.js 里的 window.ZY_POOL，改文件即改全体码库 */
+  /* 共享盘：同目录 pool.js 里的 window.ZY_POOL（v6 供给池），改文件即改全体码库 */
   function mergeCloud(){
     var d = window.ZY_POOL;
-    if(!d || !d.pool || !d.pool.length) return;
+    var list = d && (d.providers || d.pool);
+    if(!list || !list.length) return;
     var p = pool();
-    d.pool.forEach(function(x){
+    list.forEach(function(raw){
+      var x = norm(raw);
+      if(!x) return;
       var i = -1;
       for(var j = 0; j < p.length; j++) if(p[j].n === x.n){ i = j; break }
       if(i >= 0) p[i] = x; else p.push(x);
     });
     savePool(p);
     var el = document.getElementById('cloud');
-    if(el) el.textContent = '共享盘已载入 · ' + d.pool.length + ' 家 · 本机共 ' + p.length + ' 家';
+    if(el) el.textContent = '共享盘已载入 · v' + (d.v || '?') + ' · ' + list.length + ' 家 · 本机共 ' + p.length + ' 家';
   }
   mergeCloud();
 
@@ -219,10 +240,10 @@ h1 small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-
       URL.revokeObjectURL(url);
       if(!got || !got.data){ res.className = 'res no'; res.innerHTML = '没读到码<br><small>拍清楚一点，或裁掉多余背景</small>'; return }
       var txt = String(got.data).trim(), m = txt.match(/ZYG:([0-9A-HJKMNP-TV-Z]+)/);
-      var cs = m ? (m[1].match(/.{2}/g) || []) : [];
+      var cs = (m && m[1].length % 4 === 0) ? (m[1].match(/.{4}/g) || []) : [];
       if(!cs.length){
         var m2 = txt.match(/([0-9A-HJKMNP-TV-Z]{4,})/);
-        cs = m2 ? (m2[1].match(/.{2}/g) || []) : [];
+        cs = (m2 && m2[1].length % 4 === 0) ? (m2[1].match(/.{4}/g) || []) : [];
       }
       if(!cs.length){ res.className = 'res no'; res.textContent = '扫到了，但不是磁力码'; return }
       var p = pool(), exist = false;

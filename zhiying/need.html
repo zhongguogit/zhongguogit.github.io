@@ -160,7 +160,7 @@
   </main>
 
   <footer class="foot">
-    <p class="foot-note">只在本地按关键词对一遍，不联网、不上传。</p>
+    <p class="foot-note">关键词在本机匹配；点「我想要这家」会提交意向，网络失败先存本机、联网后补传。</p>
   </footer>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -583,6 +583,7 @@ window.matchForce = function(providerCS, publicCS){
   var resultsEl = $('results');
   var toastTimer = null;
   var WANT_KEY = 'zy_wants';
+  var uploading = {};
 
   function loadWants() {
     try {
@@ -595,6 +596,77 @@ window.matchForce = function(providerCS, publicCS){
 
   function saveWants(arr) {
     try { window.localStorage.setItem(WANT_KEY, JSON.stringify(arr)); return true; } catch (e) { return false; }
+  }
+
+  function findWantIndex(wants, id, name) {
+    for (var i = 0; i < wants.length; i++) {
+      var w = wants[i];
+      if (!w) continue;
+      if (id && w.id) { if (w.id === id) return i; }
+      else if (w.name === name) return i;
+    }
+    return -1;
+  }
+
+  function saveWantRecord(rec, synced) {
+    rec.synced = !!synced;
+    if (synced) delete rec.pending; else rec.pending = true;
+    var wants = loadWants();
+    var idx = findWantIndex(wants, rec.id || '', rec.name || '');
+    if (idx >= 0) wants[idx] = rec; else wants.push(rec);
+    return saveWants(wants);
+  }
+
+  function canUpload() {
+    return typeof window.fetch === 'function' && typeof Promise !== 'undefined';
+  }
+
+  function uploadWant(rec) {
+    var key = rec.id || rec.name;
+    if (!key || uploading[key]) return null;
+    uploading[key] = true;
+    var payload = {
+      id: rec.id || '',
+      name: rec.name || '',
+      k: rec.k || 0,
+      need: rec.need || '',
+      at: rec.at || new Date().toISOString(),
+      source: 'need.html'
+    };
+    var opts = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    };
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+    if (ctrl) opts.signal = ctrl.signal;
+    var req;
+    try { req = window.fetch('/api/need', opts); } catch (e) { req = Promise.reject(e); }
+    return Promise.resolve(req).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return true;
+    }).then(function (ok) {
+      delete uploading[key];
+      return ok;
+    }, function (err) {
+      clearTimeout(timer);
+      delete uploading[key];
+      throw err;
+    });
+  }
+
+  function flushPending() {
+    if (!canUpload()) return;
+    loadWants().forEach(function (w) {
+      if (!w || w.synced === true) return;
+      var req = uploadWant(w);
+      if (!req) return;
+      req.then(function () {
+        saveWantRecord(w, true);
+      }, function () {});
+    });
   }
 
   function isWanted(wants, p) {
@@ -735,31 +807,59 @@ window.matchForce = function(providerCS, publicCS){
 
   $('absorbBody').addEventListener('click', function (e) {
     var btn = e.target && e.target.closest ? e.target.closest('.want-btn') : null;
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     var id = btn.getAttribute('data-want-id') || '';
     var name = btn.getAttribute('data-want-name') || '';
     var k = Number(btn.getAttribute('data-want-k')) || 0;
     var wants = loadWants();
-    var exists = wants.some(function (w) {
-      if (!w) return false;
-      if (id && w.id) return w.id === id;
-      return w.name === name;
-    });
-    if (!exists) {
-      var rec = { at: new Date().toISOString(), name: name };
+    var idx = findWantIndex(wants, id, name);
+    var rec = idx >= 0 ? wants[idx] : null;
+    if (rec && rec.synced === true) {
+      btn.classList.add('is-wanted');
+      btn.setAttribute('aria-pressed', 'true');
+      btn.textContent = '已想要 ✓';
+      showToast('已记下，会有人来对接');
+      return;
+    }
+    if (!rec) {
+      rec = { at: new Date().toISOString(), name: name };
       if (id) rec.id = id;
       if (k) rec.k = k;
-      wants.push(rec);
-      if (!saveWants(wants)) {
-        showToast('这台设备的本地存储用不了，没记上');
-        return;
-      }
+      var needTxt = input.value.trim();
+      if (needTxt) rec.need = needTxt;
+    } else if (!rec.need) {
+      var curNeed = input.value.trim();
+      if (curNeed) rec.need = curNeed;
     }
-    btn.classList.add('is-wanted');
-    btn.setAttribute('aria-pressed', 'true');
-    btn.textContent = '已想要 ✓';
-    showToast('已记下，会有人来对接');
+    function markWanted() {
+      btn.disabled = false;
+      btn.classList.add('is-wanted');
+      btn.setAttribute('aria-pressed', 'true');
+      btn.textContent = '已想要 ✓';
+    }
+    if (!canUpload()) {
+      var savedOffline = saveWantRecord(rec, false);
+      markWanted();
+      showToast(savedOffline ? '已存本机，联网后补传' : '没传上去，本地存储也用不了');
+      return;
+    }
+    var req = uploadWant(rec);
+    if (!req) return;
+    btn.disabled = true;
+    btn.textContent = '提交中…';
+    req.then(function () {
+      saveWantRecord(rec, true);
+      markWanted();
+      showToast('已记下，会有人来对接');
+    }, function () {
+      var saved = saveWantRecord(rec, false);
+      markWanted();
+      showToast(saved ? '已存本机，联网后补传' : '没传上去，本地存储也用不了');
+    });
   });
+
+  window.addEventListener('online', flushPending);
+  flushPending();
 })();
 </script>
 </body>

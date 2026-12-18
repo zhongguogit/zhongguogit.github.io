@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>磁力获客全域引导</title>
+<style>
+  :root{
+    --green:#0f6b4f;
+    --green-dark:#0a523c;
+    --green-soft:#f4fbf8;
+    --line:#d8eee6;
+    --soft:#e3f4ec;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:#ffffff;
+    color:var(--green);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.6;
+  }
+  .page{
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+    padding:14px 11px 24px;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+  h1{
+    margin:0;
+    font-size:21px;
+    line-height:1.3;
+    font-weight:800;
+    letter-spacing:.02em;
+  }
+  .subtitle{
+    margin:5px 0 0;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--green);
+    opacity:.78;
+  }
+  .entries{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:14px;
+  }
+  .entry{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:11px 12px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--green-soft);
+    color:var(--green);
+    text-decoration:none;
+    transition:background .15s, border-color .15s, transform .12s;
+  }
+  a.entry:active{transform:scale(.995);background:#e3f4ec;}
+  a.entry:hover{background:#ecf8f3;border-color:#b9dfd0;}
+  .ic{
+    flex:0 0 38px;
+    width:38px;
+    height:38px;
+    border-radius:11px;
+    background:#fff;
+    border:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:19px;
+    line-height:1;
+  }
+  .body{flex:1;min-width:0;}
+  .name{
+    display:block;
+    font-size:15px;
+    line-height:1.4;
+    font-weight:800;
+    color:var(--green);
+    word-break:break-word;
+  }
+  .desc{
+    display:block;
+    margin-top:2px;
+    font-size:12px;
+    line-height:1.5;
+    color:var(--green);
+    opacity:.75;
+  }
+  .go{
+    flex:0 0 auto;
+    font-size:16px;
+    font-weight:800;
+    color:var(--green);
+    opacity:.55;
+  }
+  .entry.off{
+    background:#f5f6f5;
+    border-color:#e3e7e5;
+    cursor:not-allowed;
+  }
+  .entry.off .ic{
+    background:#fafbfa;
+    border-color:#e3e7e5;
+    filter:grayscale(1);
+    opacity:.65;
+  }
+  .entry.off .name{color:#8c9691;}
+  .soon{
+    flex:0 0 auto;
+    font-size:11px;
+    line-height:1.3;
+    font-weight:700;
+    color:#7c8782;
+    background:#e9edeb;
+    border-radius:999px;
+    padding:3px 8px;
+    white-space:nowrap;
+  }
+  .foot{
+    margin-top:16px;
+    padding:10px 2px 0;
+    border-top:1px dashed var(--line);
+  }
+  .foot-note{
+    margin:0;
+    font-size:11.5px;
+    color:var(--green);
+    opacity:.62;
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>🧲 磁力获客全域引导</h1>
+    <p class="subtitle">你是谁，就从哪进</p>
+  </header>
+
+  <main class="entries">
+    <a class="entry" href="./demo.html">
+      <span class="ic" aria-hidden="true">🧲</span>
+      <span class="body">
+        <span class="name">磁力获客演示</span>
+        <span class="desc">看它怎么把「客户想要啥」一句话吸出能帮你的人</span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="entry" href="./lead-app.html">
+      <span class="ic" aria-hidden="true">📒</span>
+      <span class="body">
+        <span class="name">磁力获客拓客</span>
+        <span class="desc">我们自己出去拓客用的线索本（录线索、纠错、评分、导出）</span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="entry" href="./need.html">
+      <span class="ic" aria-hidden="true">🔥</span>
+      <span class="body">
+        <span class="name">磁力获客客户需求入口</span>
+        <span class="desc">你有需求，说一句，吸出能帮你的人</span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="entry" href="./qr.html">
+      <span class="ic" aria-hidden="true">💧</span>
+      <span class="body">
+        <span class="name">磁力获客提供商入口</span>
+        <span class="desc">有技术/有货/有服务，生成母码上架</span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <div class="entry off" aria-disabled="true">
+      <span class="ic" aria-hidden="true">🪵</span>
+      <span class="body">
+        <span class="name">磁力获客打通商入口</span>
+      </span>
+      <span class="soon">筹备中</span>
+    </div>
+    <div class="entry off" aria-disabled="true">
+      <span class="ic" aria-hidden="true">⚡</span>
+      <span class="body">
+        <span class="name">磁力获客预售➕资金提供商入口</span>
+      </span>
+      <span class="soon">筹备中</span>
+    </div>
+    <div class="entry off" aria-disabled="true">
+      <span class="ic" aria-hidden="true">🛡️</span>
+      <span class="body">
+        <span class="name">磁力获客契约精神提供商入口</span>
+      </span>
+      <span class="soon">筹备中</span>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-note">只在本地引导，不联网、不上传。</p>
+  </footer>
+</div>
+</body>
+</html>

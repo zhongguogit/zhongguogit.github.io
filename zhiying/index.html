@@ -301,8 +301,9 @@
     <div class="nav">
       <div class="lab">功能</div>
       <button class="on" data-view="chat"><span class="ic">▣</span>对话</button>
-      <button id="btnArt" type="button"><span class="ic">🧲</span>磁力获客</button>
-      <button id="btnLead" type="button"><span class="ic">🧲</span>磁力获客 · 真实版</button>
+      <button id="btnArt" type="button"><span class="ic">🧲</span>磁力获客演示</button>
+      <button id="btnLead" type="button"><span class="ic">🧲</span>磁力获客拓客</button>
+      <button id="btnNeed" type="button"><span class="ic">🧲</span>磁力获客客户需求入口</button>
       <button id="btnApps" type="button"><span class="ic">▦</span>智影 AI 香香小应用集群</button>
       <button onclick="window.open('./show.html','_blank')" type="button"><span class="ic">🖼</span>宣传片（上滑）</button>
       <button onclick="window.open('./qr.html','_blank')" type="button"><span class="ic">▩</span>磁力二维码</button>
@@ -2030,23 +2031,12 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   border-right:0;border-radius:12px 0 0 12px;padding:14px 8px;font-size:13px;font-weight:700;cursor:pointer;
   box-shadow:0 8px 24px rgba(0,0,0,.45);user-select:none}
 #zyf-tab:hover{filter:brightness(1.15)}
-#artTab{position:fixed;right:0;top:32%;z-index:9990;writing-mode:vertical-rl;letter-spacing:3px;
-  background:linear-gradient(180deg,#c8102e,#7f0b1e);color:#fff;border:1px solid rgba(255,255,255,.28);
-  border-right:0;border-radius:12px 0 0 12px;padding:15px 9px;font-size:13.5px;font-weight:800;cursor:pointer;
-  box-shadow:0 8px 24px rgba(200,16,46,.45);user-select:none;text-align:center}
-#artTab:hover{filter:brightness(1.1)}
-#artTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#f3c623;border-radius:12px 0 0 12px}
-#leadTab{position:fixed;right:0;top:calc(32% + 132px);z-index:9990;writing-mode:vertical-rl;letter-spacing:2px;
-  background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;border:1px solid rgba(255,255,255,.28);
-  border-right:0;border-radius:12px 0 0 12px;padding:13px 8px;font-size:12.5px;font-weight:800;cursor:pointer;
-  box-shadow:0 8px 24px rgba(180,83,9,.4);user-select:none;text-align:center}
-#leadTab:hover{filter:brightness(1.08)}
-#needTab{position:fixed;right:0;top:calc(32% + 258px);z-index:9990;writing-mode:vertical-rl;letter-spacing:2px;
+#guideTab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:9990;writing-mode:vertical-rl;letter-spacing:2px;
   background:linear-gradient(180deg,#0f6b4f,#0a4a37);color:#fff;border:1px solid rgba(255,255,255,.28);
   border-right:0;border-radius:12px 0 0 12px;padding:13px 8px;font-size:12.5px;font-weight:800;cursor:pointer;
   box-shadow:0 8px 24px rgba(15,107,79,.4);user-select:none;text-align:center}
-#needTab:hover{filter:brightness(1.08)}
-#needTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#7ee2b8;border-radius:12px 0 0 12px}
+#guideTab:hover{filter:brightness(1.08)}
+#guideTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#7ee2b8;border-radius:12px 0 0 12px}
 #zyf-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:100%;z-index:9991;
   background:linear-gradient(180deg,#0a1020,#070b14);border-left:1px solid rgba(255,255,255,.12);
   box-shadow:-18px 0 50px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .28s ease;
@@ -2086,10 +2076,8 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 @keyframes zyToolGlow{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}50%{box-shadow:0 0 18px 6px rgba(200,16,46,.38)}}
 </style>
 <div id="zyf-tab" title="F 聚合通道" style="display:none">F 聚合</div>
-<!-- 右侧悬浮入口：智影 AI 神器（占原来那个看不出用途的位置） -->
-<div id="artTab" title="智影 AI 实时磁力获客系统">🧲 磁力获客</div>
-<div id="leadTab" title="磁力获客 · 真实版（线索清洗 / 去重 / 评分 / 导出）">🧲 真实版</div>
-<div id="needTab" title="说一句你要什么，吸出能帮你的人">✍️ 写需求</div>
+<!-- 右侧悬浮入口：磁力获客全域引导 -->
+<div id="guideTab" title="磁力获客全域引导">🧲 磁力获客全域引导</div>
 <div id="zyf-panel">
   <div id="zyf-head">
     <div><b>F 聚合通道</b><small>FreeLLMAPI / OpenAI 兼容 · 独立窗口</small></div>
@@ -2118,22 +2106,27 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     <button id="zyf-send">发送</button>
   </div>
 </div>
-<!-- 右侧窗口：智影 AI 神器 -->
+<!-- 右侧窗口：磁力获客演示 -->
 <div class="artp" id="artPanel" aria-hidden="true">
-  <div class="arth"><b>智影 AI 实时磁力 🧲 获客系统</b><small>说一句，有人接住</small>
+  <div class="arth"><b>磁力获客演示</b><small>看它怎么吸出能帮你的人</small>
     <button id="artX" aria-label="关闭">×</button></div>
-  <iframe id="artF" title="智影 AI 神器"></iframe>
+  <iframe id="artF" title="磁力获客演示"></iframe>
 </div>
-<!-- 右侧窗口：磁力获客 · 真实版 -->
+<!-- 右侧窗口：磁力获客拓客 -->
 <div class="artp" id="leadPanel" aria-hidden="true">
-  <div class="arth"><b>磁力获客 · 真实版</b><small>线索清洗 / 去重 / 评分 / 导出</small>
+  <div class="arth"><b>磁力获客拓客</b><small>线索清洗 / 去重 / 评分 / 导出</small>
     <button id="leadX" aria-label="关闭">×</button></div>
-  <iframe id="leadF" title="磁力获客 · 真实版"></iframe>
+  <iframe id="leadF" title="磁力获客拓客"></iframe>
 </div>
 <div class="artp" id="needPanel" aria-hidden="true">
-  <div class="arth"><b>✍️ 写需求 · 香香磁力</b><small>说一句，吸出能帮你的人</small>
+  <div class="arth"><b>磁力获客客户需求入口</b><small>说一句，吸出能帮你的人</small>
     <button id="needX" aria-label="关闭">×</button></div>
-  <iframe id="needF" title="客户写需求"></iframe>
+  <iframe id="needF" title="磁力获客客户需求入口"></iframe>
+</div>
+<div class="artp" id="guidePanel" aria-hidden="true">
+  <div class="arth"><b>🧲 磁力获客全域引导</b><small>你是谁，就从哪进</small>
+    <button id="guideX" aria-label="关闭">×</button></div>
+  <iframe id="guideF" title="磁力获客全域引导"></iframe>
 </div>
 <!-- 右侧窗口：智影 AI 香香小应用集群 -->
 <div class="artp" id="appsPanel" aria-hidden="true">
@@ -2147,6 +2140,8 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   var p = document.getElementById('artPanel'), f = document.getElementById('artF');
   var lp = document.getElementById('leadPanel'), lf = document.getElementById('leadF');
   var ap = document.getElementById('appsPanel'), af = document.getElementById('appsF');
+  var np = document.getElementById('needPanel'), nf = document.getElementById('needF');
+  var gp = document.getElementById('guidePanel'), gf = document.getElementById('guideF');
 
   function stopSpeak(){
     try{ if(window.zySayStop) window.zySayStop(); }catch(e){}
@@ -2177,6 +2172,8 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     stopSpeak();
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden', 'true'); }
     if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden', 'true'); }
+    if(np){ np.classList.remove('on'); np.setAttribute('aria-hidden', 'true'); }
+    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden', 'true'); }
     if(!f.getAttribute('src')) f.setAttribute('src', './demo.html?v=202612161615');
     p.classList.add('on');
     p.setAttribute('aria-hidden', 'false');
@@ -2197,10 +2194,12 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     p.classList.remove('on');
     p.setAttribute('aria-hidden', 'true');
     if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden', 'true'); }
+    if(np){ np.classList.remove('on'); np.setAttribute('aria-hidden', 'true'); }
+    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden', 'true'); }
     lp.classList.add('on');
     lp.setAttribute('aria-hidden', 'false');
     try{ if(typeof toggleSidebar === 'function') toggleSidebar(true); }catch(e){}
-    zySpeak('智影AI，真实版磁力获客。线索自动纠错、去重、评分、导出。');
+    zySpeak('智影AI，磁力获客拓客。线索自动纠错、去重、评分、导出。');
   }
   function closeLead(){
     if(!lp) return;
@@ -2215,6 +2214,8 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     p.classList.remove('on');
     p.setAttribute('aria-hidden', 'true');
     if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden', 'true'); }
+    if(np){ np.classList.remove('on'); np.setAttribute('aria-hidden', 'true'); }
+    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden', 'true'); }
     if(!af.getAttribute('src')) af.setAttribute('src', '../apps/');
     ap.classList.add('on');
     ap.setAttribute('aria-hidden', 'false');
@@ -2226,44 +2227,66 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     ap.setAttribute('aria-hidden', 'true');
     stopSpeak();
   }
+  function openNeed(){
+    if(!np || !nf) return;
+    stopSpeak(); pauseDemo();
+    p.classList.remove('on'); p.setAttribute('aria-hidden','true');
+    if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden','true'); }
+    if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden','true'); }
+    if(gp){ gp.classList.remove('on'); gp.setAttribute('aria-hidden','true'); }
+    if(!nf.getAttribute('src')) nf.setAttribute('src','./need.html');
+    np.classList.add('on'); np.setAttribute('aria-hidden','false');
+    try{ if(typeof toggleSidebar==='function') toggleSidebar(true); }catch(e){}
+  }
+  function closeNeed(){
+    if(!np) return;
+    np.classList.remove('on'); np.setAttribute('aria-hidden','true'); stopSpeak();
+  }
+  function openGuide(){
+    if(!gp || !gf) return;
+    stopSpeak(); pauseDemo();
+    p.classList.remove('on'); p.setAttribute('aria-hidden','true');
+    if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden','true'); }
+    if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden','true'); }
+    if(np){ np.classList.remove('on'); np.setAttribute('aria-hidden','true'); }
+    if(!gf.getAttribute('src')) gf.setAttribute('src','./guide.html');
+    else {
+      try{
+        if(gf.contentWindow && gf.contentWindow.location.pathname.indexOf('guide.html') < 0){
+          gf.contentWindow.location.replace('./guide.html');
+        }
+      }catch(e){}
+    }
+    gp.classList.add('on'); gp.setAttribute('aria-hidden','false');
+    try{ if(typeof toggleSidebar==='function') toggleSidebar(true); }catch(e){}
+  }
+  function closeGuide(){
+    if(!gp) return;
+    gp.classList.remove('on'); gp.setAttribute('aria-hidden','true'); stopSpeak();
+  }
   var b = document.getElementById('btnArt');
   if(b) b.addEventListener('click', openArt);
   var lb = document.getElementById('btnLead');
   if(lb) lb.addEventListener('click', openLead);
+  var nb = document.getElementById('btnNeed');
+  if(nb) nb.addEventListener('click', openNeed);
   var lx = document.getElementById('leadX');
   if(lx) lx.addEventListener('click', closeLead);
   var ab = document.getElementById('btnApps');
   if(ab) ab.addEventListener('click', openApps);
   var ax = document.getElementById('appsX');
   if(ax) ax.addEventListener('click', closeApps);
-  var t = document.getElementById('artTab');
-  if(t) t.addEventListener('click', openArt);
-  var lt = document.getElementById('leadTab');
-  if(lt) lt.addEventListener('click', openLead);
   var z = document.getElementById('btnZfPanel');
   if(z) z.addEventListener('click', function(){
     var zp = document.getElementById('zyf-panel');
     if(zp) zp.classList.toggle('open');
   });
-  function openNeed(){
-    var np = document.getElementById('needPanel'), nf = document.getElementById('needF');
-    if(!np || !nf) return;
-    stopSpeak(); pauseDemo();
-    p.classList.remove('on'); p.setAttribute('aria-hidden','true');
-    if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden','true'); }
-    if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden','true'); }
-    if(!nf.getAttribute('src')) nf.setAttribute('src','./need.html');
-    np.classList.add('on'); np.setAttribute('aria-hidden','false');
-    try{ if(typeof toggleSidebar==='function') toggleSidebar(true); }catch(e){}
-  }
-  function closeNeed(){
-    var np = document.getElementById('needPanel'); if(!np) return;
-    np.classList.remove('on'); np.setAttribute('aria-hidden','true'); stopSpeak();
-  }
-  var nt = document.getElementById('needTab');
-  if(nt) nt.addEventListener('click', openNeed);
   var nx = document.getElementById('needX');
   if(nx) nx.addEventListener('click', closeNeed);
+  var gt = document.getElementById('guideTab');
+  if(gt) gt.addEventListener('click', openGuide);
+  var gx = document.getElementById('guideX');
+  if(gx) gx.addEventListener('click', closeGuide);
   document.getElementById('artX').addEventListener('click', closeArt);
 })();
 </script>

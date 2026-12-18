@@ -150,6 +150,12 @@
     line-height:1.6;
     opacity:.82;
   }
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px;border:1px solid var(--line);border-radius:12px;}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:12.5px;line-height:1.6;}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  th{background:var(--green-soft);font-weight:800;white-space:nowrap;}
+  tr:last-child td{border-bottom:0;}
+  .opt-title{margin:10px 0 4px;font-size:13px;line-height:1.5;font-weight:800;}
   .comment-hint{margin:2px 0 8px;font-size:12.5px;line-height:1.7;opacity:.8;}
   .comment-form{display:flex;flex-direction:column;gap:7px;}
   .comment-form input[type="text"],.comment-form textarea{
@@ -211,6 +217,7 @@
     <div class="toc-title">页内目录</div>
     <a href="#butterfly">① 蝴蝶机器人（仿生扑翼）</a>
     <a href="#exo">② 腰部助力外骨骼</a>
+    <a href="#care">③ 护理机器人</a>
   </nav>
 
   <div class="legend">
@@ -500,6 +507,209 @@ void loop() {
           <li><a href="https://github.com/br3ttb/Arduino-PID-Library" target="_blank" rel="noopener">https://github.com/br3ttb/Arduino-PID-Library</a></li>
         </ol>
         <p class="note">注：个别厂商站点抓取受限（Laevo 主域超时、HeroWear 官网 DNS 异常、旧 SuitX 产品页 404），已改用可访问的镜像/媒体/官方替代页；助力数据多为厂商或媒体报道口径。</p>
+      </div>
+    </section>
+
+    <section class="card" id="care">
+      <h2 class="section-title">🤖 护理机器人（照顾老人生活 · 能变形当轮椅）</h2>
+      <p class="notice">护理机器人不是单一品类，涉及失能老人承载、移位和医疗康复，不能按普通 DIY 玩具处理；以下厂商数据只作产品线索，不当作医学疗效。</p>
+
+      <div class="block">
+        <h3 class="block-title">一、典型项目与产品 <span class="pill fact">事实（有来源）</span></h3>
+        <h4 class="sub-title">床椅分离/一体化</h4>
+        <ul>
+          <li><strong>Panasonic RESYONE（日本）</strong>：电动护理床 + 可全躺调节的电动轮椅二合一，床的一半可分离变轮椅，减少把人从床上抱起/抬高的转移负担；松下称其是全球首个通过个人护理机器人 ISO 13482 认证的产品。<a class="ref" href="https://panasonic.cn/about/news/all/7029/" target="_blank" rel="noopener">[1]</a><a class="ref" href="https://channel.panasonic.com/contents/28639" target="_blank" rel="noopener">[2]</a></li>
+          <li><strong>三联机器人 全自动床椅一体化机器人 SLR-HLC-A20</strong>：床椅分离+自动转换，集护理床、电动轮椅、移位功能；背部/腿部升降、3D 高分子床垫、安全护栏、物联网远程监测；公开资料列整床额定承重 138kg、轮椅电池 2×12V/12Ah。<a class="ref" href="https://www.crexpo.cn/exhibition/product/5323" target="_blank" rel="noopener">[3]</a><a class="ref" href="http://www.sanliangroup.com.cn/news/995" target="_blank" rel="noopener">[4]</a></li>
+          <li><strong>宣康机器人 一体化智能护理床椅机器人</strong>：轮椅形态可由扶手手柄控制移动，支持语音唤醒「小康」；展开为带左右翻身功能的床；公开报道称其为工信部、民政部智能养老服务机器人试点项目之一，已迭代到第七代，四轮结构。<a class="ref" href="https://www.shobserver.com/sgh/detail?id=1645214" target="_blank" rel="noopener">[5]</a></li>
+        </ul>
+        <h4 class="sub-title">移位/助行/康复</h4>
+        <ul>
+          <li><strong>邦邦机器人</strong>：尊享 X/悦享 E 智能电动轮椅、站立训练/生活辅助机器人、智能电动移位机；官网称 2018 年其电动移位机入选科技部《创新医疗、器械产品目录（2018）》，并牵头制定《智能电动移位车》团体标准<a class="ref" href="https://www.bangbangrobotics.com/about" target="_blank" rel="noopener">[6]</a>；X30 产品页列全向轮、悬挂减震、智能电磁刹车/驻坡、APP 蓝牙控制、两档限速<a class="ref" href="https://www.bangbangrobotics.com/proinfo/5.html" target="_blank" rel="noopener">[7]</a>。</li>
+          <li><strong>傅利叶智能</strong>：RehabHub 平台含 ExoMotus M4 下肢康复、ArmMotus 上肢康复等 40 多款；GRx 人形机器人在探索公共服务、康养陪伴与互动场景<a class="ref" href="https://www.fftai.com/rehab/solution" target="_blank" rel="noopener">[8]</a><a class="ref" href="https://cj.sina.cn/articles/view/7463623161/1bcddd9f90270201u2?pagetype=alios" target="_blank" rel="noopener">[9]</a>（注意：主要是康复训练或陪伴设备，不是床椅变形机器人）。</li>
+          <li><strong>迈步机器人</strong>：A 系列下肢康复、C 系列儿童下肢康复、D 系列 3000-STEP 步行训练外骨骼、M 系列步态辅助、K 系列 K1-MAX 助行机器人；核心技术为柔性/串联弹性执行器与主动训练控制。<a class="ref" href="https://milebot.com.cn/" target="_blank" rel="noopener">[10]</a></li>
+        </ul>
+        <h4 class="sub-title">排泄护理/喂食/监测</h4>
+        <ul>
+          <li><strong>作为科技 大小便智能护理机器人 ZW279ProM</strong>：自动感应排泄，抽吸/抽污、温水冲洗、暖风烘干、杀菌除臭，手动/自动模式、语音报警/远程监测；该型号标称最大功率 2000W、AC 220V、重量 20kg；官方称 ICU 版有医疗器械认证。<a class="ref" href="https://zuowei.com/IntelligentCareSeries/187.html" target="_blank" rel="noopener">[11]</a></li>
+          <li><strong>作为科技 辅助用餐机器人</strong>：AI 人脸识别、捕捉嘴部动作，自适应回缩勺头配压力感应「触唇即退」防呛咳，支持语音选食物；同时明确要求使用者具备无辅助咀嚼和吞咽能力。<a class="ref" href="http://www.zuowei.com/article/384/64.html" target="_blank" rel="noopener">[12]</a></li>
+          <li><strong>Obi 喂食机器人（美国 Desin）</strong>：360° 旋转/上下伸缩机械臂、勺子、四格餐盘；按钮、脚踏或「教学模式」记住嘴部位置，遇阻碍会停止。<a class="ref" href="https://news.sina.cn/j_uc.d.html?docid=hqfskcn1594963" target="_blank" rel="noopener">[13]</a></li>
+          <li><strong>移位机</strong>：ISO 10535:2021 专门规定转移残疾人的移动式/固定式吊具和身体支撑装置的要求与试验方法；通常不是会自己走的机器人，但属于护理转运关键设备。<a class="ref" href="https://www.antpedia.com/standard/1173284278.html" target="_blank" rel="noopener">[14]</a></li>
+        </ul>
+        <p><strong>产业现实</strong>：很多「护理机器人」仍属辅助器具、康复医疗器械或试点产品，离完全替代护理员很远；购买看按预期用途取得的注册/备案、检测报告、适用人群和禁忌，不要只看演示视频。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">二、材料与部件 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>事实</strong>：床椅结构（床架、可升降靠背/腿托、床椅分离机构、轮椅底盘、锁定机构、护栏、床垫；三联展品明确床椅分离自动转换、3D 高分子床垫、安全护栏、远程监测）<a class="ref" href="https://www.crexpo.cn/exhibition/product/5323" target="_blank" rel="noopener">[3]</a><a class="ref" href="http://www.sanliangroup.com.cn/news/995" target="_blank" rel="noopener">[4]</a>；轮椅底盘（邦邦 X30 全向轮、前轮悬挂弹簧、智能电磁刹车/驻坡、APP 蓝牙控制）<a class="ref" href="https://www.bangbangrobotics.com/proinfo/5.html" target="_blank" rel="noopener">[7]</a>；驱动（康复外骨骼常用串联弹性/柔性执行器（迈步）<a class="ref" href="https://milebot.com.cn/" target="_blank" rel="noopener">[10]</a>；床椅机构通常电机+推杆/丝杠或减速器）；排泄护理模块（真空抽吸、水路、温水加热、暖风、杀菌除臭、护理头；ZW279ProM 2000W/220V/20kg）<a class="ref" href="https://zuowei.com/IntelligentCareSeries/187.html" target="_blank" rel="noopener">[11]</a>；交互感知（宣康语音唤醒和手柄<a class="ref" href="https://www.shobserver.com/sgh/detail?id=1645214" target="_blank" rel="noopener">[5]</a>；三联多传感器融合、云端互联<a class="ref" href="http://www.sanliangroup.com.cn/news/995" target="_blank" rel="noopener">[4]</a>；作为科技语音报警、远程监测、智能尿湿传感器<a class="ref" href="https://zuowei.com/IntelligentCareSeries/187.html" target="_blank" rel="noopener">[11]</a>）；耗材（亲肤穿戴包裤、一次性/可更换护理头、易清洁床垫罩、防压疮垫）<a class="ref" href="https://www.crexpo.cn/exhibition/product/5323" target="_blank" rel="noopener">[3]</a><a class="ref" href="https://zuowei.com/IntelligentCareSeries/187.html" target="_blank" rel="noopener">[11]</a>。</li>
+        </ul>
+        <h4 class="sub-title">DIY 建议 <span class="pill diy">DIY 建议</span></h4>
+        <p>底盘四轮差速或两轮驱动+万向轮，必须加电磁刹车、机械驻车、防倾倒小轮，不能只靠电机自锁；床椅变形 24V 电动推杆/丝杆升降带限位开关和自锁，靠背、腿托、分离滑轨各用独立轴；主控 STM32/ESP32 做实时电机/限位/急停，Jetson/RK3588 只做导航/视觉/语音，安全回路不要挂 Linux 上；传感器 IMU、轮编码器、限位/霍尔、电流检测、急停、LiDAR/超声/ToF 避障、压力坐垫/体重检测判断有人、摄像头（注意隐私）；电池 24V 磷酸铁锂+独立 BMS、保险丝、总急停，承人设备不可用无认证航模电池；安全：双路急停、失能制动、机械硬限位、防夹护罩、安全带、防压疮垫、声光提醒；交互：物理按钮+有线遥控优先，语音只做辅助确认，必须有「停止/取消」物理键。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">三、制作过程、安全与合规 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>事实</strong>：ISO 13482:2014 / GB/T 36530-2018 个人护理机器人安全标准（移动仆从、物理辅助、载人机器人），明确不适用于作为医疗设备的机器人，不能拿它代替医疗器械注册<a class="ref" href="https://www.iso.org/standard/53820.html" target="_blank" rel="noopener">[15]</a><a class="ref" href="https://www.antpedia.com/standard/1532428046.html" target="_blank" rel="noopener">[16]</a>；ISO 10535:2021 移位吊具/身体支撑装置要求与试验<a class="ref" href="https://www.antpedia.com/standard/1173284278.html" target="_blank" rel="noopener">[14]</a>；医用电气安全 IEC 60601-1 系列 / 国标 GB 9706.1 系列<a class="ref" href="https://webstore.iec.ch/en/publication/2603" target="_blank" rel="noopener">[18]</a>；境内销售使用医疗器械须按《医疗器械注册与备案管理办法》备案或注册（一类备案，二、三类注册）<a class="ref" href="https://yjj.henan.gov.cn/2022/09-02/2598428.html" target="_blank" rel="noopener">[17]</a>。</li>
+        </ul>
+        <h4 class="sub-title">DIY 建议（仅限教学/表演/科研，不可直接给失能老人使用） <span class="pill diy">DIY 建议</span></h4>
+        <ol>
+          <li>先定形态与风险等级：床椅变形演示、轮椅底盘巡航、移位机模型还是康复训练台架？教学样机不要载人；承人方案必须按专业医疗器械/辅具流程开发。</li>
+          <li>人体工学与尺寸：量座宽/座深、坐高、靠背角、腿托长度、扶手高度；坐姿压力落在坐骨和大腿，不压尾骨/腘窝；纸板、泡棉做 1:1 坐姿模型。</li>
+          <li>结构与载荷路径：2020/4040 铝型材、3D 打印连接件、钣金或钢管做台架；承力件按额定载荷计算和静载/疲劳验证、留安全系数；3D 打印只做非承力护罩或低负载样件。</li>
+          <li>机构设计：床→椅顺序「靠背/腿托→解锁→分离滑轨→折叠成椅→锁定→自检」，椅→床反向；每个动作有机械硬限位、限位开关和电流/时间监测；变形时禁止行走，行走时禁止变形。</li>
+          <li>装配布线：强弱电分开，24V 动力线加保险丝/急停；AC 220V 部分必须接地、绝缘、漏电保护和防水；水池/清洗场景按 IP 防护等级设计检验。</li>
+          <li>标定测试：空载→沙袋/假人→低速→健康志愿者（知情同意+安全监护）；逐项测急停、断电、刹车、坡道驻停、超时、防夹、防倾倒、传感器失效、通信中断；记录温度和电流。</li>
+          <li>安全边界：不要自行给卧床老人做自动翻身/移位/排泄护理（压疮、跌倒、感染、误吸、隐私风险，须专业人员评估）；医疗康复/诊断用途须走 NMPA 注册；非医疗个人护理可参考 ISO 13482，两者路径不同。</li>
+          <li>隐私与数据：摄像头/麦克风/生命体征数据本地处理或加密上传，明确告知、获得同意、设保留期限与访问权限；紧急报警不能只依赖云端。</li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">四、开源代码、SDK 与示例 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>ROS 2 + Nav2</strong>（地图、AMCL 定位、路径规划、代价地图、控制器、行为树、恢复行为、Waypoint Follower；支持差速、全向、足式、阿克曼底盘）<a class="ref" href="https://docs.nav2.org/" target="_blank" rel="noopener">[19]</a><a class="ref" href="https://github.com/ros-navigation/navigation2" target="_blank" rel="noopener">[21]</a>；<strong>Nav2 Simple Commander</strong>（Python API：goToPose()、goThroughPoses()、followWaypoints()，轮询 isTaskComplete()，官方有巡逻/取物/巡检示例）<a class="ref" href="https://docs.nav2.org/commander_api/index.html" target="_blank" rel="noopener">[20]</a>。</li>
+          <li><strong>OpenCV</strong>（人脸/目标检测、跟踪、颜色/二维码识别）<a class="ref" href="https://github.com/opencv/opencv" target="_blank" rel="noopener">[22]</a>；<strong>face_recognition</strong>（dlib 人脸检测/比对）<a class="ref" href="https://github.com/ageitgey/face_recognition" target="_blank" rel="noopener">[23]</a>；<strong>Vosk API</strong>（离线语音识别，Python/Java/C# 等）<a class="ref" href="https://github.com/alphacep/vosk-api" target="_blank" rel="noopener">[24]</a>；<strong>micro-ROS</strong>（ROS 2 接入 STM32/ESP32 MCU）<a class="ref" href="https://micro.ros.org/" target="_blank" rel="noopener">[25]</a>；<strong>ros2_control</strong>（硬件接口/控制器框架）<a class="ref" href="https://control.ros.org/" target="_blank" rel="noopener">[26]</a>；<strong>Arduino Servo 库</strong>（小机构用，承力关节用电机驱动+编码器）<a class="ref" href="https://github.com/arduino-libraries/Servo" target="_blank" rel="noopener">[27]</a>。</li>
+        </ul>
+        <h4 class="sub-title">DIY 示例与伪码 <span class="pill diy">DIY 建议</span></h4>
+        <p><strong>主循环伪码</strong>：</p>
+<pre><code># 上位机：语音/导航；下位机：安全与电机实时控制
+def main_loop():
+    while True:
+        cmd = read_voice_buttons_remote()
+        s = read_sensors()
+        if estop_pressed() or watchdog_timeout() or not sensor_plausible(s):
+            safe_stop(); continue
+        state = update_state(state, cmd, s)
+        if state == BED_TO_CHAIR:
+            run_bed_to_chair()
+        elif state == CHAIR_READY:
+            enable_drive_only_if_seated_and_locked()
+        elif state == PATROL:
+            nav.goToPose(next_waypoint)</code></pre>
+        <p>关键函数：preconditions_ok()、read_sensors()、update_state()、move_axis()、wait_limit()、verify_lock()、safe_stop()、voice_to_intent()、confirm_action()。</p>
+        <p><strong>「一键床变椅」状态机伪码</strong>：</p>
+<pre><code>BED_LOCKED
+  -&gt; 检查：床已对接锁定、轮椅刹车、电量、无人被夹、急停未触发
+  -&gt; BACK_RISE -&gt; LEG_LOWER
+  -&gt; UNLOCK_BED -&gt; SEPARATE -&gt; FOLD_TO_CHAIR
+  -&gt; CHAIR_LOCK -&gt; SELF_TEST -&gt; CHAIR_READY
+任一步骤：急停/超时/过流/限位异常/传感器矛盾 -&gt; FAULT_LOCKED，人工排查后复位
+CHAIR_READY -&gt; DRIVE 只允许在「锁定+有人乘坐+制动释放」条件下使能
+椅变床：CHAIR_READY -&gt; UNLOCK -&gt; DOCK -&gt; BED_LOCK -&gt; BACK/LEG_DOWN -&gt; BED_LOCKED</code></pre>
+        <p><strong>语音/导航</strong>：唤醒词→ASR→意图解析→风险分级→低风险二次确认→执行；高风险（移位、变形、喂食）必须护理员/家属现场确认；导航用 Nav2 地图+定位+代价地图+路径规划+恢复行为，未知障碍或定位丢失应停车并呼叫护理员。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">五、控制方法、交互与安全策略 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>事实</strong>：商用产品通常提供手柄/遥控、语音、APP、自动感应模式；宣康手柄+语音<a class="ref" href="https://www.shobserver.com/sgh/detail?id=1645214" target="_blank" rel="noopener">[5]</a>、邦邦 APP/蓝牙+两档限速<a class="ref" href="https://www.bangbangrobotics.com/proinfo/5.html" target="_blank" rel="noopener">[7]</a>、作为科技手动/自动切换+语音报警+远程监测<a class="ref" href="https://zuowei.com/IntelligentCareSeries/187.html" target="_blank" rel="noopener">[11]</a>；床椅产品强调非接触式体位转移/减少搬运，但公开资料多未披露完整控制算法，不可推断其安全等级<a class="ref" href="https://www.crexpo.cn/exhibition/product/5323" target="_blank" rel="noopener">[3]</a><a class="ref" href="http://www.sanliangroup.com.cn/news/995" target="_blank" rel="noopener">[4]</a>。</li>
+        </ul>
+        <h4 class="sub-title">DIY 建议 <span class="pill diy">DIY 建议</span></h4>
+        <p>手动摇杆/有线遥控+dead-man（松手即停），低速软启动、制动优先，护理员可触及的物理急停；语音本地关键词唤醒+离线 ASR，只允许「前进、停止、去客厅」等白名单，变形/移位二次确认，失败回退按钮控制；自主导航地图+定位+代价地图+局部避障，室内限速（如 ≤0.3–0.5m/s，教学样机更低），禁入楼梯/湿滑浴室/拥挤人群，定位丢失立即停车；床椅变形顺序互锁、单轴运动、低速、限位+电流+编码器三重校验、锁定后才能切模式，断电/断通信保持抱闸和机械锁止，保留手动释放机构；安全闭环双通道急停、看门狗、BMS 过充/过流/温度保护、坡度驻车、防倾倒、防夹、碰撞检测、超时、跌倒检测、紧急联系人，告警只提示上报不自动搬动老人；开环/闭环：教学先开环低速验证，正式控制编码器速度环+位置/角度 PID，康复/助行可用阻抗/导纳控制；调试先在空载和假人上做阶跃、正弦、断电/急停/堵转测试。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">六、主要来源 <span class="pill fact">事实（有来源）</span></h3>
+        <ol class="refs">
+          <li><a href="https://panasonic.cn/about/news/all/7029/" target="_blank" rel="noopener">https://panasonic.cn/about/news/all/7029/</a></li>
+          <li><a href="https://channel.panasonic.com/contents/28639" target="_blank" rel="noopener">https://channel.panasonic.com/contents/28639</a></li>
+          <li><a href="https://www.crexpo.cn/exhibition/product/5323" target="_blank" rel="noopener">https://www.crexpo.cn/exhibition/product/5323</a></li>
+          <li><a href="http://www.sanliangroup.com.cn/news/995" target="_blank" rel="noopener">http://www.sanliangroup.com.cn/news/995</a></li>
+          <li><a href="https://www.shobserver.com/sgh/detail?id=1645214" target="_blank" rel="noopener">https://www.shobserver.com/sgh/detail?id=1645214</a></li>
+          <li><a href="https://www.bangbangrobotics.com/about" target="_blank" rel="noopener">https://www.bangbangrobotics.com/about</a></li>
+          <li><a href="https://www.bangbangrobotics.com/proinfo/5.html" target="_blank" rel="noopener">https://www.bangbangrobotics.com/proinfo/5.html</a></li>
+          <li><a href="https://www.fftai.com/rehab/solution" target="_blank" rel="noopener">https://www.fftai.com/rehab/solution</a></li>
+          <li><a href="https://cj.sina.cn/articles/view/7463623161/1bcddd9f90270201u2?pagetype=alios" target="_blank" rel="noopener">https://cj.sina.cn/articles/view/7463623161/1bcddd9f90270201u2?pagetype=alios</a></li>
+          <li><a href="https://milebot.com.cn/" target="_blank" rel="noopener">https://milebot.com.cn/</a></li>
+          <li><a href="https://zuowei.com/IntelligentCareSeries/187.html" target="_blank" rel="noopener">https://zuowei.com/IntelligentCareSeries/187.html</a></li>
+          <li><a href="http://www.zuowei.com/article/384/64.html" target="_blank" rel="noopener">http://www.zuowei.com/article/384/64.html</a></li>
+          <li><a href="https://news.sina.cn/j_uc.d.html?docid=hqfskcn1594963" target="_blank" rel="noopener">https://news.sina.cn/j_uc.d.html?docid=hqfskcn1594963</a></li>
+          <li><a href="https://www.antpedia.com/standard/1173284278.html" target="_blank" rel="noopener">https://www.antpedia.com/standard/1173284278.html</a></li>
+          <li><a href="https://www.iso.org/standard/53820.html" target="_blank" rel="noopener">https://www.iso.org/standard/53820.html</a></li>
+          <li><a href="https://www.antpedia.com/standard/1532428046.html" target="_blank" rel="noopener">https://www.antpedia.com/standard/1532428046.html</a></li>
+          <li><a href="https://yjj.henan.gov.cn/2022/09-02/2598428.html" target="_blank" rel="noopener">https://yjj.henan.gov.cn/2022/09-02/2598428.html</a></li>
+          <li><a href="https://webstore.iec.ch/en/publication/2603" target="_blank" rel="noopener">https://webstore.iec.ch/en/publication/2603</a></li>
+          <li><a href="https://docs.nav2.org/" target="_blank" rel="noopener">https://docs.nav2.org/</a></li>
+          <li><a href="https://docs.nav2.org/commander_api/index.html" target="_blank" rel="noopener">https://docs.nav2.org/commander_api/index.html</a></li>
+          <li><a href="https://github.com/ros-navigation/navigation2" target="_blank" rel="noopener">https://github.com/ros-navigation/navigation2</a></li>
+          <li><a href="https://github.com/opencv/opencv" target="_blank" rel="noopener">https://github.com/opencv/opencv</a></li>
+          <li><a href="https://github.com/ageitgey/face_recognition" target="_blank" rel="noopener">https://github.com/ageitgey/face_recognition</a></li>
+          <li><a href="https://github.com/alphacep/vosk-api" target="_blank" rel="noopener">https://github.com/alphacep/vosk-api</a></li>
+          <li><a href="https://micro.ros.org/" target="_blank" rel="noopener">https://micro.ros.org/</a></li>
+          <li><a href="https://control.ros.org/" target="_blank" rel="noopener">https://control.ros.org/</a></li>
+          <li><a href="https://github.com/arduino-libraries/Servo" target="_blank" rel="noopener">https://github.com/arduino-libraries/Servo</a></li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">🛒 要买的材料（教学/科研用小型原理样机；非可载失能老人的产品清单，全尺寸承人须重做结构/电气/EMC/电池/合规设计） <span class="pill diy">DIY 建议</span></h3>
+        <p class="opt-title">必买（表格列：部件名称 | 建议规格 | 数量 | 用途）：</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">部件名称</th><th scope="col">建议规格</th><th scope="col">数量</th><th scope="col">用途</th></tr></thead>
+            <tbody>
+              <tr><td>铝型材+角件</td><td>2020/3030/4040 铝型材配 T 型螺母/角码</td><td>6–10m/1 批</td><td>床架、底盘、支架</td></tr>
+              <tr><td>3D 打印耗材</td><td>PETG/ABS/PA</td><td>1–2kg</td><td>非承力结构、传感器支架</td></tr>
+              <tr><td>24V 电池组</td><td>LiFePO4 24V 10–20Ah 带 BMS</td><td>1 组</td><td>电机/控制供电</td></tr>
+              <tr><td>直流减速电机</td><td>24V 30–100W 带编码器</td><td>2–4 个</td><td>轮椅底盘驱动</td></tr>
+              <tr><td>电机驱动器</td><td>双路/四路，PWM/方向/电流检测</td><td>2–4 个</td><td>驱动电机、限流</td></tr>
+              <tr><td>电动推杆</td><td>24V，100–300mm 行程，带限位/自锁</td><td>2–3 个</td><td>靠背、腿托、床椅分离</td></tr>
+              <tr><td>限位开关/霍尔</td><td>常开/常闭，机械或磁感应</td><td>6–8 个</td><td>到位检测/硬限位</td></tr>
+              <tr><td>主控板</td><td>STM32F4 或 ESP32，支持编码器/PWM/CAN</td><td>1–2 块</td><td>实时运动控制与通信</td></tr>
+              <tr><td>IMU+轮速/编码器</td><td>6 轴 IMU + 电机编码器</td><td>1 套</td><td>姿态、速度闭环</td></tr>
+              <tr><td>急停+保险丝+接触器</td><td>蘑菇头急停、保险丝座、直流接触器/继电器</td><td>1 套</td><td>硬件切断动力</td></tr>
+              <tr><td>电磁刹车/机械驻车</td><td>24V 电磁刹车或脚刹+防倾倒小轮</td><td>1 套</td><td>驻车、坡道防溜</td></tr>
+              <tr><td>避障传感器</td><td>2D LiDAR 或超声+ToF</td><td>1 套</td><td>教学避障</td></tr>
+              <tr><td>声光/语音提示</td><td>蜂鸣器、三色灯、麦克风+小喇叭</td><td>1 套</td><td>状态提示、语音输入输出</td></tr>
+              <tr><td>座椅/床垫/安全带</td><td>泡棉垫、阻燃布套、安全带、脚托</td><td>1 套</td><td>乘坐支撑与防坠落</td></tr>
+              <tr><td>线束/防水盒</td><td>端子、保险丝、扎带、IP65 盒子</td><td>1 批</td><td>接线与防护</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="opt-title">可选：</p>
+        <ul>
+          <li>上位机（Jetson Orin Nano/RK3588/迷你 PC）｜1 台｜导航、视觉、语音</li>
+          <li>RGB-D 相机/广角摄像头｜1 个｜人脸、姿态、跌倒检测</li>
+          <li>2D 激光雷达｜1 个｜建图/定位/避障</li>
+          <li>麦克风阵列｜4 麦+功放 1 套｜远场语音唤醒</li>
+          <li>防压疮垫｜3D 高分子或交替充气床垫 1 张｜减压（需专业验证）</li>
+          <li>压力/坐垫传感器｜薄膜压力片/坐垫阵列 4–8 片｜坐姿、离床、乘员检测</li>
+          <li>六轴力/力矩传感器｜小量程 1 个｜康复互动/力控实验</li>
+          <li>轮毂电机｜24V 静音 2–4 个｜直驱底盘</li>
+          <li>CAN/RS485/USB 转换器｜工业隔离型 1 套｜调试与总线通信</li>
+          <li>4G/Wi-Fi/蓝牙模块｜支持远程报警/OTA 1 套｜远程报警/OTA</li>
+          <li>无线急停遥控｜护理员随身急停按钮 1 套｜随身急停</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">🧰 要用的工具 <span class="pill diy">DIY 建议</span></h3>
+        <ul>
+          <li>制作/结构：FDM 3D 打印机、激光切割机或勾刀/曲线锯、手电钻/台钻、角磨机/切割机、丝锥/板牙、扳手/扭矩扳手、内六角、螺丝刀、热熔枪/热风枪、打孔定位板、卷尺/钢板尺。</li>
+          <li>测量/调试：游标卡尺、角度尺、水平仪、万用表、直流稳压电源、示波器、USB-UART/ST-Link/CAN 分析仪、电子秤/推拉力计、码表/转速计、ROS2/Gazebo/RViz、PlatformIO/Arduino IDE、FreeCAD/Fusion 360/KiCad。</li>
+          <li>电气/焊接：恒温电烙铁、压线钳/端子钳、剥线钳、热缩管、绝缘胶带、线号机、绝缘电阻表（如做交流供电）。</li>
+          <li>安全防护：护目镜、防割手套、防尘口罩、耳塞、灭火器、绝缘垫、锂电池防爆袋/防火盒、急停测试挂牌；测试区设围栏和监护人。</li>
+          <li>建议委外：承力焊接、CNC 铝件、钣金折弯、线束压接、电池包组装找有资质工厂；别用家用 3D 打印机承力。</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">💻 代码怎么写（一步步） <span class="pill diy">DIY 建议</span></h3>
+        <ul>
+          <li>可复用库/SDK：ROS 2 + Nav2；OpenCV/face_recognition；Vosk；micro-ROS；ros2_control；Arduino Servo。</li>
+          <li>推荐架构：下位机 STM32/ESP32 200–1000Hz 循环管电机 PWM、编码器、限位、电流、急停、看门狗、抱闸（安全逻辑不依赖上位机）；上位机 ROS 2 管语音识别、摄像头、Nav2、路径规划、任务状态机、UI/日志；通过串口/CAN/micro-ROS 下发目标速度/动作编号，下位机回传状态；模式互斥：IDLE/BED_LOCKED/TRANSFORM/CHAIR_READY/DRIVE/FAULT 只能经守卫条件转换。</li>
+          <li>主循环步骤：①读按钮/语音/遥控/传感器和执行器状态；②先跑安全监控（急停回路、看门狗、电池、过流、过温、限位、倾角）；③解析命令并做权限/风险分级；④更新任务状态机；⑤输出电机/推杆目标（限幅、斜坡、死区）；⑥记录事件上报；⑦故障立即 FAULT_LOCKED，必须人工复位。</li>
+        </ul>
+        <p><strong>Nav2 Python 示例</strong>：</p>
+<pre><code>from nav2_simple_commander.robot_navigator import BasicNavigator
+nav = BasicNavigator()
+nav.goToPose(goal_pose)  # 或 nav.followWaypoints(waypoints)
+while not nav.isTaskComplete():
+    if estop_pressed() or obstacle_too_close():
+        nav.cancelTask(); safe_stop(); break</code></pre>
+        <p>关键函数：read_inputs()、safety_monitor()、update_state_machine()、preconditions_ok()、run_bed_to_chair()、move_axis(axis, target, max_current)、wait_limit(switch, timeout)、verify_lock()、voice_to_intent()、confirm_action()、safe_stop()、fault_latch()、manual_reset()。</p>
+        <p class="notice">以上代码/清单是教学和台架验证思路，不能直接用于失能老人的床椅转移、排泄护理或医疗康复；实际产品需专业结构/电气/软件安全设计、风险管理、测试验证及相应 NMPA/ISO 合规评估。</p>
       </div>
     </section>
   </main>

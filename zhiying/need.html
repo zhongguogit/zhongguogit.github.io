@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>香香磁力</title>
+<style>
+  :root{
+    --green:#0f6b4f;
+    --green-dark:#0a523c;
+    --green-soft:#f4fbf8;
+    --line:#d8eee6;
+    --yellow-bg:#fff8ef;
+    --yellow-line:#e0b98a;
+    --yellow-ink:#6b5330;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:#ffffff;
+    color:var(--green);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.65;
+  }
+  .page{
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+    padding:10px 10px 24px;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+  .hero{padding:2px 2px 10px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .seal{
+    flex:0 0 38px;width:38px;height:38px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:800;color:#fff;background:var(--green);
+    box-shadow:0 8px 18px rgba(15,107,79,.18);
+  }
+  .subtitle{margin:0;font-size:13.5px;line-height:1.5;color:var(--green);opacity:.86;}
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:0 10px 28px rgba(15,107,79,.07);
+  }
+  .input-card{padding:11px;}
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+  textarea{
+    display:block;width:100%;min-height:120px;resize:vertical;
+    border:2px solid #cfe8dd;border-radius:14px;background:#fff;
+    color:var(--green);padding:11px 12px;font-size:15.5px;line-height:1.6;font-family:inherit;
+    outline:none;transition:border-color .2s, box-shadow .2s;
+  }
+  textarea::placeholder{color:rgba(15,107,79,.5);}
+  textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(15,107,79,.08);}
+  .primary-btn{
+    margin-top:10px;width:100%;min-height:48px;border:none;border-radius:14px;
+    background:var(--green);color:#fff;font-size:16.5px;font-weight:800;
+    letter-spacing:.08em;font-family:inherit;cursor:pointer;
+    box-shadow:0 10px 22px rgba(15,107,79,.2);
+    transition:transform .12s, box-shadow .2s;
+  }
+  .primary-btn:active{transform:translateY(1px) scale(.995);box-shadow:0 6px 14px rgba(15,107,79,.16);}
+  .example-title{margin:12px 2px 6px;font-size:12.5px;color:var(--green);opacity:.72;}
+  .examples{display:flex;flex-wrap:wrap;gap:6px;}
+  .example-chip{
+    appearance:none;border:1px solid #cfe8dd;background:var(--green-soft);color:var(--green);
+    border-radius:999px;padding:6px 10px;font-size:12.5px;line-height:1.35;font-family:inherit;
+    cursor:pointer;transition:background .15s, border-color .15s, transform .12s;
+  }
+  .example-chip:active{transform:scale(.98);background:#e3f4ec;}
+  .example-chip.active{background:#d9f0e6;border-color:#8fc6b0;font-weight:650;}
+  .results{margin-top:14px;}
+  .results:not([hidden]){animation:rise .24s ease-out;}
+  @keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .result-head{margin:0 2px 8px;font-size:16.5px;line-height:1.4;}
+  .result-head b{color:var(--green);font-size:17.5px;}
+  .absorb-card{
+    border:1px solid #d8eee6;background:var(--green-soft);
+    border-radius:12px;padding:11px 12px;margin-bottom:8px;
+  }
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .card-name{margin:0;font-size:15.5px;line-height:1.4;font-weight:800;color:var(--green);}
+  .role-badge{
+    font-size:11.5px;font-weight:650;background:#e3f4ec;color:var(--green);
+    border-radius:999px;padding:3px 8px;white-space:nowrap;
+  }
+  .absorb-meta{margin-top:4px;font-size:12.5px;color:var(--green);opacity:.78;}
+  .absorb-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .absorb-tags span{font-size:11.5px;background:#e3f4ec;color:var(--green);border-radius:6px;padding:2px 7px;}
+  .want-row{margin-top:9px;}
+  .want-btn{
+    display:block;width:100%;min-height:46px;padding:10px 14px;
+    border:1.5px solid #0f6b4f;border-radius:12px;background:#fff;color:#0f6b4f;
+    font-size:15px;font-weight:750;letter-spacing:.03em;font-family:inherit;cursor:pointer;
+    transition:background .15s, color .15s, transform .12s;
+  }
+  .want-btn:active{transform:translateY(1px);}
+  .want-btn.is-wanted{background:#0f6b4f;color:#fff;}
+  .no-hit{
+    font-size:13.5px;line-height:1.65;color:var(--green);
+    background:var(--green-soft);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;
+  }
+  .gap-box{
+    border:1px dashed var(--yellow-line);background:var(--yellow-bg);
+    border-radius:12px;padding:10px 12px;margin-top:8px;
+  }
+  .gap-box p{margin:0;font-size:13px;color:var(--yellow-ink);line-height:1.6;}
+  .foot{margin-top:16px;padding:10px 2px 0;border-top:1px dashed var(--line);}
+  .foot-note{margin:0;font-size:11.5px;color:var(--green);opacity:.62;}
+  .toast{
+    position:fixed;left:50%;bottom:16px;transform:translate(-50%,16px);
+    max-width:calc(100% - 24px);padding:9px 14px;border-radius:999px;
+    background:var(--green);color:#fff;font-size:13px;line-height:1.4;
+    box-shadow:0 8px 24px rgba(15,107,79,.25);
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:20;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  [hidden]{display:none !important;}
+  @media (min-width:640px){
+    .page{padding:14px 14px 28px;}
+    .input-card{padding:14px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">磁</div>
+      <div>
+        <p class="subtitle">说一句，吸出能帮你的人</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card input-card">
+      <label class="sr-only" for="needInput">说说你想干啥</label>
+      <textarea id="needInput" maxlength="1200" placeholder="比如：我想卖好酒，但没渠道"></textarea>
+      <button id="absorbBtn" class="primary-btn" type="button">吸一下</button>
+      <div class="example-title">不知道咋说？点个现成的试试：</div>
+      <div class="examples" id="examples"></div>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div id="absorbBody"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-note">只在本地按关键词对一遍，不联网、不上传。</p>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* 五行磁力获客场 · 共享码库
+   改这个文件 = 改全体看到的磁场。绝不进 .gitignore（没 *.json 后缀）。
+
+   五行闭环生态 · 真实市场演化链：
+   🔥 火 C → 有需求，火烧眉毛
+   💧 水 T → 找技术提供商，但最贵最繁杂客户接不住
+   🪵 木 B → 中间商诞生，打通上下游（但木靠信息不对称牟暴利）
+   ⚡ 金 K → 资本巨头介入，砸钱透明化，打掉木的暴利空间
+   🛡️ 土 S → 契约共赢，利益均衡，各方受益
+   💥 不是结束 → 走稳第一步，打破格局，引来整合大趋势
+*/
+window.ZY_POOL = {
+  v: 6,
+  B32: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
+
+  /* === 五行角色 === */
+  roles: {
+    C: { name: '客户',       ele:'火', emoji:'🔥', color:'#ef4444', desc:'火烧眉毛有需求' },
+    T: { name: '技术提供商', ele:'水', emoji:'💧', color:'#1e40af', desc:'最完备但昂贵繁杂' },
+    B: { name: '中间商',     ele:'木', emoji:'🪵', color:'#059669', desc:'打通上下游·但赚差价' },
+    K: { name: '资本巨头',   ele:'金', emoji:'⚡', color:'#d97706', desc:'砸钱透明化·打掉暴利' },
+    S: { name: '军方执法',   ele:'土', emoji:'⚔️', color:'#a16207', desc:'谁耍诈就打谁脸' }
+  },
+
+  wuxingCycle: ['C','T','B','K','S'],
+
+  /* === 提供商池 === */
+  providers: [
+    /* —— T 水：最完备但贵 —— */
+    { id:'T-01', role:'T', n:'智影 AI 引擎',   tags:['AI','出图','出视频','短剧','算力','GPU'], k:98,
+      d:'AI引擎 出图 出视频 短剧 算力 GPU 专业 快 但贵 复杂' },
+    { id:'T-02', role:'T', n:'九客堂供应链',   tags:['好酒','白酒','酱酒','酒水','供应链'], k:92,
+      d:'好酒 白酒 酱酒 供应链 产地 团购 但贵 客户嫌麻烦' },
+    { id:'T-03', role:'T', n:'鸿源种子实验室', tags:['种子','化肥','育苗','品种','基因'], k:94,
+      d:'种子 化肥 育苗 品种 基因 专业术语 客户听不懂' },
+
+    /* —— B 木：中间商（故意 k 低 = 暴利，金端一来就要打掉）—— */
+    { id:'B-01', role:'B', n:'智影代理（差价50%）', tags:['代办','代理','拆解','教学'], k:55,
+      d:'代办 代理 拆解 教学 中间商 赚差价 信息差' },
+    { id:'B-02', role:'B', n:'九客堂二级代理',     tags:['烟酒批发','渠道','囤货'], k:52,
+      d:'烟酒批发 渠道 囤货 中间商 赚差价 信息差' },
+    { id:'B-03', role:'B', n:'鸿源农技中介',       tags:['农技','咨询','种苗代购'], k:58,
+      d:'农技 咨询 种苗代购 中间商 赚差价 信息差' },
+
+    /* —— K 金：资本砸钱透明化 —— */
+    { id:'K-01', role:'K', n:'平行中国基金', tags:['投资','透明化','平台','打掉中间商'], k:98,
+      d:'投资 透明化 平台 打掉中间商 降成本 砸钱' },
+    { id:'K-02', role:'K', n:'九客堂联营直供',           tags:['直供','团购','包销','砍中间商'], k:92,
+      d:'直供 团购 包销 砍掉中间商 厂家直供' },
+
+    /* —— S 土：军方执法 —— */
+    { id:'S-01', role:'S', n:'平行中国 · 军方执法', tags:['执法','打击','打穿','耍诈','打脸'], k:99,
+      d:'执法 打击 打穿 耍诈 打脸 军方 谁赚差价打谁 谁玩阴的打谁' },
+    { id:'S-02', role:'S', n:'九客堂 · 打假宪兵', tags:['打假','验真','打差价','打掉暴利'], k:97,
+      d:'打假 验真 打差价 打掉暴利 军方执法' }
+  ],
+
+  /* === 火端识痛 === */
+  painKeywords: {
+    '火':['救','紧急','痛','急','帮','要','想','缺','没钱','预算','火烧眉毛'],
+    '酒':['好酒','白酒','酱酒','酒水','送礼','婚宴','包间','请客','应酬','瓶','箱','饭局','喝','假酒'],
+    '种':['种子','种菜','种植','农活','自力更生','种苗','育苗','化肥','浇水','病虫害'],
+    'AI':['出图','出视频','画','拍','做视频','短剧','分身','数字人','拍片','一句'],
+    '钱':['投资','创业','项目','渠道','流量','品牌','合作','分钱','砸钱','暴利'],
+    '帮':['代办','跑腿','代做','帮忙','找人','找谁','万能','中间商','差价']
+  },
+
+  hurt: {
+    vague: ['生意不好','经营难','没钱','缺钱','不知道干嘛','迷茫','想创业但不会','要帮忙','有人能帮吗',
+            '不知道找谁','没人帮','不知道怎么做','不会做','不懂','一窍不通','要救','救救我','急死了',
+            '火烧眉毛','撑不住','撑不下去','救企业','救命','活不下去','太贵','嫌麻烦','买不起'],
+    probes: [
+      '🔥 先说个大概：你现在最急的是 {area} 这块吗？',
+      '🔥 火烧眉毛具体是哪件事压你？比如{examples}',
+      '🔥 简单说一下：缺技术？嫌贵？还是被中间商加价了？',
+      '🔥 现在最痛的一点说出来，别客气：'
+    ],
+    target: {
+      '酒':     '🔥 要买酒？卖酒？送人？还是嫌市面上假酒太多不敢买？',
+      '种':     '🔥 自己家阳台种？搞农场？还是要专业指导？怕品种不对？',
+      'AI':     '🔥 出图？出视频？短剧？还是说「一句就帮我做」那种全套？',
+      '钱':     '🔥 有钱想砸进去？还是缺投资要找钱？怕中间商赚差价？',
+      '帮':     '🔥 嫌中间商赚太多？还是自己不会真的想找人代办？',
+      '急/痛':  '🔥 火烧眉毛说具体点：酒？钱？AI？还是被中间商坑了？'
+    },
+    maxRounds: 2
+  },
+
+  /* === 链式真实市场文案 === */
+  chainScript: {
+    T_ok:   '💧 最完备的技术提供商是 {n}（契约 {k}）· 但客户嫌贵嫌麻烦 接不住',
+    T_barrier: '💧「我技术好但客户嫌贵听不懂·谁能帮我把客户接进来？」',
+    B_ok:   '🪵 中间商 {n} 出现！打通上下游·但赚50%差价（契约只有 {k}）',
+    B_crit: '🪵「我能接，但靠信息不对称赚差价·有人要打掉我吗？」',
+    K_ok:   '⚡ 资本巨头 {n} 砸钱入场！透明化·砍掉中间商·价格砍半',
+    K_effect:'⚡「砸钱·让信息透明·客户直接对技术商·不赚差价」',
+    S_ok:   '🛡️ 契约共赢 {n}！分蛋糕·各方受益·利益均衡',
+    closed: '💥 走稳第一步了！打破格局·引来整合大趋势·各方受益·格局已破'
+  },
+
+  /* === 代服务品类库（小应用工厂的原料 / 模板） ===
+     定位铁律：这是模板原料，不是我们的服务清单。我们只做工具，不做任何实际代操作。
+     凡是能代的，别人都能拿这些模板生成一个小应用上架卖钱。
+     每个品类自带 tags（决定磁力码，客户一说就吸得到）、参考价、卖点、契约要点。
+     契约要点 = 土端执法的抓手：承诺几条决定契约分 k，k<60 直接被踢出磁场。 */
+  dai: [
+    { key:'daiJia',  emoji:'🚗', n:'代驾',   unit:'公里', price:30, tags:['代驾','开车','喝酒','送回家'],
+      say:'喝了酒别硬开，我到你车边', notes:['绝不私自加价','按平台计价器走','出事故全责我担'] },
+    { key:'daiMai',  emoji:'🛒', n:'代买',   unit:'单',   price:5,  tags:['代买','跑腿','买东西','超市'],
+      say:'你缺啥我去买，买完送到你手上', notes:['小票实报实销','绝不虚报价格','超时不要钱'] },
+    { key:'daiSong', emoji:'📦', n:'代送',   unit:'单',   price:8,  tags:['代送','送东西','同城','快递'],
+      say:'同城两小时达，急件我跑腿', notes:['丢件照价赔','不当面拆封','全程可查'] },
+    { key:'daiPai',  emoji:'⏰', n:'代排队', unit:'小时', price:20, tags:['代排队','排队','占位','帮我排'],
+      say:'网红店你不用去，我替你排', notes:['不插队不占座','超时不收费','排到我叫你'] },
+    { key:'daiGou',  emoji:'🐕', n:'代遛狗', unit:'次',   price:30, tags:['代遛狗','遛狗','宠物','遛弯'],
+      say:'你加班我遛狗，遛完拍视频给你', notes:['全程牵绳','遛完喝水擦脚','伤到我负责'] },
+    { key:'daiWei',  emoji:'🐈', n:'代喂猫', unit:'次',   price:25, tags:['代喂猫','喂猫','宠物','上门'],
+      say:'出差三天，猫我照样伺候', notes:['进门先拍照','只做你交代的事','离开前拍视频'] },
+    { key:'daiJiao', emoji:'🌱', n:'代浇花', unit:'次',   price:20, tags:['代浇花','浇花','植物','上门'],
+      say:'你出远门，家里绿植我浇水', notes:['按你定的量浇','不动家里其他东西','拍视频打卡'] },
+    { key:'daiQu',   emoji:'📮', n:'代取快递', unit:'件', price:5, tags:['代取快递','取快递','驿站','包裹'],
+      say:'驿站排队太烦，我帮你取到家', notes:['当面核对件数','破损当场拍','送错照赔'] },
+    { key:'daiJie',  emoji:'🎒', n:'代接娃', unit:'次',   price:30, tags:['代接娃','接孩子','放学','校门口'],
+      say:'放学接不了，我去校门口接', notes:['核对接送人信息','全程定位共享','到家拍照报平安'] },
+    { key:'daiGua',  emoji:'🏥', n:'代挂号', unit:'次',   price:50, tags:['代挂号','挂号','医院','排队'],
+      say:'专家号我替你抢，抢不到退钱', notes:['抢不到全额退','不用你的身份证挂号','单据全给你'] },
+    { key:'daiJiaoF',emoji:'💡', n:'代缴费', unit:'单',   price:10, tags:['代缴费','缴费','水电','物业'],
+      say:'水电物业到期，我跑一趟', notes:['凭条全交给你','不多收一分钱','缴不上的当场说'] },
+    { key:'daiKan',  emoji:'🏠', n:'代看房', unit:'次',   price:80, tags:['代看房','看房','验房','租房'],
+      say:'你不在本地，我替你看房验房', notes:['拍全屋视频','水管电路都试','发现问题如实报'] }
+  ],
+
+  /* === AI 中转品类库（同样是模板：给做中转的人生成工具，我们不转接） ===
+     客户不用自己搞 key、不用翻墙、不用预付大额。
+     价格按 token / 次 / 月计，契约要点是这类生意的命门。 */
+  daiAI: [
+    { key:'aiGPT',   emoji:'🧠', n:'GPT 中转',   unit:'万token', price:2,   tags:['GPT','中转','API','接口','openai','gpt4'],
+      say:'不用翻墙不用绑卡，把地址一换就能用', notes:['不记录你的对话内容','接口挂了按分钟退款','余额永不过期'] },
+    { key:'aiAny',   emoji:'🤖', n:'AI 中转',    unit:'万token', price:1.5, tags:['AI','中转','接口','调用','模型','api'],
+      say:'一家中转接十几个模型，换模型不用换代码', notes:['一个 key 通全部模型','不转卖你的数据','用量明细随时可查'] },
+    { key:'aiClaude',emoji:'🧩', n:'长文中转',   unit:'万token', price:3,   tags:['claude','中转','长文','api','文档'],
+      say:'几十万字文档直接喂，不用分批', notes:['不存你的原文','超长文档单独计价','失败不扣费'] },
+    { key:'aiDraw',  emoji:'🎨', n:'绘图中转',   unit:'张',     price:0.3, tags:['绘图','出图','画图','midjourney','SD','接口'],
+      say:'出图接口按张算，用多少结多少', notes:['出图不满意可重出一张','不加水印','版权归你'] },
+    { key:'aiVoice', emoji:'🎙️', n:'语音中转',   unit:'千字',   price:1,   tags:['语音','TTS','配音','朗读','接口'],
+      say:'配音朗读接口，几毛钱一条', notes:['音色可选','商用授权清楚','不擅自留存音频'] },
+    { key:'aiGPU',   emoji:'⚡', n:'算力代充',   unit:'小时',   price:8,   tags:['算力','GPU','代充','显卡','租赁'],
+      say:'显卡按小时租，用完就停不烧钱', notes:['按时计费不进套餐','停用即停计费','机器故障不计费'] },
+    { key:'aiAgent', emoji:'🛰️', n:'Agent 中转', unit:'次',     price:0.5, tags:['agent','智能体','自动化','接口','任务'],
+      say:'复杂任务丢过来，按次结算', notes:['失败自动重试一次','每步结果留痕','不碰你的账号密码'] }
+  ],
+
+  /* === 高客单代品类库（B2B/B2C · 模板原料 · 我们不接单） ===
+     大企业说不清前途在哪，个人也不知道卡在哪。
+     这是给做这行的人生成工具的模板。
+     客单价高、决策链长，契约要点必须是"结果对赌"，否则没人信。 */
+  daiBiz: [
+    { key:'bizHuoKe', emoji:'🧲', n:'代获客 · 实时紧急磁力', unit:'月', price:12800,
+      tags:['代获客','获客','磁力','拉新','找客户'],
+      say:'火烧眉毛那一秒，客户已经被吸到你门口',
+      notes:['当天开通，24 小时内出第一批线索','按有效线索结算，无效不算钱','三个月没效果全额退'] },
+    { key:'bizSave', emoji:'🆘', n:'代找企业自救方案', unit:'项目', price:9800, tags:['企业自救','自救方案','救企业','找出路','前途','活路'],
+      say:'大企业掉头难，我帮你找到能活的那条路',
+      notes:['先诊断出报告，不满意不收钱','方案落地陪跑 6 个月','对赌：达不到约定目标退一半'] },
+    { key:'bizShift', emoji:'🔄', n:'代找转型赛道', unit:'项目', price:6800, tags:['转型','新赛道','第二曲线','增长','换赛道'],
+      say:'老业务到顶了，替你趟出一条新曲线',
+      notes:['给 3 条备选赛道带测算','对接已跑通的同行','不推需要重资产的路'] },
+    { key:'bizScene', emoji:'🎯', n:'代识别场景 · 抢救式技术准备', unit:'项目', price:6200,
+      tags:['场景识别','痛点识别','技术准备','抢救时间','技术纠错'],
+      say:'你说不明白没关系，我先替你认出来，再告诉你该提前准备什么',
+      notes:['不等你说清，先识别场景','算清还剩多少抢救时间','方案不对当场纠错'] },
+    { key:'bizSort', emoji:'🧹', n:'代整合自有资源 · 减法获客', unit:'项目', price:5800,
+      tags:['资源整合','减法获客','盘活资源','自有资源','资源盘点'],
+      say:'你手上已经有的东西，够你活三年，只是没盘清楚',
+      notes:['先盘点再动手，不新增投入','砍掉不产出的，只留能变现的','30 天出第一笔回款'] },
+    { key:'bizOrder', emoji:'🤝', n:'代对接大企业订单', unit:'单', price:5000, tags:['对接订单','大企业','供应链','采购','合作'],
+      say:'你缺的不是能力，是那个采购负责人的电话',
+      notes:['先核实采购真实性','不成功不收服务费','不碰你的报价底线'] },
+    { key:'bizLife', emoji:'🧬', n:'代个人发展瓶颈突破实验', unit:'期', price:4980,
+      tags:['个人发展','瓶颈','突破','发展瓶颈','职业规划'],
+      say:'说不清卡在哪？我替你跑三个小实验，用结果告诉你哪条路通',
+      notes:['三个实验，30 天出结论','没突破全额退','实验过程你自己看得见'] },
+    { key:'bizDiag', emoji:'🩺', n:'代做企业体检', unit:'次', price:3800, tags:['企业诊断','体检','经营分析','问题诊断','亏损'],
+      say:'先看清楚钱漏在哪，再谈怎么救',
+      notes:['7 天出诊断报告','数据只用不看走','发现关键问题当面讲透'] },
+    { key:'bizFund', emoji:'💰', n:'代找纾困资金', unit:'单', price:3000, tags:['纾困','资金','融资','贷款','过桥'],
+      say:'火烧眉毛的资金缺口，我帮你找出得起钱的人',
+      notes:['只对接持牌机构','不碰你的本金','所有费用明码标价'] },
+    { key:'bizPit', emoji:'🛡️', n:'代避坑神器 · 实时提醒', unit:'月', price:299,
+      tags:['避坑','防坑','提醒','风险','踩坑','避雷'],
+      say:'你正在签的东西，先让我扫一遍',
+      notes:['实时扫描，命中就提醒','坑库每周更新','只提醒不替你签'] },
+    { key:'bizPrompt', emoji:'💬', n:'代大白话 · 前沿技术提示词工具', unit:'月', price:199,
+      tags:['提示词','prompt','大白话','前沿技术','技术整理'],
+      say:'前沿技术一句话讲明白，还给你能直接用的提示词',
+      notes:['每个技术给大白话+能干啥+坑','提示词可直接复制去用','每周跟进新出的技术'] }
+  ],
+
+  /* === 坑库（避坑神器的规则原料 · 实时扫描用） ===
+     定位：我们只做提醒工具，不替任何人签字、不承担决策责任。
+     level: extreme / high / mid
+     triggers 命中越多，风险分越高。ask 是"该问对方什么"，advice 是"怎么办"。 */
+  pits: [
+    { id:'p1', emoji:'🏪', n:'加盟坑', level:'high',
+      triggers:['加盟费','包回本','总部扶持','区域保护','保证金','加盟送','保底收益'],
+      risk:'加盟费一交极难退，"包回本"基本是话术，区域保护常常口头承诺',
+      ask:'加盟费能不能退？退多少？写进合同第几条？',
+      advice:'把回本承诺和违约金写进合同，否则不签' },
+    { id:'p2', emoji:'🏦', n:'贷款坑', level:'extreme',
+      triggers:['无抵押','当天放款','不看征信','服务费前置','包装资料','低息'],
+      risk:'前置收费是最大信号，正规机构放款前不收费',
+      ask:'放款前要交任何费用吗？写在哪一条？',
+      advice:'任何"先交钱再放款"直接走人' },
+    { id:'p3', emoji:'🔨', n:'装修坑', level:'high',
+      triggers:['低价全包','后期增项','按实际结算','口头承诺','不签明细'],
+      risk:'低价全包几乎必然增项，口头承诺无法举证',
+      ask:'增项上限是多少？能不能写"总价不超合同价5%"？',
+      advice:'要逐项明细报价单，不接受"按实际结算"' },
+    { id:'p4', emoji:'🎓', n:'培训坑', level:'high',
+      triggers:['包就业','分期付款','不过退费','推荐就业','先学后付'],
+      risk:'"包就业"多是推荐面试，"不过退费"常带附加条件',
+      ask:'退费条件写清楚了吗？分期是跟谁签的？',
+      advice:'退费条款必须写进合同，分期要看清放款方是谁' },
+    { id:'p5', emoji:'💼', n:'用工坑', level:'mid',
+      triggers:['押金','试岗不发工资','劳务派遣','转正再说','培训费自理'],
+      risk:'收押金违法，试岗不给钱是常见白用',
+      ask:'试岗期有工资吗？按什么标准算？',
+      advice:'要押金的直接拒绝，试岗也要签书面约定' },
+    { id:'p6', emoji:'🏠', n:'租房坑', level:'mid',
+      triggers:['押一付三','中介费另算','二房东','看房费','押金不退'],
+      risk:'二房东跑路、押金不退是最高频纠纷',
+      ask:'房产证和身份证能核对吗？押金退还条件写哪条？',
+      advice:'必须核对产权，押金退还写进合同' },
+    { id:'p7', emoji:'📦', n:'采购坑', level:'mid',
+      triggers:['预付全款','不开发票','运费自付','样品费','款到发货'],
+      risk:'预付全款后失去议价权，不开发票无法维权',
+      ask:'能不能留 30% 尾款验收后付？',
+      advice:'坚持验收后付尾款，发票写进合同' },
+    { id:'p8', emoji:'📄', n:'合同坑', level:'high',
+      triggers:['最终解释权','自动续约','违约金过高','不可抗力','单方变更'],
+      risk:'"最终解释权"和自动续约是最常见的隐形条款',
+      ask:'自动续约怎么取消？违约金怎么算？',
+      advice:'划掉"最终解释权"，把续约改成需双方书面确认' },
+    { id:'p9', emoji:'📈', n:'投资坑', level:'extreme',
+      triggers:['保本高息','内部消息','拉人头','返利','稳赚不赔','原始股'],
+      risk:'保本高息＋拉人头返利，是典型资金盘特征',
+      ask:'收益从哪来？有没有牌照？',
+      advice:'立刻停止，任何保本高息都是骗局' },
+    { id:'p10', emoji:'🤖', n:'软件/AI 坑', level:'mid',
+      triggers:['永久授权','自动扣费','免费试用','数据归属','隐藏收费'],
+      risk:'免费试用到期自动扣费，数据归属不明',
+      ask:'试用到期会不会自动扣？数据归谁？',
+      advice:'关闭自动续费，确认数据导出权' }
+  ],
+
+  /* === 前沿技术库（大白话 + 提示词工具的原料） ===
+     定位：我们只做整理与提示词工具，不承诺教会谁、不接开发。
+     每条：plain 大白话 / use 能干啥 / pit 坑 / prompt 可直接复制的提示词模板 */
+  techs: [
+    { id:'t1', emoji:'📚', n:'RAG 检索增强', alias:['rag','检索增强','知识库问答'],
+      plain:'先翻书再回答。模型不知道的事，先去你的资料里查，查到再答，少瞎编。',
+      use:'做企业知识库问答、产品手册客服、内部文档检索',
+      pit:'资料切得太碎会答不准；检索到旧版本资料会答错',
+      prompt:'你是资料问答助手。只根据我给你的资料回答，资料里没有就说"资料里没有"。回答时标出依据的是哪一段。\n资料：\n【粘贴资料】\n问题：\n【粘贴问题】' },
+    { id:'t2', emoji:'🤖', n:'Agent 智能体', alias:['agent','智能体','自动化'],
+      plain:'会自己拆活、自己动手的助手。你给目标，它自己想办法、自己调工具、自己检查结果。',
+      use:'自动跑流程、批量处理、多步任务（查资料→写稿→发出去）',
+      pit:'步骤多的任务容易中途跑偏；工具调用失败要能重试',
+      prompt:'你是一个执行型助手。目标：【写清楚要达成什么】\n可用工具：【列出工具】\n要求：先列 3 步计划，再一步步做；每步做完说结果；失败就换方法重试一次；最后给结论。' },
+    { id:'t3', emoji:'🧩', n:'MoE 混合专家', alias:['moe','混合专家','专家模型'],
+      plain:'一个模型里住了好几个专家，来什么问题派哪个专家上，不用全员出动，省算力。',
+      use:'大模型降本、高并发推理',
+      pit:'不是所有模型都能随便切；路由做不好反而更慢',
+      prompt:'请用大白话给我讲清 MoE 混合专家架构：它解决什么问题、怎么工作、什么场景不该用。用生活比喻，不超过 200 字。' },
+    { id:'t4', emoji:'👁️', n:'多模态', alias:['多模态','multimodal','图文','看图'],
+      plain:'又能看又能听又能读。给它图、语音、视频，它一起理解。',
+      use:'看图识货、截图转文字、视频内容提取、票据识别',
+      pit:'图和文字的对应关系容易错位；细小的字还是看不清',
+      prompt:'我会给你一张图和一句话，请：1) 先客观描述图里有什么（只描述看到的）；2) 再回答我的问题；3) 如果图里信息不够，直接说不够，别猜。\n问题：【写问题】' },
+    { id:'t5', emoji:'🎛️', n:'微调 / LoRA', alias:['微调','lora','fine-tune','训练'],
+      plain:'给模型补课。用你自己的几百上千条例子，教它说你们行业的话。',
+      use:'固定话术、行业术语、特定格式输出',
+      pit:'数据少反而学坏；提示词能解决的就别微调',
+      prompt:'请帮我设计一套微调数据格式：任务=【写任务】，输入=【写输入样例】，输出=【写期望输出】。给我 5 条样例，并指出容易标错的地方。' },
+    { id:'t6', emoji:'🪜', n:'思维链 CoT', alias:['cot','思维链','一步步想'],
+      plain:'让它把想的过程写出来，别直接甩答案。写过程能少犯错。',
+      use:'算数、逻辑题、复杂判断',
+      pit:'简单问题也要它长篇推理，反而慢又贵',
+      prompt:'请一步步思考再回答。先列出你的推理步骤，再给最终答案。如果中途发现前面错了，回头改。\n问题：【写问题】' },
+    { id:'t7', emoji:'🗂️', n:'向量数据库', alias:['向量库','vector','embedding','向量'],
+      plain:'把文字变成一串数字存起来，找"意思相近"的特别快，不用一字不差。',
+      use:'相似搜索、去重、推荐、RAG 的底层',
+      pit:'同义词多时容易漏；切分方式比数据库本身更影响效果',
+      prompt:'请解释向量检索和关键词检索的区别，各举一个实际场景说明什么时候选哪个，用大白话，不要术语堆砌。' },
+    { id:'t8', emoji:'🔌', n:'Function Calling', alias:['function calling','工具调用','函数调用'],
+      plain:'让模型会用工具。它判断该查天气了，就自己去调天气接口，把结果拿回来接着说。',
+      use:'查数据库、下单、发消息、算实时数据',
+      pit:'模型可能编参数；一定要校验它给的参数再执行',
+      prompt:'你是调度助手。可用工具：【工具名+参数说明】。\n用户说：【写用户的话】\n请判断要不要调工具：要调就输出工具名和参数（JSON），不要调就直接回答。参数拿不准就问，别编。' },
+    { id:'t9', emoji:'🧪', n:'蒸馏', alias:['蒸馏','distill','小模型'],
+      plain:'大模型当老师，把本事教给小模型。小模型跑得快、便宜，本事学个七八成。',
+      use:'降本、端侧部署、高并发',
+      pit:'老师不会的它也学不会；冷门任务掉得厉害',
+      prompt:'请用大白话解释模型蒸馏：谁教谁、教什么、会损失什么。用一个"老师傅带徒弟"的比喻，200 字内。' },
+    { id:'t10', emoji:'📦', n:'量化', alias:['量化','quantization','压缩'],
+      plain:'把模型从"高清"压成"标清"，体积小一半，速度快一倍，脑子稍微钝一点。',
+      use:'本地跑、手机跑、省显存',
+      pit:'压太狠会明显变笨；不同任务对精度敏感度不一样',
+      prompt:'请对比 4bit 和 8bit 量化的差别：速度、显存、效果损失各是什么量级，什么场景可以用 4bit，什么场景必须 8bit 以上。' }
+  ],
+
+  /* === 场景库（抢救式识痛工具 · 客户说不清也能认出来） ===
+     核心：客户常常说错方案，也说不清场景。先认场景，再算抢救窗口，最后纠错。
+     urgent: fire(48h) / mid(30天) / normal */
+  scenes: [
+    { id:'s1', emoji:'🏪', n:'门店没人进', urgent:'mid',
+      triggers:['没人进店','没人进来','没客人','客流','冷清','没人来','进店','门可罗雀','生意不好','店里没人','顾客少','不进店','没人'],
+      pain:'不是流量问题，是路过的人看不出你店里卖什么',
+      tech:['门头改成一眼看懂卖什么','周边3公里地推','设一个到店才有的引流品'],
+      wrong:['投抖音广告','做个小程序商城'] },
+    { id:'s2', emoji:'📉', n:'老客户不再来', urgent:'mid',
+      triggers:['老客户流失','复购低','客户不来','客户都不来','不再来','回头客少','没人复购','老客户','回头客','复购','老客'],
+      pain:'不是拉新问题，是没人管老客户',
+      tech:['按成交时间排序做回访','老客户专属权益','一月一次真实案例触达'],
+      wrong:['加大投放拉新','做会员系统'] },
+    { id:'s3', emoji:'🚨', n:'马上要被罚/被停', urgent:'fire',
+      triggers:['罚款','被查','封店','停业','整改','限期','明天要来','明天检查','今天就得','要检查','不合规','处罚'],
+      pain:'时间比方案重要，先做能立刻合规的最小动作',
+      tech:['按检查项逐条对照','先做能当天补的项','留证据拍照存档'],
+      wrong:['做长期管理系统','全面改造'] },
+    { id:'s4', emoji:'💸', n:'现金流断了', urgent:'fire',
+      triggers:['没钱发工资','断供','资金链','付不出','催款','到期末','欠款','发不出','周转','过桥','借一笔','工资不够'],
+      pain:'不是找钱，是先止血再找钱',
+      tech:['列出7天内必须付的款','砍掉非刚性支出','先谈延期再谈融资'],
+      wrong:['立刻借高息过桥','上马新项目'] },
+    { id:'s5', emoji:'🧾', n:'报价总被压价', urgent:'normal',
+      triggers:['压价','比价','太贵','报价低','砍价','没利润','同行低','价格战','便宜点','嫌贵'],
+      pain:'不是价格问题，是客户看不出你贵在哪',
+      tech:['把成本拆开给客户看','做出可对比的差异点','设一个不还价的套餐'],
+      wrong:['直接降价','跟着对手打价格战'] },
+    { id:'s6', emoji:'🧑‍💼', n:'团队带不动', urgent:'mid',
+      triggers:['员工不干','离职','没人干活','团队散','不听指挥','带不动','执行力','招不到人','人不够','管不住'],
+      pain:'不是态度问题，是没人知道干好有什么好处',
+      tech:['一人一件事写清楚','干好干坏当场反馈','先兑现一次承诺'],
+      wrong:['搞团建','上绩效考核系统'] },
+    { id:'s7', emoji:'📦', n:'货压着卖不掉', urgent:'mid',
+      triggers:['库存','压货','卖不动','积压','滞销','货压','处理不掉','卖不出去'],
+      pain:'不是卖不动，是没找到第一个愿意买的人',
+      tech:['挑一个爆款做引流价','找5个老客户先试','把卖点写成一句话'],
+      wrong:['全品类打折','开新渠道'] },
+    { id:'s8', emoji:'🌐', n:'线上没动静', urgent:'normal',
+      triggers:['没流量','没人看','发视频没人','账号不涨','线上没单','播放量','粉丝不涨','线上没人','没人知道'],
+      pain:'不是平台问题，是内容里没有让人行动的理由',
+      tech:['每条内容只讲一个痛点','加一个明确的下一步动作','固定更新节奏'],
+      wrong:['买粉买量','换平台重开'] }
+  ],
+
+  /* === 误判纠正表（客户说要 X，其实该 Y） ===
+     这是"前沿技术纠错"的核心：不是技术不行，是拿错了工具。 */
+  misfits: [
+    { said:['小程序','做个app','开发app','app','软件'], truth:'小程序是容器，不是获客。客户不会因为你有个小程序就来。', better:'先把"为什么来你这"想清楚' },
+    { said:['投广告','买流量','投抖音','抖音广告','打广告','投放','投点','推广'], truth:'没有转化承接的投放，等于给平台交学费。', better:'先测一条能成交的话术，再放量' },
+    { said:['私域','建个群','拉群','社群'], truth:'没有复购品的私域，只是换个地方发广告。', better:'先有一个能卖第二次的东西' },
+    { said:['大模型','接入ai','ai客服','智能客服','ai'], truth:'AI 客服解决不了"没人回复"，那是排班问题。', better:'先定谁在什么时间回' },
+    { said:['数字化','上一套系统','上系统','管理系统','erp'], truth:'流程没定就上系统，等于把混乱自动化。', better:'先把流程画成一张纸' },
+    { said:['招人','扩团队','招聘','加人','人手不够'], truth:'现有的人没跑通，加人只是加成本。', better:'先让一个人跑出结果，再复制' },
+    { said:['降价','搞活动','打折','促销','优惠'], truth:'降价拉来的是只认便宜的人，走的时候毫不犹豫。', better:'先找出愿意原价买的那批人' },
+    { said:['换赛道','转行','换行业','转做'], truth:'当前赛道没跑通，换赛道大概率重演。', better:'先确认是赛道问题还是执行问题' }
+  ]
+};
+
+/* === 磁力码引擎（独立于 ZY_POOL 的全局函数，qr.html 和 demo.html 共享） === */
+window.pair = function(tag){
+  var B32 = window.ZY_POOL.B32;          // '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+  var h = 2166136261;
+  for(var i = 0; i < tag.length; i++){
+    h ^= tag.charCodeAt(i);
+    h = (h * 16777619) >>> 0;
+  }
+  return B32[h & 31] + B32[(h >>> 5) & 31] + B32[(h >>> 10) & 31] + B32[(h >>> 15) & 31];
+};
+window.codesOf = function(tags){ return (tags||[]).map(window.pair); };
+
+/* 客户公码：从需求文本提取命中的标签码片 */
+window.publicCode = function(txt, tags){
+  var set = new Set();
+  tags.forEach(function(t){ if(txt.indexOf(t)>=0) set.add(window.pair(t)); });
+  return Array.from(set);
+};
+
+/* 磁力匹配：母码 ∩ 公码 的大小 = 匹配力 */
+window.matchForce = function(providerCS, publicCS){
+  if(!providerCS || !providerCS.length || !publicCS || !publicCS.length) return 0;
+  var hit = 0;
+  providerCS.forEach(function(c){ if(publicCS.indexOf(c)>=0) hit++; });
+  return hit;
+};
+
+/* 预计算：给每个 provider 加上 .cs（母码数组） */
+(function precompute(){
+  window.ZY_POOL.providers.forEach(function(p){
+    p.cs = window.codesOf(p.tags);
+  });
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var POOL = window.ZY_POOL;
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('needInput');
+  var examplesEl = $('examples');
+  var resultsEl = $('results');
+  var toastTimer = null;
+  var WANT_KEY = 'zy_wants';
+
+  function loadWants() {
+    try {
+      var raw = window.localStorage.getItem(WANT_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveWants(arr) {
+    try { window.localStorage.setItem(WANT_KEY, JSON.stringify(arr)); return true; } catch (e) { return false; }
+  }
+
+  function isWanted(wants, p) {
+    return wants.some(function (w) {
+      if (!w) return false;
+      if (w.id && p.id) return w.id === p.id;
+      return w.name === p.n;
+    });
+  }
+
+  var EXAMPLES = [
+    '我想卖好酒但没渠道',
+    '想做代办帮人跑腿',
+    '找人来投资把中间商打掉',
+    '要打穿那些耍诈的'
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3000);
+  }
+
+  function allTags() {
+    var providers = (POOL.providers || []);
+    var tags = [];
+    providers.forEach(function (p) {
+      (p.tags || []).forEach(function (t) {
+        if (tags.indexOf(t) < 0) tags.push(t);
+      });
+    });
+    return tags;
+  }
+
+  function absorb(text) {
+    var hay = String(text || '');
+    var providers = (POOL.providers || []);
+    var tags = allTags();
+    var pub = window.publicCode(hay, tags);
+
+    var hits = providers.filter(function (p) {
+      return p.k >= 60;
+    }).map(function (p) {
+      return { item: p, force: window.matchForce(p.cs, pub) };
+    }).filter(function (x) {
+      return x.force > 0;
+    }).sort(function (a, b) {
+      return (b.force - a.force) || (b.item.k - a.item.k);
+    });
+
+    var covered = {};
+    providers.forEach(function (p) {
+      if (p.k >= 60) {
+        (p.tags || []).forEach(function (t) { covered[t] = true; });
+      }
+    });
+    var gaps = tags.filter(function (t) {
+      return hay.indexOf(t) >= 0 && !covered[t];
+    });
+
+    return { hits: hits, gaps: gaps };
+  }
+
+  function roleLabel(roleKey) {
+    var role = (POOL.roles && POOL.roles[roleKey]) || {};
+    var name = role.name || roleKey || '';
+    return (role.emoji ? role.emoji + ' ' : '') + name;
+  }
+
+  function render(res) {
+    var html = '';
+    var wants = loadWants();
+    if (res.hits.length) {
+      html += '<div class="result-head"><b>已吸到 ' + res.hits.length + ' 款</b></div>';
+      res.hits.forEach(function (x) {
+        var p = x.item;
+        var wanted = isWanted(wants, p);
+        html += '<article class="absorb-card">' +
+          '<div class="card-top"><h2 class="card-name">' + esc(p.n) + '</h2>' +
+          '<span class="role-badge">' + esc(roleLabel(p.role)) + '</span></div>' +
+          '<div class="absorb-meta">契约 ' + esc(p.k) + ' · 匹配力 ' + esc(x.force) + '</div>' +
+          '<div class="absorb-tags">' +
+          (p.tags || []).map(function (t) {
+            return '<span>' + esc(t) + '</span>';
+          }).join('') +
+          '</div>' +
+          '<div class="want-row"><button type="button" class="want-btn' + (wanted ? ' is-wanted' : '') +
+          '" data-want-id="' + esc(p.id || '') + '" data-want-name="' + esc(p.n) +
+          '" data-want-k="' + esc(p.k) + '" aria-pressed="' + (wanted ? 'true' : 'false') + '">' +
+          (wanted ? '已想要 ✓' : '我想要这家') + '</button></div>' +
+          '</article>';
+      });
+    }
+    if (res.gaps.length) {
+      if (!res.hits.length) {
+        html += '<div class="no-hit">暂时没吸到合格供给</div>';
+      }
+      html += '<div class="gap-box"><p>缺口池新增：' + esc(res.gaps.join('、')) + '</p></div>';
+    } else if (!res.hits.length) {
+      html += '<div class="no-hit">没吸到合适的，换个说法再试试。</div>';
+    }
+    $('absorbBody').innerHTML = html;
+    resultsEl.hidden = false;
+  }
+
+  EXAMPLES.forEach(function (text) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'example-chip';
+    b.textContent = text;
+    b.addEventListener('click', function () {
+      input.value = text;
+      Array.prototype.forEach.call(examplesEl.children, function (c) { c.classList.remove('active'); });
+      b.classList.add('active');
+      input.focus();
+      showToast('例子填好了，点「吸一下」看看');
+    });
+    examplesEl.appendChild(b);
+  });
+
+  $('absorbBtn').addEventListener('click', function () {
+    var text = input.value.trim();
+    if (!text) {
+      showToast('先说一句你想干啥，再点「吸一下」');
+      input.focus();
+      return;
+    }
+    render(absorb(text));
+  });
+
+  $('absorbBody').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.want-btn') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-want-id') || '';
+    var name = btn.getAttribute('data-want-name') || '';
+    var k = Number(btn.getAttribute('data-want-k')) || 0;
+    var wants = loadWants();
+    var exists = wants.some(function (w) {
+      if (!w) return false;
+      if (id && w.id) return w.id === id;
+      return w.name === name;
+    });
+    if (!exists) {
+      var rec = { at: new Date().toISOString(), name: name };
+      if (id) rec.id = id;
+      if (k) rec.k = k;
+      wants.push(rec);
+      if (!saveWants(wants)) {
+        showToast('这台设备的本地存储用不了，没记上');
+        return;
+      }
+    }
+    btn.classList.add('is-wanted');
+    btn.setAttribute('aria-pressed', 'true');
+    btn.textContent = '已想要 ✓';
+    showToast('已记下，会有人来对接');
+  });
+})();
+</script>
+</body>
+</html>

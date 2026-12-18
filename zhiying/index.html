@@ -2041,6 +2041,12 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   border-right:0;border-radius:12px 0 0 12px;padding:13px 8px;font-size:12.5px;font-weight:800;cursor:pointer;
   box-shadow:0 8px 24px rgba(180,83,9,.4);user-select:none;text-align:center}
 #leadTab:hover{filter:brightness(1.08)}
+#needTab{position:fixed;right:0;top:calc(32% + 258px);z-index:9990;writing-mode:vertical-rl;letter-spacing:2px;
+  background:linear-gradient(180deg,#0f6b4f,#0a4a37);color:#fff;border:1px solid rgba(255,255,255,.28);
+  border-right:0;border-radius:12px 0 0 12px;padding:13px 8px;font-size:12.5px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(15,107,79,.4);user-select:none;text-align:center}
+#needTab:hover{filter:brightness(1.08)}
+#needTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#7ee2b8;border-radius:12px 0 0 12px}
 #zyf-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:100%;z-index:9991;
   background:linear-gradient(180deg,#0a1020,#070b14);border-left:1px solid rgba(255,255,255,.12);
   box-shadow:-18px 0 50px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .28s ease;
@@ -2083,6 +2089,7 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 <!-- 右侧悬浮入口：智影 AI 神器（占原来那个看不出用途的位置） -->
 <div id="artTab" title="智影 AI 实时磁力获客系统">🧲 磁力获客</div>
 <div id="leadTab" title="磁力获客 · 真实版（线索清洗 / 去重 / 评分 / 导出）">🧲 真实版</div>
+<div id="needTab" title="说一句你要什么，吸出能帮你的人">✍️ 写需求</div>
 <div id="zyf-panel">
   <div id="zyf-head">
     <div><b>F 聚合通道</b><small>FreeLLMAPI / OpenAI 兼容 · 独立窗口</small></div>
@@ -2122,6 +2129,11 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   <div class="arth"><b>磁力获客 · 真实版</b><small>线索清洗 / 去重 / 评分 / 导出</small>
     <button id="leadX" aria-label="关闭">×</button></div>
   <iframe id="leadF" title="磁力获客 · 真实版"></iframe>
+</div>
+<div class="artp" id="needPanel" aria-hidden="true">
+  <div class="arth"><b>✍️ 写需求 · 香香磁力</b><small>说一句，吸出能帮你的人</small>
+    <button id="needX" aria-label="关闭">×</button></div>
+  <iframe id="needF" title="客户写需求"></iframe>
 </div>
 <!-- 右侧窗口：智影 AI 香香小应用集群 -->
 <div class="artp" id="appsPanel" aria-hidden="true">
@@ -2233,6 +2245,25 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
     var zp = document.getElementById('zyf-panel');
     if(zp) zp.classList.toggle('open');
   });
+  function openNeed(){
+    var np = document.getElementById('needPanel'), nf = document.getElementById('needF');
+    if(!np || !nf) return;
+    stopSpeak(); pauseDemo();
+    p.classList.remove('on'); p.setAttribute('aria-hidden','true');
+    if(lp){ lp.classList.remove('on'); lp.setAttribute('aria-hidden','true'); }
+    if(ap){ ap.classList.remove('on'); ap.setAttribute('aria-hidden','true'); }
+    if(!nf.getAttribute('src')) nf.setAttribute('src','./need.html');
+    np.classList.add('on'); np.setAttribute('aria-hidden','false');
+    try{ if(typeof toggleSidebar==='function') toggleSidebar(true); }catch(e){}
+  }
+  function closeNeed(){
+    var np = document.getElementById('needPanel'); if(!np) return;
+    np.classList.remove('on'); np.setAttribute('aria-hidden','true'); stopSpeak();
+  }
+  var nt = document.getElementById('needTab');
+  if(nt) nt.addEventListener('click', openNeed);
+  var nx = document.getElementById('needX');
+  if(nx) nx.addEventListener('click', closeNeed);
   document.getElementById('artX').addEventListener('click', closeArt);
 })();
 </script>

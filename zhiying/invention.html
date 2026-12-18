@@ -113,6 +113,12 @@
     border-bottom:1px solid rgba(15,107,79,.35);white-space:nowrap;
   }
   .note{font-size:12px;line-height:1.7;opacity:.78;}
+  .notice{
+    margin:8px 0 0;padding:9px 11px;
+    border:1px dashed var(--yellow-line);
+    background:var(--yellow-bg);color:var(--yellow-ink);
+    border-radius:12px;font-size:12.5px;line-height:1.7;
+  }
   .mono{
     font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
     background:var(--green-soft);border:1px solid var(--line);
@@ -144,6 +150,34 @@
     line-height:1.6;
     opacity:.82;
   }
+  .comment-hint{margin:2px 0 8px;font-size:12.5px;line-height:1.7;opacity:.8;}
+  .comment-form{display:flex;flex-direction:column;gap:7px;}
+  .comment-form input[type="text"],.comment-form textarea{
+    width:100%;border:1.5px solid #cfe8dd;border-radius:12px;background:#fff;
+    color:var(--green);font-family:inherit;font-size:14px;line-height:1.6;
+    padding:9px 11px;outline:none;
+  }
+  .comment-form textarea{min-height:84px;resize:vertical;}
+  .comment-form input::placeholder,.comment-form textarea::placeholder{color:rgba(15,107,79,.45);}
+  .comment-form input:focus,.comment-form textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,107,79,.08);}
+  .comment-btn{
+    margin-top:2px;min-height:44px;border:none;border-radius:12px;
+    background:var(--green);color:#fff;font-size:14.5px;font-weight:800;
+    letter-spacing:.04em;font-family:inherit;cursor:pointer;
+    box-shadow:0 8px 18px rgba(15,107,79,.18);
+  }
+  .comment-btn:active{transform:translateY(1px);}
+  .comment-msg{margin:6px 0 0;min-height:1.2em;font-size:12px;font-weight:700;line-height:1.6;color:var(--green);}
+  .comment-msg.warn{color:var(--yellow-ink);}
+  .comment-note{margin:8px 0 0;font-size:11.5px;line-height:1.6;opacity:.62;}
+  .comment-list{margin-top:8px;display:flex;flex-direction:column;gap:7px;}
+  .comment-item{border:1px solid var(--line);background:var(--green-soft);border-radius:12px;padding:9px 11px;}
+  .comment-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;line-height:1.5;}
+  .comment-meta b{font-size:13px;font-weight:800;color:var(--green);}
+  .comment-meta span{font-size:11px;opacity:.62;white-space:nowrap;}
+  .comment-text{margin:4px 0 0;font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
+  .comment-empty{margin:8px 0 0;font-size:12.5px;line-height:1.6;opacity:.7;}
+  [hidden]{display:none !important;}
   .foot{
     margin-top:16px;padding:10px 2px 0;border-top:1px dashed var(--line);
   }
@@ -176,7 +210,7 @@
   <nav class="toc" aria-label="页内目录">
     <div class="toc-title">页内目录</div>
     <a href="#butterfly">① 蝴蝶机器人（仿生扑翼）</a>
-    <a href="#exoskeleton">② 腰部助力外骨骼</a>
+    <a href="#exo">② 腰部助力外骨骼</a>
   </nav>
 
   <div class="legend">
@@ -212,6 +246,28 @@
         </ul>
         <h4 class="sub-title">DIY 选型建议 <span class="pill diy">DIY 建议</span></h4>
         <p>按「目标重量 → 所需升力/扑频 → 驱动→电源 → 翼面积/膜材」反推；左右翼对称等重、翼根补强；双舵机简单但受带宽/齿隙/电流限制；空心杯+减速效率高但需机械限位和耐冲击齿轮；压电不适合常规 DIY；锂电按峰值电流留余量，2S 舵机注意降压和低压截止。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">🛒 要买的材料（DIY 清单） <span class="pill diy">DIY 建议</span></h3>
+        <ul>
+          <li>主控：Seeed XIAO ESP32-C3 或 ESP32-S3 开发板 ×1（或 Arduino Nano + 2.4G 接收机）</li>
+          <li>舵机：3.7g–9g 数字舵机 ×2（样机常用 PTK 7350MG-D 级，金属齿更耐用）</li>
+          <li>电池：LiPo 2S 180–200mAh 25C–50C ×1 + 平衡充电器 + 5V 降压模块（若舵机用 5V）</li>
+          <li>骨架：碳纤维杆 Φ1–3mm 若干、碳纤维片 0.5–1mm；3D 打印 PLA/PETG 机架、摆臂、齿轮</li>
+          <li>翼膜：聚酯膜/OPP/LCP 薄膜/保鲜袋膜/20D 风筝布；双面胶/胶带</li>
+          <li>传动：舵机摆臂 ×2、微型拉杆/连杆、微型螺丝、轴承/轴套、铰链</li>
+          <li>电气/耗材：硅胶线 28–32AWG、插头、热缩管、瞬间胶/热熔胶、小配重片（调配重心）</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">🧰 要用的工具 <span class="pill diy">DIY 建议</span></h3>
+        <ul>
+          <li>3D 打印机（或外发打印）；美工刀、剪刀、镊子；电烙铁、焊锡、万用表</li>
+          <li>0.1g 电子秤、卡尺/直尺；螺丝刀套装；热风枪/打火机（热缩）</li>
+          <li>限流可调电源（或带保护的充电器）；电脑 + Arduino IDE / PlatformIO；（可选）示波器/逻辑分析仪</li>
+        </ul>
       </div>
 
       <div class="block">
@@ -268,6 +324,17 @@ void loop() {
       </div>
 
       <div class="block">
+        <h3 class="block-title">💻 代码怎么写（一步步） <span class="pill diy">DIY 建议</span></h3>
+        <ol>
+          <li>装库：Arduino 用 Servo（ESP32 用 ESP32Servo），两块舵机 attach(引脚, 500, 2500)；</li>
+          <li>生成扑翼：phase 按 1ms 步进累加 2πf；左/右翼角 = 中位角 ± 幅值×sin(phase)（镜像翼把 DIR 设 -1）；writeMicroseconds(500 + 2000×deg/180)；</li>
+          <li>油门→f（1–4Hz 起步）；方向→左右幅值差 A_L=A(1-k·u)、A_R=A(1+k·u)（k 从 0.2–0.5 试）；</li>
+          <li>再加保护：启动 300ms 斜坡、失联 100ms 断油门、2S 低压告警/截止约 7.4/7.0V、可选相位差混控；</li>
+          <li>先不装翼台架测脉宽与行程，再装翼低频低油门试。</li>
+        </ol>
+      </div>
+
+      <div class="block">
         <h3 class="block-title">五、怎么控制飞行 <span class="pill fact">事实（有来源）</span></h3>
         <ul>
           <li><strong>升力/油门</strong>：靠扑频和幅值；尺度越大扑频越低（eMotionButterflies 1–2Hz、BionicBee 15–20Hz、RoboBee 120–170Hz）。ESP-FLUTTER 油门主要映射到频率，启动 300ms 斜坡、失联 100ms 故障保护、松杆 250ms 回中；2S 示例低压告警/截止约 7.4/7.0V。</li>
@@ -299,16 +366,273 @@ void loop() {
       </div>
     </section>
 
-    <section class="card" id="exoskeleton">
-      <h2 class="section-title">② 腰部助力外骨骼</h2>
-      <div class="placeholder">外骨骼资料整理中，稍后补充。</div>
+    <section class="card" id="exo">
+      <h2 class="section-title">🦾 腰部助力外骨骼机器人（帮腰伤的人重新使得上力气）</h2>
+      <p class="notice">厂商宣称的助力比例/减负数据受测试姿势、速度、基线人群影响，不能当作医学疗效；医疗康复用途属医疗器械管理，DIY 仅适合教学/科研验证。</p>
+
+      <div class="block">
+        <h3 class="block-title">一、典型项目与产品路线 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>被动刚性腰背外骨骼 SuitX BackX</strong>（现常见于 Ottobock 渠道）：无电池无电机，靠弹簧/机械结构弯腰储能、起身释能；厂商资料称整机约 3.2–3.4kg，Smart/Instant 两模式，宣称下背肌电最多降约 60%。<a class="ref" href="https://www.westonrobot.com/back-protection-exoskeleton-backx" target="_blank" rel="noopener">[1]</a><a class="ref" href="https://www.sme.org/suitx-max-exoskeleton-augments-wearer-while-reducing-risk-of-workplace-injury" target="_blank" rel="noopener">[2]</a></li>
+          <li><strong>主动软体外骨骼 Verve Motion SafeLift</strong>：织物服装+小型执行器；官方称每次提举最高卸载 40% 负荷、最大助力 240N，100Wh 电池，穿脱 &lt;30 秒，适配身高约 5'0"–6'6"、8 处调节。<a class="ref" href="https://vervemotion.com/" target="_blank" rel="noopener">[3]</a><a class="ref" href="https://vervemotion.com/solutions/" target="_blank" rel="noopener">[4]</a></li>
+          <li><strong>被动弹簧储能 Laevo V2 FLEX</strong>：无电，弹簧储弯能、起身释放；官方称最大支撑力矩 60 N·m，按型号/尺码自重约 2.5–4kg，穿脱 &lt;10 秒。<a class="ref" href="https://en.laevo.nl/" target="_blank" rel="noopener">[5]</a></li>
+          <li><strong>被动弹性带织物 HeroWear Apex / Apex 2</strong>：无电机无电池，弹性带分担腰背负荷；公开报道/厂商口径约 1.5kg（3.4 lb），宣称每次提举减少约 50 lb 背部压力（厂商/媒体说法，需谨慎解读）。<a class="ref" href="https://www.shejijingsai.com/2021/10/733951.html#offline_html_corpas" target="_blank" rel="noopener">[6]</a><a class="ref" href="https://news.vanderbilt.edu/2021/08/22/vu-expands-army-partnership-wins-first-pathfinder-project-award-from-army-futures-command-for-assistive-bionic-exosuit/" target="_blank" rel="noopener">[7]</a></li>
+          <li><strong>国内</strong>：傲鲨智能 ULS 系列（厂商页：综合助力 30kg、综合减负 60%、自重 5.6kg、续航 3–8h、36V 锂电、工程塑料/航空铝合金/碳纤维）<a class="ref" href="https://www.ulsrobotics.com/h-col-158.html" target="_blank" rel="noopener">[8]</a>；铁甲钢拳 CEXO-E03 电驱（标称 5.6kg、30kg 助力、续航约 8h）与 CEXO-WPA02 气动（标称 5kg、30kg 助力，碳纤维/钛合金/7075 铝合金）<a class="ref" href="https://2d.ciftis.org/view/productmgr/productdetail?productId=5878" target="_blank" rel="noopener">[9]</a><a class="ref" href="https://2d.ciftis.org/view/productmgr/productdetail?productId=5882" target="_blank" rel="noopener">[10]</a>；肯綮科技 Q20（展商资料称 2.7kg、最大 20kg 助力、AI 姿态感知）与 Ant-Y20（20+kg 腰部助力与约 20 N·m 行走助力）<a class="ref" href="https://m.iotexpo.com.cn/SZ/NewsView/A38D7FB497FE10BE.html" target="_blank" rel="noopener">[11]</a><a class="ref" href="https://www.crexpo.cn/exhibition/product/6992" target="_blank" rel="noopener">[12]</a>；程天科技主力是医疗康复下肢外骨骼，公开报道称悠行 UGO 系列取得神经康复方向外骨骼创新医疗器械 NMPA 注册证并进入大量医疗机构<a class="ref" href="https://www.gz.gov.cn/zt/zgjckspjyh/sdgc/content/post_11051888.html" target="_blank" rel="noopener">[13]</a>。</li>
+          <li><strong>科研</strong>：Harvard Wyss 软体外骨骼（织物+小执行器按步态在踝/髋施力、机载电池；相关技术转化到 ReWalk ReStore 等卒中康复产品）<a class="ref" href="https://wyss.harvard.edu/technology/soft-exosuits-for-lower-extremity-mobility/" target="_blank" rel="noopener">[14]</a>；气动人工肌肉对照 Innophys Muscle Suit Every（无电，约 3.8kg、最大 25.5kgf 助力）<a class="ref" href="https://www.directindustry-china.cn/prod/innophys-co-ltd/product-231664-2348711.html" target="_blank" rel="noopener">[15]</a>；2025 综述把腰背支撑外骨骼分 powered / unpowered / quasi-passive，评价指标不统一、横向比较助力数字要谨慎<a class="ref" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12108747/" target="_blank" rel="noopener">[16]</a>。</li>
+        </ul>
+        <h4 class="sub-title">DIY 建议 <span class="pill diy">DIY 建议</span></h4>
+        <p>若目标是帮腰伤者恢复日常用力，优先经过认证的商用产品或康复机构评估方案；自研更适合原理样机、教学演示和算法研究，不应直接给伤者做承重/行走试验。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">二、材料与关键部件 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>结构材料</strong>：商用结构常用碳纤维、7075/航空铝合金、钛合金、工程塑料减重；受力处金属骨架，贴身界面织物/弹性带/绑带。<a class="ref" href="https://www.shejijingsai.com/2021/10/733951.html#offline_html_corpas" target="_blank" rel="noopener">[6]</a><a class="ref" href="https://www.ulsrobotics.com/h-col-158.html" target="_blank" rel="noopener">[8]</a><a class="ref" href="https://2d.ciftis.org/view/productmgr/productdetail?productId=5878" target="_blank" rel="noopener">[9]</a><a class="ref" href="https://2d.ciftis.org/view/productmgr/productdetail?productId=5882" target="_blank" rel="noopener">[10]</a></li>
+          <li><strong>驱动路线</strong>：无刷/伺服电机+减速器、一体化关节执行器；弹簧/气弹簧/弹性带；气动人工肌肉/气动执行器；鲍登线/拉索传动。<a class="ref" href="https://vervemotion.com/" target="_blank" rel="noopener">[3]</a><a class="ref" href="https://en.laevo.nl/" target="_blank" rel="noopener">[5]</a><a class="ref" href="https://www.shejijingsai.com/2021/10/733951.html#offline_html_corpas" target="_blank" rel="noopener">[6]</a><a class="ref" href="https://wyss.harvard.edu/technology/soft-exosuits-for-lower-extremity-mobility/" target="_blank" rel="noopener">[14]</a><a class="ref" href="https://www.directindustry-china.cn/prod/innophys-co-ltd/product-231664-2348711.html" target="_blank" rel="noopener">[15]</a></li>
+          <li><strong>感知</strong>：IMU/姿态角、关节编码器、电机电流检测、力矩/压力传感器、足底或绑带压力、表面肌电 sEMG；OpenExo 用 AK60-6/AK80-9 执行器、CAN 总线、力矩/压力传感器。<a class="ref" href="https://theopenexo.readthedocs.io/en/latest/index.html" target="_blank" rel="noopener">[17]</a><a class="ref" href="https://github.com/naubiomech/OpenExo" target="_blank" rel="noopener">[18]</a></li>
+          <li><strong>电源</strong>：主动产品多用锂电（Verve 100Wh、傲鲨 36V 锂电）；被动产品不需要电池。<a class="ref" href="https://vervemotion.com/" target="_blank" rel="noopener">[3]</a><a class="ref" href="https://www.ulsrobotics.com/h-col-158.html" target="_blank" rel="noopener">[8]</a></li>
+        </ul>
+        <h4 class="sub-title">DIY 选型建议 <span class="pill diy">DIY 建议</span></h4>
+        <p>结构——铝型材/2020 铝梁+3D 打印连接件做低负载验证，主要承力件逐步改 7075 铝/钢/碳纤维板，别只靠 PLA 承受人体载荷；关节传动——带编码器的云台/关节电机或「电机+低背隙减速器」，设机械限位和过载保护，别刚性锁死人体关节；拉索方案考虑摩擦、蠕滑和断线失效保护；传感——低成本先用 IMU+关节角度/电流估算意图，sEMG 只是非医疗教学级模块（受出汗、贴附位置影响大，不能作医疗判断）；界面——绑带宽、可调、可替换，分散髂骨/大腿前侧压力，预留透气层，避免骨突处局部高压。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">🛒 要买的材料（DIY 清单） <span class="pill diy">DIY 建议</span></h3>
+        <ul>
+          <li>结构：2020 铝型材/7075 铝板、碳纤维板、3D 打印连接件（PETG/尼龙）</li>
+          <li>穿戴：宽绑带、腰带、大腿带 + 卡扣 + 透气垫</li>
+          <li>执行器（二选一）：主动——带编码器的无刷关节电机（AK60-6 级）+ 驱动器 + 减速器；被动——弹簧/气弹簧/弹性带 + 可调预紧/可脱开机构</li>
+          <li>传感：6 轴 IMU（MPU6000/ICM42688）、关节编码器、电流检测、力/压力传感器（可选）、教学级肌电模块（OYMotion/MyoWare，非医疗）</li>
+          <li>控制与安全：STM32 或 ESP32 开发板、CAN 收发器（用 CAN 时）、急停按钮、限位开关、保险丝</li>
+          <li>电源：24V/36V 锂电组 + BMS + 主开关 + 线材；五金：轴承、轴、联轴器、螺丝、热缩管</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">🧰 要用的工具 <span class="pill diy">DIY 建议</span></h3>
+        <ul>
+          <li>3D 打印机、切割铝型材工具（角磨机/锯）、电钻/台钻、丝锥、内六角扳手、卡尺/卷尺/角度尺</li>
+          <li>电烙铁、万用表、可调限流电源、示波器/逻辑分析仪（可选）</li>
+          <li>电子秤、笔记本电脑（PlatformIO/Arduino IDE + SimpleFOC 库）、试验台架、假人/沙袋、急停开关</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">三、制作过程 <span class="pill diy">DIY 建议</span></h3>
+        <ol>
+          <li><strong>需求与边界</strong>：明确是弯腰提举助力、康复训练还是步态辅助；先定最大体重、执行器力矩、活动范围和禁止动作；医疗用途先走合规评估，不自行宣称疗效。</li>
+          <li><strong>人体测量与关节对齐</strong>：测腰高、髋宽、大腿长度；外骨骼髋轴尽量与人体髋关节旋转中心重合，腰背机构避免压迫脊柱；先做纸板/3D 打印尺码模型。</li>
+          <li><strong>CAD 与打样</strong>：参数化 CAD 做骨架、调节孔位；3D 打印或 CNC/钣金验证几何，先空载手动活动检查干涉和绑带滑动。</li>
+          <li><strong>执行器/弹簧选型</strong>：按杠杆臂估算 τ ≈ F × d，留 1.5–2 倍余量；被动弹簧可调预紧和可脱开；主动电机核算峰值电流、散热和电池。</li>
+          <li><strong>装配与标定</strong>：先不穿戴的台架测试；校准 IMU 零偏、关节零位、编码器方向、电流零漂和压力/拉力传感器；低速小力矩无人空载循环。</li>
+          <li><strong>分级测试</strong>：空载→假人/沙袋→健康志愿者低强度（知情同意+安全监护）→康复场景必须专业人员参与；每次只改一个变量，记录力矩/温度/肌电/主观不适。</li>
+          <li><strong>安全边界</strong>：机械硬限位、软件软限位、急停、断电/断通信退到安全阻力状态、跌倒保护、防夹、防误触发；做「单点故障不导致危险动作」的失效分析。医疗康复外骨骼属医疗器械管理，NMPA 注册/临床评价是另一条合规路径，不能拿 ISO 13482 替代。<a class="ref" href="https://www.iso.org/standard/53820.html" target="_blank" rel="noopener">[21]</a></li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">四、开源代码、固件与参考示例 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li><strong>OpenExo（NAU，Science Robotics 2025，DOI 10.1126/scirobotics.adt1591）</strong>：开源模块化外骨骼，含髋/踝/肘模块；C++/Arduino 架构、双微控制器、Python GUI、BLE；低层开/闭环力矩控制，中层步态相位+状态机，高层自定义策略；硬件 CERN-OHL-P v2.0、软件 LGPL-3.0；用 AK60-6/AK80-9 执行器、CAN、力矩/压力传感器。<a class="ref" href="https://theopenexo.readthedocs.io/en/latest/index.html" target="_blank" rel="noopener">[17]</a><a class="ref" href="https://github.com/naubiomech/OpenExo" target="_blank" rel="noopener">[18]</a></li>
+          <li><strong>SimpleFOC</strong>（MIT，Arduino/STM32/ESP32/Teensy/RP2040，BLDC/步进，电压/估算电流/FOC 电流力矩模式、位置速度环、电流检测）<a class="ref" href="https://docs.simplefoc.com/" target="_blank" rel="noopener">[22]</a>；<strong>Arduino PID Library</strong>（MIT）<a class="ref" href="https://github.com/br3ttb/Arduino-PID-Library" target="_blank" rel="noopener">[23]</a>；肌电示例：DFRobot/OYMotion 模拟肌电模块 3.3–5.5V 供电、±1.5mV、0–3V 输出、20–500Hz，建议 ADC ≥1kHz，配 EMGFilters/Arduino 示例，官方明确非专业医疗仪器<a class="ref" href="https://wiki.dfrobot.com.cn/_SKU_SEN0240_%E8%82%8C%E7%94%B5%E4%BC%A0%E6%84%9F%E5%99%A8_Analog_EMG_Sensor_by_OYMotion" target="_blank" rel="noopener">[19]</a>；MyoWare 2.0 Arduino 兼容模拟肌电模块，同样不可用于诊断/治疗<a class="ref" href="https://www.digikey.cn/zh/products/detail/sparkfun-electronics/DEV-27924/26769978" target="_blank" rel="noopener">[20]</a>。</li>
+        </ul>
+        <h4 class="sub-title">控制伪码（DIY 建议，非上机成品） <span class="pill diy">DIY 建议</span></h4>
+<pre><code>初始化：IMU零偏 / 关节零位 / 力矩零漂 / 最大助力限幅 / 急停与看门狗
+循环（如 200–1000 Hz）：
+  read(imu, encoders, current)
+  if estop or watchdog_timeout or sensor_invalid or over_current or over_temp:
+      set_torque(0); 机械制动/安全停止; continue
+  phase = detect_gait_or_bend(imu, joint_angle)
+  intent = classify_squat_lift_reach(phase, angle_rate, EMG_envelope)
+  target_torque = policy(intent, lift_load, angle)   # 查表/阻抗/PD
+  target_torque = slew_limit(clamp(target_torque, -limit, +limit), 10–30 Nm/s)
+  set_torque_with_current_limit(target_torque)
+  log(phase, intent, current, temp, human_feedback)</code></pre>
+        <p>起步建议「角度阈值+斜坡助力」或「步态相位状态机」，别一开始上复杂强化学习；先做被动弹簧/可脱开机构当机械兜底。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">💻 代码怎么写（一步步） <span class="pill diy">DIY 建议</span></h3>
+        <ol>
+          <li>底层电机：SimpleFOC 流程 motor.init() → motor.initFOC() → 循环 loopFOC() + move()（力矩/位置模式）；控制环 200–1000Hz；</li>
+          <li>读传感：IMU 姿态（弯腰角 + 角速度）、关节编码器、电机电流；</li>
+          <li>安全优先：急停 / 看门狗超时 / 过流 / 过温 / 传感器异常 → set_torque(0) + 安全停止；</li>
+          <li>助力策略：弯腰角超阈值且角速度&gt;0 → 按斜坡给助力力矩（slew limit 10–30 N·m/s、限幅）；起身给正力矩，放下渐撤；</li>
+          <li>机械限位/可脱开兜底；先台架空载 → 沙袋 → 健康志愿者低强度，不要直接给腰伤者做承重测试。</li>
+        </ol>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">五、助力控制策略与安全 <span class="pill fact">事实（有来源）</span></h3>
+        <ul>
+          <li>产品/研究常用姿态阈值触发、步态相位识别、弹簧/弹性带被动储能、IMU/角度+速度意图识别、sEMG 阈值触发、按任务自适应力矩/阻抗、人机协作混合控制；综述指出腰背外骨骼助力效果高度依赖任务和评估方法。<a class="ref" href="https://wyss.harvard.edu/technology/soft-exosuits-for-lower-extremity-mobility/" target="_blank" rel="noopener">[14]</a><a class="ref" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12108747/" target="_blank" rel="noopener">[16]</a><a class="ref" href="https://theopenexo.readthedocs.io/en/latest/index.html" target="_blank" rel="noopener">[17]</a></li>
+          <li>ISO 13482:2014 是个人护理机器人（移动服务、物理辅助、载人机器人）安全标准，明确不适用于医疗器械、玩具、工业机器人、&gt;20km/h 等；医疗用途仍需 NMPA 注册，ISO 13482 不能替代器械注册。<a class="ref" href="https://www.iso.org/standard/53820.html" target="_blank" rel="noopener">[21]</a></li>
+        </ul>
+        <h4 class="sub-title">DIY 建议 <span class="pill diy">DIY 建议</span></h4>
+        <p>助力策略可从「弯腰角度+角速度+负载估计」三档起步，起身给正力矩、放下/静止渐撤；或按步态相位在支撑相支撑；关键加斜率限制、互锁、助力上限、可随时脱开，避免突然顶人。安全：急停/断电、通信看门狗、电流/温度/力矩限幅、传感器合理性检查（IMU 突变、编码器跳变、压力异常）、机械硬限位、防夹、跌倒检测、防单点故障卡死；任何主动控制必须有「关断后安全」兜底。验证：台架阶跃/正弦响应、连续 1–2 小时热测试、断线/断 Sensor/断 CAN 故障注入、低负载健康志愿者试穿；没有康复治疗师/医生参与不要让腰伤患者承重测试。</p>
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">六、主要来源 <span class="pill fact">事实（有来源）</span></h3>
+        <ol class="refs">
+          <li><a href="https://www.westonrobot.com/back-protection-exoskeleton-backx" target="_blank" rel="noopener">https://www.westonrobot.com/back-protection-exoskeleton-backx</a></li>
+          <li><a href="https://www.sme.org/suitx-max-exoskeleton-augments-wearer-while-reducing-risk-of-workplace-injury" target="_blank" rel="noopener">https://www.sme.org/suitx-max-exoskeleton-augments-wearer-while-reducing-risk-of-workplace-injury</a></li>
+          <li><a href="https://vervemotion.com/" target="_blank" rel="noopener">https://vervemotion.com/</a></li>
+          <li><a href="https://vervemotion.com/solutions/" target="_blank" rel="noopener">https://vervemotion.com/solutions/</a></li>
+          <li><a href="https://en.laevo.nl/" target="_blank" rel="noopener">https://en.laevo.nl/</a></li>
+          <li><a href="https://www.shejijingsai.com/2021/10/733951.html#offline_html_corpas" target="_blank" rel="noopener">https://www.shejijingsai.com/2021/10/733951.html#offline_html_corpas</a></li>
+          <li><a href="https://news.vanderbilt.edu/2021/08/22/vu-expands-army-partnership-wins-first-pathfinder-project-award-from-army-futures-command-for-assistive-bionic-exosuit/" target="_blank" rel="noopener">https://news.vanderbilt.edu/2021/08/22/vu-expands-army-partnership-wins-first-pathfinder-project-award-from-army-futures-command-for-assistive-bionic-exosuit/</a></li>
+          <li><a href="https://www.ulsrobotics.com/h-col-158.html" target="_blank" rel="noopener">https://www.ulsrobotics.com/h-col-158.html</a></li>
+          <li><a href="https://2d.ciftis.org/view/productmgr/productdetail?productId=5878" target="_blank" rel="noopener">https://2d.ciftis.org/view/productmgr/productdetail?productId=5878</a></li>
+          <li><a href="https://2d.ciftis.org/view/productmgr/productdetail?productId=5882" target="_blank" rel="noopener">https://2d.ciftis.org/view/productmgr/productdetail?productId=5882</a></li>
+          <li><a href="https://m.iotexpo.com.cn/SZ/NewsView/A38D7FB497FE10BE.html" target="_blank" rel="noopener">https://m.iotexpo.com.cn/SZ/NewsView/A38D7FB497FE10BE.html</a></li>
+          <li><a href="https://www.crexpo.cn/exhibition/product/6992" target="_blank" rel="noopener">https://www.crexpo.cn/exhibition/product/6992</a></li>
+          <li><a href="https://www.gz.gov.cn/zt/zgjckspjyh/sdgc/content/post_11051888.html" target="_blank" rel="noopener">https://www.gz.gov.cn/zt/zgjckspjyh/sdgc/content/post_11051888.html</a></li>
+          <li><a href="https://wyss.harvard.edu/technology/soft-exosuits-for-lower-extremity-mobility/" target="_blank" rel="noopener">https://wyss.harvard.edu/technology/soft-exosuits-for-lower-extremity-mobility/</a></li>
+          <li><a href="https://www.directindustry-china.cn/prod/innophys-co-ltd/product-231664-2348711.html" target="_blank" rel="noopener">https://www.directindustry-china.cn/prod/innophys-co-ltd/product-231664-2348711.html</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12108747/" target="_blank" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC12108747/</a></li>
+          <li><a href="https://theopenexo.readthedocs.io/en/latest/index.html" target="_blank" rel="noopener">https://theopenexo.readthedocs.io/en/latest/index.html</a></li>
+          <li><a href="https://github.com/naubiomech/OpenExo" target="_blank" rel="noopener">https://github.com/naubiomech/OpenExo</a></li>
+          <li><a href="https://wiki.dfrobot.com.cn/_SKU_SEN0240_%E8%82%8C%E7%94%B5%E4%BC%A0%E6%84%9F%E5%99%A8_Analog_EMG_Sensor_by_OYMotion" target="_blank" rel="noopener">https://wiki.dfrobot.com.cn/_SKU_SEN0240_%E8%82%8C%E7%94%B5%E4%BC%A0%E6%84%9F%E5%99%A8_Analog_EMG_Sensor_by_OYMotion</a></li>
+          <li><a href="https://www.digikey.cn/zh/products/detail/sparkfun-electronics/DEV-27924/26769978" target="_blank" rel="noopener">https://www.digikey.cn/zh/products/detail/sparkfun-electronics/DEV-27924/26769978</a></li>
+          <li><a href="https://www.iso.org/standard/53820.html" target="_blank" rel="noopener">https://www.iso.org/standard/53820.html</a></li>
+          <li><a href="https://docs.simplefoc.com/" target="_blank" rel="noopener">https://docs.simplefoc.com/</a></li>
+          <li><a href="https://github.com/br3ttb/Arduino-PID-Library" target="_blank" rel="noopener">https://github.com/br3ttb/Arduino-PID-Library</a></li>
+        </ol>
+        <p class="note">注：个别厂商站点抓取受限（Laevo 主域超时、HeroWear 官网 DNS 异常、旧 SuitX 产品页 404），已改用可访问的镜像/媒体/官方替代页；助力数据多为厂商或媒体报道口径。</p>
+      </div>
     </section>
   </main>
+
+  <section class="card" id="comments">
+    <h2 class="section-title">💬 评论区</h2>
+    <p class="comment-hint">有不足之处或想补充的，欢迎在下面留言。</p>
+    <div class="comment-form">
+      <input id="commentName" type="text" maxlength="20" placeholder="昵称（可不填）" autocomplete="off" aria-label="昵称（可不填）">
+      <textarea id="commentText" maxlength="500" placeholder="哪里不对、缺了什么，写在这儿…" aria-label="留言内容"></textarea>
+      <button id="commentSubmit" class="comment-btn" type="button">发布留言</button>
+    </div>
+    <p class="comment-msg" id="commentMsg" role="status" aria-live="polite"></p>
+    <p class="comment-note" id="commentNote" hidden>留言只保存在这台设备上，不上传、不同步。</p>
+    <div class="comment-list" id="commentList"></div>
+  </section>
 
   <footer class="foot">
     <p class="foot-back"><a href="./guide.html">← 返回磁力获客全域引导</a></p>
     <p class="foot-note">资料整理自公开网络，仅供学习参考；动手制作注意安全，医疗康复请遵医嘱。</p>
   </footer>
 </div>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'zy_invention_comments';
+  var nameEl = document.getElementById('commentName');
+  var textEl = document.getElementById('commentText');
+  var btn = document.getElementById('commentSubmit');
+  var msgEl = document.getElementById('commentMsg');
+  var noteEl = document.getElementById('commentNote');
+  var listEl = document.getElementById('commentList');
+
+  function readList() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (x) {
+        return x && typeof x === 'object' && typeof x.text === 'string';
+      }).map(function (x) {
+        return {
+          at: typeof x.at === 'string' ? x.at : '',
+          name: typeof x.name === 'string' && x.name.trim() ? x.name.trim().slice(0, 20) : '匿名',
+          text: x.text.slice(0, 500)
+        };
+      });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function fmtTime(at) {
+    if (!at) return '';
+    var d = new Date(at);
+    if (isNaN(d.getTime())) return String(at);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function sortNewest(list) {
+    return list.slice().sort(function (a, b) {
+      var ta = Date.parse(a.at), tb = Date.parse(b.at);
+      if (isNaN(ta)) ta = 0;
+      if (isNaN(tb)) tb = 0;
+      return tb - ta;
+    });
+  }
+
+  function setMsg(text, warn) {
+    msgEl.textContent = text;
+    msgEl.className = 'comment-msg' + (warn ? ' warn' : '');
+  }
+
+  function render() {
+    var list = sortNewest(readList());
+    listEl.textContent = '';
+    noteEl.hidden = list.length === 0;
+    if (!list.length) {
+      var empty = document.createElement('p');
+      empty.className = 'comment-empty';
+      empty.textContent = '还没人留言，来写第一条。';
+      listEl.appendChild(empty);
+      return;
+    }
+    list.forEach(function (item) {
+      var card = document.createElement('article');
+      card.className = 'comment-item';
+      var meta = document.createElement('div');
+      meta.className = 'comment-meta';
+      var nm = document.createElement('b');
+      nm.textContent = item.name || '匿名';
+      var tm = document.createElement('span');
+      tm.textContent = fmtTime(item.at);
+      meta.appendChild(nm);
+      meta.appendChild(tm);
+      var body = document.createElement('p');
+      body.className = 'comment-text';
+      body.textContent = item.text;
+      card.appendChild(meta);
+      card.appendChild(body);
+      listEl.appendChild(card);
+    });
+  }
+
+  function submit() {
+    var text = textEl.value.trim();
+    if (!text) {
+      setMsg('先写点什么再发', true);
+      textEl.focus();
+      return;
+    }
+    if (text.length > 500) text = text.slice(0, 500);
+    var name = nameEl.value.trim().slice(0, 20) || '匿名';
+    var list = readList();
+    list.push({ at: new Date().toISOString(), name: name, text: text });
+    list = sortNewest(list);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(list));
+    } catch (e) {
+      setMsg('这台设备的本地存储用不了，没记上', true);
+      return;
+    }
+    nameEl.value = '';
+    textEl.value = '';
+    setMsg('已留言（存在本机）', false);
+    render();
+  }
+
+  btn.addEventListener('click', submit);
+  render();
+})();
+</script>
 </body>
 </html>

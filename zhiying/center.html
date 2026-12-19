@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b4f">
+<title>香香客户中心 · 香香 · 武汉劳务与护理对接</title>
+<style>
+  :root{
+    --theme:#0f6b4f;
+    --theme-dark:#0a523c;
+    --soft:#f4fbf8;
+    --line:#d8eee6;
+    --text:#14342a;
+    --muted:#5c7c70;
+    --warn:#c2410c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--soft);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.55;
+  }
+  [hidden]{display:none !important;}
+  .app{
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+    padding:0 12px 32px;
+    padding-bottom:calc(32px + env(safe-area-inset-bottom));
+  }
+  .hero{
+    margin:0 -12px 14px;
+    padding:26px 20px 20px;
+    background:linear-gradient(135deg,var(--theme) 0%,var(--theme-dark) 100%);
+    color:#fff;
+    border-radius:0 0 24px 24px;
+  }
+  .hero-kicker{
+    font-size:12px;
+    font-weight:700;
+    opacity:.82;
+    letter-spacing:.04em;
+  }
+  .hero h1{
+    margin:6px 0 0;
+    font-size:24px;
+    line-height:1.3;
+    font-weight:850;
+  }
+  .hero-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-top:16px;
+  }
+  .stat{
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:12px;
+    padding:8px 6px;
+    text-align:center;
+  }
+  .stat b{
+    display:block;
+    font-size:20px;
+    line-height:1.2;
+    font-weight:850;
+  }
+  .stat span{
+    display:block;
+    margin-top:2px;
+    font-size:11.5px;
+    opacity:.86;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px;
+    box-shadow:0 8px 24px rgba(15,107,79,.07);
+  }
+  section{margin:0 0 12px;}
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px;
+    margin:0 2px 8px;
+  }
+  .sec-head h2{
+    margin:0;
+    font-size:16px;
+    line-height:1.3;
+    font-weight:850;
+    color:var(--text);
+  }
+  .sec-head small{
+    font-size:11.5px;
+    color:var(--muted);
+  }
+  /* 群公告：置顶黄底 */
+  .notice{
+    background:#fff7d6;
+    border:1.5px solid #f0cf62;
+    border-radius:18px;
+    padding:14px;
+    box-shadow:0 8px 24px rgba(180,83,9,.08);
+  }
+  .notice-head{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:6px;
+    font-size:14px;
+    font-weight:850;
+    color:#7a5200;
+  }
+  .pin{
+    flex:0 0 auto;
+    font-size:11px;
+    font-weight:800;
+    color:#7a5200;
+    background:#ffe9a3;
+    border-radius:999px;
+    padding:2px 8px;
+  }
+  .notice p{
+    margin:0;
+    font-size:13.5px;
+    line-height:1.7;
+    color:#5c4300;
+  }
+  /* 需求列表 */
+  .list{display:grid;gap:8px;}
+  .row-card{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 14px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  .row-main{min-width:0;}
+  .row-title{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+    font-size:15px;
+    font-weight:800;
+    color:var(--text);
+  }
+  .time-tag{
+    font-size:11px;
+    font-weight:700;
+    color:var(--theme);
+    background:#eaf7f1;
+    border-radius:999px;
+    padding:2px 7px;
+  }
+  .row-meta{
+    margin-top:3px;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .pay{
+    flex:0 0 auto;
+    text-align:right;
+    font-size:18px;
+    line-height:1.2;
+    font-weight:850;
+    color:var(--theme);
+    white-space:nowrap;
+  }
+  .pay small{
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--muted);
+  }
+  /* 正在冒泡 */
+  .live-card{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 14px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  .avatar{
+    flex:0 0 auto;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:#eaf7f1;
+    color:var(--theme);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:17px;
+    font-weight:850;
+  }
+  .live-main{flex:1 1 auto;min-width:0;}
+  .live-name{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+    font-size:15px;
+    font-weight:800;
+  }
+  .bubble-dot{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-size:11px;
+    font-weight:700;
+    color:#12885f;
+  }
+  .bubble-dot i{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#12b76a;
+    display:inline-block;
+  }
+  .live-meta{
+    margin-top:2px;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .k-badge{
+    flex:0 0 auto;
+    text-align:right;
+    font-size:11.5px;
+    line-height:1.35;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .k-badge b{
+    display:block;
+    font-size:15px;
+    font-weight:850;
+    color:var(--theme);
+  }
+  /* 我要进群 */
+  .join-card{padding:16px 14px;}
+  .join-card h2{
+    margin:0 0 4px;
+    font-size:17px;
+    font-weight:850;
+    color:var(--text);
+  }
+  .join-sub{
+    margin:0 0 12px;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .field{margin-bottom:10px;}
+  .field label{
+    display:block;
+    margin-bottom:5px;
+    font-size:13.5px;
+    font-weight:800;
+  }
+  input[type="tel"], textarea{
+    display:block;
+    width:100%;
+    border:2px solid var(--line);
+    border-radius:12px;
+    background:#fff;
+    color:var(--text);
+    padding:10px 11px;
+    font-size:16px;
+    line-height:1.5;
+    font-family:inherit;
+    outline:none;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  input[type="tel"]{height:44px;}
+  textarea{min-height:74px;resize:vertical;}
+  input[type="tel"]::placeholder, textarea::placeholder{color:rgba(20,52,42,.4);}
+  input[type="tel"]:focus, textarea:focus{
+    border-color:var(--theme);
+    box-shadow:0 0 0 4px rgba(15,107,79,.08);
+  }
+  .err{
+    margin:0 0 8px;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--warn);
+  }
+  .btn{
+    display:block;
+    width:100%;
+    border:none;
+    border-radius:12px;
+    background:var(--theme);
+    color:#fff;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:800;
+    padding:12px;
+    cursor:pointer;
+    transition:background .15s,transform .1s;
+  }
+  .btn:hover{background:var(--theme-dark);}
+  .btn:active{transform:scale(.99);}
+  .btn:disabled{opacity:.6;cursor:default;}
+  .hint{
+    margin:9px 0 0;
+    font-size:11.5px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .my-posts{
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px dashed var(--line);
+  }
+  .my-posts h3{
+    margin:0 0 6px;
+    font-size:12.5px;
+    font-weight:800;
+    color:var(--muted);
+  }
+  .post-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:7px 10px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:12.5px;
+    background:var(--soft);
+    margin-bottom:6px;
+  }
+  .post-item:last-child{margin-bottom:0;}
+  .post-status{
+    flex:0 0 auto;
+    font-weight:800;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .post-status.done{color:var(--theme);}
+  .post-item b{font-weight:800;color:var(--text);}
+  .foot{
+    margin-top:18px;
+    padding:10px 2px 0;
+    border-top:1px dashed var(--line);
+    text-align:center;
+  }
+  .foot p{
+    margin:0;
+    font-size:11.5px;
+    color:var(--muted);
+    opacity:.85;
+  }
+  /* 弹窗 */
+  .modal{
+    position:fixed;
+    inset:0;
+    z-index:70;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+  }
+  .modal-mask{
+    position:absolute;
+    inset:0;
+    background:rgba(8,24,18,.5);
+  }
+  .modal-card{
+    position:relative;
+    width:100%;
+    max-width:380px;
+    background:#fff;
+    border-radius:18px;
+    padding:22px 18px 18px;
+    text-align:center;
+    box-shadow:0 18px 48px rgba(8,24,18,.28);
+  }
+  .ok-ico{font-size:34px;line-height:1;margin-bottom:6px;}
+  .modal-card h3{
+    margin:0 0 8px;
+    font-size:20px;
+    font-weight:850;
+    color:var(--theme);
+  }
+  .order-no{
+    margin:0 0 6px;
+    font-size:15px;
+    font-weight:700;
+  }
+  .order-no b{color:var(--theme);}
+  .masked-line{
+    margin:0 0 14px;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .modal-ok{
+    width:100%;
+    border:none;
+    border-radius:12px;
+    background:var(--theme);
+    color:#fff;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:800;
+    padding:11px;
+    cursor:pointer;
+  }
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%,10px);
+    max-width:calc(100vw - 36px);
+    padding:10px 14px;
+    border-radius:12px;
+    background:rgba(15,45,35,.94);
+    color:#fff;
+    font-size:13.5px;
+    line-height:1.5;
+    text-align:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s,transform .2s;
+    z-index:80;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-kicker">香香客户中心</div>
+    <h1 id="groupName">香香 · 武汉劳务与护理对接</h1>
+    <div class="hero-stats">
+      <div class="stat"><b id="statNeeds">4</b><span>需求数</span></div>
+      <div class="stat"><b id="statLives">3</b><span>冒泡数</span></div>
+      <div class="stat"><b id="statJoined">12</b><span>已进群</span></div>
+    </div>
+  </header>
+
+  <section aria-label="群公告">
+    <div class="notice">
+      <div class="notice-head"><span class="pin">置顶</span>群公告</div>
+      <p id="noticeText"></p>
+    </div>
+  </section>
+
+  <section aria-label="今日需求">
+    <div class="sec-head">
+      <h2>今日需求</h2>
+      <small>今天能干的活</small>
+    </div>
+    <div class="list" id="needList"></div>
+  </section>
+
+  <section aria-label="正在冒泡">
+    <div class="sec-head">
+      <h2>正在冒泡</h2>
+      <small>说自己有空，家属一眼看到</small>
+    </div>
+    <div class="list" id="liveList"></div>
+  </section>
+
+  <section class="card join-card" aria-label="我要进群">
+    <h2>我要进群</h2>
+    <p class="join-sub">留下电话和需求，管理员会联系你。</p>
+    <div class="field">
+      <label for="joinPhone">电话</label>
+      <input id="joinPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="填你的电话，方便管理员联系你">
+    </div>
+    <div class="field">
+      <label for="joinNeed">需求</label>
+      <textarea id="joinNeed" placeholder="比如：找护工，武昌 / 会老人护理，想找活 / 有搬运活要人（不填就写「申请进群」）"></textarea>
+    </div>
+    <div class="err" id="joinErr" hidden></div>
+    <button class="btn" id="joinSubmit" type="button">申请进群</button>
+    <p class="hint">电话只用于联系你和核对单号，页面展示一律打码（前 3 位 + **** + 后 2 位）。</p>
+    <div class="my-posts" id="myPosts" hidden></div>
+  </section>
+
+  <footer class="foot">
+    <p>香香客户中心 · 武汉本地劳务与护理对接 · 不抽成、不收费、不碰钱</p>
+  </footer>
+</div>
+
+<div class="modal" id="joinModal" hidden>
+  <div class="modal-mask" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="ok-ico" aria-hidden="true">✅</div>
+    <h3 id="successTitle">申请已收到</h3>
+    <p class="order-no">单号：<b id="successNo"></b></p>
+    <p class="masked-line" id="successPhone"></p>
+    <button class="modal-ok" type="button" id="modalOk">知道了</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 群公告文案：想改就改这里 */
+  var NOTICE = '本群只做武汉本地劳务与护理对接：找活、找人、找护工，请写清活种、地点、时间和工钱。不抽成、不收费、不碰钱；找护工请说清老人情况和地址。想进群，在下方留下电话和需求，管理员会联系你。';
+
+  var NEEDS = [
+    { t: '搬运', pay: 260, unit: '天', area: '光谷', time: '今天' },
+    { t: '护工', pay: 280, unit: '天', area: '武昌', time: '今天' },
+    { t: '电焊', pay: 350, unit: '天', area: '东西湖', time: '今天' },
+    { t: '月嫂', pay: 380, unit: '天', area: '汉阳', time: '今天' }
+  ];
+
+  var LIVES = [
+    { n: '王阿姨', pay: 260, unit: '天', area: '武昌', k: 98, tags: ['老人护理', '居家保姆'] },
+    { n: '李姐', pay: 300, unit: '天', area: '同济', k: 96, tags: ['医院陪诊', '术后护理'] },
+    { n: '陈姐', pay: 380, unit: '天', area: '汉口', k: 97, tags: ['月嫂', '育儿嫂'] }
+  ];
+
+  var JOINED_BASE = 12;
+  var API_BASE = 'https://zhiying-d7g25rrzn88c3fd89-1559593546.ap-shanghai.app.tcloudbase.com/api';
+  var POSTS_KEY = 'zy_center_posts';
+  var LAST_CONTACT_KEY = 'zy_center_contact';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var phoneEl = $('joinPhone');
+  var needEl = $('joinNeed');
+  var errEl = $('joinErr');
+  var submitBtn = $('joinSubmit');
+  var postsEl = $('myPosts');
+  var modal = $('joinModal');
+  var toastEl = $('toast');
+  var toastTimer = null;
+  var uploading = {};
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function maskPhone(phone) {
+    var s = String(phone == null ? '' : phone).replace(/\s+/g, '');
+    if (!s) return '';
+    if (s.length <= 5) return s.slice(0, 1) + '****' + s.slice(-1);
+    return s.slice(0, 3) + '****' + s.slice(-2);
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
+  }
+
+  function loadPosts() {
+    try {
+      var raw = window.localStorage.getItem(POSTS_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function savePosts(arr) {
+    try { window.localStorage.setItem(POSTS_KEY, JSON.stringify(arr)); return true; } catch (e) { return false; }
+  }
+
+  function savePost(rec, synced) {
+    rec.synced = !!synced;
+    if (synced) delete rec.pending; else rec.pending = true;
+    var arr = loadPosts();
+    var idx = -1;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].key === rec.key) { idx = i; break; }
+    }
+    if (idx >= 0) arr[idx] = rec; else arr.push(rec);
+    return savePosts(arr);
+  }
+
+  function uploadJoin(rec) {
+    if (!rec || !rec.key || uploading[rec.key]) return null;
+    if (typeof window.fetch !== 'function') return Promise.reject(new Error('no fetch'));
+    uploading[rec.key] = true;
+    var opts = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        need: rec.need || '申请进群',
+        contact: rec.contact || '',
+        source: 'center_join'
+      })
+    };
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 10000) : null;
+    if (ctrl) opts.signal = ctrl.signal;
+    var req;
+    try { req = window.fetch(API_BASE + '/need', opts); } catch (e) { req = Promise.reject(e); }
+    return Promise.resolve(req).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json().catch(function () { return {}; });
+    }).then(function (data) {
+      delete uploading[rec.key];
+      if (!data || data.ok !== true) throw new Error('bad response');
+      return data;
+    }, function (err) {
+      clearTimeout(timer);
+      delete uploading[rec.key];
+      throw err;
+    });
+  }
+
+  function flushPending() {
+    if (typeof window.fetch !== 'function') return;
+    loadPosts().forEach(function (rec) {
+      if (!rec || rec.synced === true) return;
+      var req = uploadJoin(rec);
+      if (!req) return;
+      req.then(function (data) {
+        var done = Object.assign({}, rec, {
+          synced: true,
+          no: (data && data.no) || '',
+          orderId: (data && data.id) || ''
+        });
+        delete done.pending;
+        savePost(done, true);
+        renderPosts();
+      }, function () {});
+    });
+  }
+
+  function renderNeeds() {
+    var box = $('needList');
+    box.innerHTML = NEEDS.map(function (it) {
+      return '<div class="row-card">' +
+        '<div class="row-main">' +
+          '<div class="row-title">' + esc(it.t) + '<span class="time-tag">' + esc(it.time) + '</span></div>' +
+          '<div class="row-meta">' + esc(it.area) + '</div>' +
+        '</div>' +
+        '<div class="pay">' + esc(it.pay) + '<small>/' + esc(it.unit) + '</small></div>' +
+      '</div>';
+    }).join('');
+    $('statNeeds').textContent = String(NEEDS.length);
+  }
+
+  function renderLives() {
+    var box = $('liveList');
+    box.innerHTML = LIVES.map(function (p) {
+      return '<div class="live-card" data-k="' + esc(p.k) + '">' +
+        '<div class="avatar" aria-hidden="true">' + esc(p.n.slice(0, 1)) + '</div>' +
+        '<div class="live-main">' +
+          '<div class="live-name">' + esc(p.n) + ' <span class="bubble-dot"><i></i>冒泡中</span></div>' +
+          '<div class="live-meta">' + esc(p.pay + '/' + p.unit + ' · ' + p.area + ' · ' + (p.tags || []).join(' ')) + '</div>' +
+        '</div>' +
+        '<div class="k-badge">契约分<b>' + esc(p.k) + '</b></div>' +
+      '</div>';
+    }).join('');
+    $('statLives').textContent = String(LIVES.length);
+  }
+
+  function renderPosts() {
+    var arr = loadPosts();
+    if (!arr.length) {
+      postsEl.hidden = true;
+      postsEl.innerHTML = '';
+    } else {
+      postsEl.hidden = false;
+      var items = arr.slice().reverse().map(function (rec) {
+        var status = rec.synced
+          ? '<span class="post-status done">已提交' + (rec.no ? ' · 单号 ' + esc(rec.no) : '') + '</span>'
+          : '<span class="post-status">待补传</span>';
+        return '<div class="post-item">' +
+          '<span><b>' + esc(rec.need || '申请进群') + '</b> · ' + esc(maskPhone(rec.contact)) + '</span>' +
+          status +
+        '</div>';
+      }).join('');
+      postsEl.innerHTML = '<h3>我的申请</h3>' + items;
+    }
+    var syncedCount = arr.filter(function (r) { return r && r.synced === true; }).length;
+    $('statJoined').textContent = String(JOINED_BASE + syncedCount);
+  }
+
+  function openSuccess(rec) {
+    $('successNo').textContent = rec.no || '';
+    $('successPhone').textContent = '联系电话：' + maskPhone(rec.contact) + '（已打码）';
+    modal.hidden = false;
+    $('modalOk').focus();
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+  }
+
+  function submitJoin() {
+    var phone = phoneEl.value.trim();
+    if (!phone) {
+      errEl.textContent = '请先填电话';
+      errEl.hidden = false;
+      phoneEl.focus();
+      return;
+    }
+    errEl.hidden = true;
+    var needRaw = needEl.value.trim();
+    var need = needRaw || '申请进群';
+    var rec = {
+      key: 'join:' + Date.now() + ':' + Math.random().toString(36).slice(2, 8),
+      need: need,
+      contact: phone,
+      at: new Date().toISOString(),
+      source: 'center_join'
+    };
+    try { window.localStorage.setItem(LAST_CONTACT_KEY, phone); } catch (e) {}
+    submitBtn.disabled = true;
+    submitBtn.textContent = '提交中…';
+    var req = uploadJoin(rec);
+    if (!req) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '申请进群';
+      return;
+    }
+    req.then(function (data) {
+      rec.synced = true;
+      rec.no = (data && data.no) || '';
+      rec.orderId = (data && data.id) || '';
+      delete rec.pending;
+      savePost(rec, true);
+      submitBtn.disabled = false;
+      submitBtn.textContent = '申请进群';
+      needEl.value = '';
+      renderPosts();
+      openSuccess(rec);
+    }, function () {
+      rec.pending = true;
+      savePost(rec, false);
+      submitBtn.disabled = false;
+      submitBtn.textContent = '申请进群';
+      renderPosts();
+      showToast('已记录在本机，联网后补传');
+    });
+  }
+
+  $('noticeText').textContent = NOTICE;
+  $('statJoined').textContent = String(JOINED_BASE);
+  renderNeeds();
+  renderLives();
+  renderPosts();
+  try {
+    var savedContact = window.localStorage.getItem(LAST_CONTACT_KEY);
+    if (savedContact) phoneEl.value = savedContact;
+  } catch (e) {}
+
+  submitBtn.addEventListener('click', submitJoin);
+  phoneEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); submitJoin(); }
+  });
+  $('modalOk').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) {
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-close') === '1') closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+  window.addEventListener('online', flushPending);
+  flushPending();
+})();
+</script>
+</body>
+</html>

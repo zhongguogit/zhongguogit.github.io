@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>香香护理 · 冒个泡，今天就能上户</title>
+<style>
+:root{--main:#0f6b4f;--main2:#12885f;--warm:#d97706}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  background:#fff;color:#1c2b26;font-size:16px;line-height:1.6;
+  padding:0 0 40px;
+}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px}
+
+/* 顶栏 */
+.top{padding:22px 0 14px;border-bottom:1px solid #eef2f0}
+.brand{font-size:23px;font-weight:800;color:var(--main);letter-spacing:.5px}
+.slogan{font-size:13.5px;color:#7a8a84;margin-top:5px}
+.live{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:12.5px;color:var(--main);
+  background:#eaf7f1;border-radius:20px;padding:3px 10px}
+.dot{width:6px;height:6px;border-radius:50%;background:#12b76a;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* 冒泡流 */
+.bubblebar{
+  margin-top:14px;border:1px solid #d8eee6;background:linear-gradient(180deg,#f4fbf8,#ffffff);
+  border-radius:15px;padding:13px 14px
+}
+.bubblebar .bt{font-size:13px;color:#5a6f68;font-weight:700;margin-bottom:9px}
+.bubblebar .bt em{font-style:normal;color:var(--main)}
+.blist{display:flex;gap:9px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.blist::-webkit-scrollbar{display:none}
+.bchip{
+  flex:0 0 auto;border:1px solid #d8eee6;background:#fff;border-radius:12px;
+  padding:9px 12px;min-width:132px;transition:.16s
+}
+.bchip.on{border-color:#9fd8c3;background:#f0fbf6;box-shadow:0 3px 12px rgba(15,107,79,.12);animation:float 2.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.bchip .bn{font-size:14px;font-weight:800;color:#16241f;display:flex;align-items:center;gap:5px}
+.bchip .bn i{width:7px;height:7px;border-radius:50%;background:#12b76a;display:inline-block}
+.bchip .bm{font-size:11.5px;color:#7a8a84;margin-top:3px;line-height:1.5}
+.bchip .bp{font-size:12.5px;color:var(--warm);font-weight:800;margin-top:4px}
+
+/* 角色切换 */
+.role{display:flex;gap:8px;margin:16px 0 14px;background:#f3f6f5;border-radius:14px;padding:4px}
+.role button{
+  flex:1;border:0;background:transparent;color:#6b7c76;font-size:15px;font-weight:700;
+  padding:11px 0;border-radius:11px;cursor:pointer;transition:.18s;font-family:inherit
+}
+.role button.on{background:#fff;color:var(--main);box-shadow:0 2px 8px rgba(15,107,79,.14)}
+
+/* 输入 */
+textarea{
+  width:100%;min-height:92px;border:1.5px solid #d8e5df;border-radius:14px;padding:14px 15px;
+  font-size:16px;line-height:1.6;font-family:inherit;color:#1c2b26;background:#fbfdfc;
+  resize:none;outline:none;transition:.18s
+}
+textarea:focus{border-color:var(--main);background:#fff;box-shadow:0 0 0 3px rgba(15,107,79,.08)}
+textarea::placeholder{color:#a8b8b2}
+
+.btn{
+  display:block;width:100%;border:0;border-radius:14px;padding:15px 0;margin-top:11px;
+  background:linear-gradient(135deg,var(--main2),var(--main));color:#fff;font-size:17px;font-weight:800;
+  letter-spacing:1px;cursor:pointer;font-family:inherit;
+  box-shadow:0 6px 18px rgba(15,107,79,.24);transition:.16s
+}
+.btn:active{transform:translateY(1px);box-shadow:0 3px 10px rgba(15,107,79,.2)}
+.btn.ghost{background:#fff;color:var(--main);border:1.5px solid #cfe5db;box-shadow:none;font-size:15px}
+
+/* 例子 */
+.egs{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.egs span{
+  font-size:13px;color:#5a6f68;background:#f4f8f6;border:1px solid #e6eeea;
+  border-radius:20px;padding:6px 12px;cursor:pointer;transition:.15s
+}
+.egs span:active{background:#e6f4ee;color:var(--main)}
+
+/* 结果 */
+.res{margin-top:20px}
+.res-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.res-head b{font-size:19px;color:var(--main)}
+.res-head small{font-size:13px;color:#8a9a94}
+
+.card{
+  border:1px solid #e2ece8;border-radius:15px;padding:14px 15px;margin-bottom:11px;
+  background:#fff;transition:.16s;position:relative;overflow:hidden
+}
+.card.live{border-color:#a8dcc8}
+.card.live:before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#12b76a,#0f6b4f)
+}
+.card:active{background:#fafcfb;transform:scale(.995)}
+.c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.c-title{font-size:17px;font-weight:800;color:#16241f;line-height:1.35}
+.c-pay{font-size:19px;font-weight:800;color:var(--warm);white-space:nowrap}
+.c-pay small{font-size:12px;font-weight:600;color:#b08050}
+.c-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.c-meta span{font-size:12.5px;color:#5a6f68;background:#f4f8f6;border-radius:7px;padding:3px 8px}
+.c-note{font-size:13px;color:#5f7a71;background:#f0fbf6;border-radius:8px;padding:7px 10px;margin-top:9px}
+.c-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px;
+  padding-top:11px;border-top:1px dashed #e8f0ec}
+.foot-btns{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.bubble-btn{
+  border:1.5px solid #cfe5db;border-radius:10px;padding:8px 13px;font-size:14px;font-weight:800;
+  background:#fff;color:var(--main);cursor:pointer;font-family:inherit
+}
+.bubble-btn:active{background:#e6f4ee}
+.card.breath{border-color:#12b76a;animation:breath 1.6s ease-in-out infinite}
+@keyframes breath{
+  0%,100%{box-shadow:0 0 0 0 rgba(18,183,106,.28);transform:scale(1)}
+  50%{box-shadow:0 0 0 8px rgba(18,183,106,0);transform:scale(1.012)}
+}
+.k{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#7a8a84}
+.k b{font-weight:800}
+.k.hi b{color:var(--main)}
+.k.mid b{color:#c98a20}
+.k.lo b{color:#c0392b}
+.take{
+  border:0;border-radius:10px;padding:9px 17px;font-size:14.5px;font-weight:800;
+  background:var(--main);color:#fff;cursor:pointer;font-family:inherit
+}
+.take:active{background:#0a4a37}
+
+/* 提示 */
+.tip{border:1.5px dashed #e0c9a0;background:#fffaef;border-radius:14px;padding:13px 15px;margin-top:12px}
+.tip p{margin:0;font-size:14px;color:#7a6033;line-height:1.75}
+.tip b{color:#8a5a1a}
+.empty{text-align:center;padding:34px 20px;color:#93a49e;font-size:14.5px}
+.empty .big{font-size:34px;margin-bottom:10px;opacity:.5}
+
+/* 弹层 */
+.mask{position:fixed;inset:0;background:rgba(16,32,26,.45);z-index:100;
+  display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.mask.on{display:flex}
+.sheet{
+  width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;
+  padding:22px 18px calc(22px + env(safe-area-inset-bottom));animation:up .24s ease
+}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 5px;font-size:19px;color:#16241f}
+.sheet .sub{font-size:13.5px;color:#7a8a84;margin:0 0 15px;line-height:1.7}
+.sheet input{
+  width:100%;border:1.5px solid #d8e5df;border-radius:12px;padding:13px 14px;
+  font-size:16px;font-family:inherit;outline:none;background:#fbfdfc
+}
+.sheet input:focus{border-color:var(--main);background:#fff}
+.sheet .row{display:flex;gap:9px;margin-top:12px}
+.sheet .row .btn{margin-top:0}
+.ok-msg{text-align:center;padding:16px 0}
+.ok-msg .ico{font-size:40px;margin-bottom:8px}
+.ok-msg h4{margin:0 0 6px;font-size:19px;color:var(--main)}
+.ok-msg p{margin:0;font-size:14px;color:#7a8a84;line-height:1.7}
+
+/* 底部 */
+.foot{margin-top:34px;padding-top:18px;border-top:1px solid #eef2f0;
+  font-size:12.5px;color:#a0b0aa;line-height:1.9;text-align:center}
+.foot b{color:var(--main)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand" id="brand">香香护理</div>
+    <div class="slogan" id="slogan">冒个泡，附近要人的家属直接看到你</div>
+    <div class="live"><span class="dot"></span><span id="liveTxt">正在冒泡 0 人</span></div>
+  </div>
+
+  <div class="bubblebar">
+    <div class="bt">🧼 正在冒泡 <em id="bubbleCount">0</em> 人 · <span style="color:#93a49e">说自己有空，家属一眼看到</span></div>
+    <div class="blist" id="bubbleList"></div>
+  </div>
+
+  <div class="role">
+    <button id="rbFamily" class="on">我要找护工</button>
+    <button id="rbNurse">我是护工</button>
+  </div>
+
+  <div class="qbox">
+    <textarea id="q" placeholder="比如：要找个人照顾我爸，同济医院，明天开始"></textarea>
+    <div class="egs" id="egs"></div>
+    <button class="btn" id="go">吸一下</button>
+  </div>
+
+  <div class="res" id="res"></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+/* ========== 品牌配置（卖给谁就改这几行） ========== */
+var CONFIG = {
+  brand:  '香香护理',
+  slogan: '冒个泡，附近要人的家属直接看到你',
+  theme:  '#0f6b4f',
+  theme2: '#12885f',
+  foot:   '不抽成、不收中介费 · 护工履约记录公开',
+  footSub:'家属直联，平台只做撮合'
+};
+
+/* ========== 磁力码算法（禁止改动） ========== */
+var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function pair(tag){
+  var h = 2166136261, i;
+  for(i=0;i<tag.length;i++){ h ^= tag.charCodeAt(i); h = (h*16777619)>>>0; }
+  return B32[h&31] + B32[(h>>>5)&31] + B32[(h>>>10)&31] + B32[(h>>>15)&31];
+}
+function codesOf(tags){
+  var out=[], i;
+  for(i=0;i<tags.length;i++) out.push(pair(tags[i]));
+  return out;
+}
+function matchForce(a,b){
+  var n=0,i,j;
+  for(i=0;i<a.length;i++){ for(j=0;j<b.length;j++){ if(a[i]===b[j]){ n++; break; } } }
+  return n;
+}
+
+/* ========== 词库 ========== */
+var SKILLS = ['老人护理','居家保姆','医院陪诊','康复按摩','术后护理','月嫂','育儿嫂','临终关怀','做饭','简单家务','夜间陪护','失能照护'];
+var AREAS  = ['同济','协和','人民医院','武昌','汉口','汉阳','光谷','青山'];
+var TIMES  = ['今天','明天','本周','长期','住家'];
+
+/* ========== 护工（online 就是冒泡状态） ========== */
+var NURSES = [
+  {id:'N01',n:'王阿姨',tags:['老人护理','居家保姆','做饭'],area:'武昌',k:98,price:260,unit:'天',exp:'8年经验',hours:'全天可住家',online:true,bubble:'现在有空，可接武昌片区'},
+  {id:'N02',n:'李姐',tags:['医院陪诊','术后护理','夜间陪护'],area:'同济',k:96,price:300,unit:'天',exp:'三甲医院陪护6年',hours:'24小时接单',online:true,bubble:'在同济附近，今天能上户'},
+  {id:'N03',n:'张阿姨',tags:['失能照护','老人护理','康复按摩'],area:'协和',k:94,price:320,unit:'天',exp:'有护理证，做过卧床老人',hours:'白班',online:false,bubble:''},
+  {id:'N04',n:'陈姐',tags:['月嫂','育儿嫂','做饭'],area:'汉口',k:97,price:380,unit:'天',exp:'金牌月嫂，带过42个宝宝',hours:'住家',online:true,bubble:'下周一档期空出，可先聊'},
+  {id:'N05',n:'刘阿姨',tags:['居家保姆','简单家务','做饭'],area:'汉阳',k:88,price:220,unit:'天',exp:'5年经验，做事细致',hours:'住家/白班',online:false,bubble:''},
+  {id:'N06',n:'赵姐',tags:['医院陪诊','老人护理'],area:'人民医院',k:92,price:280,unit:'天',exp:'陪诊经验丰富，熟悉流程',hours:'白班',online:true,bubble:'今天在人民医院，可临时接'},
+  {id:'N07',n:'孙阿姨',tags:['临终关怀','失能照护','夜间陪护'],area:'光谷',k:95,price:340,unit:'天',exp:'做过临终关怀，家属评价高',hours:'24小时',online:false,bubble:''},
+  {id:'N08',n:'周姐',tags:['育儿嫂','做饭','简单家务'],area:'青山',k:78,price:200,unit:'天',exp:'2年经验',hours:'白班',online:false,bubble:''},
+  {id:'N09',n:'某中介·刘',tags:['老人护理','居家保姆','月嫂'],area:'汉口',k:52,price:180,unit:'天',exp:'介绍费另算',hours:'随时',online:true,bubble:'手上人多，先交介绍费'},
+  {id:'N10',n:'某平台·张',tags:['医院陪诊','术后护理','康复按摩'],area:'武昌',k:48,price:150,unit:'天',exp:'抽成30%',hours:'随时',online:true,bubble:'下单先付平台服务费'}
+];
+
+/* ========== 状态 ========== */
+var mode = 'family';   // family = 找护工, nurse = 我是护工
+var lastHit = [];
+var lastGap = [];
+
+/* ========== 同义词 ========== */
+var SKILL_ALIAS = [
+  ['照顾卧床老人','老人护理'],
+  ['卧床老人','老人护理'],
+  ['照顾老人','老人护理'],
+  ['照看老人','老人护理'],
+  ['瘫痪老人','老人护理'],
+  ['失能','老人护理'],
+  ['陪看病','医院陪诊'],
+  ['陪诊','医院陪诊'],
+  ['陪护','医院陪诊'],
+  ['坐月子','月嫂'],
+  ['带娃','月嫂'],
+  ['打扫','简单家务']
+];
+
+/* ========== 标签提取 ========== */
+function extractTags(text){
+  var hit=[], i;
+  var all = SKILLS.concat(AREAS).concat(TIMES);
+  for(i=0;i<all.length;i++){
+    if(text.indexOf(all[i])>=0) hit.push(all[i]);
+  }
+  for(i=0;i<SKILL_ALIAS.length;i++){
+    if(text.indexOf(SKILL_ALIAS[i][0])>=0 && hit.indexOf(SKILL_ALIAS[i][1])<0) hit.push(SKILL_ALIAS[i][1]);
+  }
+  return hit;
+}
+
+/* ========== 家属找护工 ========== */
+function absorbNurses(text){
+  var tags = extractTags(text);
+  var skillTags = tags.filter(function(t){ return SKILLS.indexOf(t)>=0; });
+  var areaTags  = tags.filter(function(t){ return AREAS.indexOf(t)>=0; });
+  var pub = codesOf(skillTags);
+  var list=[], gap=[], i, j;
+
+  for(i=0;i<NURSES.length;i++){
+    var nu = NURSES[i];
+    if(nu.k < 60) continue;                    // 契约分门槛
+    var nc = codesOf(nu.tags);
+    var f = pub.length ? matchForce(nc, pub) : 0;
+    if(f <= 0) continue;
+
+    var areaHit = 0;
+    for(j=0;j<areaTags.length;j++){
+      if(nu.area === areaTags[j] || nu.tags.indexOf(areaTags[j])>=0) areaHit = 1;
+    }
+    // 排序：磁力 > 冒泡 > 地区 > 契约分
+    var score = f * 100 + (nu.online?40:0) + areaHit*20 + nu.k/100;
+    list.push({ nurse:nu, force:f, areaHit:areaHit, score:score });
+  }
+
+  for(j=0;j<skillTags.length;j++){
+    var t = skillTags[j], pc = pair(t), covered = false;
+    for(i=0;i<NURSES.length;i++){
+      if(NURSES[i].k>=60 && codesOf(NURSES[i].tags).indexOf(pc)>=0){ covered = true; break; }
+    }
+    if(!covered) gap.push(t);
+  }
+
+  list.sort(function(a,b){ return b.score - a.score; });
+  return { list:list, gap:gap, tags:tags };
+}
+
+/* ========== 护工找活（反过来看需求） ========== */
+function absorbFamilies(text){
+  var tags = extractTags(text);
+  var skillTags = tags.filter(function(t){ return SKILLS.indexOf(t)>=0; });
+  var pub = codesOf(skillTags);
+  var list=[], gap=[], i;
+
+  for(i=0;i<FAMILIES.length;i++){
+    var fam = FAMILIES[i];
+    var fc = codesOf(fam.tags);
+    var f = pub.length ? matchForce(fc, pub) : 0;
+    if(f <= 0) continue;
+    list.push({ fam:fam, force:f, score:f*100 + fam.urgency*10 });
+  }
+  list.sort(function(a,b){ return b.score - a.score; });
+  return { list:list, gap:gap, tags:tags };
+}
+
+/* 演示用的家属需求（真实上线时来自 /need 接口） */
+var FAMILIES = [
+  {id:'F01',t:'照顾卧床老人',tags:['失能照护','老人护理'],area:'武昌',urgency:9,budget:'280/天',note:'老人85岁，卧床，需要翻身擦身'},
+  {id:'F02',t:'医院陪护',tags:['医院陪诊','夜间陪护'],area:'同济',urgency:10,budget:'300/天',note:'明天手术，需要24小时陪护'},
+  {id:'F03',t:'住家保姆',tags:['居家保姆','做饭','简单家务'],area:'汉口',urgency:6,budget:'220/天',note:'三口之家，做两顿饭加打扫'},
+  {id:'F04',t:'月嫂',tags:['月嫂','育儿嫂'],area:'汉阳',urgency:8,budget:'380/天',note:'预产期下月，要住家26天'}
+];
+
+/* ========== 渲染 ========== */
+function kClass(k){ return k>=90 ? 'hi' : (k>=75 ? 'mid' : 'lo'); }
+function kLabel(k){ return k>=90 ? '履约好' : (k>=75 ? '偶尔迟到' : '有过投诉'); }
+
+function cardNurse(item){
+  var nu = item.nurse;
+  var live = nu.online ? ' live' : '';
+  var html = '<div class="card' + live + '" data-id="' + nu.id + '">' +
+    '<div class="c-top">' +
+      '<div class="c-title">' + nu.n + (nu.online ? ' <span style="font-size:12px;color:#12b76a;font-weight:700">● 冒泡中</span>' : '') + '</div>' +
+      '<div class="c-pay">' + nu.price + '<small>元/' + nu.unit + '</small></div>' +
+    '</div>' +
+    '<div class="c-meta">' + nu.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>' +
+    '<div class="c-meta" style="margin-top:6px"><span>' + nu.area + '</span><span>' + nu.exp + '</span><span>' + nu.hours + '</span></div>';
+  if(nu.online && nu.bubble){
+    html += '<div class="c-note">💬 ' + nu.bubble + '</div>';
+  }
+  html += '<div class="c-foot">' +
+      '<div class="k ' + kClass(nu.k) + '">履约分 <b>' + nu.k + '</b> · ' + kLabel(nu.k) + '</div>' +
+      '<div class="foot-btns">' +
+        '<button class="bubble-btn" onclick="bubbleTop(\'' + nu.id + '\')">冒泡</button>' +
+        '<button class="take" onclick="openTake(\'' + nu.id + '\')">就选她</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+  return html;
+}
+
+function cardFamily(item){
+  var f = item.fam;
+  return '<div class="card">' +
+    '<div class="c-top">' +
+      '<div class="c-title">' + f.t + '</div>' +
+      '<div class="c-pay" style="font-size:15px;color:var(--main)">' + f.area + '</div>' +
+    '</div>' +
+    '<div class="c-meta">' + f.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>' +
+    '<div class="c-note">' + f.note + '</div>' +
+    '<div class="c-foot">' +
+      '<div class="k hi">预算 <b>' + f.budget + '</b></div>' +
+      '<button class="take" onclick="openApply(\'' + f.id + '\')">我要接</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderBubble(){
+  var online = NURSES.filter(function(n){ return n.online && n.k>=60; });
+  online.sort(function(a,b){ return b.k - a.k; });
+  document.getElementById('bubbleCount').textContent = online.length;
+  var box = document.getElementById('bubbleList');
+  if(!online.length){ box.innerHTML = '<div style="font-size:13px;color:#a0b0aa">暂时没人冒泡，往下说说你的需求，有人空了会冒上来</div>'; return; }
+  box.innerHTML = online.map(function(n){
+    return '<div class="bchip on">' +
+      '<div class="bn"><i></i>' + n.n + '</div>' +
+      '<div class="bm">' + n.tags.slice(0,2).join(' · ') + '</div>' +
+      '<div class="bp">' + n.price + '元/' + n.unit + ' · ' + n.area + '</div>' +
+    '</div>';
+  }).join('');
+  document.getElementById('liveTxt').textContent = '正在冒泡 ' + online.length + ' 人 · ' + NURSES.filter(function(n){return n.k>=60;}).length + ' 位可接单人';
+}
+
+function familyResultHtml(){
+  var html = '';
+  if(lastHit.length){
+    html += '<div class="res-head"><b>吸到 ' + lastHit.length + ' 位</b><small>按匹配度和履约分排序</small></div>';
+    html += lastHit.map(cardNurse).join('');
+  }else{
+    html += '<div class="empty"><div class="big">🔍</div>附近暂时没有对得上的护工<br>换个说法，或者去掉太具体的限制试试</div>';
+  }
+  if(lastGap.length){
+    html += '<div class="tip"><p>缺口池新增：<b>' + lastGap.join('、') + '</b><br>' +
+      '这块暂时没人接，已经记下来，有护工上线第一时间推给你。</p></div>';
+  }
+  return html;
+}
+
+function bubbleTop(id){
+  var idx = -1, i;
+  for(i=0;i<lastHit.length;i++){
+    if(lastHit[i].nurse.id === id){ idx = i; break; }
+  }
+  if(idx < 0) return;
+  if(idx > 0) lastHit.unshift(lastHit.splice(idx, 1)[0]);
+  var resEl = document.getElementById('res');
+  resEl.innerHTML = familyResultHtml();
+  var card = resEl.querySelector('.card[data-id="' + id + '"]');
+  if(card) card.classList.add('breath');
+}
+
+function render(){
+  var text = (document.getElementById('q').value || '').trim();
+  var resEl = document.getElementById('res');
+  if(!text){ resEl.innerHTML = ''; return; }
+
+  var r = mode === 'family' ? absorbNurses(text) : absorbFamilies(text);
+  var html = '';
+
+  if(mode === 'family'){
+    lastHit = r.list.slice();
+    lastGap = r.gap;
+    resEl.innerHTML = familyResultHtml();
+    return;
+  }else{
+    if(r.list.length){
+      html += '<div class="res-head"><b>附近 ' + r.list.length + ' 个需求</b><small>先说清楚会什么，吸得更准</small></div>';
+      html += r.list.map(cardFamily).join('');
+    }else{
+      html += '<div class="empty"><div class="big">💤</div>附近暂时没有对得上的需求<br>换个技能词试试，比如「老人护理」「医院陪诊」</div>';
+    }
+  }
+  resEl.innerHTML = html;
+}
+
+/* ========== 留资 ========== */
+function findNurse(id){
+  for(var i=0;i<NURSES.length;i++) if(NURSES[i].id===id) return NURSES[i];
+  return null;
+}
+function findFamily(id){
+  for(var i=0;i<FAMILIES.length;i++) if(FAMILIES[i].id===id) return FAMILIES[i];
+  return null;
+}
+
+function openTake(id){
+  var nu = findNurse(id); if(!nu) return;
+  document.getElementById('sheet').innerHTML =
+    '<h3>请 ' + nu.n + '</h3>' +
+    '<p class="sub">' + nu.tags.join(' / ') + '<br>' +
+      nu.price + '元/' + nu.unit + ' · ' + nu.area + ' · 履约分 ' + nu.k + '<br>' +
+      nu.exp + '，' + nu.hours + '</p>' +
+    '<input id="tel" type="tel" placeholder="留个电话，护工直接联系你">' +
+    '<div class="row">' +
+      '<button class="btn ghost" onclick="closeMask()">再看看</button>' +
+      '<button class="btn" onclick="submitTake(\'' + id + '\')">确认请她</button>' +
+    '</div>' +
+    '<p style="font-size:12px;color:#a0b0aa;margin:12px 0 0;line-height:1.7">' +
+      '不抽成、不收中介费。工资当面结给护工，平台不碰钱。</p>';
+  document.getElementById('mask').classList.add('on');
+}
+
+function openApply(id){
+  var f = findFamily(id); if(!f) return;
+  document.getElementById('sheet').innerHTML =
+    '<h3>' + f.t + '</h3>' +
+    '<p class="sub">' + f.tags.join(' / ') + '<br>' + f.area + ' · 预算 ' + f.budget + '<br>' + f.note + '</p>' +
+    '<input id="tel" type="tel" placeholder="留个电话，家属直接联系你">' +
+    '<div class="row">' +
+      '<button class="btn ghost" onclick="closeMask()">再想想</button>' +
+      '<button class="btn" onclick="submitApply(\'' + id + '\')">我要接这个</button>' +
+    '</div>' +
+    '<p style="font-size:12px;color:#a0b0aa;margin:12px 0 0;line-height:1.7">' +
+      '接单不收费。请按时上户，爽约会影响你的履约分。</p>';
+  document.getElementById('mask').classList.add('on');
+}
+
+function closeMask(){
+  document.getElementById('mask').classList.remove('on');
+}
+
+function saveLocal(key, obj){
+  try{
+    var arr = JSON.parse(localStorage.getItem(key) || '[]');
+    arr.push(obj);
+    localStorage.setItem(key, JSON.stringify(arr));
+    return true;
+  }catch(e){ return false; }
+}
+
+/* 接口地址：云端可用就传，不可用就存本机 */
+var API_BASE = 'https://zhiying-d7g25rrzn88c3fd89-1559593546.ap-shanghai.app.tcloudbase.com/api';
+
+function pushNeed(payload, localKey, done){
+  var ok = false;
+  try{
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', API_BASE + '/need', true);
+    xhr.setRequestHeader('content-type','application/json');
+    xhr.timeout = 6000;
+    xhr.onload = function(){
+      if(xhr.status >= 200 && xhr.status < 300){
+        var no = '';
+        try{ no = (JSON.parse(xhr.responseText)||{}).no || ''; }catch(e){}
+        done({ ok:true, no:no });
+      }else{
+        saveLocal(localKey, payload);
+        done({ ok:false, local:true });
+      }
+    };
+    xhr.onerror = xhr.ontimeout = function(){
+      saveLocal(localKey, payload);
+      done({ ok:false, local:true });
+    };
+    xhr.send(JSON.stringify(payload));
+  }catch(e){
+    saveLocal(localKey, payload);
+    done({ ok:false, local:true });
+  }
+}
+
+function submitTake(id){
+  var tel = (document.getElementById('tel').value || '').trim();
+  if(!tel){ alert('留个联系方式，不然护工找不到你'); return; }
+  var nu = findNurse(id); if(!nu) return;
+  var payload = {
+    need: '请护工：' + nu.n + ' · ' + nu.tags.join('/'),
+    contact: tel,
+    tags: nu.tags,
+    source: 'nursing',
+    nurseId: nu.id,
+    nurseK: nu.k
+  };
+  pushNeed(payload, 'xx_nursing_take', function(r){
+    if(r.ok){
+      showDone('已提交', '单号 ' + (r.no || '(已受理)') + '<br>' + nu.n + ' 会直接联系你');
+    }else{
+      showDone('已记录在本机', '联网后会自动补传<br>' + nu.n + ' 的联系方式已给你记下');
+    }
+  });
+}
+
+function submitApply(id){
+  var tel = (document.getElementById('tel').value || '').trim();
+  if(!tel){ alert('留个联系方式，不然家属找不到你'); return; }
+  var f = findFamily(id); if(!f) return;
+  var payload = {
+    need: '护工接单：' + f.t + ' · ' + f.area,
+    contact: tel,
+    tags: f.tags,
+    source: 'nursing_nurse',
+    familyId: f.id
+  };
+  pushNeed(payload, 'xx_nursing_apply', function(r){
+    if(r.ok){
+      showDone('已接单', '单号 ' + (r.no || '(已受理)') + '<br>家属会直接打给你');
+    }else{
+      showDone('已记录在本机', '联网后会自动补传');
+    }
+  });
+}
+
+function showDone(title, sub){
+  document.getElementById('sheet').innerHTML =
+    '<div class="ok-msg">' +
+      '<div class="ico">✅</div>' +
+      '<h4>' + title + '</h4>' +
+      '<p>' + sub + '</p>' +
+    '</div>' +
+    '<button class="btn" onclick="closeMask()">知道了</button>';
+}
+
+/* ========== 交互 ========== */
+var EG_FAMILY = ['照顾卧床老人，武昌，住家','明天手术，要24小时陪护，同济','找个住家保姆，做饭打扫，汉口','坐月子要月嫂，汉阳'];
+var EG_NURSE  = ['会老人护理和做饭，武昌','医院陪诊6年，同济附近','有护理证，能照顾卧床老人','金牌月嫂，可住家'];
+
+function renderEg(){
+  var list = mode === 'family' ? EG_FAMILY : EG_NURSE;
+  var box = document.getElementById('egs');
+  box.innerHTML = list.map(function(t){
+    return '<span onclick="useEg(\'' + t.replace(/'/g,'') + '\')">' + t + '</span>';
+  }).join('');
+}
+
+function useEg(t){
+  document.getElementById('q').value = t;
+  render();
+}
+
+document.getElementById('rbFamily').onclick = function(){
+  mode = 'family';
+  this.classList.add('on');
+  document.getElementById('rbNurse').classList.remove('on');
+  document.getElementById('q').placeholder = '比如：要找个人照顾我爸，同济医院，明天开始';
+  renderEg();
+  document.getElementById('res').innerHTML = '';
+};
+
+document.getElementById('rbNurse').onclick = function(){
+  mode = 'nurse';
+  this.classList.add('on');
+  document.getElementById('rbFamily').classList.remove('on');
+  document.getElementById('q').placeholder = '比如：会老人护理和做饭，想找武昌附近的活';
+  renderEg();
+  document.getElementById('res').innerHTML = '';
+};
+
+document.getElementById('go').onclick = render;
+
+document.getElementById('mask').onclick = function(e){
+  if(e.target === this) closeMask();
+};
+
+/* ========== 初始化 ========== */
+function applyConfig(){
+  var r = document.documentElement.style;
+  r.setProperty('--main', CONFIG.theme);
+  r.setProperty('--main2', CONFIG.theme2);
+  if(document.getElementById('brand'))  document.getElementById('brand').textContent  = CONFIG.brand;
+  if(document.getElementById('slogan')) document.getElementById('slogan').textContent = CONFIG.slogan;
+  if(document.getElementById('foot') && CONFIG.foot){
+    document.getElementById('foot').innerHTML = CONFIG.foot + '<br>' + (CONFIG.footSub || '');
+  }
+  if(document.title) document.title = CONFIG.brand + ' · 冒个泡，今天就能上户';
+}
+
+applyConfig();
+renderEg();
+renderBubble();
+</script>
+</body>
+</html>

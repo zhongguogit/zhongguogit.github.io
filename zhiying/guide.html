@@ -45,10 +45,30 @@
     opacity:.78;
   }
   .entries{
+    margin-top:14px;
+  }
+  .group{
     display:flex;
     flex-direction:column;
     gap:8px;
-    margin-top:14px;
+  }
+  .group + .group{
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid #eee;
+  }
+  .group-title{
+    margin:0 0 0 4px;
+    font-size:14px;
+    line-height:1.4;
+    font-weight:800;
+    color:#6b857c;
+  }
+  .group-sub{
+    margin:0 0 0 4px;
+    font-size:12px;
+    line-height:1.5;
+    color:#8c9691;
   }
   .entry{
     display:flex;
@@ -179,84 +199,119 @@
 <body>
 <div class="page">
   <header>
-    <h1>🧲 磁力获客全域引导</h1>
+    <h1>香香 · 你是谁，就从哪进</h1>
     <p class="subtitle">你是谁，就从哪进</p>
   </header>
 
   <main class="entries">
-    <a class="entry" href="./invention.html">
-      <span class="ic" aria-hidden="true">💡</span>
-      <span class="body">
-        <span class="name">我爱发明</span>
-        <span class="desc">蝴蝶机器人 · 腰部助力外骨骼：材料 · 制作 · 代码 · 控制</span>
-      </span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="entry" href="./demo.html">
-      <span class="ic" aria-hidden="true">🧲</span>
-      <span class="body">
-        <span class="name">磁力获客演示</span>
-        <span class="desc">看它怎么把「客户想要啥」一句话吸出能帮你的人</span>
-      </span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="entry" href="./lead-app.html">
-      <span class="ic" aria-hidden="true">📒</span>
-      <span class="body">
-        <span class="name">磁力获客拓客</span>
-        <span class="desc">我们自己出去拓客用的线索本（录线索、纠错、评分、导出）</span>
-      </span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="entry hot" href="./need.html">
-      <span class="ic" aria-hidden="true">🔥</span>
-      <span class="body">
-        <span class="name-row">
-          <span class="name">磁力获客客户需求入口</span>
-          <span class="tag">重中之重</span>
+    <div class="group">
+      <h2 class="group-title">🧲 磁力获客</h2>
+      <p class="group-sub">撮合平台，客户与提供商对码</p>
+      <a class="entry" href="./demo.html">
+        <span class="ic" aria-hidden="true">🧲</span>
+        <span class="body">
+          <span class="name">磁力获客演示</span>
+          <span class="desc">看它怎么把「客户想要啥」一句话吸出能帮你的人</span>
         </span>
-        <span class="desc">你有需求，说一句，吸出能帮你的人</span>
-      </span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="entry" href="./qr.html">
-      <span class="ic" aria-hidden="true">💧</span>
-      <span class="body">
-        <span class="name">磁力获客提供商入口</span>
-        <span class="desc">有技术/有货/有服务，生成母码上架</span>
-      </span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="entry" href="./daywork.html">
-      <span class="ic" aria-hidden="true">🧰</span>
-      <span class="body">
-        <span class="name">日结找活</span>
-        <span class="desc">说一句会什么，吸出今天能干的活</span>
-      </span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <div class="entry off" aria-disabled="true">
-      <span class="ic" aria-hidden="true">🪵</span>
-      <span class="body">
-        <span class="name">磁力获客打通商入口</span>
-      </span>
-      <span class="soon">筹备中</span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="entry" href="./lead-app.html">
+        <span class="ic" aria-hidden="true">📒</span>
+        <span class="body">
+          <span class="name">磁力获客拓客</span>
+          <span class="desc">我们自己出去拓客用的线索本（录线索、纠错、评分、导出）</span>
+        </span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="entry hot" href="./need.html">
+        <span class="ic" aria-hidden="true">🔥</span>
+        <span class="body">
+          <span class="name-row">
+            <span class="name">磁力获客客户需求入口</span>
+            <span class="tag">重中之重</span>
+          </span>
+          <span class="desc">你有需求，说一句，吸出能帮你的人</span>
+        </span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="entry" href="./qr.html">
+        <span class="ic" aria-hidden="true">💧</span>
+        <span class="body">
+          <span class="name">磁力获客提供商入口</span>
+          <span class="desc">有技术/有货/有服务，生成母码上架</span>
+        </span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="entry" href="./contract.html">
+        <span class="ic" aria-hidden="true">🛡️</span>
+        <span class="body">
+          <span class="name">磁力获客契约精神提供商入口</span>
+          <span class="desc">算契约分 · 降级清单 · 缺口兜底</span>
+        </span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <div class="entry off" aria-disabled="true">
+        <span class="ic" aria-hidden="true">🪵</span>
+        <span class="body">
+          <span class="name">磁力获客打通商入口</span>
+        </span>
+        <span class="soon">筹备中</span>
+      </div>
+      <div class="entry off" aria-disabled="true">
+        <span class="ic" aria-hidden="true">⚡</span>
+        <span class="body">
+          <span class="name">磁力获客预售➕资金提供商入口</span>
+        </span>
+        <span class="soon">筹备中</span>
+      </div>
     </div>
-    <div class="entry off" aria-disabled="true">
-      <span class="ic" aria-hidden="true">⚡</span>
-      <span class="body">
-        <span class="name">磁力获客预售➕资金提供商入口</span>
-      </span>
-      <span class="soon">筹备中</span>
+    <div class="group">
+      <h2 class="group-title">🛠 独立小工具</h2>
+      <p class="group-sub">像日结、护理这样的小应用，也可以买走</p>
+      <a class="entry" href="./daywork.html">
+        <span class="ic" aria-hidden="true">🧰</span>
+        <span class="body">
+          <span class="name">日结找活</span>
+          <span class="desc">说一句会什么，吸出今天能干的活</span>
+        </span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="entry" href="./nursing.html">
+        <span class="ic" aria-hidden="true">🩺</span>
+        <span class="body">
+          <span class="name">护理找护工</span>
+          <span class="desc">照顾老人、医院陪诊、月嫂，说一句就吸出人</span>
+        </span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="entry" href="./shop.html">
+        <span class="ic" aria-hidden="true">🛒</span>
+        <span class="body">
+          <span class="name">买工具</span>
+          <span class="desc">一套小工具，自己做自己的平台，299 起</span>
+        </span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
     </div>
-    <a class="entry" href="./contract.html">
-      <span class="ic" aria-hidden="true">🛡️</span>
-      <span class="body">
-        <span class="name">磁力获客契约精神提供商入口</span>
-        <span class="desc">算契约分 · 降级清单 · 缺口兜底</span>
-      </span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
+    <div class="group">
+      <h2 class="group-title">💡 其他</h2>
+      <a class="entry" href="./invention.html">
+        <span class="ic" aria-hidden="true">💡</span>
+        <span class="body">
+          <span class="name">我爱发明</span>
+          <span class="desc">蝴蝶机器人 · 腰部助力外骨骼：材料 · 制作 · 代码 · 控制</span>
+        </span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="entry" href="./center.html">
+        <span class="ic" aria-hidden="true">👥</span>
+        <span class="body">
+          <span class="name">客户中心</span>
+          <span class="desc">自己的群，公告需求不会刷走</span>
+        </span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+    </div>
   </main>
 
   <footer class="foot">

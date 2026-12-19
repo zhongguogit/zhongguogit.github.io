@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b4f">
+<title>香香工具铺 · 一套小工具，自己做自己的平台</title>
+<style>
+  :root{
+    --green:#0f6b4f;
+    --green-dark:#0a523c;
+    --green-soft:#f1faf6;
+    --green-line:#cfe8dd;
+    --green-muted:#4c7c6b;
+    --amber:#b45309;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:#fff;
+    color:var(--green);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.6;
+  }
+  [hidden]{display:none !important;}
+  .page{
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+    padding:0 14px 36px;
+    padding-bottom:calc(36px + env(safe-area-inset-bottom));
+  }
+  .hero{
+    margin:0 -14px 18px;
+    padding:30px 22px 26px;
+    background:#fff;
+    border-bottom:1px solid var(--green-line);
+  }
+  .hero h1{
+    margin:0;
+    font-size:30px;
+    line-height:1.2;
+    font-weight:850;
+    letter-spacing:.02em;
+    color:var(--green);
+  }
+  .hero p{
+    margin:8px 0 0;
+    font-size:15px;
+    color:var(--green-muted);
+  }
+  section{margin:0 0 26px;}
+  h2{
+    margin:0 0 12px;
+    font-size:18px;
+    line-height:1.3;
+    font-weight:800;
+    color:var(--green);
+  }
+  /* 三条痛点 */
+  .pains ul{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    gap:10px;
+  }
+  .pains li{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:12px 14px;
+    border:1px solid var(--green-line);
+    border-radius:14px;
+    background:var(--green-soft);
+    font-size:14.5px;
+  }
+  .pain-ic{
+    flex:0 0 auto;
+    font-size:20px;
+    line-height:1.35;
+  }
+  .pains b{font-weight:800;}
+  /* 三个商品卡 */
+  .product-grid{
+    display:grid;
+    gap:14px;
+  }
+  .product-card{
+    position:relative;
+    background:#fff;
+    border:1.5px solid var(--green-line);
+    border-radius:18px;
+    padding:16px;
+    box-shadow:0 8px 24px rgba(15,107,79,.07);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .product-card.featured{
+    border:2px solid var(--green);
+    box-shadow:0 10px 28px rgba(15,107,79,.14);
+  }
+  .prod-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .prod-head h3{
+    margin:0;
+    font-size:19px;
+    line-height:1.3;
+    font-weight:850;
+    color:var(--green);
+  }
+  .prod-tag{
+    flex:0 0 auto;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid var(--green-line);
+    color:var(--green-muted);
+    background:var(--green-soft);
+    white-space:nowrap;
+  }
+  .save-badge{
+    flex:0 0 auto;
+    font-size:12px;
+    font-weight:800;
+    padding:3px 10px;
+    border-radius:999px;
+    background:var(--green);
+    color:#fff;
+    white-space:nowrap;
+  }
+  .prod-intro{
+    margin:0;
+    font-size:14px;
+    color:var(--green-muted);
+  }
+  .points{
+    margin:0;
+    padding:0;
+    list-style:none;
+    display:grid;
+    gap:6px;
+    font-size:14px;
+  }
+  .points li{
+    position:relative;
+    padding-left:20px;
+  }
+  .points li::before{
+    content:"✓";
+    position:absolute;
+    left:0;
+    top:0;
+    font-weight:800;
+    color:var(--green);
+  }
+  .prod-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:4px;
+    padding-top:12px;
+    border-top:1px dashed var(--green-line);
+  }
+  .price-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .price{
+    font-size:28px;
+    line-height:1;
+    font-weight:850;
+    color:var(--green);
+    letter-spacing:.01em;
+  }
+  .price .cur{font-size:15px;font-weight:800;margin-right:1px;}
+  .was{
+    font-size:12px;
+    color:var(--green-muted);
+    text-decoration:line-through;
+  }
+  .buy-btn{
+    flex:0 0 auto;
+    border:none;
+    border-radius:12px;
+    background:var(--green);
+    color:#fff;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:800;
+    padding:11px 18px;
+    cursor:pointer;
+    transition:background .15s,transform .1s;
+  }
+  .buy-btn:hover{background:var(--green-dark);}
+  .buy-btn:active{transform:scale(.98);}
+  /* 对比表 */
+  .compare-wrap{
+    overflow-x:auto;
+    border:1px solid var(--green-line);
+    border-radius:14px;
+  }
+  table{
+    width:100%;
+    table-layout:fixed;
+    border-collapse:collapse;
+    font-size:12.5px;
+  }
+  th,td{
+    padding:9px 8px;
+    text-align:left;
+    vertical-align:top;
+    border-bottom:1px solid var(--green-line);
+    word-break:break-word;
+  }
+  tr:last-child td{border-bottom:none;}
+  th{
+    font-weight:800;
+    background:var(--green-soft);
+  }
+  td:first-child{font-weight:700;}
+  td:last-child{color:var(--green);font-weight:700;}
+  /* 购买三步 */
+  .steps ol{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    gap:10px;
+    counter-reset:step;
+  }
+  .steps li{
+    counter-increment:step;
+    position:relative;
+    padding:12px 14px 12px 48px;
+    border:1px solid var(--green-line);
+    border-radius:14px;
+    background:#fff;
+    font-size:14px;
+  }
+  .steps li::before{
+    content:counter(step);
+    position:absolute;
+    left:14px;
+    top:12px;
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    background:var(--green);
+    color:#fff;
+    font-size:13px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .steps b{display:block;font-size:15px;font-weight:800;margin-bottom:2px;}
+  .steps span{color:var(--green-muted);}
+  /* 承诺框 */
+  .promise{
+    border:2px solid var(--green);
+    border-radius:16px;
+    background:var(--green-soft);
+    padding:16px;
+    text-align:center;
+  }
+  .promise strong{
+    display:block;
+    font-size:20px;
+    line-height:1.3;
+    font-weight:850;
+    color:var(--green);
+  }
+  .promise p{
+    margin:6px 0 0;
+    font-size:13px;
+    color:var(--green-muted);
+  }
+  /* 底部联系方式 */
+  .contact{
+    margin-top:28px;
+    padding-top:18px;
+    border-top:1px dashed var(--green-line);
+  }
+  .contact h2{font-size:16px;margin-bottom:8px;}
+  .contact p{margin:0;font-size:15px;}
+  .contact a{
+    color:var(--green);
+    font-weight:800;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    word-break:break-all;
+  }
+  .foot-note{
+    margin:14px 0 0;
+    font-size:11.5px;
+    color:var(--green-muted);
+    opacity:.8;
+  }
+  /* 弹窗 */
+  .modal{
+    position:fixed;
+    inset:0;
+    z-index:60;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+  }
+  .modal-mask{
+    position:absolute;
+    inset:0;
+    background:rgba(10,42,31,.5);
+  }
+  .modal-card{
+    position:relative;
+    width:100%;
+    max-width:400px;
+    background:#fff;
+    border-radius:18px;
+    padding:22px 18px 18px;
+    text-align:center;
+    box-shadow:0 18px 48px rgba(10,42,31,.28);
+  }
+  .modal-card h3{
+    margin:0 0 6px;
+    font-size:20px;
+    font-weight:850;
+    color:var(--green);
+  }
+  .modal-card .picked{
+    margin:0 0 12px;
+    font-size:13px;
+    color:var(--green-muted);
+  }
+  .modal-card .tip{
+    margin:0 0 16px;
+    font-size:15px;
+    font-weight:700;
+    line-height:1.6;
+  }
+  .modal-card .tip a{
+    color:var(--green);
+    text-decoration:underline;
+    text-underline-offset:3px;
+    word-break:break-all;
+  }
+  .modal-ok{
+    width:100%;
+    border:none;
+    border-radius:12px;
+    background:var(--green);
+    color:#fff;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:800;
+    padding:12px;
+    cursor:pointer;
+  }
+  @media (min-width:620px){
+    .product-grid{grid-template-columns:1fr 1fr;}
+    .product-card.featured{grid-column:1 / -1;}
+    .pains ul{grid-template-columns:repeat(3,1fr);}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <h1>香香工具铺</h1>
+    <p>一套小工具，自己做自己的平台</p>
+  </header>
+
+  <section class="pains" aria-label="三条痛点">
+    <h2>有没有被这些事卡住？</h2>
+    <ul>
+      <li><span class="pain-ic" aria-hidden="true">📱</span><span><b>微信群刷屏</b>：消息一多就被淹没，找活找人全靠翻聊天记录</span></li>
+      <li><span class="pain-ic" aria-hidden="true">🤝</span><span><b>找护工靠熟人</b>：问一圈也不一定靠谱，价格还不透明</span></li>
+      <li><span class="pain-ic" aria-hidden="true">💸</span><span><b>外包报价2万</b>：想做个小工具，开口就是两万起</span></li>
+    </ul>
+  </section>
+
+  <section class="products" aria-label="三个价格卡">
+    <h2>三样可选</h2>
+    <div class="product-grid">
+      <article class="product-card" data-product="香香日结">
+        <div class="prod-head">
+          <h3>香香日结</h3>
+          <span class="prod-tag">找活 · 招人</span>
+        </div>
+        <p class="prod-intro">说一句会什么，吸出今天能干的活；老板说一句，吸出能干活的人。</p>
+        <ul class="points">
+          <li>工人 / 老板双角色，一句话自动撮合</li>
+          <li>4 位磁力码自动配对，不靠刷屏</li>
+          <li>老板有契约分，拖欠会被降分下架</li>
+          <li>改 3 行换成你自己的名字和颜色</li>
+        </ul>
+        <div class="prod-foot">
+          <div class="price-wrap"><span class="price"><span class="cur">¥</span>299</span></div>
+          <button class="buy-btn" type="button" data-buy="香香日结" data-price="299">我要这个</button>
+        </div>
+      </article>
+
+      <article class="product-card" data-product="香香护理">
+        <div class="prod-head">
+          <h3>香香护理</h3>
+          <span class="prod-tag">找护工 · 接护理</span>
+        </div>
+        <p class="prod-intro">找护工不靠熟人，说一句老人情况，吸出靠谱护工阿姨。</p>
+        <ul class="points">
+          <li>一句话吸出护工：说清老人情况就行</li>
+          <li>护工有经验、有契约分，口碑看得见</li>
+          <li>留个电话就能申请，进度有单号</li>
+          <li>改 3 行换成你的店名和颜色</li>
+        </ul>
+        <div class="prod-foot">
+          <div class="price-wrap"><span class="price"><span class="cur">¥</span>299</span></div>
+          <button class="buy-btn" type="button" data-buy="香香护理" data-price="299">我要这个</button>
+        </div>
+      </article>
+
+      <article class="product-card featured" data-product="两个打包">
+        <div class="prod-head">
+          <h3>两个打包</h3>
+          <span class="save-badge">省99</span>
+        </div>
+        <p class="prod-intro">香香日结 + 香香护理，两套一起带走，单买 598，打包省 99。</p>
+        <ul class="points">
+          <li>香香日结 + 香香护理，两套全给</li>
+          <li>打包价 499，比单买省 99</li>
+          <li>两套都改 3 行就能用，不用服务器</li>
+          <li>手机优先，发到微信群里点开就能用</li>
+        </ul>
+        <div class="prod-foot">
+          <div class="price-wrap">
+            <span class="price"><span class="cur">¥</span>499</span>
+            <span class="was">单买 ¥598</span>
+          </div>
+          <button class="buy-btn" type="button" data-buy="两个打包" data-price="499">我要这个</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="compare" aria-label="对比表">
+    <h2>微信群 vs 这套工具</h2>
+    <div class="compare-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对比项</th>
+            <th>微信群</th>
+            <th>这套工具</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>找活 / 找人</td>
+            <td>刷屏淹没，只能翻聊天记录</td>
+            <td>说一句自动对上</td>
+          </tr>
+          <tr>
+            <td>找护工</td>
+            <td>靠熟人打听，价码不透明</td>
+            <td>一句话吸出阿姨，契约分公开</td>
+          </tr>
+          <tr>
+            <td>费用</td>
+            <td>中介抽成、按条收费</td>
+            <td>一次买断，不抽成</td>
+          </tr>
+          <tr>
+            <td>拖欠约束</td>
+            <td>跑路没成本</td>
+            <td>契约分公开，拖欠降分下架</td>
+          </tr>
+          <tr>
+            <td>上线成本</td>
+            <td>外包报价2万起</td>
+            <td>299 买走，改 3 行发群里</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="steps" aria-label="购买三步">
+    <h2>购买三步</h2>
+    <ol>
+      <li><b>微信转账</b><span>微信转账或发邮件到 3923833208@qq.com，说清要哪一版。</span></li>
+      <li><b>改3行</b><span>打开文件改 3 行：店名、颜色、联系方式，保存即可。</span></li>
+      <li><b>发群里</b><span>把改好的文件发到你的微信群，手机点开就能用。</span></li>
+    </ol>
+  </section>
+
+  <section class="promise" aria-label="承诺">
+    <strong>三天不满意原路退</strong>
+    <p>买回去三天内觉得不合适，原路退款，不问原因。</p>
+  </section>
+
+  <footer class="contact">
+    <h2>联系方式</h2>
+    <p>微信 / 邮箱：<a href="mailto:3923833208@qq.com">3923833208@qq.com</a></p>
+    <p class="foot-note">本工具只做信息撮合，不承诺一定招到人；不碰资金，不做托管。</p>
+  </footer>
+</div>
+
+<div class="modal" id="buyModal" hidden>
+  <div class="modal-mask" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">我要这个</h3>
+    <p class="picked" id="modalPicked"></p>
+    <p class="tip">加微信/发邮件到 <a href="mailto:3923833208@qq.com">3923833208@qq.com</a></p>
+    <button class="modal-ok" type="button" id="modalOk">知道了</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var modal = $('buyModal');
+  var picked = $('modalPicked');
+  var okBtn = $('modalOk');
+  var lastFocus = null;
+
+  function openBuy(name, price) {
+    picked.textContent = name + ' · ¥' + price;
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    okBtn.focus();
+  }
+  function closeBuy() {
+    modal.hidden = true;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-buy]') : null;
+    if (btn) {
+      openBuy(btn.getAttribute('data-buy'), btn.getAttribute('data-price'));
+      return;
+    }
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-close') === '1') {
+      closeBuy();
+    }
+  });
+  okBtn.addEventListener('click', closeBuy);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeBuy();
+  });
+})();
+</script>
+</body>
+</html>

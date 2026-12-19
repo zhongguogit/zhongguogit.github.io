@@ -60,6 +60,14 @@
   }
   textarea::placeholder{color:rgba(15,107,79,.5);}
   textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(15,107,79,.08);}
+  .contact-input{
+    display:block;width:100%;margin-top:8px;
+    border:2px solid #cfe8dd;border-radius:14px;background:#fff;
+    color:var(--green);padding:10px 12px;font-size:15px;line-height:1.5;font-family:inherit;
+    outline:none;transition:border-color .2s, box-shadow .2s;
+  }
+  .contact-input::placeholder{color:rgba(15,107,79,.5);}
+  .contact-input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(15,107,79,.08);}
   .primary-btn{
     margin-top:10px;width:100%;min-height:48px;border:none;border-radius:14px;
     background:var(--green);color:#fff;font-size:16.5px;font-weight:800;
@@ -149,6 +157,8 @@
     <section class="card input-card">
       <label class="sr-only" for="needInput">说说你想干啥</label>
       <textarea id="needInput" maxlength="1200" placeholder="比如：我想卖好酒，但没渠道"></textarea>
+      <label class="sr-only" for="contactInput">联系方式（选填）</label>
+      <input id="contactInput" class="contact-input" type="text" inputmode="tel" autocomplete="tel" maxlength="60" placeholder="电话或微信（选填，方便对方联系你）">
       <button id="absorbBtn" class="primary-btn" type="button">吸一下</button>
       <div class="example-title">不知道咋说？点个现成的试试：</div>
       <div class="examples" id="examples"></div>
@@ -160,7 +170,7 @@
   </main>
 
   <footer class="foot">
-    <p class="foot-note">关键词在本机匹配；点「我想要这家」会提交意向，网络失败先存本机、联网后补传。</p>
+    <p class="foot-note">关键词在本机匹配；点「我想要这家」会提交意向和联系方式，网络失败先存本机、联网后补传。</p>
   </footer>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -576,9 +586,12 @@ window.matchForce = function(providerCS, publicCS){
 (function () {
   'use strict';
 
+  const API_BASE = 'https://zhiying-d7g25rrzn88c3fd89-1559593546.ap-shanghai.app.tcloudbase.com/api';
+
   var POOL = window.ZY_POOL;
   var $ = function (id) { return document.getElementById(id); };
   var input = $('needInput');
+  var contactInput = $('contactInput');
   var examplesEl = $('examples');
   var resultsEl = $('results');
   var toastTimer = null;
@@ -630,6 +643,7 @@ window.matchForce = function(providerCS, publicCS){
       name: rec.name || '',
       k: rec.k || 0,
       need: rec.need || '',
+      contact: rec.contact || '',
       at: rec.at || new Date().toISOString(),
       source: 'need.html'
     };
@@ -642,7 +656,7 @@ window.matchForce = function(providerCS, publicCS){
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
     if (ctrl) opts.signal = ctrl.signal;
     var req;
-    try { req = window.fetch('/api/need', opts); } catch (e) { req = Promise.reject(e); }
+    try { req = window.fetch(API_BASE + '/need', opts); } catch (e) { req = Promise.reject(e); }
     return Promise.resolve(req).then(function (res) {
       clearTimeout(timer);
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -831,6 +845,8 @@ window.matchForce = function(providerCS, publicCS){
       var curNeed = input.value.trim();
       if (curNeed) rec.need = curNeed;
     }
+    var contactTxt = contactInput ? contactInput.value.trim() : '';
+    if (contactTxt) rec.contact = contactTxt;
     function markWanted() {
       btn.disabled = false;
       btn.classList.add('is-wanted');

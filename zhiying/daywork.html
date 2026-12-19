@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b4f">
+<title>香香日结 · 说一句会什么，吸出今天能干的活</title>
+<style>
+  :root{
+    --theme:#0f6b4f;
+    --theme-dark:#0a523c;
+    --theme2:#f59e0b;
+    --soft:#f4fbf8;
+    --line:#d8eee6;
+    --text:#14342a;
+    --muted:#5c7c70;
+    --danger:#c2410c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--soft);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.55;
+  }
+  [hidden]{display:none !important;}
+  .app{
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+    padding:0 12px 28px;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  .hero{
+    margin:0 -12px 14px;
+    padding:26px 20px 22px;
+    background:linear-gradient(135deg,var(--theme) 0%,var(--theme-dark) 100%);
+    color:#fff;
+    border-radius:0 0 24px 24px;
+  }
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .hero h1{margin:0;font-size:26px;line-height:1.2;font-weight:850;letter-spacing:.02em;}
+  .hero-slogan{margin:8px 0 0;font-size:14px;line-height:1.55;opacity:.92;}
+  .hero-chip{
+    flex:0 0 auto;
+    font-size:11px;font-weight:700;
+    padding:4px 10px;border-radius:999px;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.35);
+    white-space:nowrap;
+  }
+  .hero-stats{
+    display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;
+  }
+  .stat-pill{
+    font-size:12px;
+    padding:5px 10px;
+    border-radius:10px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.22);
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px;
+    box-shadow:0 8px 24px rgba(15,107,79,.07);
+  }
+  .role-switch{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    background:var(--soft);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:5px;
+    margin-bottom:12px;
+  }
+  .role-btn{
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    border-radius:10px;
+    padding:9px 6px;
+    font-size:14px;
+    font-weight:800;
+    font-family:inherit;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .role-btn small{font-size:11px;font-weight:600;opacity:.78;}
+  .role-btn.active{
+    background:#fff;
+    color:var(--theme);
+    box-shadow:0 2px 8px rgba(15,107,79,.12);
+  }
+  .input-label{
+    display:block;
+    font-size:14px;
+    font-weight:800;
+    margin-bottom:6px;
+  }
+  textarea{
+    display:block;
+    width:100%;
+    min-height:86px;
+    resize:vertical;
+    border:2px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+    color:var(--text);
+    padding:11px 12px;
+    font-size:16px;
+    line-height:1.55;
+    font-family:inherit;
+    outline:none;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  textarea::placeholder{color:rgba(20,52,42,.42);}
+  textarea:focus{border-color:var(--theme);box-shadow:0 0 0 4px rgba(15,107,79,.08);}
+  .examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;}
+  .example-chip{
+    border:1px solid var(--line);
+    background:var(--soft);
+    color:var(--theme);
+    border-radius:999px;
+    padding:6px 10px;
+    font-size:12px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .example-chip:active{transform:scale(.98);}
+  .primary-btn{
+    margin-top:10px;
+    width:100%;
+    min-height:48px;
+    border:none;
+    border-radius:14px;
+    background:var(--theme);
+    color:#fff;
+    font-size:16.5px;
+    font-weight:800;
+    font-family:inherit;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(15,107,79,.2);
+  }
+  .primary-btn:disabled{opacity:.65;cursor:default;}
+  .extract-box{
+    margin-top:12px;
+    padding-top:11px;
+    border-top:1px dashed var(--line);
+  }
+  .extract-title{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 7px;}
+  .tag-chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .tag-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:4px 8px;
+    border-radius:999px;
+    background:var(--soft);
+    border:1px solid var(--line);
+    font-size:12px;
+    color:var(--theme);
+  }
+  .tag-chip b{font-weight:800;}
+  .tag-chip code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11px;
+    color:var(--muted);
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:0 4px;
+  }
+  .tag-kind{
+    font-size:10px;
+    color:#fff;
+    background:var(--theme2);
+    border-radius:4px;
+    padding:1px 4px;
+  }
+  .results{margin-top:14px;}
+  .results-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    padding:0 2px;margin-bottom:8px;
+  }
+  .results-head h2{margin:0;font-size:16px;font-weight:850;}
+  .results-count{font-size:12px;color:var(--muted);}
+  .result-card{
+    position:relative;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:13px;
+    margin-bottom:10px;
+    box-shadow:0 5px 16px rgba(15,107,79,.06);
+  }
+  .result-card:first-child{border-color:var(--theme);}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .job-id{
+    display:inline-block;
+    font-size:10px;
+    font-weight:800;
+    color:var(--muted);
+    background:var(--soft);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:1px 5px;
+    margin-right:5px;
+    vertical-align:2px;
+  }
+  .job-title{margin:0;font-size:17px;line-height:1.35;font-weight:850;display:inline;}
+  .pay{
+    flex:0 0 auto;
+    font-size:17px;
+    font-weight:900;
+    color:var(--theme);
+    white-space:nowrap;
+  }
+  .meta-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;}
+  .meta-chip{
+    font-size:12px;
+    color:var(--muted);
+    background:var(--soft);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:2px 7px;
+  }
+  .k-badge{
+    font-size:12px;
+    font-weight:800;
+    color:#fff;
+    background:var(--theme);
+    border-radius:8px;
+    padding:2px 7px;
+  }
+  .boss-line{margin:8px 0 0;font-size:12.5px;color:var(--muted);}
+  .note{margin:4px 0 0;font-size:13px;color:var(--text);opacity:.9;}
+  .matched{margin-top:7px;font-size:12px;color:var(--muted);}
+  .matched b{color:var(--theme);font-weight:700;}
+  .apply-btn{
+    margin-top:10px;
+    width:100%;
+    min-height:40px;
+    border:1px solid var(--theme);
+    border-radius:11px;
+    background:#fff;
+    color:var(--theme);
+    font-size:14px;
+    font-weight:800;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .apply-btn.is-applied{
+    background:var(--soft);
+    border-color:var(--line);
+    color:var(--theme);
+  }
+  .empty-box{
+    background:#fff;
+    border:1px dashed var(--line);
+    border-radius:16px;
+    padding:22px 14px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .filter-note{margin:8px 2px 0;font-size:11.5px;color:var(--muted);}
+  .foot{
+    margin-top:18px;
+    padding:12px 2px 0;
+    border-top:1px dashed var(--line);
+  }
+  .foot-note{margin:0;font-size:12px;color:var(--theme);font-weight:700;}
+  .foot-sub{margin:4px 0 0;font-size:11px;color:var(--muted);}
+  .modal{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .modal.open{display:flex;}
+  .modal-mask{position:absolute;inset:0;background:rgba(8,24,18,.46);}
+  .modal-panel{
+    position:relative;
+    width:100%;
+    max-width:680px;
+    background:#fff;
+    border-radius:20px 20px 0 0;
+    padding:20px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 30px rgba(0,0,0,.16);
+    animation:sheetUp .18s ease-out;
+  }
+  @keyframes sheetUp{from{transform:translateY(18px);opacity:.7;}to{transform:translateY(0);opacity:1;}}
+  .modal-x{
+    position:absolute;top:10px;right:12px;
+    width:32px;height:32px;border:none;border-radius:50%;
+    background:var(--soft);color:var(--muted);
+    font-size:20px;line-height:1;cursor:pointer;
+  }
+  .modal h2{margin:0 34px 4px 0;font-size:18px;font-weight:850;}
+  .modal-sub{margin:0 0 12px;font-size:12.5px;color:var(--muted);}
+  .contact-input{
+    display:block;width:100%;
+    border:2px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+    color:var(--text);
+    padding:11px 12px;
+    font-size:16px;
+    font-family:inherit;
+    outline:none;
+  }
+  .contact-input:focus{border-color:var(--theme);box-shadow:0 0 0 4px rgba(15,107,79,.08);}
+  .form-err{margin:7px 0 0;font-size:12px;color:var(--danger);}
+  .success-mark{
+    display:inline-block;
+    font-size:12px;font-weight:800;
+    color:#fff;background:var(--theme);
+    border-radius:999px;padding:3px 10px;
+  }
+  .success-no{
+    margin:12px 0 6px;
+    padding:10px 12px;
+    border:1px dashed var(--theme);
+    border-radius:12px;
+    background:var(--soft);
+    color:var(--theme);
+    font-size:18px;
+    font-weight:850;
+    letter-spacing:.02em;
+    word-break:break-all;
+  }
+  .success-desc{margin:0 0 6px;font-size:12.5px;color:var(--muted);}
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:24px;
+    transform:translate(-50%,12px);
+    max-width:calc(100vw - 32px);
+    background:rgba(12,36,27,.94);
+    color:#fff;
+    padding:10px 14px;
+    border-radius:12px;
+    font-size:13px;
+    line-height:1.45;
+    text-align:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s,transform .2s;
+    z-index:80;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero" id="hero">
+    <div class="hero-top">
+      <h1 id="brandName">香香日结</h1>
+      <span class="hero-chip">当天找活 · 不抽成</span>
+    </div>
+    <p class="hero-slogan" id="slogan">说一句会什么，吸出今天能干的活</p>
+    <div class="hero-stats">
+      <span class="stat-pill" id="statJobs">今日岗位 0</span>
+      <span class="stat-pill" id="statWorkers">附近工人 0</span>
+      <span class="stat-pill">契约分 ≥ 60 才展示</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="role-switch" role="group" aria-label="选择身份">
+        <button id="roleWorker" class="role-btn active" type="button" aria-pressed="true">我要找活 <small>工人</small></button>
+        <button id="roleBoss" class="role-btn" type="button" aria-pressed="false">我要招人 <small>老板</small></button>
+      </div>
+      <label class="input-label" for="needInput" id="inputLabel">说一句你会什么、在哪、什么时候有空</label>
+      <textarea id="needInput" maxlength="300" placeholder="比如：会开叉车，光谷，今天"></textarea>
+      <div class="examples" id="examples"></div>
+      <button id="absorbBtn" class="primary-btn" type="button">吸一下</button>
+      <div class="extract-box" id="extractBox" hidden>
+        <p class="extract-title">识别到的标签（自动算磁力码）</p>
+        <div class="tag-chips" id="extractTags"></div>
+      </div>
+    </section>
+
+    <section class="results" id="resultsSection" hidden>
+      <div class="results-head">
+        <h2 id="resultsTitle">吸到的活</h2>
+        <span class="results-count" id="resultsCount"></span>
+      </div>
+      <div id="results"></div>
+      <p class="filter-note">按磁力码交集排序；契约分低于 60 的岗位/工人不进入候选。</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-note" id="footMain">香香日结 · 当天找活 · 当天结钱 · 不抽成</p>
+    <p class="foot-sub" id="footSub">本工具只做信息撮合，不承诺一定招到人；不碰资金，不做托管。</p>
+  </footer>
+</div>
+
+<div class="modal" id="applyModal" aria-hidden="true">
+  <div class="modal-mask" data-modal-close="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-x" id="modalClose" type="button" aria-label="关闭">×</button>
+    <div id="applyFormView">
+      <h2 id="modalTitle">留个电话，老板直接联系你</h2>
+      <p class="modal-sub" id="modalSub"></p>
+      <label class="sr-only" for="contactInput">电话或微信</label>
+      <input id="contactInput" class="contact-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="60" placeholder="输入电话或微信">
+      <p class="form-err" id="contactErr" hidden></p>
+      <button id="submitApply" class="primary-btn" type="button">提交报名</button>
+    </div>
+    <div id="applySuccessView" hidden>
+      <span class="success-mark">已提交</span>
+      <h2 class="success-title" id="successTitle">报名成功</h2>
+      <p class="success-no" id="successNo">单号：</p>
+      <p class="success-desc" id="successDesc"></p>
+      <button id="successClose" class="primary-btn" type="button">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== 顶部配置：改这几行就能换成你自己的 ===== */
+  const CONFIG = {
+    brand: '香香日结',
+    slogan: '说一句会什么，吸出今天能干的活',
+    theme: '#0f6b4f',
+    theme2: '#f59e0b',
+    foot: '香香日结 · 当天找活 · 当天结钱 · 不抽成',
+    footSub: '本工具只做信息撮合，不承诺一定招到人；不碰资金，不做托管。'
+  };
+
+  const API_BASE = 'https://zhiying-d7g25rrzn88c3fd89-1559593546.ap-shanghai.app.tcloudbase.com/api';
+
+  /* ===== 磁力码：4 位码，算法不许改 ===== */
+  const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  function pair(tag) {
+    let h = 2166136261;
+    for (let i = 0; i < tag.length; i++) {
+      h ^= tag.charCodeAt(i);
+      h = (h * 16777619) >>> 0;
+    }
+    return B32[h & 31] + B32[(h >>> 5) & 31] + B32[(h >>> 10) & 31] + B32[(h >>> 15) & 31];
+  }
+
+  /* ===== 岗位库：id / t / pay / unit / area / time / tags / boss / k / hours / note ===== */
+  const JOBS = [
+    { id: 'J01', t: '餐厅服务员', pay: 180, unit: '天', area: '光谷', time: '今天', tags: ['服务员', '传菜', '摆台', '点单'], boss: '光谷老灶房', k: 90, hours: '10:00-20:00', note: '包两餐，当天结。' },
+    { id: 'J02', t: '传单派发', pay: 120, unit: '天', area: '汉口', time: '今天', tags: ['发单', '派发', '地推', '促销'], boss: '江汉路美食街', k: 84, hours: '09:00-17:00', note: '轻松不累，日结。' },
+    { id: 'J03', t: '后厨帮工', pay: 200, unit: '天', area: '武昌', time: '今天', tags: ['后厨', '切配', '洗碗', '配菜'], boss: '武昌家常菜', k: 88, hours: '10:00-21:00', note: '管两餐，干完结。' },
+    { id: 'J04', t: '叉车工', pay: 280, unit: '天', area: '光谷', time: '今天', tags: ['叉车', '叉车证', '会开叉车', '仓库', '物流'], boss: '光谷物流园', k: 98, hours: '08:00-18:00', note: '需持叉车证，当天结清。' },
+    { id: 'J05', t: '装卸搬运', pay: 240, unit: '天', area: '东西湖', time: '今天', tags: ['搬运', '装卸', '力气活', '仓库'], boss: '东西湖仓储', k: 86, hours: '08:00-17:00', note: '多劳多得，当天结。' },
+    { id: 'J06', t: '家政保洁', pay: 160, unit: '天', area: '洪山', time: '明天', tags: ['保洁', '家政', '打扫', '收纳'], boss: '洪山安心家政', k: 82, hours: '09:00-15:00', note: '工具齐全，按单结算。' },
+    { id: 'J07', t: '切菜配菜', pay: 190, unit: '天', area: '江汉', time: '今天', tags: ['切菜', '配菜', '后厨', '帮厨'], boss: '江汉小馆', k: 80, hours: '10:00-20:00', note: '包中晚餐。' },
+    { id: 'J08', t: '快递分拣', pay: 210, unit: '天', area: '江夏', time: '今晚', tags: ['分拣', '快递', '仓库', '夜班'], boss: '江夏分拨中心', k: 87, hours: '20:00-04:00', note: '夜班有补贴，当天结。' },
+    { id: 'J09', t: '展会搭建', pay: 300, unit: '天', area: '汉阳', time: '明天', tags: ['搭建', '布展', '力气活', '安装'], boss: '汉阳会展服务', k: 91, hours: '08:00-18:00', note: '会拧螺丝即可，日结。' },
+    { id: 'J10', t: '宠物洗护', pay: 170, unit: '天', area: '武昌', time: '周末', tags: ['宠物', '洗护', '宠物美容', '护理'], boss: '武昌毛孩子店', k: 78, hours: '10:00-18:00', note: '喜欢小动物优先。' },
+    { id: 'J11', t: '酒店传菜员', pay: 170, unit: '天', area: '汉口', time: '今晚', tags: ['传菜', '服务员', '酒店', '宴会'], boss: '汉口宴会厅', k: 89, hours: '17:00-22:00', note: '宴会晚班，下班即结。' },
+    { id: 'J12', t: '仓库理货', pay: 220, unit: '天', area: '光谷', time: '今天', tags: ['理货', '仓库', '盘点', '物流'], boss: '光谷电商仓', k: 85, hours: '09:00-18:00', note: '会扫码优先。' },
+    { id: 'J13', t: '美缝学徒', pay: 260, unit: '天', area: '洪山', time: '本周', tags: ['美缝', '装修', '学徒', '安装'], boss: '洪山装修队', k: 83, hours: '08:00-17:30', note: '师傅带，手脚麻利。' },
+    { id: 'J14', t: '活动安保', pay: 230, unit: '天', area: '武昌', time: '周末', tags: ['安保', '维护秩序', '活动', '站岗'], boss: '武昌活动执行', k: 93, hours: '14:00-22:00', note: '供晚餐，服从现场安排。' },
+    { id: 'J15', t: '钟点工', pay: 35, unit: '小时', area: '武昌', time: '今天', tags: ['保洁', '钟点工', '做饭', '打扫'], boss: '武昌李姐', k: 76, hours: '2 小时起', note: '可按小时结算。' },
+    { id: 'J16', t: '长期促销', pay: 150, unit: '天', area: '光谷', time: '长期', tags: ['促销', '导购', '发单', '周末'], boss: '光谷商超', k: 52, hours: '10:00-18:00', note: '长期周末可做，次日结。' }
+  ];
+
+  /* ===== 工人库：id / n / tags / area / k / exp ===== */
+  const WORKERS = [
+    { id: 'W01', n: '老周', tags: ['叉车', '叉车证', '会开叉车', '仓库', '物流'], area: '光谷', k: 96, exp: '8 年叉车经验，持证' },
+    { id: 'W02', n: '李姐', tags: ['保洁', '家政', '打扫', '做饭', '钟点工'], area: '武昌', k: 92, exp: '5 年家政经验' },
+    { id: 'W03', n: '阿强', tags: ['搬运', '装卸', '力气活', '仓库'], area: '东西湖', k: 88, exp: '3 年物流装卸' },
+    { id: 'W04', n: '小陈', tags: ['服务员', '传菜', '点单', '宴会'], area: '汉口', k: 90, exp: '2 年餐饮服务' },
+    { id: 'W05', n: '王师傅', tags: ['后厨', '切配', '切菜', '配菜', '帮厨'], area: '江汉', k: 94, exp: '10 年厨师经验' },
+    { id: 'W06', n: '小赵', tags: ['发单', '派发', '地推', '促销', '导购'], area: '光谷', k: 72, exp: '做过商场促销' },
+    { id: 'W07', n: '燕子', tags: ['宠物', '洗护', '宠物美容', '护理'], area: '武昌', k: 84, exp: '持宠物美容证' },
+    { id: 'W08', n: '大刘', tags: ['装修', '美缝', '安装', '学徒', '搭建'], area: '洪山', k: 80, exp: '装修队 4 年' }
+  ];
+
+  var APP_KEY = 'zy_daywork_apps';
+  var LAST_CONTACT_KEY = 'zy_daywork_contact';
+  var MIN_K = 60;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var inputEl = $('needInput');
+  var examplesEl = $('examples');
+  var extractBox = $('extractBox');
+  var extractTagsEl = $('extractTags');
+  var resultsSection = $('resultsSection');
+  var resultsTitle = $('resultsTitle');
+  var resultsCount = $('resultsCount');
+  var resultsEl = $('results');
+  var modal = $('applyModal');
+  var applyFormView = $('applyFormView');
+  var applySuccessView = $('applySuccessView');
+  var contactInput = $('contactInput');
+  var contactErr = $('contactErr');
+  var submitBtn = $('submitApply');
+  var modalTitle = $('modalTitle');
+  var modalSub = $('modalSub');
+  var successNo = $('successNo');
+  var successDesc = $('successDesc');
+  var toastEl = $('toast');
+  var toastTimer = null;
+  var state = { role: 'worker', extracted: [], applying: null, uploading: {} };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3000);
+  }
+
+  function uniq(arr) {
+    var out = [];
+    (arr || []).forEach(function (x) { if (x && out.indexOf(x) < 0) out.push(x); });
+    return out;
+  }
+
+  var SKILL_VOCAB = uniq(
+    JOBS.reduce(function (a, j) { return a.concat(j.tags || []); }, [])
+      .concat(WORKERS.reduce(function (a, w) { return a.concat(w.tags || []); }, []))
+  );
+  var AREA_VOCAB = uniq(
+    JOBS.map(function (j) { return j.area; }).concat(WORKERS.map(function (w) { return w.area; }))
+  );
+  var TIME_VOCAB = uniq(
+    JOBS.map(function (j) { return j.time; }).concat(['今天', '明天', '今晚', '周末', '本周', '长期', '白班', '夜班', '随时'])
+  );
+  var VOCAB = uniq(SKILL_VOCAB.concat(AREA_VOCAB).concat(TIME_VOCAB));
+
+  function kindOf(tag) {
+    if (AREA_VOCAB.indexOf(tag) >= 0) return '地区';
+    if (TIME_VOCAB.indexOf(tag) >= 0) return '时间';
+    return '技能';
+  }
+
+  function extractTags(text) {
+    var raw = String(text || '').trim();
+    if (!raw) return [];
+    var hits = [];
+    VOCAB.forEach(function (tag) {
+      var idx = raw.indexOf(tag);
+      if (idx >= 0) hits.push({ tag: tag, idx: idx, len: tag.length });
+    });
+    hits.sort(function (a, b) { return a.idx - b.idx || b.len - a.len; });
+    var seen = {};
+    return hits.filter(function (h) {
+      if (seen[h.tag]) return false;
+      seen[h.tag] = 1;
+      return true;
+    }).map(function (h) {
+      return { tag: h.tag, kind: kindOf(h.tag), code: pair(h.tag) };
+    });
+  }
+
+  function tagsOfJob(job) {
+    return uniq([job.area, job.time].concat(job.tags || []));
+  }
+
+  function tagsOfWorker(worker) {
+    return uniq([worker.area].concat(worker.tags || []));
+  }
+
+  function codeList(tags) {
+    var seen = {};
+    var out = [];
+    tags.forEach(function (t) {
+      var c = pair(t);
+      if (!seen[c]) { seen[c] = 1; out.push(c); }
+    });
+    return out;
+  }
+
+  function matchedTagsOf(tags, userCodeSet) {
+    var seen = {};
+    return tags.filter(function (t) {
+      if (!t || seen[t]) return false;
+      seen[t] = 1;
+      return userCodeSet[pair(t)] === true;
+    });
+  }
+
+  function matchJobs(extracted) {
+    var userCodeSet = {};
+    extracted.forEach(function (e) { userCodeSet[e.code] = true; });
+    var out = [];
+    JOBS.forEach(function (job) {
+      if (!job || Number(job.k) < MIN_K) return;
+      var tags = tagsOfJob(job);
+      var jobCodes = codeList(tags);
+      var force = jobCodes.filter(function (c) { return userCodeSet[c] === true; }).length;
+      if (!force) return;
+      out.push({ item: job, force: force, matched: matchedTagsOf(tags, userCodeSet) });
+    });
+    out.sort(function (a, b) {
+      return b.force - a.force || Number(b.item.k) - Number(a.item.k) || Number(b.item.pay) - Number(a.item.pay);
+    });
+    return out;
+  }
+
+  function matchWorkers(extracted) {
+    var userCodeSet = {};
+    extracted.forEach(function (e) { userCodeSet[e.code] = true; });
+    var out = [];
+    WORKERS.forEach(function (worker) {
+      if (!worker || Number(worker.k) < MIN_K) return;
+      var tags = tagsOfWorker(worker);
+      var workerCodes = codeList(tags);
+      var force = workerCodes.filter(function (c) { return userCodeSet[c] === true; }).length;
+      if (!force) return;
+      out.push({ item: worker, force: force, matched: matchedTagsOf(tags, userCodeSet) });
+    });
+    out.sort(function (a, b) {
+      return b.force - a.force || Number(b.item.k) - Number(a.item.k);
+    });
+    return out;
+  }
+
+  function loadApps() {
+    try {
+      var raw = window.localStorage.getItem(APP_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveApps(arr) {
+    try { window.localStorage.setItem(APP_KEY, JSON.stringify(arr)); return true; } catch (e) { return false; }
+  }
+
+  function appKey(kind, id) { return kind + ':' + id; }
+
+  function findApp(kind, id) {
+    var key = appKey(kind, id);
+    var apps = loadApps();
+    for (var i = 0; i < apps.length; i++) {
+      if (apps[i] && apps[i].key === key) return apps[i];
+    }
+    return null;
+  }
+
+  function saveApp(rec, synced) {
+    rec.synced = !!synced;
+    if (synced) delete rec.pending; else rec.pending = true;
+    var apps = loadApps();
+    var idx = -1;
+    for (var i = 0; i < apps.length; i++) {
+      if (apps[i] && apps[i].key === rec.key) { idx = i; break; }
+    }
+    if (idx >= 0) apps[idx] = rec; else apps.push(rec);
+    return saveApps(apps);
+  }
+
+  function uploadApp(rec) {
+    if (!rec || !rec.key || state.uploading[rec.key]) return null;
+    if (typeof window.fetch !== 'function') return Promise.reject(new Error('no fetch'));
+    state.uploading[rec.key] = true;
+    var opts = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        need: rec.need || '',
+        contact: rec.contact || '',
+        source: 'daywork'
+      })
+    };
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 10000) : null;
+    if (ctrl) opts.signal = ctrl.signal;
+    var req;
+    try { req = window.fetch(API_BASE + '/need', opts); } catch (e) { req = Promise.reject(e); }
+    return Promise.resolve(req).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json().catch(function () { return {}; });
+    }).then(function (data) {
+      delete state.uploading[rec.key];
+      if (!data || data.ok !== true) throw new Error('bad response');
+      return data;
+    }, function (err) {
+      clearTimeout(timer);
+      delete state.uploading[rec.key];
+      throw err;
+    });
+  }
+
+  function flushPending() {
+    if (typeof window.fetch !== 'function') return;
+    loadApps().forEach(function (rec) {
+      if (!rec || rec.synced === true) return;
+      var req = uploadApp(rec);
+      if (!req) return;
+      req.then(function (data) {
+        var done = Object.assign({}, rec, { synced: true, no: (data && data.no) || '', orderId: (data && data.id) || '' });
+        delete done.pending;
+        saveApp(done, true);
+        updateAppliedButtons();
+      }, function () {});
+    });
+  }
+
+  function updateAppliedButtons() {
+    var btns = document.querySelectorAll('.apply-btn');
+    Array.prototype.forEach.call(btns, function (btn) {
+      var kind = btn.getAttribute('data-apply-kind');
+      var id = btn.getAttribute('data-apply-id');
+      var rec = findApp(kind, id);
+      if (rec && rec.synced === true) {
+        btn.classList.add('is-applied');
+        btn.textContent = kind === 'worker' ? '已联系 ✓' : '已报名 ✓';
+      } else if (rec && rec.pending) {
+        btn.textContent = '已存本机，待补传';
+      }
+    });
+  }
+
+  function renderExamples() {
+    var list = state.role === 'worker'
+      ? ['会开叉车，光谷，今天', '会做饭，武昌，今天', '做过保洁，洪山，明天', '能搬运，东西湖，今晚']
+      : ['招叉车工，光谷，今天', '找保洁，武昌，明天', '要搬运工，东西湖，今天', '招促销，光谷，周末'];
+    examplesEl.innerHTML = '';
+    list.forEach(function (text) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'example-chip';
+      b.textContent = text;
+      b.addEventListener('click', function () {
+        inputEl.value = text;
+        inputEl.focus();
+        showToast('例子填好了，点「吸一下」看看');
+      });
+      examplesEl.appendChild(b);
+    });
+  }
+
+  function renderExtract(extracted) {
+    if (!extracted.length) {
+      extractBox.hidden = true;
+      extractTagsEl.innerHTML = '';
+      return;
+    }
+    extractBox.hidden = false;
+    extractTagsEl.innerHTML = extracted.map(function (e) {
+      return '<span class="tag-chip"><span class="tag-kind">' + esc(e.kind) + '</span><b>' + esc(e.tag) + '</b><code>' + esc(e.code) + '</code></span>';
+    }).join('');
+  }
+
+  function renderJobCard(job, matched, force, index) {
+    var applied = findApp('job', job.id);
+    var btnText = '我要去';
+    var btnClass = 'apply-btn';
+    if (applied && applied.synced === true) { btnText = '已报名 ✓'; btnClass += ' is-applied'; }
+    else if (applied && applied.pending) { btnText = '已存本机，待补传'; }
+    return '' +
+      '<article class="result-card" data-job-id="' + esc(job.id) + '">' +
+        '<div class="card-top">' +
+          '<div><span class="job-id">' + esc(job.id) + '</span><h3 class="job-title">' + esc(job.t) + '</h3></div>' +
+          '<div class="pay">' + esc(job.pay) + '/' + esc(job.unit) + '</div>' +
+        '</div>' +
+        '<div class="meta-row">' +
+          '<span class="k-badge">契约' + esc(job.k) + '</span>' +
+          '<span class="meta-chip">区域 ' + esc(job.area) + '</span>' +
+          '<span class="meta-chip">时间 ' + esc(job.time) + '</span>' +
+          '<span class="meta-chip">时段 ' + esc(job.hours) + '</span>' +
+          (index === 0 ? '<span class="meta-chip">最匹配</span>' : '') +
+        '</div>' +
+        '<p class="boss-line">老板：' + esc(job.boss) + '</p>' +
+        '<p class="note">' + esc(job.note) + '</p>' +
+        '<p class="matched">磁力码交集 <b>' + esc(force) + '</b> · 命中：' + esc(matched.join(' · ')) + '</p>' +
+        '<button class="' + btnClass + '" type="button" data-apply-kind="job" data-apply-id="' + esc(job.id) + '">' + esc(btnText) + '</button>' +
+      '</article>';
+  }
+
+  function renderWorkerCard(worker, matched, force, index) {
+    var applied = findApp('worker', worker.id);
+    var btnText = '我要招';
+    var btnClass = 'apply-btn';
+    if (applied && applied.synced === true) { btnText = '已联系 ✓'; btnClass += ' is-applied'; }
+    else if (applied && applied.pending) { btnText = '已存本机，待补传'; }
+    return '' +
+      '<article class="result-card worker-card" data-worker-id="' + esc(worker.id) + '">' +
+        '<div class="card-top">' +
+          '<div><span class="job-id">' + esc(worker.id) + '</span><h3 class="job-title">' + esc(worker.n) + '</h3></div>' +
+          '<div class="k-badge">契约' + esc(worker.k) + '</div>' +
+        '</div>' +
+        '<div class="meta-row">' +
+          '<span class="meta-chip">区域 ' + esc(worker.area) + '</span>' +
+          '<span class="meta-chip">经验 ' + esc(worker.exp) + '</span>' +
+          (index === 0 ? '<span class="meta-chip">最匹配</span>' : '') +
+        '</div>' +
+        '<p class="matched">磁力码交集 <b>' + esc(force) + '</b> · 命中：' + esc(matched.join(' · ')) + '</p>' +
+        '<button class="' + btnClass + '" type="button" data-apply-kind="worker" data-apply-id="' + esc(worker.id) + '">' + esc(btnText) + '</button>' +
+      '</article>';
+  }
+
+  function renderEmpty(text) {
+    resultsCount.textContent = '0 个结果';
+    resultsEl.innerHTML = '<div class="empty-box">' + esc(text) + '</div>';
+  }
+
+  function doAbsorb() {
+    var text = inputEl.value.trim();
+    if (!text) {
+      showToast(state.role === 'worker' ? '先说一句你会什么，再点「吸一下」' : '先说一句你要招什么人，再点「吸一下」');
+      inputEl.focus();
+      return;
+    }
+    var extracted = extractTags(text);
+    state.extracted = extracted;
+    renderExtract(extracted);
+    resultsSection.hidden = false;
+    if (state.role === 'worker') {
+      resultsTitle.textContent = '吸到的活';
+      var matches = matchJobs(extracted);
+      resultsCount.textContent = matches.length + ' 个结果';
+      if (!extracted.length) {
+        renderEmpty('没识别到技能、地区或时间标签，试试：会开叉车，光谷，今天');
+        return;
+      }
+      if (!matches.length) {
+        renderEmpty('暂时没吸到匹配的活，换个说法或补充地区和时间试试。');
+        return;
+      }
+      resultsEl.innerHTML = matches.map(function (m, i) { return renderJobCard(m.item, m.matched, m.force, i); }).join('');
+    } else {
+      resultsTitle.textContent = '吸到的工人';
+      var wmatches = matchWorkers(extracted);
+      resultsCount.textContent = wmatches.length + ' 个结果';
+      if (!extracted.length) {
+        renderEmpty('没识别到技能或地区标签，试试：招叉车工，光谷，今天');
+        return;
+      }
+      if (!wmatches.length) {
+        renderEmpty('暂时没吸到匹配的工人，换个说法或补充地区试试。');
+        return;
+      }
+      resultsEl.innerHTML = wmatches.map(function (m, i) { return renderWorkerCard(m.item, m.matched, m.force, i); }).join('');
+    }
+    updateAppliedButtons();
+  }
+
+  function setRole(role) {
+    state.role = role;
+    var isWorker = role === 'worker';
+    $('roleWorker').classList.toggle('active', isWorker);
+    $('roleWorker').setAttribute('aria-pressed', isWorker ? 'true' : 'false');
+    $('roleBoss').classList.toggle('active', !isWorker);
+    $('roleBoss').setAttribute('aria-pressed', !isWorker ? 'true' : 'false');
+    $('inputLabel').textContent = isWorker ? '说一句你会什么、在哪、什么时候有空' : '说一句你要招什么人、在哪、什么时候要';
+    inputEl.placeholder = isWorker ? '比如：会开叉车，光谷，今天' : '比如：招叉车工，光谷，今天';
+    inputEl.value = '';
+    resultsSection.hidden = true;
+    resultsEl.innerHTML = '';
+    extractBox.hidden = true;
+    extractTagsEl.innerHTML = '';
+    renderExamples();
+  }
+
+  function needTextFor(kind, item) {
+    if (kind === 'job') {
+      return String(item.t || '') + ' ' + (item.tags || []).join(' ');
+    }
+    return String(item.n || '') + ' ' + (item.tags || []).join(' ');
+  }
+
+  function openModal() {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    state.applying = null;
+    submitBtn.disabled = false;
+    submitBtn.textContent = '提交报名';
+    contactErr.hidden = true;
+    contactErr.textContent = '';
+  }
+
+  function showFormView() {
+    applySuccessView.hidden = true;
+    applyFormView.hidden = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = '提交报名';
+    contactErr.hidden = true;
+  }
+
+  function showSuccessView(rec) {
+    applyFormView.hidden = true;
+    applySuccessView.hidden = false;
+    var no = rec.no || rec.orderId || '';
+    successNo.textContent = '单号：' + no;
+    successDesc.textContent = state.applying && state.applying.kind === 'worker'
+      ? '已提交，工人会按你留的联系方式联系你。'
+      : '已提交，老板会按你留的联系方式联系你。';
+    updateAppliedButtons();
+  }
+
+  function openApply(kind, id) {
+    var item = null;
+    if (kind === 'job') {
+      item = JOBS.filter(function (j) { return j.id === id; })[0] || null;
+    } else {
+      item = WORKERS.filter(function (w) { return w.id === id; })[0] || null;
+    }
+    if (!item) return;
+    var key = appKey(kind, id);
+    var rec = findApp(kind, id);
+    state.applying = { kind: kind, id: id, item: item, key: key };
+    if (rec && rec.synced === true) {
+      showSuccessView(rec);
+      openModal();
+      return;
+    }
+    showFormView();
+    modalTitle.textContent = kind === 'worker' ? '留个电话，让工人联系你' : '留个电话，老板直接联系你';
+    modalSub.textContent = (kind === 'worker' ? item.n : item.t) + ' · 留电话或微信，方便对方直接联系你';
+    contactInput.value = (rec && rec.contact) || '';
+    try { contactInput.value = contactInput.value || window.localStorage.getItem(LAST_CONTACT_KEY) || ''; } catch (e) {}
+    contactErr.hidden = true;
+    openModal();
+    setTimeout(function () { try { contactInput.focus(); } catch (e) {} }, 60);
+  }
+
+  function setAppliedSuccess(rec) {
+    var saved = Object.assign({}, rec, { synced: true, no: (rec.no || ''), orderId: (rec.orderId || '') });
+    delete saved.pending;
+    saveApp(saved, true);
+    updateAppliedButtons();
+    showSuccessView(saved);
+    showToast('已提交，单号 ' + (saved.no || saved.orderId || ''));
+  }
+
+  function setAppliedPending(rec) {
+    var saved = Object.assign({}, rec, { synced: false, pending: true });
+    saveApp(saved, false);
+    updateAppliedButtons();
+    showToast('已存本机，联网后补传');
+  }
+
+  function submitApply() {
+    if (!state.applying) return;
+    var phone = contactInput.value.trim();
+    if (!phone) {
+      contactErr.textContent = '请先填电话或微信';
+      contactErr.hidden = false;
+      contactInput.focus();
+      return;
+    }
+    contactErr.hidden = true;
+    var applying = state.applying;
+    var item = applying.item;
+    var rec = {
+      key: applying.key,
+      kind: applying.kind,
+      id: applying.id,
+      title: applying.kind === 'worker' ? item.n : item.t,
+      need: needTextFor(applying.kind, item),
+      contact: phone,
+      at: new Date().toISOString(),
+      source: 'daywork'
+    };
+    try { window.localStorage.setItem(LAST_CONTACT_KEY, phone); } catch (e) {}
+    submitBtn.disabled = true;
+    submitBtn.textContent = '提交中…';
+    var req = uploadApp(rec);
+    if (!req) { submitBtn.disabled = false; submitBtn.textContent = '提交报名'; return; }
+    req.then(function (data) {
+      rec.no = (data && data.no) || '';
+      rec.orderId = (data && data.id) || '';
+      setAppliedSuccess(rec);
+    }, function () {
+      setAppliedPending(rec);
+      closeModal();
+    });
+  }
+
+  $('absorbBtn').addEventListener('click', doAbsorb);
+  inputEl.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') doAbsorb();
+  });
+  $('roleWorker').addEventListener('click', function () { setRole('worker'); });
+  $('roleBoss').addEventListener('click', function () { setRole('boss'); });
+  resultsEl.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.apply-btn') : null;
+    if (!btn) return;
+    var kind = btn.getAttribute('data-apply-kind');
+    var id = btn.getAttribute('data-apply-id');
+    openApply(kind, id);
+  });
+  $('modalClose').addEventListener('click', closeModal);
+  $('successClose').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) {
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-modal-close') === '1') closeModal();
+  });
+  submitBtn.addEventListener('click', submitApply);
+  contactInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); submitApply(); }
+  });
+  window.addEventListener('online', flushPending);
+
+  function applyConfig() {
+    document.documentElement.style.setProperty('--theme', CONFIG.theme);
+    document.documentElement.style.setProperty('--theme2', CONFIG.theme2);
+    document.title = CONFIG.brand + ' · ' + CONFIG.slogan;
+    $('brandName').textContent = CONFIG.brand;
+    $('slogan').textContent = CONFIG.slogan;
+    $('footMain').textContent = CONFIG.foot;
+    $('footSub').textContent = CONFIG.footSub;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', CONFIG.theme);
+    $('statJobs').textContent = '今日岗位 ' + JOBS.filter(function (j) { return Number(j.k) >= MIN_K; }).length;
+    $('statWorkers').textContent = '附近工人 ' + WORKERS.filter(function (w) { return Number(w.k) >= MIN_K; }).length;
+  }
+
+  applyConfig();
+  renderExamples();
+  flushPending();
+})();
+</script>
+</body>
+</html>

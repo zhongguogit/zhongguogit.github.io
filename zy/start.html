@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261207f';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261220a';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261205b";
+  var V = "20261220a";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -62,7 +62,13 @@ h1{font-size:20px;letter-spacing:.5px}
 .slogan{margin-top:6px;font-size:13px;color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
 h2{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:10px;letter-spacing:.4px}
-.kinds{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.kinds,.kinds-more{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.more-services{margin:-2px 0 4px}
+.more-services summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;background:rgba(127,127,127,.06)}
+.more-services summary::-webkit-details-marker{display:none}
+.more-services summary::after{content:"展开 ▾";font-size:12px;font-weight:400}
+.more-services[open] summary::after{content:"收起 ▴"}
+.more-services .kinds-more{margin:8px 0 10px}
 .kind{flex:0 0 auto;width:128px;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:13px;line-height:1.35;text-align:left;cursor:pointer;color:var(--text)}
 .kind.on{border-color:var(--text);background:var(--text);color:#fff}
 textarea{width:100%;min-height:132px;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical;background:#fff}
@@ -187,19 +193,24 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
       </div>
       <button type="button" id="openPharmacy">打开药铺</button>
     </div>
-    <div class="kinds">
-      <button class="kind on" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
-      <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（直接生成）</button>
-      <button class="kind" data-kind="video">视频 10 元/条（本地生成·约 30-60 分钟）</button>
-      <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
-      <button class="kind" data-kind="drama" data-prem="fast" data-price="59">快版短剧 59 元（3 分镜以内·提前预约）</button>
-      <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
+    <div class="kinds" id="go-kind">
+      <button class="kind on" data-kind="drama" data-prem="fast" data-price="59">快版短剧 59 元（3 分镜以内·提前预约）</button>
     </div>
+    <details class="more-services" id="moreServices">
+      <summary>其他服务</summary>
+      <div class="kinds-more">
+        <button class="kind" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
+        <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（直接生成）</button>
+        <button class="kind" data-kind="video">视频 10 元/条（本地生成·约 30-60 分钟）</button>
+        <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
+        <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
+      </div>
+    </details>
     <div class="step">① 填入提示词 ↓</div>
     <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
     <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
     <button class="primary" id="submitBtn">输入激活码，开始制作</button>
-    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 L</span></p>
+    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 M</span></p>
   </section>
 
   <section class="card" id="orderCard" style="display:none">
@@ -298,9 +309,9 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
 const $ = s => document.querySelector(s);
 const API_BASE = "https://37narhmsesgpa26p6gu.traesite.cn";
 const api = (path, opt) => fetch(API_BASE + path, opt).then(r => r.json());
-let kind = "image";
-let fastMode = false;
-let promptPrefix = "【原创】";
+let kind = "drama";
+let fastMode = true;
+let promptPrefix = "【快剧】";
 let orderId = localStorage.getItem("zy_order_id") || "";
 let lastChatTs = 0;
 let chatSeen = new Set();
@@ -374,6 +385,9 @@ document.querySelectorAll(".kind").forEach(b => {
   };
 });
 
+function resetKindsScroll(){ document.querySelectorAll(".kinds,.kinds-more").forEach(el => { el.scrollLeft = 0; }); }
+resetKindsScroll();
+window.addEventListener("load", resetKindsScroll);
 
 $("#submitBtn").onclick = async () => {
   if(mailPending) return toast("这档请发邮件预约；想在线直接出单，请点上面的「原创图 / 视频」");

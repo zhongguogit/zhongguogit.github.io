@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261221i';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261221j';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261221i";
+  var V = "20261221j";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -976,6 +976,7 @@ setInterval(refreshChat, 4000);
   var top = $("#promptTop"), real = $("#prompt"), go = $("#submitTop");
   if(!top || !real || !go) return;
   top.addEventListener("input", function(){ real.value = top.value; });
+  real.addEventListener("input", function(){ top.value = real.value; });
   go.addEventListener("click", function(){
     if(top.value.trim()) real.value = top.value;
     var b = $("#submitBtn");

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261221z';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261221s';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -1720,35 +1720,36 @@ updateState();
   window.zyIsMuted=function(){return MUTE};
   /* 首次手势解锁声音：浏览器禁止"有声自动播放"，上滑/点击是第一合法时机 */
   var _gest=false;
+  /* 持续监听：每次触摸/点击都把当前这条开声，之后每条新片都按"已解锁"处理 */
   function _gestureUnlock(){
     _gest=true;
     if(!MUTE){
       try{
         var v=active&&active.querySelector('video');
-        if(v){v.muted=false;var q=v.play();if(q&&q.catch)q.catch(function(){});}
+        if(v&&v.muted){v.muted=false;var q=v.play();if(q&&q.catch)q.catch(function(){});}
       }catch(e){}
     }
-    document.removeEventListener('touchstart',_gestureUnlock,true);
-    document.removeEventListener('click',_gestureUnlock,true);
-    document.removeEventListener('wheel',_gestureUnlock,true);
-    document.removeEventListener('keydown',_gestureUnlock,true);
   }
-  document.addEventListener('touchstart',_gestureUnlock,true);
-  document.addEventListener('click',_gestureUnlock,true);
-  document.addEventListener('wheel',_gestureUnlock,true);
-  document.addEventListener('keydown',_gestureUnlock,true);
+  ['touchstart','click','wheel','keydown'].forEach(function(ev){
+    document.addEventListener(ev,_gestureUnlock,true);
+  });
   function playSlide(el){
     if(!el)return;
     var d=itemOf(el),v=el.querySelector('video');
     if(!v.getAttribute('data-loaded')){v.src=d.src;v.setAttribute('data-loaded','1')}
     if(d.start&&(v.readyState===0||v.currentTime<d.start-1)){try{v.currentTime=d.start}catch(e){}}
-    v.muted=true;
-    var p=v.play();
+    /* 想要声音 = 没被静音 且 用户已在本页做过手势 */
+    var want = !MUTE && _gest;
+    v.muted = !want;
+    var p = v.play();
     if(p&&p.then){
-      p.then(function(){if(!MUTE&&_gest)v.muted=false}).catch(function(){
-        /* 自动播放被拒：等这一条可播时再试一次，绝不重新加载，避免反复下载造成卡顿 */
+      p.then(function(){ if(!MUTE) v.muted=false; }).catch(function(){
+        /* 有声被拒：先静音播起来，等能播时再开声，不重新加载 */
+        v.muted=true;
+        var q0=v.play(); if(q0&&q0.catch)q0.catch(function(){});
         v.addEventListener('canplay',function(){
-          if(active!==el)return;
+          if(active!==el||MUTE)return;
+          v.muted=false;
           var q=v.play();if(q&&q.catch)q.catch(function(){});
         },{once:true});
       });

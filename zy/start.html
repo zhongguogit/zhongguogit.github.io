@@ -219,6 +219,7 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
         </div>
       </div>
     </div>
+    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。</p>
   </section>
 
   <section class="card" id="toolsCard">
@@ -339,7 +340,7 @@ function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add(
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 /* ---------- 总开关：config.json 可随时关站/切换是否要激活码 ---------- */
-const SITE = { open: true, require_code: false, closed_text: "暂停接单：系统升级中，请稍后再来或联系客服。" };
+const SITE = { open: true, require_code: true, closed_text: "暂停接单：系统升级中，请稍后再来或联系客服。" };
 function applyConfig(){
   const btn = $("#submitBtn"), tip = $("#siteClosed");
   if(!SITE.open){
@@ -347,7 +348,7 @@ function applyConfig(){
     if(btn){ btn.disabled = true; btn.textContent = "暂停接单"; }
   }else{
     if(tip) tip.style.display = "none";
-    if(btn){ btn.disabled = false; btn.textContent = SITE.require_code ? "输入激活码，开始制作" : "开始制作"; }
+    if(btn){ btn.disabled = false; btn.textContent = SITE.require_code ? "开始制作" : "已付款，开始制作"; }
   }
 }
 fetch("config.json?t=" + Date.now(), { cache: "no-store" })
@@ -707,8 +708,8 @@ $("#btnActivate").onclick = async () => {
   } catch(e){ toast("激活失败：" + e.message); }
 };
 let taps=0,tT=null;document.querySelector("h1").onclick=()=>{taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");}};
-$("#modePay").onclick = () => { $("#payCardOld").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = SITE.require_code ? "输入激活码，开始制作" : "开始制作"; };
-$("#modeTest").onclick = () => { $("#payCardOld").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = SITE.require_code ? "输入激活码，开始制作" : "开始制作"; };
+$("#modePay").onclick = () => { $("#payCardOld").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "开始制作"; };
+$("#modeTest").onclick = () => { $("#payCardOld").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "开始制作"; };
 updateMemberUI();
 
 /* ---------- 灵感药铺（免费） ---------- */

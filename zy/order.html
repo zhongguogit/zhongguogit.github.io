@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261221l';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261221m';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261221l";
+  var V = "20261221m";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -749,7 +749,18 @@ async function refreshOrder(){
   if(!orderId) return;
   try {
     const r = await api("/api/orders/" + encodeURIComponent(orderId));
-    if(r.order){ if(r.order.resultUrl) r.order.resultUrl = API_BASE + r.order.resultUrl; renderOrder(r.order); }
+    if(r.order){ if(r.order.resultUrl) r.order.resultUrl = API_BASE + r.order.resultUrl; renderOrder(r.order); return; }
+    if(r && r.error && String(r.error).indexOf("不存在") >= 0){
+      const dead = orderId;
+      orderId = "";
+      try{ localStorage.removeItem("zy_order_id"); }catch(e){}
+      try{
+        const a = myOrders().filter(function(x){ return x !== dead; });
+        localStorage.setItem("zy_my_orders", JSON.stringify(a));
+      }catch(e){}
+      renderOrder(null);
+      toast("订单 " + dead + " 已失效（服务器无此单），请重新下单");
+    }
   } catch(e){}
 }
 

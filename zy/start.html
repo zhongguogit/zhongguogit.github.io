@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261221d';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261221e';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261221d";
+  var V = "20261221e";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -899,6 +899,13 @@ setInterval(refreshChat, 4000);
     if(top.value.trim()) real.value = top.value;
     var b = $("#submitBtn");
     if(b && b.disabled) return toast("正在提交，请稍候…");
+    if(SITE.require_code && !memberOK()){
+      var ci = $("#codeInput");
+      toast("还没激活：先在下方「① 付款开通」输入激活码（自己测试就用码代替付款）");
+      if(ci){ ci.scrollIntoView({behavior:"smooth", block:"center"}); setTimeout(function(){ ci.focus(); }, 300); }
+      return;
+    }
+    if(!real.value.trim()) return toast("先写需求");
     if(b) b.click();
   });
 })();

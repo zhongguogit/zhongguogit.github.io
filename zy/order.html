@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261221c';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261221d';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261221b";
+  var V = "20261221d";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -80,15 +80,14 @@ button.primary:disabled{opacity:.5}
 .payright{width:100%}
 .qrwrap{text-align:center}
 .qrcap{font-size:12.5px;color:var(--muted);margin-top:6px}
-.payright input{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:#fff;color:#111}
-.payright input::placeholder{color:#8b93a7}
+.payright input{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
 .payright .primary{margin-top:8px}
 .lock{font-size:12px;color:var(--muted);margin-top:8px}
-.modes{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.modes button{flex:none;width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:9px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer;color:var(--text);transition:flex-basis .2s ease}
+.modes{display:flex;gap:8px;margin-bottom:10px}
+.modes button{flex:1 1 50%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:9px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer;color:var(--text);transition:flex-basis .2s ease}
 .modes button.on{background:var(--text);color:#fff;border-color:var(--text)}
 #modeTest{display:none}
-#payCardOld.testmode .qrwrap,#payCardOld.testmode .priceLines{display:none}
+#payCard.testmode .qrwrap,#payCard.testmode .priceLines{display:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:14px}
 .badge{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .badge.waiting{color:var(--warn);border-color:#fcd34d;background:#fffbeb}
@@ -169,51 +168,35 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
 .tpl-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .tpl-fields input{border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px;background:#fff;width:100%}
 .tpl-apply{width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px;background:#f4b942;color:#3a2a05;font:inherit;font-weight:800;cursor:pointer}
-#payCard .step{font-size:14px;margin:0 0 6px}
-#payCard .step.mt{margin-top:12px}
-#payCard .flowpay{display:flex;gap:12px;align-items:center}
-#payCard .qrwrap{flex:none;width:132px}
-#payCard .qr{width:132px;height:132px}
-#payCard .payright{flex:1;min-width:0}
-.payamt{font-size:18px;font-weight:800;color:#b23a30;line-height:1.3}
+/* ===== 顶部三步（本次唯一新增区块，下方原有结构一行未动） ===== */
+#quickTop .step{font-size:14px;margin:0 0 6px}
+#quickTop .step.mt{margin-top:12px}
+#quickTop .flowpay{display:flex;gap:12px;align-items:center}
+#quickTop .qrwrap{flex:none;width:132px}
+#quickTop .qr{width:132px;height:132px}
+#quickTop .payright{flex:1;min-width:0}
+#quickTop #promptTop{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:#fff;color:#111}
+#quickTop #promptTop::placeholder{color:#8b93a7}
+#quickTop #submitTop{margin-top:0}
+.payamt{font-size:18px;font-weight:800;line-height:1.3;color:var(--gold,#f6cb83)}
 .payamt small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px}
-#prompt{min-height:96px}
-#payCard .start{margin-top:12px}
-#payCard #submitBtn{margin-top:0}
-#payCard .verline{margin-top:6px;font-size:12.5px}
-@media (max-width:520px){
-  #payCard{min-height:calc(100vh - 26px);display:flex;flex-direction:column}
-  #payCard #prompt{flex:1}
-  #payCard .start{margin-top:auto;padding-top:14px}
-}
+/* 激活码输入框：深色主题下原本是白底近白字，打进去看不见，这里只改颜色 */
+.payright input{background:#fff;color:#111}
+.payright input::placeholder{color:#8b93a7}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <section class="card" id="payCard">
+  <section class="card" id="quickTop">
     <div class="step">① 扫码付款</div>
     <div class="flowpay">
       <div class="qrwrap"><img class="qr" src="https://zhongguogit.github.io/zhiying/qr-pay.png?v=20261205b" alt="微信收款码"><div class="qrcap">微信支付 · 扫码付款</div></div>
-      <div class="payright">
-        <div class="payamt">快版短剧 59 元<small>3 分镜以内</small></div>
-      </div>
+      <div class="payright"><div class="payamt">快版短剧 59 元<small>3 分镜以内</small></div></div>
     </div>
     <div class="step mt">② 填提示词</div>
-    <div class="kinds" id="go-kind">
-      <button class="kind on" data-kind="drama" data-prem="fast" data-price="59">快版短剧 59 元（3 分镜以内·提前预约）</button>
-      <button class="kind" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
-      <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（直接生成）</button>
-      <button class="kind" data-kind="video">视频 10 元/条（本地生成·约 30-60 分钟）</button>
-      <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
-      <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
-    </div>
-    <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
-    <div class="start">
-      <div class="step">③ 开始制作</div>
-      <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
-      <button class="primary" id="submitBtn">开始制作</button>
-      <p class="muted verline"><span style="color:#c8102e">页面版本 N</span></p>
-    </div>
+    <input id="promptTop" type="text" autocomplete="off" placeholder="一句话写清想要什么画面，例如：古装女子站在城墙上，黄昏，逆光，电影感">
+    <div class="step mt">③ 开始制作</div>
+    <button class="primary" id="submitTop">开始制作</button>
   </section>
 
   <header>
@@ -234,7 +217,7 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
       </div>
       <div style="display:flex;gap:9px;align-items:flex-start">
         <b style="flex:none;width:22px;height:22px;border-radius:50%;background:#b23a30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">2</b>
-        <span><b>扫码付款、领激活码</b>：扫上方微信码付款，把付款截图发给客服领取激活码，在「① 付款开通」里输入并点「激活」。<br><a href="#codeInput" style="font-size:12px;font-weight:800;color:#c8102e">👉 不懂点这里，直达输入激活码</a></span>
+        <span><b>扫码付款、领激活码</b>：扫上方微信码付款，把付款截图发给客服领取激活码，在「① 付款开通」里输入并点「激活」。<br><a href="#payCard" style="font-size:12px;font-weight:800;color:#c8102e">👉 不懂点这里，直达输入激活码</a></span>
       </div>
       <div style="display:flex;gap:9px;align-items:flex-start">
         <b style="flex:none;width:22px;height:22px;border-radius:50%;background:#b23a30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">3</b>
@@ -261,7 +244,7 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
     </div>
   </section>
 
-  <section class="card" id="payCardOld">
+  <section class="card" id="payCard">
     <h2>① 付款开通</h2>
     <div class="modes">
       <button id="modePay" class="on">客户付费</button>
@@ -294,7 +277,6 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
         </div>
       </div>
     </div>
-    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。</p>
   </section>
 
 <script>
@@ -334,7 +316,7 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
 })();
 </script>
 
-  <section class="card" id="toolsCard">
+  <section class="card">
     <h2>② 提交需求</h2>
     <div class="inspire">
       <div>
@@ -350,6 +332,16 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
       <button type="button" class="tpl-apply" id="tplApply">套入模板 → 自动选快版短剧</button>
       <div class="muted" id="tplTip" style="font-size:11.5px;margin-top:6px">套入后会自动填好剧情并选「快版短剧」，再点「预览分镜」看效果。</div>
     </div>
+    <div class="kinds" id="go-kind">
+      <button class="kind on" data-kind="drama" data-prem="fast" data-price="59">快版短剧 59 元（3 分镜以内·提前预约）</button>
+      <button class="kind" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
+      <button class="kind" data-kind="drama" data-prem="slow" data-prefix="【慢剧】">慢版短剧 30 元（直接生成）</button>
+      <button class="kind" data-kind="video">视频 10 元/条（本地生成·约 30-60 分钟）</button>
+      <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
+      <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
+    </div>
+    <div class="step">① 填入提示词 ↓</div>    <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
+    <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
     <div class="shot-preview" id="shotPreview" style="display:none">
       <div class="sp-head">
         <b>🎬 预览分镜（免费·可修改）</b>
@@ -359,6 +351,8 @@ p.feedsaved{margin-top:8px;font-size:13px;color:#16a34a;font-weight:600}
       <div class="sp-list" id="shotList"></div>
       <div class="sp-tip" id="shotTip" style="display:none">这 3 条就是最终生成的画面，确认无误再点下方按钮。</div>
     </div>
+    <button class="primary" id="submitBtn">输入激活码，开始制作</button>
+    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 N</span></p>
   </section>
 
   <section class="card" id="orderCard" style="display:none">
@@ -477,7 +471,7 @@ function applyConfig(){
     if(btn){ btn.disabled = true; btn.textContent = "暂停接单"; }
   }else{
     if(tip) tip.style.display = "none";
-    if(btn){ btn.disabled = false; btn.textContent = SITE.require_code ? "开始制作" : "已付款，开始制作"; }
+    if(btn){ btn.disabled = false; btn.textContent = SITE.require_code ? "输入激活码，开始制作" : "已付款，开始制作"; }
   }
 }
 fetch("config.json?t=" + Date.now(), { cache: "no-store" })
@@ -906,8 +900,8 @@ $("#btnActivate").onclick = async () => {
   } catch(e){ toast("激活失败：" + e.message); }
 };
 let taps=0,tT=null;document.querySelector("h1").onclick=()=>{taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");}};
-$("#modePay").onclick = () => { $("#payCardOld").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "开始制作"; };
-$("#modeTest").onclick = () => { $("#payCardOld").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "开始制作"; };
+$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
+$("#modeTest").onclick = () => { $("#payCard").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
 updateMemberUI();
 
 /* ---------- 灵感药铺（免费） ---------- */
@@ -1160,7 +1154,7 @@ setInterval(refreshChat, 4000);
         b.innerHTML = '✅ 已收到你的剧情，已自动填进下面的框、并选好「快版短剧 59 元」。<br>' +
           '下一步：<b>付款 59 元 → 找客服领激活码 → 点「开始制作」</b>。<br>' +
           '<span style="font-weight:400">已激活的用户会自动开始，不用再点。</span>';
-        var host = document.querySelector('header');
+        var host = document.querySelector('section.card');
         if(host && host.parentNode) host.parentNode.insertBefore(b, host);
       }catch(e){}
       /* 说话直达：已激活就直接提交，全程不用再点 */
@@ -1202,6 +1196,21 @@ document.querySelectorAll('#fastPresets .fx').forEach(function(b){
     if(sp) setTimeout(function(){ sp.scrollIntoView({behavior:'smooth',block:'center'}); }, 150);
   };
 });
+</script>
+
+<script>
+/* 顶部三步：只把文字同步到原有 #prompt，再触发原有 #submitBtn；下方逻辑零改动 */
+(function(){
+  var top = $("#promptTop"), real = $("#prompt"), go = $("#submitTop");
+  if(!top || !real || !go) return;
+  top.addEventListener("input", function(){ real.value = top.value; });
+  go.addEventListener("click", function(){
+    if(top.value.trim()) real.value = top.value;
+    var b = $("#submitBtn");
+    if(b && b.disabled) return toast("正在提交，请稍候…");
+    if(b) b.click();
+  });
+})();
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "open": true,
-  "require_code": true,
+  "require_code": false,
   "closed_text": "暂停接单：当前排队已满或系统维护中，请稍后再来，或联系客服。",
   "fast_open": false,
   "fast_key": "ZYFAST-2026"

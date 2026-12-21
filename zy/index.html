@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261220c';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261221a';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261220c";
+  var V = "20261221a";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -226,51 +226,36 @@ button.primary:active{transform:translateY(1px)}
 .btn-agent:hover{background:linear-gradient(120deg,rgba(246,203,131,.24),rgba(109,94,252,.24))}
 a.dl{color:#8fb3ff}
 #siteClosed{background:rgba(248,113,113,.12)!important;border-color:rgba(248,113,113,.4)!important;color:#fca5a5!important}
+#payCard .step{font-size:14px;margin:0 0 6px}
+#payCard .step.mt{margin-top:12px}
+#payCard .flowpay{display:flex;gap:12px;align-items:center}
+#payCard .qrwrap{flex:none;width:132px}
+#payCard .qr{width:132px;height:132px}
+#payCard .payright{flex:1;min-width:0}
+.payamt{font-size:18px;font-weight:800;color:var(--gold);line-height:1.3}
+.payamt small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px}
+#prompt{min-height:96px}
+#payCard .start{margin-top:12px}
+#payCard #submitBtn{margin-top:0}
+#payCard .verline{margin-top:6px;font-size:12.5px}
+@media (max-width:520px){
+  #payCard{min-height:calc(100vh - 26px);display:flex;flex-direction:column}
+  #payCard #prompt{flex:1}
+  #payCard .start{margin-top:auto;padding-top:14px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="hero-badge"><i></i>GLOBAL AI FILM PLATFORM</div>
-    <a href="https://zhongguogit.github.io/zhiying/" style="display:inline-block;font-size:14px;color:#2563eb;text-decoration:none;margin-bottom:6px">← 返回智影智能体</a>
-    <a href="../zhiying/about.html" style="display:inline-block;font-size:14px;color:#2563eb;text-decoration:none;margin:0 0 6px 12px">智影 AI 是什么 →</a>
-    <a href="../group/" style="display:inline-block;font-size:14px;color:#2563eb;text-decoration:none;margin:0 0 6px 12px">集团门户 →</a>
-    <h1>智影 · 排队交付<small>全球 AI 影视交付平台</small></h1>
-    <div class="slogan">全球断网、全球无 AI？这里照样出图、出视频。</div>
-    <div class="slogan" id="queueLine">正在读取队列…</div>
-    <div class="hero-chips"><span>全本地生成</span><span>不依赖海外模型</span><span>7×24 排队交付</span><span>激活码直连</span></div>
-    <div class="ref-banner" id="refBanner" style="display:none"></div>
-  </header>
-
   <section class="card" id="payCard">
-    <h2>① 付款开通</h2>
-    <div class="modes">
-      <button id="modePay" class="on">客户付费</button>
-      <button id="modeTest">我自己测试</button>
-    </div>
-    <div class="paygrid">
+    <div class="step">① 扫码付款</div>
+    <div class="flowpay">
       <div class="qrwrap"><img class="qr" src="https://zhongguogit.github.io/zhiying/qr-pay.png?v=20261205b" alt="微信收款码"><div class="qrcap">微信支付 · 扫码付款</div></div>
       <div class="payright">
-        <div class="muted priceLines">原创图 2 元/张（约 6 分钟·无水印）· 视频 10 元/条（本地生成·约 30-60 分钟）· 分身出演 15 元/条 · 慢版短剧 30 元（直接生成）· 修图 3 元/张起<br><small>全部为本地生成，不经过云端加速；快版短剧 59 元（3 分镜以内）激活后直接生成。</small></div>
-        <div class="muted priceLines">扫码付款后，把付款截图发给客服领取激活码；输入激活码才能开始制作，没码不能出单。<br><small>效果说明：视频档为轻微动态（人物微动、镜头缓移）。跑步、打斗、跳舞等大动作请先联系客服推荐方案，避免落差。</small></div>
-        <div class="codewrap">
-          <input id="codeInput" placeholder="输入激活码" autocomplete="off">
-          <button class="primary" id="btnActivate">激活</button>
-          <div class="lock" id="memberState">当前：未开通</div>
-        </div>
+        <div class="payamt">快版短剧 59 元<small>3 分镜以内</small></div>
       </div>
     </div>
-  </section>
-
-  <section class="card">
-    <h2>② 提交需求</h2>
-    <div class="inspire">
-      <div>
-        <b>没灵感？去灵感药铺抓几味（免费）</b>
-        <span>九个抽屉随便抓，抓完一键填进下面的需求框</span>
-      </div>
-      <button type="button" id="openPharmacy">打开药铺</button>
-    </div>
+    <div class="step mt">② 填提示词</div>
     <div class="kinds" id="go-kind">
       <button class="kind on" data-kind="drama" data-prem="fast" data-price="59">快版短剧 59 元（3 分镜以内·提前预约）</button>
       <button class="kind" data-kind="image" data-prefix="【原创】">原创图 2 元/张（约 6 分钟·精绘无水印）</button>
@@ -279,11 +264,41 @@ a.dl{color:#8fb3ff}
       <button class="kind" data-kind="faced">分身出演 15 元（生成+贴脸）</button>
       <button class="kind" data-kind="edit">修图 3 元（去物/改色/老照片/海报）</button>
     </div>
-    <div class="step">① 填入提示词 ↓</div>
-    <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
     <textarea id="prompt" placeholder="想要什么画面？例如：古装女子站在城墙上，黄昏，逆光，电影感"></textarea>
-    <button class="primary" id="submitBtn">输入激活码，开始制作</button>
-    <p class="muted" style="margin-top:8px">先扫码付款 → 找客服拿激活码 → 输入激活码才能出单。<span style="color:#c8102e">页面版本 N</span></p>
+    <div class="start">
+      <div class="step">③ 开始制作</div>
+      <p id="siteClosed" class="muted" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600"></p>
+      <button class="primary" id="submitBtn">开始制作</button>
+      <p class="muted verline"><span style="color:#c8102e">页面版本 N</span></p>
+    </div>
+  </section>
+
+  <header class="hero">
+    <div class="hero-badge"><i></i>GLOBAL AI FILM PLATFORM</div>
+    <a href="https://zhongguogit.github.io/zhiying/" style="display:inline-block;font-size:14px;color:#2563eb;text-decoration:none;margin-bottom:6px">← 返回智影智能体</a>
+    <a href="../zhiying/about.html" style="display:inline-block;font-size:14px;color:#2563eb;text-decoration:none;margin:0 0 6px 12px">智影 AI 是什么 →</a>
+    <a href="../group/" style="display:inline-block;font-size:14px;color:#2563eb;text-decoration:none;margin:0 0 6px 12px">集团门户 →</a>
+    <h1>智影 · 排队交付<small>全球 AI 影视交付平台</small></h1>
+    <div class="slogan">全球断网、全球无 AI？这里照样出图、出视频。</div>
+    <div class="slogan" id="queueLine">正在读取队列…</div>
+    <div class="hero-chips"><span>全本地生成</span><span>不依赖海外模型</span><span>7×24 排队交付</span><span>先看效果再付钱</span></div>
+    <div class="ref-banner" id="refBanner" style="display:none"></div>
+  </header>
+
+  <section class="card" id="toolsCard">
+    <h2>模板与灵感 · 辅助填词</h2>
+    <p class="muted" style="margin:-2px 0 10px;font-size:12.5px;line-height:1.7">原创图 2 元/张（约 6 分钟·无水印）· 视频 10 元/条（本地生成·约 30-60 分钟）· 分身出演 15 元/条 · 慢版短剧 30 元（直接生成）· 修图 3 元/张起；快版短剧 59 元（3 分镜以内）。全部为本地生成，不经过云端加速。<br>效果说明：视频档为轻微动态（人物微动、镜头缓移）。跑步、打斗、跳舞等大动作请先联系客服推荐方案，避免落差。</p>
+    <div class="inspire">
+      <div>
+        <b>没灵感？去灵感药铺抓几味（免费）</b>
+        <span>九个抽屉随便抓，抓完一键填进上面的需求框</span>
+      </div>
+      <button type="button" id="openPharmacy">打开药铺</button>
+    </div>
+    <div class="modes" style="margin:0">
+      <button id="modePay" class="on">客户付费</button>
+      <button id="modeTest">我自己测试</button>
+    </div>
   </section>
 
   <section class="card" id="orderCard" style="display:none">
@@ -392,8 +407,8 @@ let chatSeen = new Set();
 function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"), 1800); }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-/* ---------- 总开关：config.json 可随时关站/切换是否要激活码 ---------- */
-const SITE = { open: true, require_code: true, closed_text: "暂停接单：系统升级中，请稍后再来或联系客服。" };
+/* ---------- 总开关：config.json 可随时关站 ---------- */
+const SITE = { open: true, closed_text: "暂停接单：系统升级中，请稍后再来或联系客服。" };
 function applyConfig(){
   const btn = $("#submitBtn"), tip = $("#siteClosed");
   if(!SITE.open){
@@ -401,7 +416,7 @@ function applyConfig(){
     if(btn){ btn.disabled = true; btn.textContent = "暂停接单"; }
   }else{
     if(tip) tip.style.display = "none";
-    if(btn){ btn.disabled = false; btn.textContent = SITE.require_code ? "输入激活码，开始制作" : "已付款，开始制作"; }
+    if(btn){ btn.disabled = false; btn.textContent = "开始制作"; }
   }
 }
 fetch("config.json?t=" + Date.now(), { cache: "no-store" })
@@ -465,16 +480,6 @@ window.addEventListener("load", resetKindsScroll);
 $("#submitBtn").onclick = async () => {
   if(mailPending) return toast("这档请发邮件预约；想在线直接出单，请点上面的「原创图 / 视频」");
   if(!SITE.open) return toast(SITE.closed_text || "暂停接单，请稍后再来");
-  let codeToUse = "";
-  const m = member();
-  if(SITE.require_code){
-    if(!m || m.uses <= 0){
-      if(fastMode) return mailFallback($("#prompt").value.trim());
-      return toast("请先扫码付款，把付款截图发给客服领取激活码；输入激活码后才能制作");
-    }
-    if(m.kind !== "any" && m.kind !== kind) return toast(m.kind === "image" ? "这张激活码只能出图片" : "这张激活码只能出视频");
-    codeToUse = m.local ? "" : m.code;
-  }
   const prompt = $("#prompt").value.trim();
   if(!prompt) return toast("先写需求");
   $("#submitBtn").disabled = true;
@@ -483,20 +488,11 @@ $("#submitBtn").onclick = async () => {
     const r = await api("/api/orders", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(Object.assign({ prompt: finalPrompt, kind: (kind === "drama" ? "video" : kind) }, codeToUse ? { code: codeToUse } : {}))
+      body: JSON.stringify({ prompt: finalPrompt, kind: (kind === "drama" ? "video" : kind) })
     });
     if(r.error){
-      if(String(r.error).indexOf("激活码") >= 0){ localStorage.removeItem("zy_member"); updateMemberUI(); }
       if(fastMode) return mailFallback(prompt);
       return toast(r.error);
-    }
-    if(m && m.local){
-      localStorage.removeItem("zy_member");
-      updateMemberUI();
-    } else if(codeToUse){
-      m.uses -= 1;
-      if(m.uses <= 0) localStorage.removeItem("zy_member"); else localStorage.setItem("zy_member", JSON.stringify(m));
-      updateMemberUI();
     }
     orderId = r.order.id;
     localStorage.setItem("zy_order_id", orderId);
@@ -696,21 +692,6 @@ $("#chatText").addEventListener("keydown", e => { if(e.key === "Enter" && !e.isC
 $("#chatName").value = localStorage.getItem("zy_name") || "";
 
 
-/* ---------- 本地码（后端码存不住，改由页面校验，永不过期） ---------- */
-const LOCAL_SALT = "ZY-LOCAL-2026-9f3kq";
-function localHash(s){
-  let x = 2166136261;
-  for(let i=0;i<s.length;i++){ x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
-  return (x >>> 0).toString(36).toUpperCase().padStart(6, "0");
-}
-function isLocalCode(c){
-  c = (c || "").trim().toUpperCase();
-  const m = c.match(/^ZY([A-Z2-9]{4})-([A-Z0-9]{4})$/);
-  if(!m) return false;
-  return localHash(LOCAL_SALT + m[1]).slice(-4) === m[2];
-}
-
-
 function mailFallback(p){
   const nm = ((promptPrefix || "").indexOf("慢") >= 0) ? "慢版短剧 30 元" : "快版短剧 59 元（3 分镜以内）";
   const body = encodeURIComponent("预约类型：" + nm + "\n\n我的要求：" + (p || "(请在正文补充)") + "\n\n（请把照片或参考素材作为附件发到本邮箱）\n\n微信号(选填)：");
@@ -718,52 +699,9 @@ function mailFallback(p){
   toast("自动生成失败，已转邮件预约");
 }
 
-/* ---------- 付款 / 激活（本地码优先，兼容后端码） ---------- */
-function member(){ try { return JSON.parse(localStorage.getItem("zy_member") || "null"); } catch(e){ return null; } }
-function memberOK(){ const m = member(); return !!m && m.uses > 0; }
-function updateMemberUI(){
-  const el = $("#memberState");
-  const m = member();
-  if(memberOK() && m.local){
-    el.textContent = "已激活：本地码（本单有效）";
-    el.style.color = "#16a34a";
-  } else if(memberOK()){
-    el.textContent = "已激活：" + (m.kind === "any" ? "测试码（图/视频通用）" : (m.kind === "image" ? "图片" : "视频")) + " × " + m.uses + " 次";
-    el.style.color = "#16a34a";
-  } else {
-    el.textContent = "当前：未激活（先扫码付款，再找客服拿激活码）";
-    el.style.color = "";
-  }
-}
-$("#btnActivate").onclick = async () => {
-  const code = ($("#codeInput").value || "").trim().toUpperCase();
-  if(!code) return toast("请输入激活码");
-  if(isLocalCode(code)){
-    let used = [];
-    try { used = JSON.parse(localStorage.getItem("zy_used_codes") || "[]"); } catch(e){ used = []; }
-    if(used.indexOf(code) >= 0) return toast("这个码已经用过了，请换一个");
-    used.push(code);
-    localStorage.setItem("zy_used_codes", JSON.stringify(used));
-    localStorage.setItem("zy_member", JSON.stringify({ code, kind:"any", uses:1, local:true }));
-    localStorage.setItem("zy_fast", "1"); applyFast();
-    $("#codeInput").value = "";
-    updateMemberUI();
-    return toast("激活成功，可以开始制作了");
-  }
-  try {
-    const r = await api("/api/activate", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ code }) });
-    if(!r.ok) return toast(r.error || "激活码无效");
-    localStorage.setItem("zy_member", JSON.stringify({ code, kind:r.kind, uses:r.uses }));
-    localStorage.setItem("zy_fast", "1"); applyFast();
-    $("#codeInput").value = "";
-    updateMemberUI();
-    toast("激活成功：" + (r.kind === "any" ? "测试码" : (r.kind === "image" ? "图片" : "视频")) + " " + r.uses + " 次");
-  } catch(e){ toast("激活失败：" + e.message); }
-};
 let taps=0,tT=null;document.querySelector("h1").onclick=()=>{taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");}};
-$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
-$("#modeTest").onclick = () => { $("#payCard").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
-updateMemberUI();
+$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "开始制作"; };
+$("#modeTest").onclick = () => { $("#payCard").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "开始制作"; };
 
 /* ---------- 灵感药铺（免费） ---------- */
 const pharmMask = $("#pharmMask"), pharmFrame = $("#pharmFrame");

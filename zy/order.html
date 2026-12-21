@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261221g';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261221h';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261221g";
+  var V = "20261221h";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -468,7 +468,7 @@ function applyConfig(){
     if(btn){ btn.disabled = true; btn.textContent = "暂停接单"; }
   }else{
     if(tip) tip.style.display = "none";
-    if(btn){ btn.disabled = false; btn.textContent = SITE.require_code ? "输入激活码，开始制作" : "已付款，开始制作"; }
+    if(btn){ btn.disabled = false; btn.textContent = (SITE.require_code && $("#payCard").classList.contains("testmode")) ? "输入激活码，开始制作" : "开始制作"; }
   }
 }
 fetch("config.json?t=" + Date.now(), { cache: "no-store" })
@@ -535,7 +535,7 @@ $("#submitBtn").onclick = async () => {
   if(!SITE.open) return toast(SITE.closed_text || "暂停接单，请稍后再来");
   let codeToUse = "";
   const m = member();
-  if(SITE.require_code){
+  if(SITE.require_code && $("#payCard").classList.contains("testmode")){
     if(!m || m.uses <= 0){
       return toast("请先扫码付款，把付款截图发给客服领取激活码；输入激活码后才能制作");
     }
@@ -897,7 +897,7 @@ $("#btnActivate").onclick = async () => {
   } catch(e){ toast("激活失败：" + e.message); }
 };
 let taps=0,tT=null;document.querySelector("h1").onclick=()=>{taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");}};
-$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
+$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "开始制作"; };
 $("#modeTest").onclick = () => { $("#payCard").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
 updateMemberUI();
 
@@ -1205,7 +1205,7 @@ document.querySelectorAll('#fastPresets .fx').forEach(function(b){
     if(top.value.trim()) real.value = top.value;
     var b = $("#submitBtn");
     if(b && b.disabled) return toast("正在提交，请稍候…");
-    if(SITE.require_code && !memberOK()){
+    if(SITE.require_code && $("#payCard").classList.contains("testmode") && !memberOK()){
       var ci = $("#codeInput");
       toast("还没激活：先在下方「① 付款开通」输入激活码");
       if(ci){ ci.scrollIntoView({behavior:"smooth", block:"center"}); setTimeout(function(){ ci.focus(); }, 300); }

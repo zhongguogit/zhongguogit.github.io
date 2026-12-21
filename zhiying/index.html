@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='202612181822';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261221z';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -1718,6 +1718,25 @@ updateState();
   }
   window.zySetMute=setMute;
   window.zyIsMuted=function(){return MUTE};
+  /* 首次手势解锁声音：浏览器禁止"有声自动播放"，上滑/点击是第一合法时机 */
+  var _gest=false;
+  function _gestureUnlock(){
+    _gest=true;
+    if(!MUTE){
+      try{
+        var v=active&&active.querySelector('video');
+        if(v){v.muted=false;var q=v.play();if(q&&q.catch)q.catch(function(){});}
+      }catch(e){}
+    }
+    document.removeEventListener('touchstart',_gestureUnlock,true);
+    document.removeEventListener('click',_gestureUnlock,true);
+    document.removeEventListener('wheel',_gestureUnlock,true);
+    document.removeEventListener('keydown',_gestureUnlock,true);
+  }
+  document.addEventListener('touchstart',_gestureUnlock,true);
+  document.addEventListener('click',_gestureUnlock,true);
+  document.addEventListener('wheel',_gestureUnlock,true);
+  document.addEventListener('keydown',_gestureUnlock,true);
   function playSlide(el){
     if(!el)return;
     var d=itemOf(el),v=el.querySelector('video');
@@ -1726,7 +1745,7 @@ updateState();
     v.muted=true;
     var p=v.play();
     if(p&&p.then){
-      p.then(function(){if(!MUTE)v.muted=false}).catch(function(){
+      p.then(function(){if(!MUTE&&_gest)v.muted=false}).catch(function(){
         /* 自动播放被拒：等这一条可播时再试一次，绝不重新加载，避免反复下载造成卡顿 */
         v.addEventListener('canplay',function(){
           if(active!==el)return;

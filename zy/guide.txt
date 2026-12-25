@@ -1,0 +1,54 @@
+智影 · 找东西指南（纯文本，保存这一份就够）
+
+一、手机上看记录在哪里
+  文件管理 → Download → status.txt、改动记录.txt
+  这两个文件要先在 Termux 跑一次才会出现：
+    bash ~/vidwork/zy_note.sh pull
+  不想看文件，就在 Termux 直接看：
+    bash ~/vidwork/zy_note.sh todo     没做完的事
+    bash ~/vidwork/zy_note.sh worker   手机端改动
+    bash ~/vidwork/zy_note.sh page     下单页改动
+    bash ~/vidwork/zy_note.sh backend  后端情况
+    bash ~/vidwork/zy_note.sh show     下一步
+
+二、浏览器打开用什么网址
+  新对话引导   https://zhongguogit.github.io/zy/boot.txt
+  当前状态     https://zhongguogit.github.io/zy/status.txt
+  没做完的事   https://zhongguogit.github.io/zy/todo.txt
+  全部改动记录 https://zhongguogit.github.io/zy/changelog.txt
+  分类记录     https://zhongguogit.github.io/zy/log_page.txt
+               https://zhongguogit.github.io/zy/log_worker.txt
+               https://zhongguogit.github.io/zy/log_backend.txt
+  下单页       https://zhongguogit.github.io/zy/
+
+三、换号或开新对话，把下面整段发给对方
+  请先读这两份：
+  https://zhongguogit.github.io/zy/status.txt
+  https://zhongguogit.github.io/zy/todo.txt
+  再读 https://zhongguogit.github.io/zy/changelog.txt 了解已改动内容。
+  按 todo.txt 继续做，不要让我重讲历史。
+  开工前先把工具与记录源拉回工作区，执行：
+    curl -fL https://zhongguogit.github.io/zy/log.txt -o /workspace/log.txt
+    curl -fL https://zhongguogit.github.io/zy/zylog.py -o /workspace/zylog.py
+    curl -fL https://zhongguogit.github.io/zy/publish.sh -o /workspace/publish.sh
+    curl -fL https://zhongguogit.github.io/zy/status.txt -o /workspace/status.txt
+  规则：新记录追加到 /workspace/log.txt，格式 @日期|分类|状态|标题；
+  改完执行 ZY_PAT=<令牌> bash /workspace/publish.sh "说明"，
+  指纹校验不一致不算完成。文档里不写密钥。
+
+四、对话框封了，没改完的东西在哪里看
+  没做完的事：zy/todo.txt（含目标、要改哪里、怎么验收）
+  已做完的事：zy/changelog.txt
+  代码本身的位置：
+    下单页     GitHub 仓库 zy/index.html（线上即 /zy/）
+    手机worker 手机 Termux ~/vidwork/agent.py（不随对话丢失）
+    记录源     仓库 zy/log.txt（新对话按第三节命令拉回）
+    分类工具   仓库 zy/zylog.py
+    发布工具   仓库 zy/publish.sh
+  新对话只要按第三节那段话做，就能从未完成处接着干。
+
+五、Termux 里一句救命命令
+  bash ~/vidwork/zy_note.sh boot
+  打印新对话引导，复制发给新对话即可。
+  若提示文件不存在，先装：
+    curl -fL https://zhongguogit.github.io/zy/zy_note.sh -o ~/vidwork/zy_note.sh

@@ -12,8 +12,9 @@ cp /workspace/log.txt "$R/zy/log.txt"
 cp /workspace/zylog.py "$R/zy/zylog.py"
 cp /workspace/publish.sh "$R/zy/publish.sh"
 cp /workspace/guide.txt "$R/zy/guide.txt"
+cp /workspace/constitution.txt "$R/zy/constitution.txt"
 cd "$R"
-git add zy/status.txt zy/changelog.txt zy/todo.txt zy/log_*.txt zy/zy_note.sh zy/boot.txt zy/log.txt zy/zylog.py zy/publish.sh zy/guide.txt
+git add zy/status.txt zy/changelog.txt zy/todo.txt zy/log_*.txt zy/zy_note.sh zy/boot.txt zy/log.txt zy/zylog.py zy/publish.sh zy/guide.txt zy/constitution.txt
 if git diff --cached --quiet; then
   echo "无内容变化"
 else

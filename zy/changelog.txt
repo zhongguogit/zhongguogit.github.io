@@ -8,6 +8,13 @@
 
 ## 已完成
 
+### 2026-12-26 记录工具化
+- 为什么：曾出现“以为记录了其实没推”，且用户每开新对话都要重讲历史。
+- 新增：/workspace/publish.sh（推送并逐文件校验线上指纹）；zy/zy_note.sh（手机 pull/show/check）。
+- 固定文件：zy/status.txt（当前状态与下一步）、zy/changelog.txt（本记录）。
+- 验证：publish.sh 输出两个文件的线上指纹与本地一致才算完成。
+- 回滚：删除两个脚本即可，不影响页面与 worker。
+
 ### 2026-12-25 S1 三页收口
 - 为什么：三份页面（index/order/start）同版本号不同内容，改一处就多两处分叉。
 - 文件：zy/order.html、zy/start.html、zy/index.html

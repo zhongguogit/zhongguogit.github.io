@@ -42,5 +42,14 @@
 
 【纪律】
 先写 changelog.txt 再动手；记录里没写的不改。
-改完推送本文件与 changelog.txt，并告诉用户可用 curl 拉回。
 不在文档里写任何密钥值。
+
+【工具（防止“以为记录了其实没推”）】
+我这边改完记录，必须执行：
+  ZY_PAT=<令牌> bash /workspace/publish.sh "改动说明"
+该脚本自动推送，并逐文件比对线上与本地指纹，不一致就报错，绝不口头宣布完成。
+手机端三个命令（脚本 zy/zy_note.sh，无密钥）：
+  bash ~/vidwork/zy_note.sh pull    拉回最新记录到 Download
+  bash ~/vidwork/zy_note.sh show    只看下一步
+  bash ~/vidwork/zy_note.sh check   比对本地与线上是否一致
+安装：curl -fL https://zhongguogit.github.io/zy/zy_note.sh -o ~/vidwork/zy_note.sh

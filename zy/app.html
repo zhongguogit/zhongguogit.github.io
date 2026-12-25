@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>智影 · 作战记录</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.75 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f3f4f6;color:#111827;padding-bottom:76px}
+header{position:sticky;top:0;background:#111827;color:#fff;padding:14px 16px;z-index:5}
+header h1{font-size:19px}
+header p{font-size:13px;color:#9ca3af;margin-top:2px}
+main{padding:12px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin-bottom:12px}
+pre{white-space:pre-wrap;word-break:break-word;font:16px/1.8 system-ui,"PingFang SC",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{flex:1;min-width:70px;padding:11px 6px;border:1px solid #d1d5db;background:#fff;border-radius:10px;font-size:16px}
+.chips button.on{background:#111827;color:#fff;border-color:#111827}
+button.big{width:100%;padding:15px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:17px;font-weight:600;margin-top:6px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #e5e7eb}
+nav button{flex:1;padding:13px 0 15px;border:none;background:#fff;font-size:16px;color:#6b7280}
+nav button.on{color:#111827;font-weight:700;border-top:3px solid #2563eb;padding-top:10px}
+.tip{font-size:14px;color:#6b7280;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>智影 · 作战记录</h1>
+  <p id="stamp">正在加载…</p>
+</header>
+<main>
+  <div class="chips" id="catBar" style="display:none">
+    <button data-c="changelog" class="on">全部</button>
+    <button data-c="log_page">下单页</button>
+    <button data-c="log_worker">手机端</button>
+    <button data-c="log_backend">后端</button>
+    <button data-c="log_tool">工具</button>
+  </div>
+  <div class="card"><pre id="view">加载中…</pre></div>
+  <div id="extra"></div>
+</main>
+<nav>
+  <button data-t="todo" class="on">待办</button>
+  <button data-t="status">状态</button>
+  <button data-t="log">记录</button>
+  <button data-t="constitution">宪法</button>
+  <button data-t="guide">指南</button>
+</nav>
+<script>
+const B = "https://zhongguogit.github.io/zy/";
+let tab = "todo", cat = "changelog";
+const FILES = {todo:"todo.txt", status:"status.txt", constitution:"constitution.txt", guide:"guide.txt"};
+
+async function getText(name){
+  try{
+    const r = await fetch(B + name + "?v=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) throw 0;
+    const t = await r.text();
+    localStorage.setItem("zy_" + name, t);
+    localStorage.setItem("zy_" + name + "_ts", new Date().toLocaleString());
+    return t;
+  }catch(e){
+    return localStorage.getItem("zy_" + name) || "（无网络，且本机还没有缓存）";
+  }
+}
+
+async function show(){
+  const name = tab === "log" ? cat + ".txt" : FILES[tab];
+  document.getElementById("catBar").style.display = tab === "log" ? "flex" : "none";
+  document.getElementById("view").textContent = "加载中…";
+  const t = await getText(name);
+  document.getElementById("view").textContent = t;
+  const ts = localStorage.getItem("zy_" + name + "_ts");
+  document.getElementById("stamp").textContent =
+    (tab === "todo" ? "没做完的事" : tab === "log" ? "改动记录" : tab === "status" ? "当前状态" : tab === "constitution" ? "最高规则" : "找东西指南")
+    + (ts ? " · 更新于 " + ts : " · 离线缓存");
+  document.getElementById("extra").innerHTML =
+    tab === "guide" ? '<button class="big" id="cp">复制「新对话引导」</button><p class="tip">复制后粘贴到新对话，对方即可接手，不用重讲历史。</p>' : "";
+  const cp = document.getElementById("cp");
+  if(cp) cp.onclick = async () => {
+    const boot = await getText("boot.txt");
+    try{ await navigator.clipboard.writeText(boot); cp.textContent = "已复制，去新对话粘贴"; }
+    catch(e){ document.getElementById("view").textContent = boot; cp.textContent = "请长按上方文字全选复制"; }
+  };
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); tab = b.dataset.t; show();
+});
+document.querySelectorAll("#catBar button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#catBar button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); cat = b.dataset.c; show();
+});
+let sy = 0;
+addEventListener("touchstart", e => sy = e.touches[0].clientY, {passive:true});
+addEventListener("touchend", e => {
+  if(scrollY === 0 && e.changedTouches[0].clientY - sy > 90) show();
+}, {passive:true});
+show();
+</script>
+</body>
+</html>

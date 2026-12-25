@@ -12,6 +12,11 @@
     bash ~/vidwork/zy_note.sh show     下一步
 
 二、浏览器打开用什么网址
+  手机App（推荐，可加到桌面） https://zhongguogit.github.io/zy/app.html
+  打开后：底部五个按钮 = 待办/状态/记录/宪法/指南；
+  下拉刷新；断网显示上次缓存；指南页有「复制新对话引导」。
+  加桌面：浏览器菜单 → 添加到主屏幕。
+
   新对话引导   https://zhongguogit.github.io/zy/boot.txt
   当前状态     https://zhongguogit.github.io/zy/status.txt
   没做完的事   https://zhongguogit.github.io/zy/todo.txt

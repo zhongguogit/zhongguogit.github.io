@@ -1,0 +1,46 @@
+智影 · 当前状态（每次改动后更新此文件）
+更新：2026-12-26
+
+【新对话怎么用】
+用户只需说：读 https://zhongguogit.github.io/zy/status.txt 和 changelog.txt，照「下一步」做。
+不要要求用户重讲历史。本文件 + changelog.txt 就是全部上下文。
+暗号：用户说「智影大神」，答「花瓶」，表示已读档。
+
+【系统由三件组成】
+1 下单页（能改）：GitHub 仓库 zhongguogit/zhongguogit.github.io 的 zy/index.html，
+  线上 https://zhongguogit.github.io/zy/ 。order.html、start.html 已是跳转壳，不要当实体页改。
+2 手机 worker（能改）：Termux ~/vidwork/agent.py，日志 ~/vidwork/worker.log。
+  启动命令 go；重启 pkill -f agent.py; sleep 2; go。
+3 订单后端（改不了）：https://37narhmsesgpa26p6gu.traesite.cn
+  部署在另一个 Trae 号上，源码不在本工作区，接口无管理口。
+  已实测的限制：订单约 27 分钟被清；同一时间只许一单在跑
+  （/api/claim 返回 {"task":null,"reason":"已有任务在跑"}，异常不自动释放）。
+  /api/config 里 video eta=4500 秒，与 27 分钟删单自相矛盾。
+
+【已验证的事实】
+- 快图闭环成立：ZYFCFVZ2 领单到完成 6.2 秒，成品可取。快图走 Pollinations，不需要任何 key。
+- 快版短剧（3 镜）跑不完：ZYXA7983 出片中，27 分钟订单被删，片未交付。
+- Agnes 单镜 200–300 秒且排队时长波动，三镜串行约 11–17 分钟，常超寿命。
+- 拆镜与对白 LLM 走 Pollinations，429 限流后退化为本地硬切与慢旁白，
+  导致语速慢、视频拉长、开口晚、画面加入无关内容。
+- 快图免费；视频需要 ~/vidwork/.agnes_key（52 字节，权限 600，已存在）。
+- 智谱脚本已硬锁免费档：zhipu_t2v.py MODEL=cogvideox-flash，agent.py 图片 cogview-3-flash。
+  不要设 ZP_MODEL，不要设 ZY_ALLOW_PAID=1。
+
+【产品定位（用户已定，不要再提议改）】
+快版 = 3 分镜 + 快语速 + 文字尽早念完。慢版走邮箱预约。
+不砍镜数、不加「旁白版/对白版」档位、不换引擎。
+
+【下一步（按顺序）】
+1 快版钉死（已写进 changelog.txt 待执行，未动手）：
+  agent.py atempo 上限 2.0 → 3.0；快版跳过 LLM 写对白直接快旁白；固定 3 镜。
+2 拆镜加备用 LLM 通道，429 时换通道而不是退化。
+3 若用户能登回另一个 Trae 号：在那个任务里要求
+  订单保留 180 分钟、claim 改 20 分钟租约、/result 与 /fail 立即释放锁，然后重新部署。
+  部署后实测一单 3 镜，25–40 分钟内 done 且 mp4 可取才算通过。
+4 若那个号登不上：再讨论自建后端（Cloudflare Workers 免费额度），需用户点头。
+
+【纪律】
+先写 changelog.txt 再动手；记录里没写的不改。
+改完推送本文件与 changelog.txt，并告诉用户可用 curl 拉回。
+不在文档里写任何密钥值。

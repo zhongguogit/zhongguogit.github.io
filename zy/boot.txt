@@ -1,0 +1,19 @@
+智影 · 新对话接手引导（复制本段发给新对话，不必重讲历史）
+
+请先读这两份文件：
+1 https://zhongguogit.github.io/zy/status.txt
+2 https://zhongguogit.github.io/zy/changelog.txt
+
+读完按 status.txt 的「下一步」执行，不要让我重讲历史。
+规则：先写 changelog.txt 再动手；改完用 publish.sh 推送并校验线上指纹，
+指纹不一致不算完成。文档里不写任何密钥值。
+
+手机 Termux 工具（已装则直接用）：
+  bash ~/vidwork/zy_note.sh show    看下一步
+  bash ~/vidwork/zy_note.sh pull    拉回记录到 Download
+  bash ~/vidwork/zy_note.sh check   比对本地与线上
+  bash ~/vidwork/zy_note.sh boot    打印本引导
+未装则先执行：
+  curl -fL https://zhongguogit.github.io/zy/zy_note.sh -o ~/vidwork/zy_note.sh
+
+暗号：我说「智影大神」，你答「花瓶」，表示已读档。

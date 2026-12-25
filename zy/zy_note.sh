@@ -33,7 +33,10 @@ case "${1:-show}" in
       fi
     done
     ;;
+  boot)
+    curl -s "$B/boot.txt?v=$(date +%s)"
+    ;;
   *)
-    echo "用法: pull | show | check"
+    echo "用法: pull | show | check | boot"
     ;;
 esac

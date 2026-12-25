@@ -45,11 +45,20 @@
 不在文档里写任何密钥值。
 
 【工具（防止“以为记录了其实没推”）】
-我这边改完记录，必须执行：
+唯一记录源是 /workspace/log.txt，条目格式：@日期|分类|状态|标题，下接正文。
+分类：page 下单页 / worker 手机worker / backend 订单后端 / tool 记录工具。
+状态：done 已完成 / todo 待办。新增条目只需追加到 log.txt，不用手工归类。
+改完必须执行：
   ZY_PAT=<令牌> bash /workspace/publish.sh "改动说明"
-该脚本自动推送，并逐文件比对线上与本地指纹，不一致就报错，绝不口头宣布完成。
-手机端三个命令（脚本 zy/zy_note.sh，无密钥）：
-  bash ~/vidwork/zy_note.sh pull    拉回最新记录到 Download
-  bash ~/vidwork/zy_note.sh show    只看下一步
-  bash ~/vidwork/zy_note.sh check   比对本地与线上是否一致
+该脚本先分类（zylog.py），再推送，并逐文件比对线上与本地指纹，
+不一致就报错，绝不口头宣布完成。
+生成的文件：status.txt、changelog.txt（全量）、todo.txt（只待办）、
+  log_page.txt、log_worker.txt、log_backend.txt、log_tool.txt、boot.txt。
+手机端命令（脚本 zy/zy_note.sh，无密钥）：
+  bash ~/vidwork/zy_note.sh todo     只看待办
+  bash ~/vidwork/zy_note.sh worker   只看手机端记录（page/backend/tool 同理）
+  bash ~/vidwork/zy_note.sh show     看下一步
+  bash ~/vidwork/zy_note.sh pull     拉回记录到 Download
+  bash ~/vidwork/zy_note.sh check    比对本地与线上
+  bash ~/vidwork/zy_note.sh boot     打印新对话接手引导
 安装：curl -fL https://zhongguogit.github.io/zy/zy_note.sh -o ~/vidwork/zy_note.sh

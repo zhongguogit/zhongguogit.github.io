@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261225a";
+  var V = "20261225b";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -417,7 +417,7 @@ function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add(
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 /* ---------- 总开关：config.json 可随时关站/切换是否要激活码 ---------- */
-const SITE = { open: true, require_code: true, closed_text: "暂停接单：系统升级中，请稍后再来或联系客服。" };
+const SITE = { open: false, require_code: true, closed_text: "暂停接单：当前排队已满或系统维护中，请稍后再来，或联系客服。" };
 function applyConfig(){
   const btn = $("#submitBtn"), tip = $("#siteClosed");
   if(!SITE.open){
@@ -429,9 +429,9 @@ function applyConfig(){
   }
 }
 fetch("config.json?t=" + Date.now(), { cache: "no-store" })
-  .then(r => r.ok ? r.json() : null)
-  .then(c => { if(c) Object.assign(SITE, c); applyConfig(); syncFast(c); })
-  .catch(() => { applyConfig(); syncFast(null); });
+  .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+  .then(c => { Object.assign(SITE, c || {}); applyConfig(); syncFast(c); })
+  .catch(e => { SITE.open = false; applyConfig(); syncFast(null); console.warn("config 拉取失败，按关单处理：", e.message); });
 
 /* ---------- 快版开关：默认隐藏，付款客户由客服开通 ---------- */
 function applyFast(){
@@ -796,8 +796,8 @@ $("#btnActivate").onclick = async () => {
   } catch(e){ toast("激活失败：" + e.message); }
 };
 let taps=0,tT=null;document.querySelector("h1").onclick=()=>{taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");}};
-$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
-$("#modeTest").onclick = () => { $("#payCard").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); $("#submitBtn").textContent = "输入激活码，开始制作"; };
+$("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); if(SITE.open) $("#submitBtn").textContent = "输入激活码，开始制作"; };
+$("#modeTest").onclick = () => { $("#payCard").classList.add("testmode"); $("#modeTest").classList.add("on"); $("#modePay").classList.remove("on"); if(SITE.open) $("#submitBtn").textContent = "输入激活码，开始制作"; };
 updateMemberUI();
 
 /* ---------- 灵感药铺（免费） ---------- */

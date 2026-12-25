@@ -1,0 +1,3 @@
+【记录工具】2026-12-26 · 已完成 · 记录工具化
+新增：publish.sh 推送并逐文件校验线上指纹；zy_note.sh 手机 pull/show/check/boot。
+固定文件：status.txt、changelog.txt、boot.txt。

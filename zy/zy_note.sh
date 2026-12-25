@@ -33,10 +33,16 @@ case "${1:-show}" in
       fi
     done
     ;;
+  todo)
+    curl -s "$B/todo.txt?v=$(date +%s)"
+    ;;
+  page|worker|backend|tool)
+    curl -s "$B/log_$1.txt?v=$(date +%s)"
+    ;;
   boot)
     curl -s "$B/boot.txt?v=$(date +%s)"
     ;;
   *)
-    echo "用法: pull | show | check | boot"
+    echo "用法: pull | show | check | boot | todo | page | worker | backend | tool"
     ;;
 esac

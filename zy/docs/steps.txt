@@ -1,0 +1,408 @@
+# 下单页整改 · 详细步骤（2026-12-25）
+
+> 配套文件：《下单页_今后总框架_2026-12-25.md》（纪律）、《下单页_只读分析_2026-12-25.md》（证据）。
+> 本文件只写「怎么做」，按批次执行，**一批一个提交，一批一验，验不过就回滚**。
+> 行号全部基于 `lab/snapshot/`（2026-12-25 快照，指纹见下）。线上若已变，先重抓再对照。
+
+| 文件 | 行数 | 字节 | sha256 前 16 |
+|---|---|---|---|
+| index.html | 1007 | 58117 | `b80609d19012585c` |
+| order.html | 1232 | 71025 | `5fb5574ee3b9b777` |
+| start.html | 923 | 50413 | `187cc3470664b111` |
+
+---
+
+## 总览：八个批次
+
+| 批次 | 做什么 | 风险 | 依赖 | 单批可回滚 |
+|---|---|---|---|---|
+| S0 | 备份点 + 立尺 | 无 | — | — |
+| S1 | 三页收口（order/start 变跳转壳） | 无 | S0 | 是 |
+| S2 | 开关反转（默认关、失败保持关） | 低 | S1 | 是 |
+| S3 | 价格收成一处 | 低 | S1 | 是 |
+| S4 | 分镜从 order 搬进 index | 中 | S1 | 是 |
+| S5 | 提交入口唯一化 | 低 | S1 | 是 |
+| S6 | 门槛收口（二选一） | 中 | 拍板 | 是 |
+| S7 | 结果留存（订单死了也能取片） | 低 | — | 是 |
+
+**顺序不能换**：S1 不先做，后面每一批都会再制造两处分叉。
+
+---
+
+## S0 · 备份点与立尺（零风险）
+
+### 动作
+
+```bash
+cd /workspace/.pages3
+git tag zy-20261225 -m "下单页整改前基线"
+git push origin zy-20261225
+sha256sum zy/index.html zy/order.html zy/start.html | cut -c1-16
+```
+
+把上表指纹抄进本次交接单。以后任何「线上到底哪一版」的争论，都用这串数字说话。
+
+### 判据
+
+- `git tag -l zy-20261225` 有输出；
+- 线上三页 `sha256` 与上表一致（不一致说明已被人改过，先查是谁）。
+
+---
+
+## S1 · 三页收口：order / start 变跳转壳（收益最大，风险为零）
+
+### 为什么第一步做这个
+
+三页差 88 / 417 / 329 行，改一份就多两处分叉。先把「可改的地方」从 3 个减到 1 个，后面所有批次才有意义。
+
+### 动作
+
+**1）把两页原件留档（不留在线上）**
+
+```bash
+cd /workspace/.pages3/zy
+mkdir -p _legacy
+cp order.html _legacy/order_20261222a.html
+cp start.html _legacy/start_20261222a.html
+```
+
+**2）把 `order.html` 整体替换为跳转壳**
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=index.html?from=order">
+<title>智影 · 正在进入下单页</title>
+</head>
+<body style="font:15px system-ui;background:#f4f5f7;color:#111;padding:24px">
+<p>正在进入下单页…</p>
+<p><a href="index.html?from=order">如果没有自动跳转，点这里</a></p>
+<script>location.replace("index.html?from=order");</script>
+</body>
+</html>
+```
+
+**3）`start.html` 同法**，只把两处 `from=order` 换成 `from=start`。
+
+**4）`index.html` 版本串递增**：`V = "20261222a"` → `V = "20261225a"`（只改 index 一处，另两页已无版本串）。
+
+**5）提交**
+
+```bash
+git add zy/index.html zy/order.html zy/start.html zy/_legacy
+git commit -m "S1 收口: order/start 改跳转壳; index 20261225a; sha $(sha256sum zy/index.html | cut -c1-16)"
+git push origin main
+```
+
+### 判据（等 Pages 部署完再验）
+
+```bash
+# 1. 三页指纹与行数
+for f in index order start; do
+  curl -sL "https://zhongguogit.github.io/zy/$f.html?v=$(date +%s)" -o /tmp/$f.html
+  printf "%-8s %s行 %s字节\n" $f $(wc -l </tmp/$f.html) $(wc -c </tmp/$f.html)
+done
+# 期望：order/start 各 ~15 行 600 字节上下
+
+# 2. 跳转是否生效
+curl -sL "https://zhongguogit.github.io/zy/order.html" | grep -c 'location.replace("index.html'
+# 期望：1
+```
+
+### 回滚
+
+```bash
+git revert --no-edit <S1的commit>   # 不要手改回
+```
+
+### 风险
+
+旧书签、旧二维码全部仍然可用（200 + 自动跳转），不会 404。
+
+---
+
+## S2 · 开关反转：默认关、失败保持关
+
+### 现状问题
+
+`index.html:420` `const SITE = { open: true, ... }`，且 `index:431-434` 拉配置失败时直接 `applyConfig()`。等于**你关单那一刻只要配置拉不到，页面自动开门**。
+
+### 动作（只改 3 处，全在 index）
+
+**1）`index.html:420` 默认值改关**
+
+```js
+// 旧
+const SITE = { open: true, require_code: true, closed_text: "..." };
+// 新
+const SITE = { open: false, require_code: true, closed_text: "暂停接单：当前排队已满或系统维护中，请稍后再来，或联系客服。" };
+```
+
+**2）`index:431-434` 失败分支写明「保持关」并给出可诊断的提示**
+
+```js
+fetch("config.json?t=" + Date.now(), { cache: "no-store" })
+  .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+  .then(c => { Object.assign(SITE, c || {}); applyConfig(); syncFast(c); })
+  .catch(e => { SITE.open = false; applyConfig(); syncFast(null); console.warn("config 拉取失败，按关单处理：", e.message); });
+```
+
+**3）`index:799-800` 两个模式按钮不要在关单时把文案改回去**
+
+```js
+$("#modePay").onclick = () => { /* 原逻辑 */ if(SITE.open) $("#submitBtn").textContent = "输入激活码，开始制作"; };
+$("#modeTest").onclick = () => { /* 原逻辑 */ if(SITE.open) $("#submitBtn").textContent = "输入激活码，开始制作"; };
+```
+
+**4）`config.json` 保持 `"open": true`**（要营业），把 `closed_text` 换成一句人话。
+
+### 判据
+
+1. 浏览器开发者工具 → Network 选 Offline → 刷新 → 按钮必须是「暂停接单」且禁用；
+2. 把 `config.json` 的 `open` 改 `false` → 1 分钟后刷新 → 全站停收，红条出现；
+3. 改回 `true` → 恢复。
+
+### 回滚
+
+`git revert`；或把 `config.json` 的 `open` 改回 `true`（不影响代码）。
+
+### 风险
+
+部署期间可能出现 1 分钟「关单态」（因为默认关）。**挑没人下单的时段推**。
+
+---
+
+## S3 · 价格收成一处
+
+### 现状
+
+四套口径：`index:249` 顶部 59、`index:278` 卡内 2·10·15·30·3、`index:829` `PRICE={drama:30,...}`、`index:532` `promptPrefix==="【快剧】"?59:PRICE[kind]`、`index:750` 邮箱写死 59/30。
+
+### 动作（全在 index）
+
+**1）`index:829` 换成唯一价格表**
+
+```js
+const PRICE = { image: 2, video: 10, faced: 15, drama_slow: 30, drama_fast: 59, edit: 3 };
+function priceOf(kindKey){ return PRICE[kindKey] || 0; }
+function currentPriceKey(){
+  if(kind === "drama") return (promptPrefix === "【快剧】") ? "drama_fast" : "drama_slow";
+  return kind;
+}
+```
+
+**2）`index:532` 记账处改成读表**
+
+```js
+const amt = priceOf(currentPriceKey());
+```
+
+**3）`index:749-754` `mailFallback` 改成读表**
+
+```js
+function mailFallback(p){
+  const key = currentPriceKey();
+  const nm = (key === "drama_fast" ? "快版短剧 " : "慢版短剧 ") + priceOf(key) + " 元";
+  // 其余不变
+}
+```
+
+**4）文案与按钮里的数字（`249` / `278` / `299-304`）**：保留硬编码可以，但必须与本表一致；改价时**只改表 + 这四处文案**，并在提交说明里写明「同改 5 处」。
+
+### 判据
+
+```bash
+grep -c '59' index.html        # 应显著减少，且只剩表 + 文案
+grep -n 'priceOf\|currentPriceKey' index.html   # 至少 3 处调用
+```
+
+改一个数字，把页面所有出现该数字的位置列出来逐一核对——不再有「猜哪套是对的」。
+
+---
+
+## S4 · 把分镜从 order 搬进 index（功能对齐）
+
+### 搬什么（源：`_legacy/order_20261222a.html`）
+
+| 内容 | 源行号 | 去向 |
+|---|---|---|
+| `const SHOT_MARKER = "\|\|\|ZY_SHOTS\|\|\|";` | order:457 | index 脚本顶部 |
+| 分镜 UI 块 `#shotPreview` | order:342-349 | index `<textarea id="prompt">` 之后 |
+| 分镜 CSS（`.shot-preview` / `.sp-*`） | order 样式区 | index `<style>` 内 |
+| `SHOT_SPLIT_PROMPT` / `toggleShotPreview` / `renderShotList` / `freeSplitShots` | order:592-640 | index 脚本区（放 submit 之后） |
+| `$("#btnPreviewShots").onclick` | order:637-660 | 同上 |
+| 提交时拼接分镜 | order:551-555 | index `submit()` 内，`finalPrompt` 定稿处 |
+
+### 拼接片段（放进 index 的 submit，位置在 `index:506` 之后）
+
+```js
+let finalPrompt = (promptPrefix && !prompt.startsWith(promptPrefix)) ? promptPrefix + prompt : prompt;
+const cleanPrompt = finalPrompt;
+if(fastMode){
+  const sb = document.querySelectorAll("#shotList textarea");
+  const shots = Array.from(sb).map(t => t.value.trim()).filter(Boolean);
+  if(shots.length >= 2){ finalPrompt = finalPrompt + "\n" + SHOT_MARKER + "\n" + JSON.stringify(shots); }
+}
+```
+
+### 判据
+
+1. 页面能点「预览分镜」，10 秒内出 3 条可编辑；
+2. 下单后请求体里含 `|||ZY_SHOTS|||`（开发者工具 Network 看 Payload）；
+3. worker 侧日志/行为表明用了客户分镜（`agent.py:381` 已有 `_extract_confirmed_shots`，**未复验**，需一单实证）。
+
+### 回滚
+
+删掉这一批新增的块（一个 commit），index 回到上一版。
+
+### 风险
+
+这是本计划里唯一「搬代码」的批次。**必须单独一个提交**，不许与 S2/S3 混在一起。
+
+---
+
+## S5 · 提交入口唯一化
+
+### 现状
+
+顶部三步（`index:985-1004`）自己判一次 `memberOK()`，底部 `submit()`（`index:494-501`）再判一次，两处文案不同 → 同一用户点不同按钮得到不同结果。
+
+### 动作
+
+**1）顶部三步删掉自己的预判**，只做两件事：同步文案、调底部按钮。
+
+```js
+go.addEventListener("click", function(){
+  if(top.value.trim()) real.value = top.value;
+  var b = $("#submitBtn");
+  if(b && b.disabled) return toast("正在提交，请稍候…");
+  if(b) b.click();          // 校验统一交给 submit()
+});
+```
+
+**2）`submit()` 里把「没码」的提示补全**（关单 → 没码 → 没写需求，顺序固定）：
+
+```js
+if(!SITE.open) return toast(SITE.closed_text || "暂停接单，请稍后再来");
+if(SITE.require_code && (!m || m.uses <= 0)) return toast("请先扫码付款，找客服领取激活码；没码不能出单");
+if(!prompt) return toast("先写需求");
+```
+
+### 判据
+
+四种状态各点一次顶部按钮、一次底部按钮，提示必须**逐字相同**：关单 / 无码 / 有码 / 空提示词。
+
+---
+
+## S6 · 门槛收口（二选一，需拍板）
+
+### 必须承认的事实
+
+盐在前端（`index:735` `ZY-LOCAL-2026-9f3kq`），本号已算出必过码（`ZYABCD-CDKA`、`ZYTEST-QQUU`、`ZYKJ4M-U5GK`），且本地码提交时不带 `code`。**现在的门槛不是门槛。**
+
+### 方案 A：码收回服务端（正解，需后端）
+
+1. 删除 `index:735-746`（`LOCAL_SALT` / `localHash` / `isLocalCode`）；
+2. `index:776-787` 本地码分支整段删除，激活只走 `POST /api/activate`；
+3. 提交时一律带 `codeToUse = m.code`（去掉 `m.local ? "" :`）；
+4. 后端拒绝不带码的 `POST /api/orders`。
+
+判据：`curl` 不带 `code` 建单被拒；带伪造码被拒。
+
+### 方案 B：不做门槛，明说（过渡，今天就能做）
+
+1. 删除输入框与「激活」按钮（`index:280-284` 的 `codewrap`）；
+2. 按钮文案改「已付款，联系客服开通」；
+3. 保留服务端 `require_code`，但页面不再假装校验。
+
+判据：页面全文 `grep -c '激活码'` 为 0；不存在「输入了码但后端不知道」的状态。
+
+### 不许的第三种
+
+盐留前端 + 页面自算 + 提交不带 code。这是现在这一版，**它让人以为有门槛**。
+
+---
+
+## S7 · 结果留存（订单死了也能取片）
+
+### 现状
+
+后端 10–30 分钟清单（实测 `ZYDFXJBM` 两小时后查无此单），页面查单返回 404 只弹一句「已失效」。客户第二天回来什么都没有。
+
+### 动作（index 一处）
+
+**1）成品地址写本地**：`renderOrder` 里 `status==="done"` 时，除现有 `saveToFeed` 外，写一条
+
+```js
+try{ localStorage.setItem("zy_result_" + o.id, JSON.stringify({url:o.resultUrl, type:o.resultType||"image", at:Date.now()})); }catch(e){}
+```
+
+**2）查单 404 时先查本地**（`index:641-652` 那段）
+
+```js
+if(r && r.error && String(r.error).indexOf("不存在") >= 0){
+  let mine = null;
+  try{ mine = JSON.parse(localStorage.getItem("zy_result_" + orderId) || "null"); }catch(e){}
+  if(mine && mine.url){
+    $("#result").innerHTML =
+      '<p class="muted">服务器已清理该订单，但你的成品还在这里：</p>' +
+      (mine.type === "video"
+        ? '<video controls playsinline src="' + mine.url + '"></video><a class="dl" href="' + mine.url + '" download>下载视频</a>'
+        : '<img src="' + mine.url + '"><a class="dl" href="' + mine.url + '" download>下载图片</a>') +
+      '<p class="muted">建议立刻下载或转发给自己，浏览器数据清掉就找不回了。</p>';
+    return;
+  }
+  // 原逻辑：提示已失效
+}
+```
+
+### 判据
+
+1. 出图后刷新页面，成品还在；
+2. 用已死的订单号查询（如 `ZYDFXJBM`），同一浏览器应显示「成品还在这里」而不是「已失效」；
+3. 换无痕窗口查询 → 显示「已失效」（预期，本地没有记录）。
+
+---
+
+## 每批都要做的三件小事
+
+1. **版本串递增**：只在 `index.html` 改 `V`，形如 `20261225a` → `20261225b`。
+2. **提交说明带指纹**：`git commit -m "S2 开关反转; sha $(sha256sum zy/index.html | cut -c1-16)"`。
+3. **部署后比对指纹**，不等版本号：
+
+```bash
+curl -sL "https://zhongguogit.github.io/zy/?v=$(date +%s)" -o /tmp/i.html
+sha256sum /tmp/i.html | cut -c1-16; sha256sum zy/index.html | cut -c1-16
+```
+
+两个一致 = 线上就是这份；不一致 = 还没部署完或缓存，等 1 分钟再用新的 `?v=` 重试（Pages 偶发构建失败，重跑一次即可）。
+
+---
+
+## 验收总表（全绿才算改完）
+
+```
+[ ] S1 三页差异 = 0（order/start 各 ~15 行跳转壳）
+[ ] S2 断网刷新 → 按钮显示「暂停接单」
+[ ] S3 改一个价格，只需改表 + 4 处文案
+[ ] S4 请求体含 |||ZY_SHOTS||| 且 3 条内容
+[ ] S5 四种状态下顶部/底部提示逐字相同
+[ ] S6 门槛只有一句话，不再是假的
+[ ] S7 死单仍能取片（同浏览器）
+[ ] 端到端一单：status=done + resultUrl 可打开 + 页面可见 + 手机有文件
+```
+
+最后一条是唯一硬证据，其余都是它的前提。
+
+---
+
+## 建议执行节奏
+
+- **第一批只做 S0 + S1**。做完停一晚，第二天先跑 `lab/checks.sh`，看 C2 是否从 FAIL 变 PASS。
+- S2 挑夜里没人下单的时段推。
+- S3、S5、S7 可以一天做一批。
+- S4 单独留一天，只搬代码，不夹带任何别的改动。
+- S6 等拍板；A 需要后端配合，B 今天就能做。

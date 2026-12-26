@@ -129,3 +129,12 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
       这些属"与运行有关"，须等私有通道验证可用后再撤。
 回滚：本提交可 git revert 整体恢复。
 遗留：drama_guide.txt 仍提及 zy_long.sh，属文档引用，不影响运行，待后续清理。
+
+【工具】2026-12-26 · 已完成 · 恢复上一批撤除的7个文件（用户决策）
+恢复：agent2.py、diag2.py、diag_vae.py、test_gateway.py、
+      drama8.sh、zy_drama.sh、zy_long.sh。
+原因：长剧本、分镜等虽无运行引用，但有保留价值，不应按"无引用"删除。
+新规矩：撤除对象只有 zy/agent.py 主 worker 本身，其余文件一律保留；
+      出片链相关文件（agnes_t2v.py、zhipu_t2v.py、start.sh、go.sh）
+      与长剧本、分镜、诊断、备用脚本均不再纳入撤除范围。
+执行前提：agent.py 也须等私有通道验证可用后才动，且先备份、可回滚。

@@ -117,3 +117,15 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 保留不动：index.html、app.html、config.json 及全部 txt。
 顺序：本条记录上线后，待用户确认范围再执行删除；
       删完逐地址验证 404 并补记指纹。
+
+【工具】2026-12-26 · 已完成 · 撤除第一批公开源码（仅与运行无关者）
+判定依据：全仓库 grep 引用关系，非按文件名猜测。
+本次撤除 7 个：agent2.py、diag2.py、diag_vae.py、test_gateway.py、
+      drama8.sh、zy_drama.sh、zy_long.sh。
+      它们只被 changelog 或文档提及，无任何运行中代码调用。
+备份：已全部先拷入 tech_backup_20261226/06_extra_code/ 并更新校验清单。
+保留不动：agnes_t2v.py、zhipu_t2v.py（被 agent.py 代码引用）、
+      start.sh（被 go.sh/agent.py 引用）、go.sh、publish.sh、zylog.py、zy_note.sh。
+      这些属"与运行有关"，须等私有通道验证可用后再撤。
+回滚：本提交可 git revert 整体恢复。
+遗留：drama_guide.txt 仍提及 zy_long.sh，属文档引用，不影响运行，待后续清理。

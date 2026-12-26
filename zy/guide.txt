@@ -61,3 +61,18 @@
   脉络图       https://zhongguogit.github.io/zy/map.txt
   修理手册     https://zhongguogit.github.io/zy/repair.txt
   伙伴系统     https://zhongguogit.github.io/zy/partners.txt
+
+六、命令在哪跑（防止贴错，2026-12-26 定）
+  【手机】    在 Termux 里跑，复制粘进 Termux
+  【浏览器】  地址，打开看，不用贴
+  【沙箱】    助手那边跑，用户绝对不要贴
+
+  一眼判别（看路径开头）：
+    /workspace 开头      -> 沙箱，手机上永远没有，贴了必报 No such file
+    ~/vidwork 开头       -> 手机
+    /sdcard 开头         -> 手机
+    $PREFIX 开头         -> 手机
+    https:// 开头        -> 浏览器打开，或配合 curl 使用
+
+  约定：写下任何命令，必须带【手机】/【浏览器】/【沙箱】标记。
+  手机用户只执行标【手机】的；标【沙箱】的一律跳过。

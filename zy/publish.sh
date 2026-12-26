@@ -11,13 +11,13 @@ cp /workspace/status.txt "$R/zy/status.txt"
 cp /workspace/log.txt "$R/zy/log.txt"
 cp /workspace/zylog.py "$R/zy/zylog.py"
 cp /workspace/publish.sh "$R/zy/publish.sh"
-cp /workspace/guide.txt "$R/zy/guide.txt"; cp /workspace/AGENTS.md "$R/AGENTS.md"
+cp /workspace/guide.txt "$R/zy/guide.txt"; cp /workspace/dispatch.txt "$R/zy/dispatch.txt"; cp /workspace/AGENTS.md "$R/AGENTS.md"
 cp /workspace/constitution.txt "$R/zy/constitution.txt"
 cp /workspace/map.txt "$R/zy/map.txt"
 cp /workspace/repair.txt "$R/zy/repair.txt"
 cp /workspace/partners.txt "$R/zy/partners.txt"
 cd "$R"
-git add AGENTS.md zy/status.txt zy/changelog.txt zy/todo.txt zy/log_*.txt zy/zy_note.sh zy/boot.txt zy/log.txt zy/zylog.py zy/publish.sh zy/guide.txt zy/constitution.txt zy/app.html zy/docs/*.txt zy/map.txt zy/repair.txt zy/partners.txt
+git add AGENTS.md zy/status.txt zy/changelog.txt zy/todo.txt zy/log_*.txt zy/zy_note.sh zy/boot.txt zy/log.txt zy/zylog.py zy/publish.sh zy/guide.txt zy/constitution.txt zy/app.html zy/docs/*.txt zy/map.txt zy/repair.txt zy/partners.txt zy/dispatch.txt
 if git diff --cached --quiet; then
   echo "无内容变化"
 else

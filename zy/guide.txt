@@ -60,3 +60,4 @@
 
   脉络图       https://zhongguogit.github.io/zy/map.txt
   修理手册     https://zhongguogit.github.io/zy/repair.txt
+  伙伴系统     https://zhongguogit.github.io/zy/partners.txt

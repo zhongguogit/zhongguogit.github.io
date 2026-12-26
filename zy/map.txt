@@ -1,0 +1,76 @@
+智影系统脉络图（map.txt）
+用途：按图找位置。出了事先定位在哪一段，再去 repair.txt 查对应编号的修法。
+修订：2026-12-26 首版。结构变了就改这里，旧版本留在文末。
+
+================================================================
+一、总链路（一单从头到尾）
+================================================================
+
+[客户浏览器]
+   │ 打开下单页
+   ▼
+[GitHub Pages 静态页]  zy/index.html（唯一实现）
+   │ order.html / start.html 只是 521 字节跳转壳
+   │ 读取 config.json（总开关）
+   │ POST /api/orders
+   ▼
+[后端 API]  https://37narhmsesgpa26p6gu.traesite.cn   ← 不在本仓库，改不了
+   │ 订单入队 waiting
+   │ GET /api/queue  页面显示队伍
+   ▼
+[手机 worker]  ~/vidwork/agent.py（Termux）
+   │ 每 5 秒 POST /api/claim（X-Token）
+   │ 日志 ~/vidwork/worker.log
+   ├─ 拆镜：LLM（Pollinations / proxy）
+   ├─ 出图：Pollinations（免费）或智谱 cogview-3-flash
+   ├─ 出片：Agnes（读 ~/vidwork/.agnes_key）或智谱 cogvideox-flash
+   ├─ 配音：edge-tts 本地
+   └─ 拼接：ffmpeg
+   │ 存片 ~/storage/downloads/智影成片/
+   │ POST /api/tasks/{id}/result 或 /fail
+   ▼
+[后端] 状态变 done，成品在 /results/{订单号}.png|mp4（临时，会清）
+   ▼
+[客户浏览器] 轮询 GET /api/orders/{id} → 显示下载链接
+
+================================================================
+二、每段出问题看什么
+================================================================
+
+段落          看什么                              对应修理编号
+下单页点不动   config.json 的 open；浏览器控制台      R7
+建了单没人接   GET /api/queue；worker 是否活着       R1 R2 R5
+一直生成中     worker.log 最后几行；订单是否还在      R1 R3 R4
+画面不对/加料  日志里有没有「退化」两个字            R3
+语速慢/拖尾    atempo 上限；配音是否走了对白通道     R3 R8
+同一单出多次   ~/vidwork/.zy_done 有没有这单号       R6
+成品取不到     /results/ 是否已被清；手机本地是否留底  R4
+
+================================================================
+三、记录体系（这套工具本身的脉络）
+================================================================
+
+/workspace/log.txt        唯一源记录，每条 @日期|分类|状态|标题
+      │ zylog.py 解析拆分
+      ▼
+todo.txt（待办） changelog.txt（全量） log_page/log_worker/log_backend/log_tool
+      │ publish.sh 推送并比对指纹
+      ▼
+GitHub 仓库 zy/ 目录 → https://zhongguogit.github.io/zy/文件名
+      │
+      ▼
+手机 App  zy/app.html（五栏：待办/记录/作战台/交接单/指南）
+手机本地  ~/storage/downloads/（zy_note.sh pull 拉回）
+
+相关文件：
+  constitution.txt  规则（六条）
+  status.txt        当前状态
+  map.txt           本图
+  repair.txt        修理方法（含历史版本）
+  guide.txt         找文件指南
+  boot.txt          新对话引导
+
+================================================================
+四、历史版本
+================================================================
+v1 2026-12-26 首版：链路图 + 段落定位表 + 记录体系。

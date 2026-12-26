@@ -4,126 +4,134 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111827">
-<title>智影 · 作战台</title>
+<title>智影 · 控制台</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:17px/1.75 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f3f4f6;color:#111827;padding-bottom:76px}
-header{position:sticky;top:0;background:#111827;color:#fff;padding:14px 16px;z-index:5}
-header h1{font-size:19px}
-header p{font-size:13px;color:#9ca3af;margin-top:2px}
+body{background:#f3f4f6;color:#111827;font:16px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:78px}
+header{padding:14px 16px;background:#111827;color:#fff}
+header h1{font-size:18px}
+header p{font-size:12px;opacity:.7;margin-top:3px}
 main{padding:12px}
-.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin-bottom:12px}
-pre{white-space:pre-wrap;word-break:break-word;font:16px/1.8 system-ui,"PingFang SC",sans-serif}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chips button{flex:1;min-width:78px;padding:11px 6px;border:1px solid #d1d5db;background:#fff;border-radius:10px;font-size:16px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips button{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:8px 14px;font-size:15px}
 .chips button.on{background:#111827;color:#fff;border-color:#111827}
-button.big{width:100%;padding:15px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:17px;font-weight:600;margin-top:6px}
-button.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #e5e7eb;z-index:6}
-nav button{flex:1;padding:13px 0 15px;border:none;background:#fff;font-size:15px;color:#6b7280}
-nav button.on{color:#111827;font-weight:700;border-top:3px solid #2563eb;padding-top:10px}
-.tip{font-size:14px;color:#6b7280;margin-top:8px}
-iframe{width:100%;height:70vh;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+pre{white-space:pre-wrap;word-break:break-word;font:14px/1.75 ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:flex}
+nav button{flex:1;border:0;background:none;padding:13px 0;font-size:14px;color:#6b7280}
+nav button.on{color:#111827;font-weight:700}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:16px;margin-top:10px}
+.btn.gray{background:#e5e7eb;color:#111827}
+a{color:#2563eb;word-break:break-all}
+.muted{color:#6b7280;font-size:13px}
+iframe{width:100%;height:62vh;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
 </style>
 </head>
 <body>
 <header>
-  <h1>智影 · 作战台</h1>
-  <p id="stamp">正在加载…</p>
+  <h1>智影 · 控制台</h1>
+  <p>待办 / 记录 / 作战台 / 交接单 / 指南 —— 新对话从「指南」复制引导</p>
 </header>
 <main>
-  <div class="chips" id="catBar" style="display:none"></div>
-  <div class="card" id="textCard"><pre id="view">加载中…</pre></div>
-  <div id="boardWrap" style="display:none">
-    <iframe id="board" src="about:blank"></iframe>
-    <button class="big ghost" id="openBoard">空白就点这里：新窗口打开作战台</button>
-  </div>
-  <div id="extra"></div>
+  <div class="chips" id="chips"></div>
+  <div id="main"></div>
 </main>
 <nav>
-  <button data-t="todo" class="on">待办</button>
+  <button data-t="todo">待办</button>
   <button data-t="log">记录</button>
-  <button data-t="board">作战台</button>
+  <button data-t="zt">作战台</button>
   <button data-t="docs">交接单</button>
   <button data-t="guide">指南</button>
 </nav>
 <script>
-const B = "https://zhongguogit.github.io/zy/";
-const BOARD = "https://37m6qmxnjdy0zml1kcf.traesite.cn/";
-const CATS = [["changelog","全部"],["log_page","下单页"],["log_worker","手机端"],["log_backend","后端"],["log_tool","工具"],["status","状态"],["constitution","宪法"]];
-const DOCS = [["handoff_1225","交接·12-25收尾"],["order_analysis","下单页分析"],["framework","今后总框架"],["steps","整改步骤"]];
-let tab = "todo", cat = "changelog", doc = "handoff_1225";
+const ZT = "https://37m6qmxnjdy0zml1kcf.traesite.cn";
+const DOCS = [
+  ["脉络图（先读这个找位置）", "map.txt"],
+  ["修理手册（按症状查修法）", "repair.txt"],
+  ["1225 下单链路完整交接", "docs/handoff_1225.txt"],
+  ["下单链路分析报告", "docs/order_analysis.txt"],
+  ["总框架方案", "docs/framework.txt"],
+  ["整改步骤方案", "docs/steps.txt"]
+];
+const LOGS = [
+  ["全部", "changelog.txt"], ["下单页", "log_page.txt"], ["手机端", "log_worker.txt"],
+  ["后端", "log_backend.txt"], ["工具", "log_tool.txt"],
+  ["状态", "status.txt"], ["宪法", "constitution.txt"]
+];
+let tab = "todo", logUrl = "changelog.txt", docUrl = "map.txt";
 
 async function getText(name){
-  try{
-    const r = await fetch(B + name + "?v=" + Date.now(), {cache:"no-store"});
-    if(!r.ok) throw 0;
-    const t = await r.text();
-    localStorage.setItem("zy_" + name, t);
-    localStorage.setItem("zy_" + name + "_ts", new Date().toLocaleString());
-    return t;
-  }catch(e){
-    return localStorage.getItem("zy_" + name) || "（无网络，且本机还没有缓存）";
+  const r = await fetch(name + "?t=" + Date.now(), {cache:"no-store"});
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  const t = await r.text();
+  try{ localStorage.setItem("zy_" + name, t); }catch(e){}
+  return t;
+}
+async function showText(name, title){
+  const el = document.getElementById("main");
+  el.innerHTML = "<p class='muted'>读取中…</p>";
+  try{ el.innerHTML = "<pre></pre>"; el.querySelector("pre").textContent = await getText(name); }
+  catch(e){
+    const c = localStorage.getItem("zy_" + name);
+    el.innerHTML = c ? "<pre></pre>" : "<p class='muted'>读取失败：" + e.message + "</p>";
+    if(c) el.querySelector("pre").textContent = c;
   }
 }
-
-function chips(el, list, cur, fn){
-  el.innerHTML = "";
-  list.forEach(([k, label]) => {
+function chips(){
+  const box = document.getElementById("chips");
+  box.innerHTML = "";
+  const add = (label, on, fn) => {
     const b = document.createElement("button");
-    b.textContent = label; if(k === cur) b.className = "on";
-    b.onclick = () => { fn(k); };
-    el.appendChild(b);
-  });
+    b.textContent = label; if(on) b.className = "on";
+    b.onclick = () => { fn(); render(); };
+    box.appendChild(b);
+  };
+  if(tab === "log") LOGS.forEach(([l, u]) => add(l, u === logUrl, () => logUrl = u));
+  if(tab === "docs") DOCS.forEach(([l, u]) => add(l, u === docUrl, () => docUrl = u));
+  box.style.display = (tab === "log" || tab === "docs") ? "flex" : "none";
 }
-
-async function show(){
-  const bar = document.getElementById("catBar");
-  const isBoard = tab === "board";
-  document.getElementById("boardWrap").style.display = isBoard ? "block" : "none";
-  document.getElementById("textCard").style.display = isBoard ? "none" : "block";
-  document.getElementById("extra").innerHTML = "";
-  bar.style.display = (tab === "log" || tab === "docs") ? "flex" : "none";
-  if(isBoard){
-    document.getElementById("stamp").textContent = "作战台（原系统）";
-    document.getElementById("board").src = BOARD;
-    document.getElementById("openBoard").onclick = () => window.open(BOARD, "_blank");
+function render(){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  chips();
+  const el = document.getElementById("main");
+  if(tab === "todo") return showText("todo.txt");
+  if(tab === "log") return showText(logUrl);
+  if(tab === "docs") return showText(docUrl);
+  if(tab === "zt"){
+    el.innerHTML = "<iframe src='" + ZT + "'></iframe>" +
+      "<button class='btn gray' onclick=\"window.open('" + ZT + "','_blank')\">作战台在新窗口打开</button>" +
+      "<p class='muted'>上面空白就点这个按钮（有些站点不允许被嵌入）。</p>";
     return;
   }
-  let name, title;
-  if(tab === "log"){ chips(bar, CATS, cat, k => {cat = k; show();}); name = cat + ".txt"; title = "改动记录"; }
-  else if(tab === "docs"){ chips(bar, DOCS, doc, k => {doc = k; show();}); name = "docs/" + doc + ".txt"; title = "交接单"; }
-  else { name = tab + ".txt"; title = tab === "todo" ? "没做完的事" : "找东西指南"; }
-  document.getElementById("view").textContent = "加载中…";
-  const t = await getText(name);
-  document.getElementById("view").textContent = t;
-  const ts = localStorage.getItem("zy_" + name + "_ts");
-  document.getElementById("stamp").textContent = title + (ts ? " · 更新于 " + ts : " · 离线缓存");
-  if(tab === "guide"){
-    document.getElementById("extra").innerHTML =
-      '<button class="big" id="cp">复制「新对话引导」</button>' +
-      '<button class="big ghost" id="cp2">复制「手机装工具命令」</button>' +
-      '<p class="tip">对话被封：把引导发给新对话即可接手，不用重讲历史。</p>';
-    document.getElementById("cp").onclick = async () => {
-      const boot = await getText("boot.txt");
-      try{ await navigator.clipboard.writeText(boot); document.getElementById("cp").textContent = "已复制，去新对话粘贴"; }
-      catch(e){ document.getElementById("view").textContent = boot; }
-    };
-    document.getElementById("cp2").onclick = async () => {
-      const cmd = "curl -fL https://zhongguogit.github.io/zy/zy_note.sh -o ~/vidwork/zy_note.sh && bash ~/vidwork/zy_note.sh pull";
-      try{ await navigator.clipboard.writeText(cmd); document.getElementById("cp2").textContent = "已复制，去 Termux 粘贴"; }catch(e){}
-    };
-  }
+  el.innerHTML =
+    "<div class='card'><b>对话被封 / 换号时</b><p class='muted'>点下面复制，粘贴给新对话即可接手。</p>" +
+    "<button class='btn' id='cp'>复制「新对话引导」</button></div>" +
+    "<div class='card'><b>直接打开</b><p>" +
+    "<a href='todo.txt'>没做完的事</a><br><a href='status.txt'>当前状态</a><br>" +
+    "<a href='map.txt'>脉络图</a><br><a href='repair.txt'>修理手册</a><br>" +
+    "<a href='constitution.txt'>宪法</a><br><a href='changelog.txt'>全部改动记录</a><br>" +
+    "<a href='./'>下单页</a></p></div>" +
+    "<div class='card'><b>Termux 更新工具</b><pre>curl -fL \"https://zhongguogit.github.io/zy/zy_note.sh\" -o ~/vidwork/zy_note.sh</pre></div>" +
+    "<div class='card muted'>加到桌面：浏览器菜单 → 添加到主屏幕。断网时显示上次缓存。</div>";
+  document.getElementById("cp").onclick = async () => {
+    try{
+      const t = await getText("boot.txt");
+      await navigator.clipboard.writeText(t);
+      document.getElementById("cp").textContent = "已复制，去新对话粘贴";
+    }catch(e){ showText("boot.txt"); }
+  };
 }
-
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("nav button").forEach(x => x.classList.remove("on"));
-  b.classList.add("on"); tab = b.dataset.t; show();
-});
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
 let sy = 0;
-addEventListener("touchstart", e => sy = e.touches[0].clientY, {passive:true});
-addEventListener("touchend", e => { if(scrollY === 0 && e.changedTouches[0].clientY - sy > 90) show(); }, {passive:true});
-show();
+addEventListener("touchstart", e => { if(scrollY === 0) sy = e.touches[0].clientY; }, {passive:true});
+addEventListener("touchend", e => {
+  if(sy && e.changedTouches[0].clientY - sy > 90 && scrollY === 0){
+    try{ Object.keys(localStorage).filter(k => k.startsWith("zy_")).forEach(k => localStorage.removeItem(k)); }catch(err){}
+    render();
+  }
+  sy = 0;
+}, {passive:true});
+render();
 </script>
 </body>
 </html>

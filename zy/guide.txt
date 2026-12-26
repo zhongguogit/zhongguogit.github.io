@@ -57,3 +57,6 @@
   打印新对话引导，复制发给新对话即可。
   若提示文件不存在，先装：
     curl -fL https://zhongguogit.github.io/zy/zy_note.sh -o ~/vidwork/zy_note.sh
+
+  脉络图       https://zhongguogit.github.io/zy/map.txt
+  修理手册     https://zhongguogit.github.io/zy/repair.txt

@@ -96,3 +96,24 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 规则：今天之前为历史板块，只补缺失不大改；伙伴板块 partner/ 从零独立。
 两板块互不覆盖，跨板块改动先改宪法第八条。
 伙伴模块自检通过：公开文件 200，partners.core 与 keys/ 均 404 未泄露。
+
+【工具】2026-12-26 · 进行中 · 撤除公开源码前的备份已完成
+备份位置：手机 Download/tech_backup_20261226（未压缩，可直接拷U盘）。
+数量：31 个文件 = 29 个公开文件 + 手机最新 worker + 校验清单。
+关键校验：01_core/agent_phone_latest.py 为 36791 字节，
+      sha256 前16位 da3268d22ebc05d7，与手机现行版一致。
+注意：本机沙箱 /tmp/zyrepo 另有完整仓库副本。
+
+【工具】2026-12-26 · 待办 · 公开源码暴露面重新清点（比原记录大）
+原记录只列 zy/ 下 7 个文件，实测全仓库共 29 个 .py/.sh。
+主链相关：zy/agent.py、agent2.py、agnes_t2v.py、zhipu_t2v.py、
+      diag2.py、diag_vae.py、test_gateway.py、drama8.sh、
+      zy_drama.sh、zy_long.sh、go.sh、start.sh。
+新发现：vidflow/ 下 flow.sh、s1_cut.sh、s2_asr.sh、s3_rewrite.py、
+      s4_render.py、s5_voice.py、s6_assemble.py、test_ad_video.py
+      为一整条出片流水线，同属核心技术；zhiying/promo/worker.py 同。
+建议保留：zy/publish.sh、zylog.py、zy_note.sh（撤了发布流程会断）；
+      zy/partner/partners.py 按第二部宪法开源，保留。
+保留不动：index.html、app.html、config.json 及全部 txt。
+顺序：本条记录上线后，待用户确认范围再执行删除；
+      删完逐地址验证 404 并补记指纹。

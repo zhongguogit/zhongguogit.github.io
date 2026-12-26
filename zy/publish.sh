@@ -17,7 +17,7 @@ cp /workspace/map.txt "$R/zy/map.txt"
 cp /workspace/repair.txt "$R/zy/repair.txt"
 cp /workspace/partners.txt "$R/zy/partners.txt"
 cd "$R"
-git add zy/status.txt zy/changelog.txt zy/todo.txt zy/log_*.txt zy/zy_note.sh zy/boot.txt zy/log.txt zy/zylog.py zy/publish.sh zy/guide.txt zy/constitution.txt zy/app.html zy/docs/*.txt zy/map.txt zy/repair.txt zy/partners.txt
+git add AGENTS.md zy/status.txt zy/changelog.txt zy/todo.txt zy/log_*.txt zy/zy_note.sh zy/boot.txt zy/log.txt zy/zylog.py zy/publish.sh zy/guide.txt zy/constitution.txt zy/app.html zy/docs/*.txt zy/map.txt zy/repair.txt zy/partners.txt
 if git diff --cached --quiet; then
   echo "无内容变化"
 else

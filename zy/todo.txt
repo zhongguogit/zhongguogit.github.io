@@ -20,3 +20,17 @@
       L654 退化 budget=vdur*3.6；L662 atempo=min(adur/vdur, 2.0)。
 待做：L662 上限 2.0→3.0；快版不走 _build_dubbing 改用快旁白；镜数固定 3。
 注意：本条只完成定位，代码未动。
+
+【工具】2026-12-26 · 待办 · 全站清理"分红"字样（责任认定）
+原因：旧文档与页面出现过该词，而现阶段不承诺任何收益；
+      留着会在责任认定时被当作已承诺的依据。
+本次已完成：zy/partner/constitution.txt、charter.txt、README.txt、
+      zy/partners.txt、zy/app.html 标签、第一部宪法第七条、log_tool.txt。
+待做：zhongguogit.github.io 全站逐页清查，重点是开发区那组页面：
+      ka.html zone.html referral.html duijie.html live.html chat.html overview.html，
+      其中含分成比例、月度结算等具体数字，需逐条判定是否保留。
+统一口径：分红→贡献份额；分红池→共建池；分配办法待产生净收入后另立。
+历史记录类文件不删原文，加一行"自 2026-12-26 起改称贡献份额"。
+执行前提：积分/额度充足时做全站扫描，逐页修改并留历史版本。
+附：更正一处旧记录——上面"快版钉死"条里的 agent_worker.py 35167 字节，
+      实测手机版为 36791 字节（sha256 前16位 da3268d22ebc05d7）。

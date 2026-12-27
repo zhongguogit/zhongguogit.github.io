@@ -42,7 +42,7 @@
 </script>
 <script>
 (function(){
-  var V = "20261227a";
+  var V = "20261227b";
   try{
     var u = new URL(location.href);
     if(u.searchParams.get("pv") !== V){
@@ -760,15 +760,15 @@ function memberOK(){ const m = member(); return !!m && m.uses > 0; }
 function updateMemberUI(){
   const el = $("#memberState");
   const m = member();
-  if(testing()){
-    el.textContent = "测试模式：仍需激活码";
-    el.style.color = "#2563eb";
-  } else if(memberOK() && m.local){
+  if(memberOK() && m.local){
     el.textContent = "已激活：本地码（本单有效）";
     el.style.color = "#16a34a";
   } else if(memberOK()){
     el.textContent = "已激活：" + (m.kind === "any" ? "测试码（图/视频通用）" : (m.kind === "image" ? "图片" : "视频")) + " × " + m.uses + " 次";
     el.style.color = "#16a34a";
+  } else if(testing()){
+    el.textContent = "测试模式：仍需激活码";
+    el.style.color = "#2563eb";
   } else {
     el.textContent = "当前：未激活（先扫码付款，再找客服拿激活码）";
     el.style.color = "";
@@ -791,13 +791,13 @@ $("#btnActivate").onclick = async () => {
   }
   try {
     const r = await api("/api/activate", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ code }) });
-    if(!r.ok) return toast(r.error || "激活码无效");
+    if(!r.ok){ const msg = r.error || "激活码无效"; $("#memberState").textContent = "激活失败：" + msg; $("#memberState").style.color = "#dc2626"; return toast(msg); }
     localStorage.setItem("zy_member", JSON.stringify({ code, kind:r.kind, uses:r.uses }));
     localStorage.setItem("zy_fast", "1"); applyFast();
     $("#codeInput").value = "";
     updateMemberUI();
     toast("激活成功：" + (r.kind === "any" ? "测试码" : (r.kind === "image" ? "图片" : "视频")) + " " + r.uses + " 次");
-  } catch(e){ toast("激活失败：" + e.message); }
+  } catch(e){ $("#memberState").textContent = "激活失败：" + e.message; $("#memberState").style.color = "#dc2626"; toast("激活失败：" + e.message); }
 };
 let taps=0,tT=null;document.querySelector("h1").onclick=()=>{taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;const b=$("#modeTest");const show=b.style.display!=="block";b.style.display=show?"block":"none";toast(show?"测试模式已开启":"测试模式已隐藏");}};
 $("#modePay").onclick = () => { $("#payCard").classList.remove("testmode"); $("#modePay").classList.add("on"); $("#modeTest").classList.remove("on"); try{ localStorage.removeItem("zy_test"); }catch(e){} updateMemberUI(); if(SITE.open) $("#submitBtn").textContent = "输入激活码，开始制作"; };

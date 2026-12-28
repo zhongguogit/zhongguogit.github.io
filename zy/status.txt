@@ -1,43 +1,8 @@
-[2026-12-28 09:56 +08] 补充自检项的理由
-===== 下单前自检（为什么必须这样写）=====
-命令：
-cd ~/vidwork && echo "进程:$(pgrep -c -f agent.py) 补丁4.0:$(grep -c 'vdur or 15) \* 4.0' agent.py) 补丁3.0:$(grep -c 'vdur, 3.0' agent.py)" && free -h | sed -n '2p' && tail -2 worker.log
-
-为什么是这四项：
-1 进程:1   双 worker 会重复领同一单、互相覆盖回传结果，且日志互相污染，无法定位。
-           这是"改一处坏几处"的常见放大器，所以必须先是 1。
-2 补丁4.0  go.sh 第 4 行 cp zy/agent.py 覆盖手机版；公开版是旧值 3.6/2.0。
-           补丁被打掉后症状是"改了跟没改一样"，最容易误判为"改错地方"。
-3 补丁3.0  同上；两项分开数，是为了分辨"只覆盖了一半"的情况。
-4 内存     available 低于 500Mi 时出片必被系统杀，且来不及写 traceback，
-           表现为日志停在"镜头1/3 出片..."然后进程消失（已发生两次）。
-5 日志尾   显示"出片..."时不能重启，重启=杀死当前单；后端约 27 分钟删单，重下也难复现。
-
-为什么合成一条：五次粘贴 = 五次路径写错的机会；一条命令一次性给出结论，减少误操作。
-判读：进程=1 且 补丁=1/1 且 available>500Mi 且 尾部为"轮询" → 才可下单。
-
-[2026-12-28 09:52 +08] 新增：下单前自检命令
-===== 下单前自检（每次下单前先跑这一条）=====
-cd ~/vidwork && echo "进程:$(pgrep -c -f agent.py) 补丁4.0:$(grep -c 'vdur or 15) \* 4.0' agent.py) 补丁3.0:$(grep -c 'vdur, 3.0' agent.py)" && free -h | sed -n '2p' && tail -2 worker.log
-判读：进程=1 且 补丁4.0=1 且 补丁3.0=1 → 可下单
-      进程=0 → 先 go；补丁=0 → 被 go 覆盖，用 agent.py.bak-* 还原后重打补丁
-      Mem available < 500Mi → 先清后台或重启，否则出片易被杀
-若 go 覆盖补丁：cp ~/vidwork/agent.py.bak-budget-1228-0945 ~/vidwork/agent.py
-
-[2026-12-28 09:47 +08] 新增：关键文件位置
-
-===== 关键文件位置（手机真实路径，勿改）=====
-主用 worker : /data/data/com.termux/files/home/vidwork/agent.py
-              等价写法 ~/vidwork/agent.py；这是实际运行时唯一使用的那份
-工人备份    : ~/vidwork/agent.py.bak-*（每次改前自动生成）
-日志        : ~/vidwork/worker.log
-成片落地    : /sdcard/Download/智影成片/
-临时产物    : /data/data/com.termux/files/usr/tmp/
-启动命令    : go（go.sh 会先拉公开仓库并覆盖，改动前务必先备份）
-公开仓库副本: https://zhongguogit.github.io/zy/agent.py（仍在线，未删除；仅作参考，非运行版本）
-备份总目录  : ~/storage/downloads/tech_backup_20261226/（31 个文件，含 01_core/agent_phone_latest.py）
-注意        : 不要把 /workspace 路径当手机路径；凡以 /workspace 开头的是沙箱，手机没有
-
+!!!!!!!! 改前必看 / 改后必做 !!!!!!!!
+改前：先在 log.txt 写欠条（改哪·为啥·咋算干完），再 cp 原件备份。
+改后：把那条改成"干完了"+真结果，跑 publish.sh 看指纹，再改本条与 todo。
+账本记过程 · 本条记现状 · 欠条记没干的 · changelog 不许碰
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 智影 · 当前状态（每次改动后更新此文件）
 更新：2026-12-26
 

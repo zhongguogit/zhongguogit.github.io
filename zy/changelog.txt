@@ -1,3 +1,7 @@
+[2026-12-28 09:47 +08] 记录 agent.py 手机路径，供后续对话定位
+- 主用 ~/vidwork/agent.py（绝对路径 /data/data/com.termux/files/home/vidwork/agent.py）。
+- 说明：公开仓库 zy/agent.py 仍在线，此前决定"出片相关文件暂不删"，故未撤除；运行版本以手机为准。
+- status.txt 已加"关键文件位置"块，含备份目录与成片目录。
 [2026-12-28 09:43 +08] 已定位手机代码：截断发生在 654-655 行
 - 手机实测行号：653 if not vpath / 654 budget=max(18,int((vdur or 15)*2.4)) / 655 vtext=story[:budget] / 662 atempo=min(adur/vdur,2.0)。
 - 结论：15 秒对应预算仅 36 字，story 超出部分被 [:budget] 直接丢弃，语速再快也念不到，属"从源头丢字"。

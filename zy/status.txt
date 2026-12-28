@@ -1,3 +1,17 @@
+[2026-12-28 09:47 +08] 新增：关键文件位置
+
+===== 关键文件位置（手机真实路径，勿改）=====
+主用 worker : /data/data/com.termux/files/home/vidwork/agent.py
+              等价写法 ~/vidwork/agent.py；这是实际运行时唯一使用的那份
+工人备份    : ~/vidwork/agent.py.bak-*（每次改前自动生成）
+日志        : ~/vidwork/worker.log
+成片落地    : /sdcard/Download/智影成片/
+临时产物    : /data/data/com.termux/files/usr/tmp/
+启动命令    : go（go.sh 会先拉公开仓库并覆盖，改动前务必先备份）
+公开仓库副本: https://zhongguogit.github.io/zy/agent.py（仍在线，未删除；仅作参考，非运行版本）
+备份总目录  : ~/storage/downloads/tech_backup_20261226/（31 个文件，含 01_core/agent_phone_latest.py）
+注意        : 不要把 /workspace 路径当手机路径；凡以 /workspace 开头的是沙箱，手机没有
+
 智影 · 当前状态（每次改动后更新此文件）
 更新：2026-12-26
 

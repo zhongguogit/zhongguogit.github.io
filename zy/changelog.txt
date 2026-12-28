@@ -1,3 +1,8 @@
+[2026-12-28 09:27 +08] 重大更正：出片成功，卡在回传
+- 实测 ZYDERQFG：成片 10.4 秒 0.5MB，已存 /sdcard/Download/智影成片/ZYDERQFG.mp4。出片链路正常，此前"死在里面"判断有误。
+- 断点在回传：日志为 网络异常 <urlopen error [Errno 32] Broken pipe> → 回传未确认 → 回传完成 None。
+- 根因：http_json() 用 except 吞掉 URLError/OSError/Timeout 并 return None；upload() 拿到 None 当成功，3 次重试从未触发。
+- 待打补丁：upload 内 http_json 返回 None 时改为抛错，使既有重试生效。属单点改动，不涉及激活与出片。
 [2026-12-27 15:54 +08] 实测：下单页本身正常，非空白
 - 浏览器全量加载 index.html?v=20261227b：页面完整渲染（付款开通/提交需求/开始制作/查订单/队伍均在）。
 - 控制台错误 0；关键请求全部 200，仅 favicon.ico 404，不影响渲染。

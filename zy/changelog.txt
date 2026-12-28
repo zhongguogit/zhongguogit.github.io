@@ -1,3 +1,6 @@
+[2026-12-28 09:52 +08] 新增"下单前自检"命令，写入 status.txt
+- 背景：go.sh 第4行会 cp 公开仓库旧版覆盖 ~/vidwork/agent.py，可能冲掉手机补丁。
+- 自检项：worker 进程数、budget 4.0、atempo 3.0、可用内存、日志尾部。
 [2026-12-28 09:47 +08] 记录 agent.py 手机路径，供后续对话定位
 - 主用 ~/vidwork/agent.py（绝对路径 /data/data/com.termux/files/home/vidwork/agent.py）。
 - 说明：公开仓库 zy/agent.py 仍在线，此前决定"出片相关文件暂不删"，故未撤除；运行版本以手机为准。

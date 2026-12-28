@@ -1,3 +1,11 @@
+[2026-12-28 09:52 +08] 新增：下单前自检命令
+===== 下单前自检（每次下单前先跑这一条）=====
+cd ~/vidwork && echo "进程:$(pgrep -c -f agent.py) 补丁4.0:$(grep -c 'vdur or 15) \* 4.0' agent.py) 补丁3.0:$(grep -c 'vdur, 3.0' agent.py)" && free -h | sed -n '2p' && tail -2 worker.log
+判读：进程=1 且 补丁4.0=1 且 补丁3.0=1 → 可下单
+      进程=0 → 先 go；补丁=0 → 被 go 覆盖，用 agent.py.bak-* 还原后重打补丁
+      Mem available < 500Mi → 先清后台或重启，否则出片易被杀
+若 go 覆盖补丁：cp ~/vidwork/agent.py.bak-budget-1228-0945 ~/vidwork/agent.py
+
 [2026-12-28 09:47 +08] 新增：关键文件位置
 
 ===== 关键文件位置（手机真实路径，勿改）=====

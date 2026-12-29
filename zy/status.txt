@@ -67,3 +67,9 @@
   bash ~/vidwork/zy_note.sh check    比对本地与线上
   bash ~/vidwork/zy_note.sh boot     打印新对话接手引导
 安装：curl -fL https://zhongguogit.github.io/zy/zy_note.sh -o ~/vidwork/zy_note.sh
+
+后端登记（2026-12-29 补）
+  Site ID: 37narhmsesgpa26p6gu
+  地址: https://37narhmsesgpa26p6gu.traesite.cn
+  建站账号: 未确认（本人需补记，否则后端丢失后无法重建）
+  部署即清空订单与激活码，非必要不部署。

@@ -69,11 +69,17 @@ TEMPLATES = {
 
 def http_json(url, payload=None, token=None, timeout=30):
     data = None
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json",
+               "Cache-Control": "no-cache, no-store",
+               "Pragma": "no-cache"}
     if token:
         headers["X-Token"] = token
     if payload is not None:
         data = json.dumps(payload).encode()
+    else:
+        # GET 加时间戳，绕开 CDN 缓存的旧 404
+        sep = "&" if "?" in url else "?"
+        url = "%s%st=%.0f" % (url, sep, time.time())
     req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:

@@ -405,7 +405,14 @@ a.dl{color:#8fb3ff}
 <script>
 const $ = s => document.querySelector(s);
 const API_BASE = "https://37narhmsesgpa26p6gu.traesite.cn";
-const api = (path, opt) => fetch(API_BASE + path, opt).then(r => r.json());
+const api = (path, opt) => {
+  opt = opt || {};
+  if (!opt.method || opt.method === "GET") {
+    path = path + (path.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
+  }
+  opt.cache = "no-store";
+  return fetch(API_BASE + path, opt).then(r => r.json());
+};
 let kind = "drama";
 let fastMode = true;
 let promptPrefix = "【快剧】";

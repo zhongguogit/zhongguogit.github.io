@@ -1,3 +1,15 @@
+[2026-12-29 15:31 +08] 后端失效确认：Trae 站点 404，全链路停摆
+证据：15:24 手机 worker 日志连续 HTTP 404 <title>找不到该站点 | TRAE</title>；
+      curl -s -o /dev/null -w "%{http_code}" https://37narhmesgpa26p6gu.traesite.cn/api/queue → 404。
+手机侧正常：PID 27779 在跑；agent.py 37246 字节 10:35（含 timeout=420 补丁）；看门狗在岗。
+影响：下单 POST /api/orders、worker /api/claim、回传 /api/tasks/:id/result 全部不可用；
+      后端存储随站点消失，历史订单（含 ZYY9W8C、ZYDERQFG 等）已不可查。
+原因（未证实，需在 Trae 控制台核对）：站点级不存在而非接口报错，指向项目删除/试用到期/额度耗尽/域名释放。
+替代方案评估：github.io 为纯静态托管，无服务端执行能力，不能提供 /api/*、不能持有订单状态，
+      故不能把后端迁到 https://zhongguogit.github.io/zhiying/；可改用 Cloudflare Workers、Deno Deploy、
+      Supabase、Render 等免费 Serverless，需重写 4 个接口（orders / queue / claim / result）。
+风险记录：用户指示暂不关单（open 保持 true）。当前客户可下单但必然失败，存在付款后无交付风险，已在此注明。
+状态：仅记录与确认，未改 config.json，未改代码。
 [2026-12-29 10:36 +08] R18 已完成：看门狗上线 + 单镜超时 420 秒
 - 看门狗实测有效：10:34:24 启动，10:34:25 检测到 worker 不在并自动拉起，进程数回到 1。
 - 超时改动已落盘：手机 agent.py 第 235 行 timeout=2400 → 420，备份 agent.py.bak-tmo-1229-1035，py_compile 通过。

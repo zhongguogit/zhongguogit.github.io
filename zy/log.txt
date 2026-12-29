@@ -108,3 +108,8 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 做法：新增 zy/zy_gate.sh，装成 .git/hooks/pre-commit。规则——只要改动涉及 zy/ 下的页面、脚本、文档，而本次提交没有包含 zy/log.txt，就直接拒绝提交，并打印「先追加记录」。
 例外：只改 log/changelog/status/todo 本身、或纯图片，不拦。
 安装：bash zy/zy_gate.sh install（每个新克隆/新沙箱执行一次）。
+
+@2026-12-29|decision|done|公开仓库撤下 agent.py（唯一机密脚本）
+判断：agent.py 只被文档以文字形式提及，无页面加载、无 href 链接、无脚本 import，删除不影响线上任何功能。
+处理：从公开仓库删除 zy/agent.py；手机 ~/vidwork/agent.py（37246B，含云引擎、timeout=420）为唯一正式版，不受影响。
+已知：该文件自 2026-12-05 起公开约 24 天，历史仍可查；如需彻底清除须重写历史（未做）。

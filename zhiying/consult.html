@@ -4,18 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>全域咨询系统 · 用 AI 之前先装上下文</title>
-<meta name="description" content="全域咨询系统：老板不用懂技术，说三句大白话，自动把脉络图、当前状态、待办、规矩、出片手册装成一个整包，复制给任何 AI 都能立刻接上，不会忘记之前做过什么。">
+<title>全域咨询系统 · 意识蒸馏 / 迭代实验室 / 认知升级 / 场景咨询</title>
+<meta name="description" content="全域咨询系统：意识蒸馏把脉络压成一包，迭代实验室存住每一次结论，认知升级自动写回，现实场景咨询直接给答案。老板不用懂技术，换哪个 AI 都能接上。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#f6f7f9;color:#111827;font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 body{padding-bottom:96px}
 header{background:linear-gradient(135deg,#0f172a,#1f2937);color:#fff;padding:18px 16px 16px}
 header h1{font-size:19px;font-weight:800;letter-spacing:.3px}
-header p{font-size:12.5px;opacity:.72;margin-top:5px;line-height:1.6}
+header p{font-size:12.5px;opacity:.75;margin-top:5px;line-height:1.6}
+header .flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+header .flow span{font-size:11.5px;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 9px;opacity:.9}
 main{padding:12px;max-width:760px;margin:0 auto}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin-bottom:12px}
 .card h2{font-size:15px;font-weight:800;margin-bottom:4px}
+.card h2 i{font-style:normal;display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;
+  border-radius:7px;background:#eef2ff;color:#3730a3;font-size:12px;margin-right:6px;vertical-align:1px}
 .card .sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;line-height:1.6}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:#374151}
 label em{font-style:normal;color:#9ca3af;font-weight:400}
@@ -35,10 +39,22 @@ textarea{resize:vertical;min-height:86px;line-height:1.65}
 .doc{font-size:12px;border:1px solid #e5e7eb;border-radius:999px;padding:4px 9px;color:#6b7280;background:#fafafa}
 .doc.ok{color:#0f766e;border-color:#99f6e4;background:#f0fdfa}
 .doc.bad{color:#991b1b;border-color:#fecaca;background:#fef2f2}
+.scenes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.scene{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.scene:active{background:#eef2ff}
 pre.out{white-space:pre-wrap;word-break:break-word;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;
   background:#0f172a;color:#d7e0ef;border-radius:12px;padding:12px;max-height:46vh;overflow:auto}
 .muted{color:#6b7280;font-size:12.5px}
 .tip{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#92400e;margin-top:10px;line-height:1.65}
+.lab{list-style:none;margin-top:10px}
+.lab li{border:1px solid #e5e7eb;border-radius:10px;padding:10px 11px;margin-bottom:8px;background:#fafafa}
+.lab .v{display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7280;margin-bottom:4px}
+.lab .v b{color:#111827;font-size:12.5px}
+.lab .v span.vn{background:#eef2ff;color:#3730a3;border-radius:6px;padding:1px 7px;font-weight:800}
+.lab .txt{font-size:13.5px;color:#374151;white-space:pre-wrap;word-break:break-word;max-height:96px;overflow:hidden}
+.lab .ops{display:flex;gap:8px;margin-top:8px}
+.lab .ops button{flex:1;border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:7px;font:inherit;font-size:12.5px;color:#374151;cursor:pointer}
+.lab .ops button.del{color:#991b1b;border-color:#fecaca}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#111827;color:#fff;
   padding:10px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
 .toast.on{opacity:.95}
@@ -49,64 +65,66 @@ footer a{color:#2563eb;text-decoration:none}
 <body>
 <header>
   <h1>全域咨询系统</h1>
-  <p>用 AI 之前先装上下文 · 说三句大白话，自动把脉络装成整包 · 换哪个 AI 都能接上，不会忘</p>
+  <p>用 AI 之前，先把上下文装好 · 老板不用懂技术，换哪个 AI 都能接上</p>
+  <div class="flow"><span>意识蒸馏</span><span>迭代实验室</span><span>自动化认知升级</span><span>现实场景咨询</span></div>
 </header>
 
 <main>
   <section class="card">
-    <h2>第一步：上下文自动装载</h2>
-    <div class="sub">打开本页就自动去取最新脉络，不用你找文件、不用你贴历史。</div>
+    <h2><i>壹</i>意识蒸馏 · 自动装载</h2>
+    <div class="sub">打开本页就自动把全项目脉络抽成一份底稿，不用你找文件、不用你贴历史。</div>
     <div class="docs" id="docs"></div>
-    <div class="tip">装载失败也不影响使用：会用上次缓存的版本顶上。连着网打开一次，之后就都有。</div>
+    <div class="tip">装载失败不影响使用：用上次缓存的版本顶上。联网打开一次，之后都有。</div>
   </section>
 
   <section class="card">
-    <h2>第二步：三句大白话</h2>
-    <div class="sub">不用术语，照着你平时怎么跟我说就怎么写，空着也行（空着会自动跳过）。</div>
+    <h2><i>贰</i>现实场景咨询 · 选一个</h2>
+    <div class="sub">先选你在现实里干的事，系统自动把三句话填好，你再改两个字就行。</div>
+    <div class="scenes" id="scenes"></div>
+  </section>
 
+  <section class="card">
+    <h2><i>叁</i>三句大白话</h2>
+    <div class="sub">照平时怎么跟我说就怎么写，空着也行。</div>
     <label>我是谁 / 做什么生意 <em>（例：我在武汉做家政，想用短视频接单）</em></label>
     <input type="text" id="who" autocomplete="off" placeholder="我在武汉做家政，想用短视频接单">
-
     <label>我现在卡在哪 <em>（例：出的视频人物脸老是糊，客户不满意）</em></label>
     <input type="text" id="stuck" autocomplete="off" placeholder="出的视频人物脸老是糊，客户不满意">
-
     <label>我想要的结果 <em>（例：告诉我是哪个环节能改，改哪一个参数）</em></label>
     <input type="text" id="want" autocomplete="off" placeholder="告诉我是哪个环节能改，改哪一个参数">
   </section>
 
   <section class="card">
-    <h2>第三步：上次进度（治 AI 忘事）</h2>
-    <div class="sub">每次聊完，把 AI 的结论贴回这里存住。下次打开自动带上，AI 就不用你从头再讲一遍。</div>
-    <textarea id="last" placeholder="把 AI 上次给你的结论贴进来，或自己写两句「上次改到哪、下一步做什么」"></textarea>
-    <div class="row2">
-      <button class="btn gray" id="saveLast" type="button">存住这段进度</button>
-      <button class="btn line" id="clearLast" type="button">清空进度</button>
-    </div>
-    <div class="muted" id="lastState" style="margin-top:8px">还没有存过进度</div>
+    <h2><i>肆</i>迭代实验室 · 存住每一次结论</h2>
+    <div class="sub">每次聊完把 AI 的结论贴进来存成一版。下次自动带上最新版，AI 就不会忘、不会让你重讲。旧版可回看、可对比。</div>
+    <textarea id="concl" placeholder="把 AI 这次给的结论贴进来，或自己写两句「改到哪了、下一步做什么」"></textarea>
+    <button class="btn gray" id="saveVer" type="button">存为新版本</button>
+    <div class="muted" id="labState" style="margin-top:8px">实验室还是空的，先存一版</div>
+    <ul class="lab" id="labList"></ul>
   </section>
 
   <section class="card">
-    <h2>第四步：生成整包，复制给任何 AI</h2>
-    <div class="sub">点一下生成，然后点复制，粘进 GPT / 豆包 / 元宝 / 任何一个 AI 都行。它会先读懂我们的全貌再回答。</div>
+    <h2><i>伍</i>生成整包 · 复制给任何 AI</h2>
+    <div class="sub">点生成再点复制，粘进 GPT / 豆包 / 元宝 都行。它会先读懂全貌再回答。</div>
     <button class="btn" id="build" type="button">生成全域上下文包</button>
     <div id="outWrap" style="display:none;margin-top:12px">
       <div class="muted" id="count" style="margin-bottom:8px"></div>
       <pre class="out" id="out"></pre>
-      <button class="btn blue" id="copy" type="button">复制整包（带脉络 + 我的问题 + 上次进度）</button>
-      <button class="btn line" id="copyBg" type="button">只复制背景包（不带我的问题）</button>
+      <button class="btn blue" id="copy" type="button">复制整包（脉络 + 我的问题 + 最新结论）</button>
+      <button class="btn line" id="copyBg" type="button">只复制背景包</button>
     </div>
   </section>
 
   <section class="card">
-    <h2>怎么用才不会乱</h2>
+    <h2>四层怎么串起来的</h2>
     <div class="sub">
-      1 打开本页，等上面的小标签变绿（在装脉络）<br>
-      2 三句话填完，点「生成全域上下文包」<br>
-      3 点「复制整包」，粘给 AI，直接问<br>
-      4 AI 答完，把它的结论贴回「上次进度」并点存住<br>
-      5 换对话、换 AI、隔几天再来，都先打开本页，它自己会带上全部记忆
+      意识蒸馏：把五份文档压成一份底稿，AI 一读就懂全貌<br>
+      现实场景咨询：先选你干的行当，问题自动成形<br>
+      迭代实验室：每次结论存一版，越用越准，不回退<br>
+      自动化认知升级：整包每次带上最新一版，等于把上次的自己交给下一次<br>
+      所以：同一个 AI 换个对话、换一个 AI、隔三天再来，都能接着上次说
     </div>
-    <div class="tip">为什么要这么做：AI 不是笨，是没人告诉它我们干过什么。把脉络一次性装进去，它就不会再让你重讲、不会再给重复方案、不会再说「建议重新开发」这种外行话。</div>
+    <div class="tip">AI 不是笨，是没人告诉它我们干过什么。把脉络和上一次的结论一起装进去，它就不会给外行话、不会让你重讲。</div>
   </section>
 </main>
 
@@ -123,12 +141,18 @@ var DOCS = [
   ["规矩", "../zy/constitution.txt"],
   ["出片手册", "../zy/ai_manual.txt"]
 ];
+var SCENES = [
+  ["家政 / 护理接单", "我在武汉做家政护理，想靠短视频接本地单", "拍的视频没人看，也不知道该拍什么内容", "给我一个每周 3 条、能照做的拍摄清单"],
+  ["门店引流", "我开实体门店，想让附近的人找过来", "发了几条视频没效果，不知道问题在哪", "指出我最该改的一处，并给这周的具体做法"],
+  ["电商 / 详情页", "我做电商，需要商品图和详情页素材", "出的图不像实物，客户说假", "告诉我要改提示词还是改参数，怎么改"],
+  ["接单做短剧", "我接单帮人做 AI 短剧，客户要求高", "复杂动作出来就花屏，交不了片", "说清花屏的真实原因和能交付的范围"]
+];
 var texts = {};
-var KEY = "zy_consult_v2";
+var KEY = "zy_consult_v3";
+var LAB = "zy_consult_lab_v1";
 
 function $(s){ return document.querySelector(s); }
 function toast(t){ var el=$("#toast"); el.textContent=t; el.className="toast on"; clearTimeout(el._t); el._t=setTimeout(function(){el.className="toast";},1800); }
-
 function cacheGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
 function cacheSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
@@ -142,7 +166,6 @@ function renderDocs(){
     box.appendChild(s);
   });
 }
-
 function loadDocs(){
   renderDocs();
   DOCS.forEach(function(d){
@@ -153,37 +176,113 @@ function loadDocs(){
   });
 }
 
-function state(){
-  return {
-    who: $("#who").value.trim(),
-    stuck: $("#stuck").value.trim(),
-    want: $("#want").value.trim(),
-    last: $("#last").value.trim()
-  };
+function renderScenes(){
+  var box = $("#scenes"); box.innerHTML = "";
+  SCENES.forEach(function(s){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "scene"; b.textContent = s[0];
+    b.addEventListener("click", function(){
+      $("#who").value = s[1]; $("#stuck").value = s[2]; $("#want").value = s[3];
+      saveForm(); toast("已按「" + s[0] + "」填好，可以改了");
+    });
+    box.appendChild(b);
+  });
+}
+
+function form(){
+  return { who: $("#who").value.trim(), stuck: $("#stuck").value.trim(), want: $("#want").value.trim() };
+}
+function saveForm(){ cacheSet(KEY, JSON.stringify(form())); }
+function restoreForm(){
+  try{
+    var s = JSON.parse(cacheGet(KEY) || "{}");
+    if(s.who) $("#who").value = s.who;
+    if(s.stuck) $("#stuck").value = s.stuck;
+    if(s.want) $("#want").value = s.want;
+  }catch(e){}
+}
+
+function lab(){ try{ return JSON.parse(cacheGet(LAB) || "[]"); }catch(e){ return []; } }
+function labSave(list){ cacheSet(LAB, JSON.stringify(list)); }
+function pad(n){ return ("0"+n).slice(-2); }
+function stamp(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }
+
+function renderLab(){
+  var list = lab();
+  var ul = $("#labList"); ul.innerHTML = "";
+  if(!list.length){
+    $("#labState").textContent = "实验室还是空的，先存一版";
+    return;
+  }
+  $("#labState").textContent = "已有 " + list.length + " 版 · 最新一版会自动带进整包";
+  list.slice().reverse().forEach(function(v, i){
+    var idx = list.length - 1 - i;
+    var li = document.createElement("li");
+    var head = document.createElement("div");
+    head.className = "v";
+    head.innerHTML = "<span class='vn'>v" + (idx + 1) + "</span><b>" + (v.time || "") + "</b>";
+    var body = document.createElement("div");
+    body.className = "txt";
+    body.textContent = v.text;
+    var ops = document.createElement("div");
+    ops.className = "ops";
+    var b1 = document.createElement("button");
+    b1.textContent = "回看全文"; b1.type = "button";
+    b1.addEventListener("click", function(){
+      body.style.maxHeight = "none";
+      b1.textContent = "收起";
+      b1.onclick = null;
+      b1.addEventListener("click", function(){ body.style.maxHeight = "96px"; b1.textContent = "回看全文"; }, {once:true});
+    });
+    var b2 = document.createElement("button");
+    b2.textContent = "复制这版"; b2.type = "button";
+    b2.addEventListener("click", function(){ clip(v.text); });
+    var b3 = document.createElement("button");
+    b3.className = "del"; b3.textContent = "删除"; b3.type = "button";
+    b3.addEventListener("click", function(){
+      var l = lab(); l.splice(idx, 1); labSave(l); renderLab(); toast("已删除 v" + (idx + 1));
+    });
+    ops.appendChild(b1); ops.appendChild(b2); ops.appendChild(b3);
+    li.appendChild(head); li.appendChild(body); li.appendChild(ops);
+    ul.appendChild(li);
+  });
+}
+
+function latest(){
+  var list = lab();
+  return list.length ? list[list.length - 1] : null;
 }
 
 function compose(withQuestion){
-  var s = state();
-  var head = "你是我的技术顾问。下面是我们这个项目的全部脉络（智影：手机本地出图出视频 + 下单页 + 排队后端 + 一整套记录工具）。\n" +
+  var f = form();
+  var lv = latest();
+  var s = "你是我的技术顾问。下面是我们这个项目的全部脉络（智影：手机本地出图出视频 + 下单页 + 排队后端 + 一整套记录工具）。\n" +
     "请先读完再回答。不要让我重讲历史，不要说「请提供更多信息」，不要给通用教程，不要建议我重新开发。\n\n";
   if(withQuestion){
-    head += "【我是谁】" + (s.who || "（未填）") + "\n" +
-            "【我卡在哪】" + (s.stuck || "（未填）") + "\n" +
-            "【我想要的结果】" + (s.want || "（未填）") + "\n";
+    s += "【我是谁】" + (f.who || "（未填）") + "\n" +
+         "【我卡在哪】" + (f.stuck || "（未填）") + "\n" +
+         "【我想要的结果】" + (f.want || "（未填）") + "\n";
   }
-  if(s.last){
-    head += "\n【上次进行到哪（必读，别重复问）】\n" + s.last + "\n";
+  var list = lab();
+  if(lv){
+    s += "\n【上次进行到哪（必读，别重复问）｜v" + list.length + " · " + (lv.time || "") + "】\n" + lv.text + "\n";
+    if(list.length > 1){
+      s += "\n【更早的版本标题（仅供追溯，不用复述）】\n";
+      list.slice(Math.max(0, list.length - 4), list.length - 1).forEach(function(v, i){
+        s += "- v" + (list.length - 3 + i) + " " + (v.time || "") + "：" + String(v.text).replace(/\s+/g, " ").slice(0, 40) + "\n";
+      });
+    }
   }
-  head += "\n回答要求：\n" +
+  s += "\n回答要求：\n" +
     "1 先用 3 行复述你理解的现状，确认没理解错；\n" +
     "2 再给下一步，一次只做一件事，说清改哪个文件、哪一行、改成什么；\n" +
     "3 说大白话，出现术语要顺手解释一句；\n" +
     "4 不确定就直说不确定，不要编；做不到就说做不到，并给替代方案；\n" +
     "5 涉及删除、重新部署、清空数据的操作，只描述、不要给可复制的命令。\n";
   DOCS.forEach(function(d){
-    head += "\n========== " + d[0] + " ==========\n" + (texts[d[1]] || "（未装载）") + "\n";
+    s += "\n========== " + d[0] + " ==========\n" + (texts[d[1]] || "（未装载）") + "\n";
   });
-  return head;
+  return s;
 }
 
 function show(text){
@@ -192,11 +291,9 @@ function show(text){
   $("#count").textContent = "整包 " + text.length + " 字，约 " + Math.round(text.length/1.6) + " tokens（大多数 AI 一次能收下）";
   $("#outWrap").scrollIntoView({behavior:"smooth", block:"start"});
 }
-
 function clip(text){
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){ toast("已复制，去粘给 AI"); })
-      .catch(function(){ fallback(text); });
+    navigator.clipboard.writeText(text).then(function(){ toast("已复制，去粘给 AI"); }).catch(function(){ fallback(text); });
   } else { fallback(text); }
 }
 function fallback(text){
@@ -208,42 +305,30 @@ function fallback(text){
   document.body.removeChild(ta);
 }
 
-function saveState(){
-  var s = state();
-  cacheSet(KEY, JSON.stringify(s));
-  var d = new Date();
-  $("#lastState").textContent = "已存住 · " + d.getMonth()+1 + "月" + d.getDate() + "日 " +
-    ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2) +
-    " · 共 " + s.last.length + " 字";
-}
-function restore(){
-  try{
-    var s = JSON.parse(cacheGet(KEY) || "{}");
-    if(s.who) $("#who").value = s.who;
-    if(s.stuck) $("#stuck").value = s.stuck;
-    if(s.want) $("#want").value = s.want;
-    if(s.last){ $("#last").value = s.last; $("#lastState").textContent = "已带上上次存的进度 · " + s.last.length + " 字"; }
-  }catch(e){}
-}
-
 $("#build").onclick = function(){ show(compose(true)); };
 $("#copy").onclick = function(){ clip(compose(true)); };
 $("#copyBg").onclick = function(){ clip(compose(false)); };
-$("#saveLast").onclick = function(){ saveState(); toast("进度已存住，下次自动带上"); };
-$("#clearLast").onclick = function(){
-  $("#last").value = "";
-  saveState();
-  $("#lastState").textContent = "进度已清空";
-  toast("已清空");
+
+$("#saveVer").onclick = function(){
+  var t = $("#concl").value.trim();
+  if(!t) return toast("先把这次的结论贴进来");
+  var list = lab();
+  list.push({ time: stamp(new Date()), text: t });
+  if(list.length > 20) list = list.slice(list.length - 20);
+  labSave(list);
+  $("#concl").value = "";
+  renderLab();
+  toast("已存为 v" + list.length + "，下次自动带上");
 };
+
 ["#who","#stuck","#want"].forEach(function(sel){
   var el = $(sel);
-  if(el) el.addEventListener("change", function(){
-    var s = state(); cacheSet(KEY, JSON.stringify(s));
-  });
+  if(el) el.addEventListener("change", saveForm);
 });
 
-restore();
+restoreForm();
+renderScenes();
+renderLab();
 loadDocs();
 </script>
 </body>

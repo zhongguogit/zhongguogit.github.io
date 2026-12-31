@@ -36,7 +36,28 @@ risky="$(printf '%s\n' "$staged" \
 
 # 允许的例外：log.txt 本身在本次提交里
 if printf '%s\n' "$staged" | grep -qx 'zy/log.txt'; then
-  exit 0
+  # 时序校验：欠条必须在上一个提交里已经存在，不许事后补账
+  prev_log="$(git show HEAD:zy/log.txt 2>/dev/null || true)"
+  today="@$(date +%Y-%m-%d)"
+  if printf '%s' "$prev_log" | grep -qF "$today" || printf '%s' "$prev_log" | grep -q '|todo|'; then
+    exit 0
+  fi
+  echo ""
+  echo "✗ 提交被拦下：记录是事后补的，顺序不对。"
+  echo ""
+  echo "  宪法第三条要求：先写欠条并单独提交，再改内容。"
+  echo "  上一个提交里的 zy/log.txt 既没有 $today 条目，也没有任何 |todo| 欠条。"
+  echo ""
+  echo "  照做即可放行："
+  echo "    1) 先写欠条："
+  echo "       cat >> zy/log.txt <<'EOF2'"
+  echo "       @$(date +%Y-%m-%d)|tool|todo|这次要改什么"
+  echo "       起因/改法/验收"
+  echo "       EOF2"
+  echo "    2) 单独提交欠条：git add zy/log.txt && git commit -m '欠条：xxx'"
+  echo "    3) 再改内容、把欠条状态改成 done，然后提交"
+  echo ""
+  exit 1
 fi
 
 echo ""

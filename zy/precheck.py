@@ -102,7 +102,12 @@ def c3():
         files = [x for x in out.splitlines() if x.strip()]
     except Exception:
         return False, "取不到 git 改动清单"
-    allow = ("zhiying/", "zy/log.txt", "zy/status.txt", "zy/app.html", "zy/docs/", "zy/precheck")
+    allow = ("zhiying/", "zy/index.html", "zy/app.html", "zy/docs/", "zy/precheck",
+             "zy/log.txt", "zy/log_", "zy/status.txt", "zy/todo.txt", "zy/changelog.txt",
+             "zy/constitution.txt", "zy/partners.txt", "zy/migrate.txt", "zy/opensource.txt",
+             "zy/map.txt", "zy/repair.txt", "zy/boot.txt", "zy/guide.txt", "zy/dispatch.txt",
+             "zy/open.txt", "zy/zy_gate.sh", "zy/zy_note.sh", "zy/publish.sh", "zy/zylog.py")
+    # 白名单只拦「外包越界动页面」，不拦本仓库治理文档
     bad = [f for f in files if not f.startswith(allow)]
     if bad:
         return False, "越界改动：" + "，".join(bad)

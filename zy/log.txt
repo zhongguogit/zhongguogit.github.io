@@ -176,3 +176,9 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 边界：只改 zhiying/index.html；不改 consult/partner 两页内容，不动后端与下单页。
 备份：zhiying/index.html.bak-1230b 保留原样；本次改动仅 CSS 与右侧三行标签。
 验证：待推线上核对版本串 20261231b、右侧三个标签存在、模式条与发送栏留白生效。
+
+@2026-12-31|tool|done|新建外援库 opensource.txt：先搬再改，接进咨询与伙伴
+起因：本人要求搜全球/GitHub 同类开源项目搬过来用，写入咨询、并降低伙伴的开发成本——自己开发太慢，搬过来再改。
+做法：一、联网检索后新建 zy/opensource.txt，收录短剧全流程（OpenMontage／FlintStudio／wind-comic／AI-Microdrama-Factory／awesome 目录）、TTS（edge-tts LGPL、Kokoro Apache、CosyVoice Apache、cosyvoice.cpp MIT）、口型（MuseTalk MIT 可商用、TBDub Apache、Wav2Lip 禁商用红线）、低显存（stable-diffusion.cpp、ComfyUI-GGUF、LLMEdge）。二、写清每条搬什么、怎么搬、风险，并给结论「先搬三个」：edge-tts／MuseTalk 思路／stable-diffusion.cpp。三、咨询台装载清单由五份增为六份，加入「外援库」。四、伙伴页增加「别自己写，先看外援库」入口。
+边界：只新增一份文档与两处入口；不搬任何代码进仓库，不写后端，不动下单页。
+验证：两页 JS 语法通过；待推线上核对 opensource.txt 200 与咨询台标签变六个。

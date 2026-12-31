@@ -1,106 +1,154 @@
-外援库（opensource.txt）—— 能搬的开源件，先搬再改
-版本：v1  2026-12-31
-用途：自己开发太慢。全世界已经有人写好了，先搬过来用，再改成我们的。
-原则：只搬许可证允许商用的；搬进来先能跑通一个最小闭环，再改。
-      搬不动的（手机跑不了）只取思路，不搬代码。
+外援库（opensource.txt）—— 热门大项 × 能直接搬的开源件
+版本：v2  2026-12-31（v1 同日晚，本版补齐全网热门大类）
+用途：自己开发太慢。全世界已经写好了，先搬再改。
+原则：只搬许可证允许商用的；搬进来先跑通最小闭环；手机跑不动的只取思路。
+      拿不准的许可证一律写「待核」，搬之前必须自己打开 LICENSE 看一眼。
 
 ================================================================
-一、结论先说（先搬这三个）
+零、搬运优先级（照这个顺序干）
 ================================================================
-1 edge-tts          配音：零模型、能联网就能用，直接治「旁白慢、口型没声」
-2 MuseTalk          口型：MIT 可商用，但手机跑不动 → 先取思路/放云端再议
-3 stable-diffusion.cpp  低显存推理：C++ 单文件思路，手机端比 Python 稳
-
-================================================================
-二、短剧全流程（整条流水线，搬编排不搬全部代码）
-================================================================
-OpenMontage
-  https://github.com/charliewwdev/OpenMontage
-  一句话 → 剧本/角色/分镜/视频/配音/剪辑，自托管，FastAPI + docker
-  搬什么：分镜表的字段结构与「每步可编辑」的流水线设计
-  风险：docker 依赖，手机装不动；只搬字段与流程
-
-FlintStudio
-  https://github.com/yuebuluo168/FlintStudio
-  小说/剧本 → 分场 → 分镜 → 出图 → 配音 → 成片，DAG 自动执行，全 API 可配置
-  搬什么：DAG 编排方式（先做什么后做什么、失败怎么重试）——正对我们「一镜一动作」的毛病
-  风险：Python 重依赖；只搬编排
-
-wind-comic
-  https://github.com/ChrisChen667788/wind-comic
-  一句话 → 短剧：剧本、分镜、角色一致性视频，provider 无关，MIT
-  搬什么：角色一致性（同一个人不换脸）的提示词与参考图策略
-  风险：依赖外部商用 API
-
-AI-Microdrama-Factory
-  https://github.com/SDSmirnov/AI-Microdrama-Factory
-  小说 → 竖屏短剧，3D 走位与事实核查，成本约 6 美元/分钟
-  搬什么：事实核查与镜头走位表
-  风险：走 OpenRouter 付费，成本高，不适用于我们零成本路线
-
-目录类（先看别人怎么排）
-  https://github.com/PAMPAS-Lab/awesome-ai-short-drama
+第一优先（今天就能用）：edge-tts 配音、GPT-SoVITS 音色克隆、Langflow（MIT）编排
+第二优先（这周验证）：MuseTalk 口型思路、Duix/Heygem 数字人口播、RAGFlow 知识库
+第三优先（只取思路）：Wan 低显存参数、ComfyUI 工作流、FunClip 自动剪辑
+禁止搬：Wav2Lip（禁商用）、ComfyUI 源码整个嵌进闭源产品（GPL-3.0）
 
 ================================================================
-三、配音 TTS（我们最缺的一块）
+一、AI 工作流 / Agent 平台（当前最火的大项）
 ================================================================
-edge-tts（rany2/edge-tts）
-  许可证 LGPL-3.0（主）、MIT（SRT 部分）
-  无需 API key，支持语速/音量/音调，能出字幕
-  搬法：独立进程调用（不做成库内嵌），避免 LGPL 传染；字幕直接进成片
-  收益：立刻解决「旁白慢、念不完、人物有声没口型」的问题
+Langflow        MIT                          155k stars，可视化 Agent 与 MCP 服务器搭建
+  https://github.com/langflow-ai/langflow
+  搬法：直接当编排层用，许可证最干净；我们的短剧流水线照它的节点拆
 
-Kokoro-82M（hexgrad/kokoro）
-  许可证 Apache-2.0，体积小，可本地跑，支持中文
-  搬法：本地离线配音的备选，断网时用
+n8n             Sustainable Use License（非 OSI，自托管自用免费）
+  https://github.com/n8n-io/n8n
+  搬法：只能自己内部用；不要拿它对外提供「工作流服务」卖钱
 
-CosyVoice（QwenAudio/CosyVoice）
-  许可证 Apache-2.0，多语种、可克隆音色
-  搬法：B 级，取音色克隆思路；手机跑不动模型
-  C++ 版：https://github.com/Lourdle/cosyvoice.cpp （MIT）
+Dify            Dify Open Source License（改版 Apache 2.0，有商用限制）
+  https://github.com/langgenius/dify
+  搬法：自用可以；多租户对外卖要另谈
+
+Flowise         Apache-2.0（核心）+ 商业版
+  https://github.com/FlowiseAI/Flowise
+  搬法：核心可搬，企业模块别碰
+
+AutoGPT         PolyForm Shield（平台）+ MIT（其余）
+  搬法：只取 MIT 部分
 
 ================================================================
-四、口型同步（决定「人物说话像不像」）
+二、知识库 / RAG（让 AI 不忘事，正好接我们咨询台）
 ================================================================
-MuseTalk（TMElyralab/MuseTalk）
-  代码 MIT，模型可商用，实时
-  搬法：先取「只重绘嘴部区域」的思路；真跑要显卡，暂列云端方案
+RAGFlow         Apache-2.0    文档解析最强，适合喂手册、脉络图、交接单
+  https://github.com/infiniflow/ragflow
+AnythingLLM     MIT           本地知识库 + 多模型切换，装好即用
+  https://github.com/Mintplex-Labs/anything-llm
+FastGPT         Apache-2.0（有附加条件）  中文问答与工作流
+  https://github.com/labring/FastGPT
+  搬法：把 zy/*.txt 当语料灌进去，就得到一个不会忘事的项目大脑
 
-TBDub（TaoLiveAIGC/TBDub）
-  Apache-2.0，阿里出品，面向成片配音
-  搬法：B 级，看它的对齐策略
+================================================================
+三、数字人 / 口播（客户最愿意付钱的一块）
+================================================================
+Duix.Avatar / Heygem   硅基智能开源，10 秒视频克隆形象与声音，离线出片
+  https://github.com/duixcom/Duix-Avatar
+  https://github.com/duixcom/Duix.Heygem
+  搬法：B 级，取「10 秒素材 + 文案驱动」的流程；Windows/显卡依赖，手机跑不动
+  注意：许可证待核（有商用条款），对外收钱前必须确认
 
-Wav2Lip  —— 禁止商用（红线）
+LiveTalking    实时数字人，支持 MuseTalk / Wav2Lip / Ultralight 多种后端
+  https://github.com/lipku/LiveTalking
+  搬法：C 级，先看它怎么把 TTS + 口型 + WebRTC 串起来
+
+================================================================
+四、配音 / 音色克隆
+================================================================
+edge-tts        LGPL-3.0      零模型、要联网、能出字幕条
+  https://github.com/rany2/edge-tts
+  搬法：独立进程调用（不做库内嵌），治「旁白慢、念不完、有声没口型」
+GPT-SoVITS      MIT（代码与权重）  5 秒零样本、1 分钟微调
+  https://github.com/RVC-Boss/GPT-SoVITS
+  搬法：A 级，做「客户自己的声音」增值项
+OpenVoice V2    MIT           即时克隆、多语种
+  https://github.com/myshell-ai/OpenVoice
+Fun-CosyVoice3  Apache-2.0    9 语种 18 方言
+  https://github.com/QwenAudio/CosyVoice
+Kokoro-82M      Apache-2.0    极小、可离线
+
+================================================================
+五、视频生成（我们主线）
+================================================================
+Wan 2.1/2.2     Apache-2.0    我们已在用 q4 GGUF，继续按它走
+  https://github.com/Wan-Video/Wan2.1
+HunyuanVideo    腾讯许可（商用有条件，待核）
+  https://github.com/Tencent-Hunyuan/HunyuanVideo
+LTX-Video       OpenRAIL 类（待核）  快、显存低
+  https://github.com/Lightricks/LTX-Video
+  搬法：只取「快速出片 / 低显存参数」的经验，不搬权重
+
+================================================================
+六、图像
+================================================================
+FLUX.1-schnell  Apache-2.0（dev 版非商用，别混）
+Qwen-Image      Apache-2.0
+ComfyUI         GPL-3.0 ← 注意：可以拿来跑，不能把源码嵌进闭源产品
+  搬法：工作流 JSON 可以搬，代码不能整包塞进我们页面
+
+================================================================
+七、剪辑 / 后期自动化
+================================================================
+FunClip         Apache-2.0    阿里，语音识别驱动自动剪辑
+  https://github.com/modelscope/FunClip
+  搬法：A 级，替代手工切段，正好补我们「分镜切不准」
+auto-editor     开源（待核）  自动去静音、自动卡点
+ffmpeg          我们已在用：concat、atempo、抽帧都靠它
+
+================================================================
+八、音乐 / 氛围声（短剧加分项）
+================================================================
+ACE-Step        Apache-2.0（待核）  开源音乐生成
+  https://github.com/ace-step/ACE-Step
+YuE             开源（待核）        歌声生成
+  搬法：C 级，先给成品配 BGM，不做主线
+
+================================================================
+九、手机端低显存（我们自己的命门）
+================================================================
+stable-diffusion.cpp   C/C++，4GB 显存以下也能跑 SD/FLUX/Wan/Qwen-Image
+  https://github.com/leejet/stable-diffusion.cpp
+ComfyUI-GGUF           GGUF 量化加载规范（我们已在用）
+  https://github.com/city96/ComfyUI-GGUF
+LLMEdge                Android 原生推理：文本/图像/视频/STT/TTS
+  https://github.com/Aatricks/LLMEdge
+
+================================================================
+十、短剧全流程（搬编排，不搬部署）
+================================================================
+OpenMontage     https://github.com/charliewwdev/OpenMontage
+FlintStudio     https://github.com/yuebuluo168/FlintStudio
+wind-comic      https://github.com/ChrisChen667788/wind-comic （MIT）
+AI-Microdrama-Factory  https://github.com/SDSmirnov/AI-Microdrama-Factory
+目录：https://github.com/PAMPAS-Lab/awesome-ai-short-drama
+  搬什么：分镜表字段、DAG 编排、角色一致性策略
+
+================================================================
+十一、口型
+================================================================
+MuseTalk    MIT（代码与模型均可商用）  只重绘嘴部，实时
+  https://github.com/TMElyralab/MuseTalk
+TBDub       Apache-2.0  阿里，成片配音
+Wav2Lip     禁商用（只能个人/研究）← 红线，别搬
   https://github.com/Rudrabha/Wav2Lip
-  只允许个人/研究/非商用。我们对外收钱，不能用。
-  记在这里是为了防止以后有人「顺手搬进来」踩雷。
 
 ================================================================
-五、手机端低显存（我们自己的命门）
+十二、搬运规矩（与宪法一致）
 ================================================================
-stable-diffusion.cpp（leejet）
-  C/C++ 纯实现，4GB 显存以下也能跑 SD/FLUX/Wan/Qwen-Image
-  搬法：思路优先——把「少显存、单线程、GGUF 量化」当成我们的默认路线
-  风险：编译链要重做，短期只取参数经验
-
-ComfyUI-GGUF（city96）
-  ComfyUI 加载 GGUF 量化模型的标准做法（我们已在用 Wan 的 q4）
-  搬法：直接照它的量化档位与目录规范
-
-LLMEdge（Aatricks）
-  Android 原生推理库，文本/图像/视频/STT/TTS 一体
-  搬法：以后做手机 App 时的底座，先收藏
+1 先看许可证：非商用一律不进主线；写「待核」的，搬前自己看 LICENSE。
+2 GPL / LGPL 的只用「独立进程调用」，不嵌进闭源代码。
+3 不放密钥、不放客户隐私、不把别人私有仓库内容搬到公开仓库。
+4 搬进来先跑通最小闭环，跑不通就写「搬不动」并记原因。
+5 搬运也算贡献，记进伙伴账本；原作者署名保留。
+6 每条搬完在本文件末尾补一行：搬了什么、改成什么、验证结果。
 
 ================================================================
-六、搬运规矩（与宪法一致）
-================================================================
-1 先看许可证：非商用的一律不进主线（Wav2Lip 就是例子）。
-2 不放密钥、不放客户隐私、不把别人的私有仓库内容搬到公开仓库。
-3 搬进来先跑通最小闭环，跑不通就写「搬不动」并记原因，不硬撑。
-4 搬运也算贡献：自己人搬的记进伙伴账本，外部原作者署名保留。
-5 每条搬运都要在本文件补一行：搬了什么、改成什么、验证结果。
-
-================================================================
-七、搬运登记（按时间追加）
+十三、搬运登记（按时间追加）
 ================================================================
 # 日期 | 来源 | 搬了什么 | 改成什么 | 验证

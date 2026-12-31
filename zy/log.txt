@@ -188,3 +188,9 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 做法：重写 #moreMenu——认知组（全域咨询、伙伴接盘台、外援库、出片手册）、出片组（原有四项 + 一句话短剧直跳）、磁力获客组（演示／拓客／需求／二维码）、CLI 组（四条 zy_note 命令，点一下复制并提示）、接入组（外部 AI 整包粘贴、控制台、排队交付、邀请码）；新增 .mg 分组小标题与 zyCopy/zySay 本地提示，不依赖页面其他 toast。
 边界：只改 zhiying/index.html 的菜单标记、样式与菜单脚本三处；不动底部模式条、右侧竖条与任何后端。
 验证：九个脚本块 node --check 全过；待推线上核对版本串 20261231c 与菜单分组渲染。
+
+@2026-12-31|tool|done|外援库升到 v2：补齐全网热门大类（工作流／RAG／数字人／配音／视频／图像／剪辑／音乐／手机端）
+起因：本人要求把目前最火的大项全部加上去，在 GitHub 找到对应开源项目，自己开发慢就用别人的。
+做法：外援库重写为十三节——零搬运优先级；一工作流 Agent（Langflow MIT／n8n SUL 非 OSI／Dify 改版 Apache／Flowise／AutoGPT）；二 RAG（RAGFlow／AnythingLLM MIT／FastGPT）；三数字人（Duix.Avatar、Heygem、LiveTalking，商用条款待核）；四配音（edge-tts LGPL、GPT-SoVITS MIT、OpenVoice MIT、Fun-CosyVoice3 Apache、Kokoro）；五视频（Wan Apache、HunyuanVideo 待核、LTX 待核）；六图像（FLUX schnell Apache、Qwen-Image、ComfyUI GPL-3.0 警示）；七剪辑（FunClip、auto-editor、ffmpeg）；八音乐（ACE-Step、YuE 待核）；九手机低显存（sd.cpp、ComfyUI-GGUF、LLMEdge）；十短剧全流程；十一口型（MuseTalk MIT、TBDub、Wav2Lip 红线）；十二搬运规矩；十三登记区。
+边界：只改这一份文档，不改代码；许可证拿不准的一律标「待核」，不许当成已确认。
+验证：待推线上核对文件大小与「待核」条数；咨询台装载后整包字数会上升，需留意别超模型上限。

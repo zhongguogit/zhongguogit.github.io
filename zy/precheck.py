@@ -67,9 +67,9 @@ chk("A7", "智影 底栏给右侧竖条留白", a7, "恢复 .dramaTabs/.inputbar
 
 # ---------------- B 组：新需求预检 ----------------
 def b1():
-    ok = "可搬开源件" in Z
-    return ok, "⋯菜单已含可搬开源件组" if ok else "⋯菜单还没有可搬开源件组"
-chk("B1", "右上⋯菜单 有「可搬开源件」组", b1, "在 #moreMenu 认知组后插入该组")
+    ok = ("只放 GitHub 开源件" in Z) and ("edge-tts" in Z)
+    return ok, "⋯菜单已含开源件新增区" if ok else "⋯菜单缺开源件新增区（须含「只放 GitHub 开源件」标记与 edge-tts）"
+chk("B1", "右上⋯菜单 有开源件新增区", b1, "在原有三项之后追加「↓ 以下为新增 · 只放 GitHub 开源件」区")
 
 def b2():
     ok = ("opensource.txt" in Z) and ("migrate.txt" in Z)

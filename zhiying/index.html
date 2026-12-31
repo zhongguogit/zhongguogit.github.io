@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261231a';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261231b';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -2059,22 +2059,25 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
   border-right:0;border-radius:12px 0 0 12px;padding:14px 8px;font-size:13px;font-weight:700;cursor:pointer;
   box-shadow:0 8px 24px rgba(0,0,0,.45);user-select:none}
 #zyf-tab:hover{filter:brightness(1.15)}
-#zyEntryRail{position:fixed;right:0;top:38%;transform:translateY(-50%);z-index:9990;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#zyEntryRail{position:fixed;right:0;top:38%;transform:translateY(-50%);z-index:9990;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 body.zy-video-open #zyEntryRail{z-index:99993}
-#guideTab{position:relative;writing-mode:vertical-rl;letter-spacing:1px;color:#fff;
-  border:1px solid rgba(255,255,255,.28);border-right:0;border-radius:10px 0 0 10px;padding:9px 5px;
-  font-size:11.5px;font-weight:800;cursor:pointer;user-select:none;text-align:center;text-decoration:none}
-#guideTab{background:linear-gradient(180deg,#0f6b4f,#0a4a37);box-shadow:0 8px 24px rgba(15,107,79,.4)}
-#guideTab:hover{filter:brightness(1.08)}
-#guideTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#7ee2b8;border-radius:12px 0 0 12px}
+.railTab{position:relative;writing-mode:vertical-rl;letter-spacing:1px;color:#fff;
+  border:1px solid rgba(255,255,255,.28);border-right:0;border-radius:10px 0 0 10px;padding:8px 5px;
+  font-size:11.5px;font-weight:800;cursor:pointer;user-select:none;text-align:center;text-decoration:none;
+  box-shadow:0 6px 18px rgba(0,0,0,.26)}
+.railTab:hover{filter:brightness(1.08)}
+.railTab::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:10px 0 0 10px;background:rgba(255,255,255,.55)}
+#consultTab{background:linear-gradient(180deg,#1e3a8a,#0e7490)}
+#partnerTab{background:linear-gradient(180deg,#0f6b4f,#0a4a37)}
+#guideTab{background:linear-gradient(180deg,#b45309,#7c2d12)}
 @media(max-height:520px){
-  #zyEntryRail{top:45%}
-  #guideTab{font-size:11.5px;letter-spacing:1px;padding:9px 6px}
+  #zyEntryRail{top:40%}
+  .railTab{font-size:11px;letter-spacing:0;padding:6px 4px}
 }
 @media(max-height:520px) and (orientation:landscape){
   #zyEntryRail{top:110px;bottom:auto;transform:none;flex-direction:row;align-items:center;gap:6px;padding-right:6px}
-  #guideTab{writing-mode:horizontal-tb;border-right:1px solid rgba(255,255,255,.28);border-radius:10px;padding:6px 9px;letter-spacing:0;white-space:nowrap}
-  #guideTab::after{display:none}
+  .railTab{writing-mode:horizontal-tb;border-right:1px solid rgba(255,255,255,.28);border-radius:10px;padding:6px 9px;letter-spacing:0;white-space:nowrap}
+  .railTab::after{display:none}
 }
 #zyf-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:100%;z-index:9991;
   background:linear-gradient(180deg,#0a1020,#070b14);border-left:1px solid rgba(255,255,255,.12);
@@ -2117,7 +2120,9 @@ body.zy-video-open #zyEntryRail{z-index:99993}
 <div id="zyf-tab" title="F 聚合通道" style="display:none">F 聚合</div>
 <!-- 右侧悬浮入口：磁力获客全域引导 -->
 <div id="zyEntryRail">
-  <div id="guideTab" title="磁力获客全域引导">🧲 磁力获客全域引导</div>
+  <a class="railTab" id="consultTab" href="consult.html" title="咨询 · 认知上下文">🧠 咨询</a>
+  <a class="railTab" id="partnerTab" href="partner.html" title="伙伴 · 接住做不下去的项目">🤝 伙伴</a>
+  <div class="railTab" id="guideTab" title="磁力获客全域引导">🧲 磁力获客</div>
 </div>
 <div id="zyf-panel">
   <div id="zyf-head">
@@ -2453,11 +2458,12 @@ html.zy-phone #msg{height:44px;font-size:14px;padding:0 10px}
 html.zy-phone .send{height:44px;padding:0 14px;font-size:14px}
 html.zy-phone #micBtn{width:44px;min-width:44px!important}
 html.zy-phone,html.zy-phone body{overflow-x:hidden;max-width:100%}
-/* 右侧悬浮获客入口避让「一句话短剧」等底部模式按钮，避免窄屏/矮屏遮挡文字与点击 */
+/* 右侧三入口竖条（咨询/伙伴/磁力获客）避让底部按钮：模式条与发送键各留出宽度，避免遮挡文字与点击 */
 .dramaTabs{padding-right:48px}
 @media(max-width:640px){
   .dramaTabs{padding-right:48px}
   html.zy-phone .dramaTabs{padding-right:48px;padding-left:10px}
+  .inputbar,html.zy-phone .inputbar{padding-right:44px}
 }
 @media(max-width:350px){
   .dramaTabs button,html.zy-phone .dramaTabs button{font-size:11px;padding-left:2px;padding-right:2px}

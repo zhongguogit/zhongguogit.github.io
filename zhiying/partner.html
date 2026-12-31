@@ -122,6 +122,15 @@ footer a{color:#2563eb;text-decoration:none}
   </section>
 
   <section class="card">
+    <h2>卡住的件（等伙伴认领）</h2>
+    <div class="sub">
+      这些是「还没验证能不能用」的开源件，所以<b>没敢挂到菜单上</b>。
+      谁跑通了，就挂上去标 ✅，署名记进伙伴账本；跑不通就写清卡在哪，不挂。
+    </div>
+    <div id="stuckList"></div>
+  </section>
+
+  <section class="card">
     <h2>红线</h2>
     <div class="sub">
       不接涉密、涉隐私、来路不明无法授权的代码<br>
@@ -155,6 +164,45 @@ function compose(){
     "（我要的是一句实话：这个还能不能救活、要花几步。）";
   return t;
 }
+
+var STUCK = [
+  {n:"edge-tts 配音", s:"装了没跑通：还没真出一条中文 mp3", lic:"MIT", u:"https://github.com/rany2/edge-tts"},
+  {n:"whisper.cpp 听写字幕", s:"没试：要编译并下模型，手机能不能扛未知", lic:"MIT", u:"https://github.com/ggml-org/whisper.cpp"},
+  {n:"rembg 抠图", s:"没试：要 onnxruntime 与模型，装得上否未知", lic:"MIT", u:"https://github.com/danielgatis/rembg"},
+  {n:"Real-ESRGAN 糊图变清晰", s:"没试：手机跑不跑得动未知", lic:"BSD-3", u:"https://github.com/xinntao/Real-ESRGAN"},
+  {n:"Kokoro 离线配音", s:"没试：离线音质与体积未知", lic:"Apache-2.0", u:"https://github.com/hexgrad/kokoro"},
+  {n:"GPT-SoVITS 音色克隆", s:"没试：要显卡，手机基本跑不动", lic:"MIT", u:"https://github.com/RVC-Boss/GPT-SoVITS"},
+  {n:"Langflow 编排", s:"没试：要 Node 与浏览器环境，手机未必跑得动", lic:"MIT", u:"https://github.com/langflow-ai/langflow"},
+  {n:"MuseTalk 口型", s:"没试：明确要显卡，手机不行", lic:"MIT（模型可商用）", u:"https://github.com/TMElyralab/MuseTalk"}
+];
+
+function renderStuck(){
+  var box = document.getElementById("stuckList");
+  if(!box) return;
+  var html = "";
+  STUCK.forEach(function(x,i){
+    html += '<div style="border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:9px 0;background:#fff">' +
+      '<div style="font-weight:800;font-size:14px">' + (i+1) + '. ' + x.n + '</div>' +
+      '<div style="font-size:12.5px;color:#6b7280;margin-top:3px">卡点：' + x.s + '</div>' +
+      '<div style="font-size:12px;color:#6b7280;margin-top:2px">许可证：' + x.lic + ' · <a href="' + x.u + '" target="_blank" rel="noopener" style="color:#c8102e">仓库</a></div>' +
+      '<button type="button" onclick="claim(' + i + ')" style="margin-top:8px;width:100%;padding:9px;border:1px solid #d1d5db;border-radius:10px;background:#f9fafb;font-weight:800;font-size:13px;cursor:pointer">我来解决这个</button>' +
+    '</div>';
+  });
+  html += '<div style="font-size:12px;color:#6b7280;margin-top:6px">解决了就发登记给我：跑通一句命令截图 + 产出文件。我核实后挂到菜单标 ✅，署名记进伙伴账本。</div>';
+  box.innerHTML = html;
+}
+
+function claim(i){
+  var x = STUCK[i];
+  document.getElementById("name").value = x.n;
+  document.getElementById("stuck").value = "未验证：" + x.s;
+  document.getElementById("assets").value = "仓库：" + x.u + "\n许可证：" + x.lic;
+  var f = document.getElementById("name");
+  if(f && f.scrollIntoView) f.scrollIntoView({behavior:"smooth", block:"center"});
+  toast("已填好，补上联系方式就能生成");
+}
+
+renderStuck();
 
 function clip(text){
   if(navigator.clipboard && navigator.clipboard.writeText){

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<script>(function(){var V='20261231b';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
+<script>(function(){var V='20261231c';var m=location.search.match(/[?&]v=([^&#]*)/);var cur=m?m[1]:'';if(cur!==V){location.replace(location.pathname+'?v='+V+(location.hash||''));}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#ffffff">
 <title>智影 · 分身工厂 AI 助手</title>
@@ -86,6 +86,7 @@
   .moremenu.on{display:block}
   .moremenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;border:0;background:none;font-size:15px;color:var(--text);border-radius:10px;cursor:pointer;font-family:inherit}
   .moremenu button:hover{background:var(--soft)}
+  .moremenu .mg{font-size:11px;color:var(--muted);letter-spacing:.5px;padding:9px 14px 3px;font-weight:600}
   .orderbubble{flex:none;display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ff7a00,#c8102e);color:#fff;font-weight:700;font-size:13px;padding:8px 12px;border-radius:16px;text-decoration:none;box-shadow:0 6px 18px rgba(200,16,46,.28);animation:wave 2.4s ease-in-out infinite;white-space:nowrap}
   @keyframes wave{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-3deg)}}
   .who{display:flex;align-items:center;gap:8px;min-width:0}
@@ -1927,10 +1928,32 @@ updateState();
 })();
 </script>
 <div class="moremenu" id="moreMenu">
+  <div class="mg">认知 · 先装上下文</div>
+  <button onclick="location.href='consult.html'">🧠 全域咨询（带上下文）</button>
+  <button onclick="location.href='partner.html'">🤝 伙伴接盘台</button>
+  <button onclick="window.open('../zy/opensource.txt','_blank')">📚 外援库（能搬的开源件）</button>
+  <button onclick="window.open('../zy/ai_manual.txt','_blank')">📘 出片手册（干活前必读）</button>
+  <div class="mg">出片</div>
   <button onclick="zyCloseMore();zyOpenFeed()">🎬 上滑看电影</button>
   <button onclick="zyCloseMore();zyPickVideo()">➕ 上传本机视频</button>
   <button onclick="zyCloseMore();zyMode('movie')">🛒 看电影 + 摆摊</button>
   <button onclick="zyCloseMore();zyMode('dev')">📝 看电影 + 下单开发</button>
+  <button onclick="zyCloseMore();zyVoice()">🎤 一句话短剧</button>
+  <div class="mg">磁力获客</div>
+  <button onclick="zyCloseMore();zyHit('btnArt')">🧲 磁力获客演示</button>
+  <button onclick="zyCloseMore();zyHit('btnLead')">🧲 磁力获客拓客</button>
+  <button onclick="zyCloseMore();zyHit('btnNeed')">🧲 客户需求入口</button>
+  <button onclick="zyCloseMore();window.open('./qr.html','_blank')">▩ 磁力二维码</button>
+  <div class="mg">CLI · 手机命令</div>
+  <button onclick="zyCopy('bash ~/vidwork/zy_note.sh show')">⌨️ 复制「看下一步」</button>
+  <button onclick="zyCopy('bash ~/vidwork/zy_note.sh todo')">⌨️ 复制「看待办」</button>
+  <button onclick="zyCopy('bash ~/vidwork/zy_note.sh pull')">⌨️ 复制「拉回记录」</button>
+  <button onclick="zyCopy('bash ~/vidwork/zy_note.sh check')">⌨️ 复制「比对线上」</button>
+  <div class="mg">接入 AI / 系统</div>
+  <button onclick="location.href='consult.html'">🔌 外部 AI 接入（整包粘贴）</button>
+  <button onclick="window.open('../zy/app.html','_blank')">🖥 控制台（记录 / 交接单）</button>
+  <button onclick="zyCloseMore();location.href='../zy/'">⏳ 排队交付</button>
+  <button onclick="zyCloseMore();location.href='../zy/invite.html'">🎟 邀请码（¥19 起）</button>
 </div>
 <script>
 (function(){
@@ -1939,6 +1962,35 @@ updateState();
     b.onclick=function(e){e.stopPropagation();m.classList.toggle('on')};
     document.addEventListener('click',function(e){if(!m.contains(e.target)&&e.target!==b)m.classList.remove('on')});
     window.zyCloseMore=function(){m.classList.remove('on')};
+    window.zyVoice=function(){
+      var v=document.querySelector('#dramaTabs button[data-m="voice"]');
+      if(v) v.click();
+    };
+    window.zyHit=function(id){ var el=document.getElementById(id); if(el) el.click(); };
+    function zySay(t){
+      var d=document.getElementById('zy_more_tip');
+      if(!d){
+        d=document.createElement('div'); d.id='zy_more_tip';
+        d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:99999;background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font:600 13px/1.5 -apple-system,"PingFang SC",sans-serif;max-width:86vw;text-align:center;opacity:.96';
+        document.body.appendChild(d);
+      }
+      d.textContent=t; d.style.display='block';
+      clearTimeout(d._t); d._t=setTimeout(function(){ d.style.display='none'; },1800);
+    }
+    window.zyCopy=function(t){
+      var done=function(){ zySay('已复制：' + t); m.classList.remove('on'); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(done).catch(function(){ zyFallbackCopy(t, done); });
+      } else { zyFallbackCopy(t, done); }
+    };
+    function zyFallbackCopy(t, done){
+      var ta=document.createElement('textarea');
+      ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }
+      catch(e){ zySay('复制失败，手动长按：' + t); }
+      document.body.removeChild(ta);
+    }
     /* 一进智影首页 = 上滑看电影 */
     setTimeout(function(){try{if(window.zyOpenFeed)window.zyOpenFeed()}catch(e){}},500);
   }

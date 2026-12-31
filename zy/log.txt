@@ -182,3 +182,9 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 做法：一、联网检索后新建 zy/opensource.txt，收录短剧全流程（OpenMontage／FlintStudio／wind-comic／AI-Microdrama-Factory／awesome 目录）、TTS（edge-tts LGPL、Kokoro Apache、CosyVoice Apache、cosyvoice.cpp MIT）、口型（MuseTalk MIT 可商用、TBDub Apache、Wav2Lip 禁商用红线）、低显存（stable-diffusion.cpp、ComfyUI-GGUF、LLMEdge）。二、写清每条搬什么、怎么搬、风险，并给结论「先搬三个」：edge-tts／MuseTalk 思路／stable-diffusion.cpp。三、咨询台装载清单由五份增为六份，加入「外援库」。四、伙伴页增加「别自己写，先看外援库」入口。
 边界：只新增一份文档与两处入口；不搬任何代码进仓库，不写后端，不动下单页。
 验证：两页 JS 语法通过；待推线上核对 opensource.txt 200 与咨询台标签变六个。
+
+@2026-12-31|page|done|右上「⋯」改成分组工具台：认知／出片／磁力／CLI／接入
+起因：本人要求把有用的东西尽量搬进右上三个点，包括好用的 skill，并点到 MCP、CLI。
+做法：重写 #moreMenu——认知组（全域咨询、伙伴接盘台、外援库、出片手册）、出片组（原有四项 + 一句话短剧直跳）、磁力获客组（演示／拓客／需求／二维码）、CLI 组（四条 zy_note 命令，点一下复制并提示）、接入组（外部 AI 整包粘贴、控制台、排队交付、邀请码）；新增 .mg 分组小标题与 zyCopy/zySay 本地提示，不依赖页面其他 toast。
+边界：只改 zhiying/index.html 的菜单标记、样式与菜单脚本三处；不动底部模式条、右侧竖条与任何后端。
+验证：九个脚本块 node --check 全过；待推线上核对版本串 20261231c 与菜单分组渲染。

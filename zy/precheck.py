@@ -16,6 +16,8 @@ def read(f):
     except FileNotFoundError:
         return ""
 
+OPEN = open("zy/opensource.txt",encoding="utf-8").read() if __import__("os").path.exists("zy/opensource.txt") else ""
+mig = open("zy/migrate.txt",encoding="utf-8").read() if __import__("os").path.exists("zy/migrate.txt") else ""
 Z = read("zhiying/index.html")
 O = read("zy/index.html")
 APP = read("zy/app.html")
@@ -67,14 +69,18 @@ chk("A7", "智影 底栏给右侧竖条留白", a7, "恢复 .dramaTabs/.inputbar
 
 # ---------------- B 组：新需求预检 ----------------
 def b1():
-    ok = ("只放 GitHub 开源件" in Z) and ("edge-tts" in Z)
-    return ok, "⋯菜单已含开源件新增区" if ok else "⋯菜单缺开源件新增区（须含「只放 GitHub 开源件」标记与 edge-tts）"
-chk("B1", "右上⋯菜单 有开源件新增区", b1, "在原有三项之后追加「↓ 以下为新增 · 只放 GitHub 开源件」区")
+    import re
+    m = Z.split('id="moreMenu"')[-1].split('</div>')[0]
+    links = re.findall(r'github\.com[^\n]*', m)
+    bad = [x for x in links if "✅" not in x]
+    ok = not bad
+    return ok, ("菜单内 GitHub 开源件均已标 ✅") if ok else ("有未标 ✅ 的 GitHub 项，按「能用才挂」必须撤下：" + str(len(bad)) + " 项")
+chk("B1", "右上⋯菜单 只挂验证过的开源件（须带 ✅）", b1, "实测通过才挂，未验证的一律撤下")
 
 def b2():
-    ok = ("opensource.txt" in Z) and ("migrate.txt" in Z)
-    return ok, "外援库与台账入口在" if ok else "入口缺失"
-chk("B2", "右上⋯菜单 有外援库与搬运台账", b2, "补两个 window.open 按钮")
+    ok = bool(OPEN.strip()) and bool(mig.strip())
+    return ok, "外援库与台账文档在" if ok else "候选清单缺失"
+chk("B2", "外援库与搬运台账 文档存在（候选不必上菜单）", b2, "补 zy/opensource.txt 与 zy/migrate.txt")
 
 def b3():
     ok = ("成都" if False else True) and ("handoff_1231" in APP)

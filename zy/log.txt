@@ -194,3 +194,9 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 做法：外援库重写为十三节——零搬运优先级；一工作流 Agent（Langflow MIT／n8n SUL 非 OSI／Dify 改版 Apache／Flowise／AutoGPT）；二 RAG（RAGFlow／AnythingLLM MIT／FastGPT）；三数字人（Duix.Avatar、Heygem、LiveTalking，商用条款待核）；四配音（edge-tts LGPL、GPT-SoVITS MIT、OpenVoice MIT、Fun-CosyVoice3 Apache、Kokoro）；五视频（Wan Apache、HunyuanVideo 待核、LTX 待核）；六图像（FLUX schnell Apache、Qwen-Image、ComfyUI GPL-3.0 警示）；七剪辑（FunClip、auto-editor、ffmpeg）；八音乐（ACE-Step、YuE 待核）；九手机低显存（sd.cpp、ComfyUI-GGUF、LLMEdge）；十短剧全流程；十一口型（MuseTalk MIT、TBDub、Wav2Lip 红线）；十二搬运规矩；十三登记区。
 边界：只改这一份文档，不改代码；许可证拿不准的一律标「待核」，不许当成已确认。
 验证：待推线上核对文件大小与「待核」条数；咨询台装载后整包字数会上升，需留意别超模型上限。
+
+@2026-12-31|tool|done|新建搬运台账 migrate.txt：M1–M8 任务卡，搬不动挂伙伴认领
+起因：本人要求「搬上去，不行的就靠伙伴这里一起改，改好换成自己的」——外援库只有清单，缺「谁在搬、搬到哪一步、算不算成」。
+做法：新建 zy/migrate.txt。一、定义任务卡七项与状态机（未开始/搬运中/已跑通/已改好/搬不动），「已改好」判定为换手机断网重装仍能跑且不依赖原作者仓库。二、第一批 M1 edge-tts、M2 GPT-SoVITS、M3 Langflow，各带验收标准与责任提示。三、第二批 M4–M8（MuseTalk／RAGFlow／FunClip／Duix 待核／sd.cpp 思路）。四、禁止搬三条红线写死。五、搬不动流程：写原因→挂伙伴任务→认领→跑通 5 分、改好 10 分。六、搬运登记区。另：伙伴页加「认领搬运任务」入口，右上⋯菜单加「搬运台账」。
+边界：只新增一份文档与两处入口；不搬任何代码进仓库，不碰后端与下单页。
+验证：待推线上核对 migrate.txt 200、伙伴页与菜单入口存在。

@@ -225,7 +225,8 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 边界：只新增一个检查脚本 + 改菜单一组；不改下单页与后端。
 验证：预检先跑出 13 过 1 败（B1 未做），补完「可搬开源件」组后 14 项全过、可动手；报告写入 zy/precheck_report.txt；交接单补「零、三大流程」与 Qoder CN/CC 分工。
 
-@2026-12-31|decision|todo|下单页收归 Trae 专属：写进宪法第十三条，交接单改派
+@2026-12-31|decision|done|下单页收归 Trae 专属：写进宪法第十三条，交接单改派
 起因：本人明确「下单页不交给他们三个货（WorkBuddy / Qoder CN / Qoder CC），只能交给 Trae」。
 改法：宪法新增第十三条——zy/index.html 只许 Trae 改，外包一律不得触碰，含等价文件 order.html/start.html 与收款文案；交接单把原 W1–W3 从 WorkBuddy 包移出，改为 Trae 保留区 T1–T3；WorkBuddy 只剩智影端页面与文案；status.txt 下一步同步。
 边界：只改宪法、交接单、status 三份文档；不动任何页面与脚本。
+验证：宪法第十三条已落；交接单原 W1–W3 改为 T1–T3（Trae 专属），WorkBuddy 改派 WB1–WB3（只做智影端）；status.txt 下一步已标明下单页不外包。

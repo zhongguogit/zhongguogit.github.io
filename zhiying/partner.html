@@ -27,6 +27,7 @@ label em{font-style:normal;color:#9ca3af;font-weight:400}
 input[type=text],textarea,select{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:11px 12px;
   font:inherit;font-size:14.5px;background:#fff;color:#111827;outline:none}
 input[type=text]:focus,textarea:focus,select:focus{border-color:#0f6b4f;box-shadow:0 0 0 3px rgba(15,107,79,.12)}
+input[type=text].filled,textarea.filled{border-color:#0f6b4f;box-shadow:0 0 0 3px rgba(15,107,79,.22);background:#f0fdfa;transition:border-color .2s,box-shadow .2s,background .2s}
 textarea{resize:vertical;min-height:78px;line-height:1.65}
 .btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;font:inherit;font-size:16px;
   font-weight:800;background:#0f6b4f;color:#fff;margin-top:12px;cursor:pointer}
@@ -203,11 +204,21 @@ function renderStuck(){
   box.innerHTML = html;
 }
 
+var flashTimer = null;
 function claim(i){
   var x = STUCK[i];
-  document.getElementById("name").value = x.n;
-  document.getElementById("stuck").value = "未验证：" + x.s;
-  document.getElementById("assets").value = "仓库：" + x.u + "\n许可证：" + x.lic;
+  var fields = [
+    {el: document.getElementById("name"), val: x.n},
+    {el: document.getElementById("stuck"), val: "未验证：" + x.s},
+    {el: document.getElementById("assets"), val: "仓库：" + x.u + "\n许可证：" + x.lic}
+  ];
+  fields.forEach(function(f){ f.el.value = f.val; f.el.classList.remove("filled"); });
+  void document.getElementById("name").offsetWidth;
+  fields.forEach(function(f){ f.el.classList.add("filled"); });
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(function(){
+    fields.forEach(function(f){ f.el.classList.remove("filled"); });
+  }, 3000);
   var f = document.getElementById("name");
   if(f && f.scrollIntoView) f.scrollIntoView({behavior:"smooth", block:"center"});
   toast("已填好，补上联系方式就能生成");

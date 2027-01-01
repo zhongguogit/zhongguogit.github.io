@@ -501,3 +501,9 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 做法：partner/ 新增「技能果子」区，登记三个技能库：agentic-awesome-skills（900+～1900+，汇官方能力，许可证待核）、awesome-agent-skills（1000+，待核）、awesome-agent-skill（MIT，可商用需署名）；写明摘技能三步（挑一条真需要的→改写成我们的话进规范→必须真用一次留产出），并重申待核不落主线、禁商用永不进菜单。
 边界：只改新建页 partner/；老页面与下单页、agent.py 一律不碰。
 验证：precheck 15 项全过。
+
+@2027-01-01|tool|done|内部规则落进 app.html：对外只讲拉伙伴，挂菜单只有 Trae 知道
+起因：本人明确「挂到右上角不必告诉别人，只 Trae 知道；app.html 属于自己 App 的事」，并要求把内部规则记进去。
+做法：一、新建 zy/internal.txt 八节：谁能看到什么、分工、上架动作（只许追加最下面）、唯一判定、许可证红线、挂不上怎么处理、每日流程、省积分三条。二、zy/app.html 的 DOCS 首位加「内部规则（只 Trae 看）」入口。
+边界：只新增 internal.txt 与 app.html 一行入口；不动其它老页面；不动下单页与 agent.py。
+验证：待推线上核对 internal.txt 200 与 app.html 出现「内部规则」。

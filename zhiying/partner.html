@@ -150,6 +150,18 @@ footer a{color:#2563eb;text-decoration:none}
 function $(s){ return document.querySelector(s); }
 function toast(t){ var el=$("#toast"); el.textContent=t; el.className="toast on"; clearTimeout(el._t); el._t=setTimeout(function(){el.className="toast";},1800); }
 
+function validate(){
+  var name = $("#name").value.trim();
+  var stuck = $("#stuck").value.trim();
+  var contact = $("#contact").value.trim();
+  if(!name){ toast("项目名必填"); $("#name").focus(); return false; }
+  if(!stuck){ toast("卡点必填"); $("#stuck").focus(); return false; }
+  var hasAt = contact.indexOf("@") >= 0 && contact.replace(/@/g, "").trim().length > 0;
+  var isPhone = /^1[3-9]\d{9}$/.test(contact.replace(/[\s-]/g, ""));
+  if(!hasAt && !isPhone){ toast("联系方式须含 @ 或为 11 位手机号"); $("#contact").focus(); return false; }
+  return true;
+}
+
 function compose(){
   var n = $("#name").value.trim();
   var s = $("#stuck").value.trim();
@@ -218,13 +230,14 @@ function fallback(text){
 }
 
 $("#gen").onclick = function(){
-  if(!$("#name").value.trim()) return toast("先写项目名");
+  if(!validate()) return;
   $("#outWrap").style.display = "block";
   $("#out").textContent = compose();
   $("#outWrap").scrollIntoView({behavior:"smooth", block:"start"});
 };
-$("#copy").onclick = function(){ clip(compose()); };
+$("#copy").onclick = function(){ if(!validate()) return; clip(compose()); };
 $("#mail").onclick = function(){
+  if(!validate()) return;
   var body = encodeURIComponent(compose());
   location.href = "mailto:3923833208@qq.com?subject=" + encodeURIComponent("伙伴接盘登记") + "&body=" + body;
 };

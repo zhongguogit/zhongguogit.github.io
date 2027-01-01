@@ -157,13 +157,20 @@ function toast(t){ var el=$("#toast"); el.textContent=t; el.className="toast on"
 function cacheGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
 function cacheSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
+function docSize(t){
+  var k = Math.round(t.length/100)/10;           // 字数（k），沿用原口径
+  var bytes = 0;
+  try{ bytes = new Blob([t]).size; }             // UTF-8 实际字节数
+  catch(e){ bytes = unescape(encodeURIComponent(t)).length; }
+  return k + "k字 · " + (Math.round(bytes/100)/10) + "KB";
+}
 function renderDocs(){
   var box = $("#docs"); box.innerHTML = "";
   DOCS.forEach(function(d){
     var s = document.createElement("span");
     var t = texts[d[1]];
     s.className = "doc " + (t ? "ok" : "bad");
-    s.textContent = d[0] + (t ? " " + Math.round(t.length/100)/10 + "k" : " 未装载");
+    s.textContent = d[0] + (t ? " " + docSize(t) : " 未装载");
     box.appendChild(s);
   });
 }
@@ -289,7 +296,8 @@ function compose(withQuestion){
 function show(text){
   $("#outWrap").style.display = "block";
   $("#out").textContent = text;
-  $("#count").textContent = "整包 " + text.length + " 字，约 " + Math.round(text.length/1.6) + " tokens（大多数 AI 一次能收下）";
+  var tk = Math.round(text.length * 0.6);
+  $("#count").textContent = "共 " + text.length + " 字 ≈ " + tk + " tokens（按 1 字≈0.6 token 粗算，大多数 AI 一次能收下）";
   $("#outWrap").scrollIntoView({behavior:"smooth", block:"start"});
 }
 function clip(text){

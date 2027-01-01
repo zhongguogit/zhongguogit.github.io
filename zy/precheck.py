@@ -87,6 +87,20 @@ def b3():
     return ok, "控制台已接交接单" if ok else "控制台没接交接单"
 chk("B3", "控制台 app.html 接了 1231 交接单", b3, "DOCS 首项加 handoff_1231.txt")
 
+
+def b4():
+    import re as _re
+    files = ["zy/opensource.txt","zy/migrate.txt","zy/partners.txt","zy/ai_manual.txt",
+             "zy/mistakes.txt","zy/docs/tasks_0101.txt","zhiying/partner.html","zhiying/consult.html"]
+    bad = []
+    pat = _re.compile(r"agent\.py|vidwork|ADMIN_TOKEN|云引擎|narhms|b47bb42e|timeout=420")
+    for f in files:
+        t = open(f, encoding="utf-8").read()
+        if pat.search(t):
+            bad.append(f)
+    return (not bad), ("对外可见文件无内部字样" if not bad else "以下文件含内部字样，必须清理：" + "、".join(bad))
+chk("B4", "伙伴可见文件 不得含内部字样（禁止外泄）", b4, "把脚本名/路径/令牌/指纹换成中性说法")
+
 # ---------------- C 组：防覆盖 ----------------
 def c1():
     today = "@" + datetime.date.today().isoformat()
@@ -112,6 +126,7 @@ def c3():
              "zy/log.txt", "zy/log_", "zy/status.txt", "zy/todo.txt", "zy/changelog.txt",
              "zy/constitution.txt", "zy/partners.txt", "zy/migrate.txt", "zy/opensource.txt",
              "zy/map.txt", "zy/repair.txt", "zy/boot.txt", "zy/guide.txt", "zy/dispatch.txt",
+             "zy/mistakes.txt", "zy/opensource.txt", "zy/migrate.txt",
              "zy/open.txt", "zy/zy_gate.sh", "zy/zy_note.sh", "zy/publish.sh", "zy/zylog.py")
     # 白名单只拦「外包越界动页面」，不拦本仓库治理文档
     bad = [f for f in files if not f.startswith(allow)]

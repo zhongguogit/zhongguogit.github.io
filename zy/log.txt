@@ -470,3 +470,9 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 做法：⋯菜单末项由一条跳转，改为三行说明式按钮——① 说一句话（谁+在哪+做什么）② 点底部「🎤 一句话短剧」③ 你会得到：3 镜头 · 自带配音的短片；每行点击弹一句更具体的提示。版本串升 20270101c。
 边界：只改菜单末组文案；原有 12 项不动、不动下单页、不动后端。
 验证：precheck 15 项全过；线上核对版本串 20270101c 与三步文案。
+
+@2027-01-01|tool|done|把要用的开源件 fork 到自家账号 zhongguogit 下，避免原库删库/改协议
+起因：本人要求「转到自己的 github 下」——只挂别人链接，原库一旦删库或改协议，我们就断供。
+做法：用 GitHub Fork API 把五个要用的件 fork 到 zhongguogit 名下：edge-tts、whisper.cpp、rembg、Real-ESRGAN、kokoro（均 HTTP 202 成功）。GPU 类（MuseTalk／Langflow／GPT-SoVITS）暂不 fork，手机跑不动，避免占位。
+边界：只 fork，不改任何上游代码；不动历史板块与下单页；不改菜单。
+验证：五个 fork 均返回 full_name = zhongguogit/<name>。

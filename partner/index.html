@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>伙伴平台 · 智影（全球伙伴合作入口）</title>
+<meta name="robots" content="index,follow">
+<style>
+  :root{--line:#e5e7eb;--muted:#6b7280;--ink:#111827;--brand:#0f6b4f}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:var(--ink);line-height:1.75;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px;
+    position:sticky;top:0;z-index:9}
+  header b{font-size:16px}
+  header small{display:block;color:var(--muted);font-size:12px}
+  main{max-width:760px;margin:0 auto;padding:14px 14px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin:12px 0}
+  h2{font-size:15.5px;margin-bottom:6px}
+  .sub{color:var(--muted);font-size:13.5px}
+  .tip{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 11px;
+    font-size:13px;color:#14532d;margin-top:9px}
+  .warn{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 11px;
+    font-size:13px;color:#78350f;margin-top:9px}
+  .lv{display:grid;gap:8px;margin-top:9px}
+  .lv div{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px}
+  .lv b{color:var(--brand)}
+  .item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:9px 0}
+  .item .t{font-weight:800;font-size:14px}
+  .item .m{font-size:12.5px;color:var(--muted);margin-top:3px}
+  button{cursor:pointer;font-family:inherit}
+  .btn{display:block;width:100%;padding:13px;border:0;border-radius:11px;background:var(--brand);
+    color:#fff;font-size:15px;font-weight:800;margin-top:10px}
+  .btn.line{background:#fff;border:1px solid #d1d5db;color:#374151}
+  a{color:var(--brand)}
+  footer{text-align:center;font-size:12.5px;color:var(--muted);padding:16px}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:11px;font-size:12px;
+    overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;
+    opacity:0;transition:.25s;pointer-events:none;z-index:99}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <b>伙伴平台 · 智影</b>
+  <small>全球伙伴合作入口 · 这里只谈伙伴的事</small>
+</header>
+
+<main>
+  <section class="card">
+    <h2>这是什么地方</h2>
+    <div class="sub">
+      这里只做一件事：<b>把别人做不下去的东西接住，做成能用的。</b><br>
+      不接受闲聊、不接代持账号、不代收资金。你在这里的每一次交付，都会留下署名与贡献值。
+    </div>
+    <div class="warn">本平台内容对外公开，请不要在这里提交任何涉及他人隐私、涉密或无权授权的代码。</div>
+  </section>
+
+  <section class="card">
+    <h2>能接到什么程度（三级）</h2>
+    <div class="lv">
+      <div><b>A 级 · 代码能跑</b>　直接接入主线　记 <b>10 分</b></div>
+      <div><b>B 级 · 只能取思路</b>　蒸馏成方案或修法　记 <b>5 分</b></div>
+      <div><b>C 级 · 只能取需求</b>　作为待办进队列　记 <b>3 分</b></div>
+    </div>
+    <div class="tip">接盘不等于接单：先跑通一段能交付的，才对外承诺别人。救不活的直接写「救不活」并说明原因，这也算结论。</div>
+  </section>
+
+  <section class="card">
+    <h2>卡住的件（等认领）</h2>
+    <div class="sub">这些是「还不知道能不能用」的开源件，所以没有对外上线。谁跑通了，就上线并记贡献值。</div>
+    <div id="stuck"></div>
+    <div class="tip">认可方式：点「我来解决」→ 复制生成的登记 → 连同你的产出（文件名、字节数、截图或日志）一起发给我们。</div>
+  </section>
+
+  <section class="card">
+    <h2>交付格式（照这个交，才收得下）</h2>
+    <div class="sub">
+      1 改了哪个文件、哪一段（贴 diff 或整段，不要只给本地路径）<br>
+      2 跑了哪几条命令（完整原文）<br>
+      3 产出：文件名 + 字节数 + 时长（或截图）<br>
+      4 一句话说明有没有动到别的东西
+    </div>
+    <div class="warn">做不到就直说「跑不通」并附完整报错，不许报「已解决」。</div>
+    <button class="btn" id="gen">生成登记条目</button>
+    <pre id="out" style="display:none"></pre>
+    <button class="btn line" id="copy" style="display:none">复制这条登记</button>
+  </section>
+
+  <section class="card">
+    <h2>先查外援库，别重复造</h2>
+    <div class="sub">全世界已经有人写好了。做不下去，八成不是没能力，是不知道去哪搬。</div>
+    <a class="btn line" style="text-align:center;text-decoration:none;padding:13px;border:1px solid #d1d5db;border-radius:11px;font-weight:700;color:#374151;background:#fff;display:block"
+       href="../zy/opensource.txt">打开外援库</a>
+    <a class="btn line" style="text-align:center;text-decoration:none;padding:13px;border:1px solid #d1d5db;border-radius:11px;font-weight:700;color:#374151;background:#fff;display:block;margin-top:8px"
+       href="../zy/migrate.txt">看搬运台账</a>
+    <div class="tip">只搬许可证允许商用的；非商用的一律不进主线。搬进来先跑通一个最小闭环，再改成自己的。</div>
+  </section>
+
+  <section class="card">
+    <h2>红线</h2>
+    <div class="sub">
+      不接涉密、涉隐私、来路不明无法授权的代码<br>
+      不代持账号、不代收资金、不做二清<br>
+      不承诺一定能救活，不承诺收益时间与金额<br>
+      原作者署名不可抹除
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="../zhiying/">← 返回智影 AI</a> · <a href="../zy/partners.txt">完整伙伴规则</a>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var STUCK = [
+  {n:"whisper.cpp 听写字幕", s:"没试：要编译并下模型，手机能不能扛未知", lic:"MIT", u:"https://github.com/ggml-org/whisper.cpp"},
+  {n:"rembg 抠图", s:"没试：要 onnxruntime 与模型，装得上否未知", lic:"MIT", u:"https://github.com/danielgatis/rembg"},
+  {n:"Real-ESRGAN 糊图变清晰", s:"没试：跑不跑得动未知", lic:"BSD-3", u:"https://github.com/xinntao/Real-ESRGAN"},
+  {n:"Kokoro 离线配音", s:"没试：离线音质与体积未知", lic:"Apache-2.0", u:"https://github.com/hexgrad/kokoro"},
+  {n:"GPT-SoVITS 音色克隆", s:"没试：要显卡，手机基本跑不动", lic:"MIT", u:"https://github.com/RVC-Boss/GPT-SoVITS"},
+  {n:"Langflow 编排", s:"没试：要 Node 与浏览器环境，未必跑得动", lic:"MIT", u:"https://github.com/langflow-ai/langflow"},
+  {n:"MuseTalk 口型", s:"没试：明确要显卡，手机不行", lic:"MIT（模型可商用）", u:"https://github.com/TMElyralab/MuseTalk"}
+];
+
+var picked = null;
+function $(s){ return document.querySelector(s); }
+function toast(t){ var el=$("#toast"); el.textContent=t; el.className="toast on";
+  clearTimeout(el._t); el._t=setTimeout(function(){el.className="toast";},1800); }
+
+function renderStuck(){
+  var box = $("#stuck"), html = "";
+  STUCK.forEach(function(x,i){
+    html += '<div class="item"><div class="t">' + (i+1) + '. ' + x.n + '</div>' +
+      '<div class="m">卡点：' + x.s + '</div>' +
+      '<div class="m">许可证：' + x.lic + ' · <a href="' + x.u + '" target="_blank" rel="noopener">仓库</a></div>' +
+      '<button class="btn line" style="margin-top:8px;padding:9px;font-size:13px" onclick="pick(' + i + ')">我来解决这个</button></div>';
+  });
+  box.innerHTML = html;
+}
+function pick(i){
+  picked = STUCK[i];
+  toast("已选：" + picked.n + "，点下面「生成登记条目」");
+  document.getElementById("gen").scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+function buildText(){
+  var x = picked;
+  if(x){
+    return "【伙伴登记】\n项目：" + x.n + "\n卡点：" + x.s + "\n仓库：" + x.u +
+      "\n许可证：" + x.lic + "\n我的交付：（填文件名/字节数/截图链接）\n联系方式：（填邮箱或手机号）";
+  }
+  return "【伙伴登记】\n项目：（填项目名）\n卡点：（一句话，具体到现象）\n仓库：（填地址）" +
+    "\n许可证：（MIT / Apache / BSD / 其他）\n我的交付：（填文件名/字节数/截图链接）\n联系方式：（填邮箱或手机号）";
+}
+$("#gen").onclick = function(){
+  var t = buildText();
+  var out = $("#out"); out.style.display="block"; out.textContent = t;
+  $("#copy").style.display="block";
+  toast("已生成，点「复制这条登记」");
+};
+$("#copy").onclick = function(){
+  var t = $("#out").textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ toast("已复制"); })
+      .catch(function(){ toast("复制失败，长按选中"); });
+  } else { toast("长按选中复制"); }
+};
+renderStuck();
+</script>
+</body>
+</html>

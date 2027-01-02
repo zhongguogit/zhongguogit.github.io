@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>远程安装器 · 检测 → 安装 → 自检 → 回滚</title>
+<meta name="description" content="手机上、服务器上装东西，只生成四段命令：先检测缺什么，再装，装完自检，失败怎么退。不含删除命令。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .four{display:grid;grid-template-columns:1fr;gap:8px}
+  .four div{border:1px solid #e5e7eb;border-radius:11px;padding:9px 11px;font-size:13px;color:#374151}
+  .four b{color:#111827}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select,input{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .checks label{display:flex;gap:7px;align-items:flex-start;font-size:13px}
+  .checks input{width:17px;height:17px;margin-top:3px;flex:none}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:14.5px;margin:12px 0 5px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+</style>
+</head>
+<body>
+<header>
+  <b>远程安装器</b>
+  <small>只生成四段命令：检测 → 安装 → 自检 → 回滚。不含删除命令，不写密钥</small>
+</header>
+
+<main>
+
+  <div class="warn">
+    <b>先说清：</b>这页不替你执行任何命令，也不连你的手机和服务器。
+    它只把「装什么、怎么确认装上了、装坏了怎么退」写成四段，你自己粘。
+    看到不认识的命令就先别跑——尤其是带 <b>rm</b>、<b>sudo</b>、<b>curl … | bash</b> 的。
+  </div>
+
+  <div class="card">
+    <h3>一、装不上的三个原因（逐个挡掉）</h3>
+    <div class="pit"><b>1 源慢或连不上。</b>不是你的错，是源的问题。先换镜像、再加超时，别一直重试。</div>
+    <div class="pit"><b>2 权限。</b>手机 Termux 不需要 sudo；服务器要 sudo 但只在装系统包时需要。混用会报「找不到命令」。</div>
+    <div class="pit"><b>3 装完不知道成没成。</b>九成的「装了但用不了」是没自检：命令在不在、版本对不对、PATH 有没有生效。</div>
+  </div>
+
+  <div class="card">
+    <h3>二、四段结构（顺序不能换）</h3>
+    <div class="four">
+      <div><b>① 检测</b>：只查在不在，不动任何东西。先跑这段，才知道要装什么。</div>
+      <div><b>② 安装</b>：一行装一个包；带日志，出问题有据可查。</div>
+      <div><b>③ 自检</b>：每条都给出版本号；打不出说明没装上。</div>
+      <div><b>④ 回滚</b>：给的是「怎么退」的说明，不是自动删——装错了先停手，别连着重跑。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>三、生成四段命令</h3>
+    <div class="fgrid">
+      <label>环境<select id="env">
+        <option value="termux" selected>手机 Termux（安卓）</option>
+        <option value="debian">Ubuntu / Debian 服务器</option>
+        <option value="mac">macOS（Homebrew）</option></select></label>
+      <label>要装的（可多选）</label>
+    </div>
+    <div class="checks" id="tasks"></div>
+    <label style="margin-top:8px">要克隆的仓库地址（选了「克隆仓库」才用得上）
+      <input id="repo" placeholder="https://github.com/用户名/仓库.git"></label>
+    <button class="btn" id="gen">生成四段</button>
+
+    <div class="out" id="out">
+      <h3>① 检测（先跑这段）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制检测段</button>
+      <h3>② 安装（带日志）</h3>
+      <pre id="p2"></pre>
+      <button class="btn ghost" id="c2">复制安装段</button>
+      <h3>③ 自检（每个都要打出版本号）</h3>
+      <pre id="p3"></pre>
+      <h3>④ 出问题怎么退（照着做，不要连着重跑）</h3>
+      <pre id="p4"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>四、怎么粘（手机与服务器不一样）</h3>
+    <div class="pit"><b>手机 Termux：</b>长按屏幕选「粘贴」，一次只跑一段；
+      先跑①，看它报缺什么，再跑②。装完跑③，版本号出得来才算成。</div>
+    <div class="pit"><b>服务器：</b>先 <b>cat</b> 出来看一眼再跑，别直接粘进 root 会话；
+      需要 sudo 的只有系统包那几行，其余不要加 sudo（会把文件装到 root 家目录，后面找不到）。</div>
+    <div class="pit"><b>日志在哪：</b>② 段会把输出同时写到 <b>~/install-日期.log</b>；
+      出问题先看最后 30 行，别凭感觉猜。</div>
+  </div>
+
+  <div class="card">
+    <h3>五、七个常见报错的对应做法</h3>
+    <div class="pit"><b>1 网络超时</b>：换镜像再试；Termux 用 <b>termux-change-repo</b>，Debian 换软件源，macOS 直接重试。</div>
+    <div class="pit"><b>2 权限拒绝（Permission denied）</b>：看清楚是不是自己的家目录；不要在手机上加 sudo。</div>
+    <div class="pit"><b>3 找不到包（Unable to locate package）</b>：先更新索引（apt update / pkg update），再装。</div>
+    <div class="pit"><b>4 磁盘不足</b>：先看 <b>df -h</b>，清缓存比删文件安全。</div>
+    <div class="pit"><b>5 版本太旧</b>：先更新系统包，再装新包；顺序反了会互相卡住。</div>
+    <div class="pit"><b>6 编译到一半失败</b>：多数是缺编译依赖；把日志最后 30 行贴出来，再接对应依赖。</div>
+    <div class="pit"><b>7 装完命令找不到</b>：多半是 PATH 没生效；重开一个终端，或手动把安装目录加进 PATH。</div>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、生成的命令里不出现删除类操作（rm、清空目录、格式化）。要清理也由你自己确认后手打。</div>
+    <div class="red-line">二、不覆盖正式文件：一律先备份再改，改前后各看一眼文件大小与修改时间。</div>
+    <div class="red-line">三、不把令牌、密码、密钥写进命令或日志；日志里出现也要打码。</div>
+    <div class="red-line">四、不提供「下载即执行」的写法（curl … | bash），来源不明的脚本一律不跑。</div>
+    <div class="red-line">五、不 sudo 装来源不明的包；不加非官方源，除非你自己知道为什么。</div>
+    <div class="red-line">六、失败先看日志、先停手；连着重跑三遍解决不了的问题，第四遍也不会解决。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 生成的是通用包管理命令：Termux 用 pkg，Debian/Ubuntu 用 apt，macOS 用 brew。
+      各版本与镜像的包名可能不同，<b>以官方源为准</b>；我们未在全部环境实测。<br>
+      2 本页不含任何自动执行、不含后端、不收集你输入的内容——它就在你本地跑。<br>
+      3 与仓库规矩一致：改任何正式文件前先备份（zy/constitution.txt 第十条），
+      本页生成的四段也遵守这条。<br>
+      4 需要装的东西不在列表里，就用「⑥ 自定义」那一项，但请只填你自己看得懂的命令。
+    </div>
+  </div>
+
+  <footer>
+    本页只生成命令，不执行、不联网、不留记录。<br>
+    <a href="./biz.html">商人漏洞自查</a> ·
+    <a href="./school.html">纠错学校</a> ·
+    <a href="../zy/app.html">控制台</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var TASKS = [
+  {k:"base", n:"基础工具（git / curl / wget）"},
+  {k:"python", n:"Python 与 pip"},
+  {k:"ffmpeg", n:"ffmpeg（音视频处理）"},
+  {k:"node", n:"Node.js 与 npm"},
+  {k:"update", n:"先更新系统包（建议先勾）"},
+  {k:"clone", n:"克隆一个仓库"}
+];
+
+var PKG = {
+  termux:{
+    mgr:"pkg", sudo:"",
+    base:"git curl wget", python:"python", ffmpeg:"ffmpeg", node:"nodejs-lts",
+    upd:"pkg update -y && pkg upgrade -y",
+    check:{base:"git --version | head -1", python:"python --version", ffmpeg:"ffmpeg -version | head -1", node:"node -v && npm -v"},
+    pip:"pip install --upgrade pip"
+  },
+  debian:{
+    mgr:"apt-get", sudo:"sudo ",
+    base:"git curl wget ca-certificates", python:"python3 python3-pip python3-venv", ffmpeg:"ffmpeg", node:"nodejs npm",
+    upd:"sudo apt-get update && sudo apt-get upgrade -y",
+    check:{base:"git --version | head -1", python:"python3 --version && pip3 --version", ffmpeg:"ffmpeg -version | head -1", node:"node -v && npm -v"},
+    pip:"python3 -m pip install --upgrade pip"
+  },
+  mac:{
+    mgr:"brew", sudo:"",
+    base:"git curl wget", python:"python@3", ffmpeg:"ffmpeg", node:"node",
+    upd:"brew update && brew upgrade",
+    check:{base:"git --version | head -1", python:"python3 --version", ffmpeg:"ffmpeg -version | head -1", node:"node -v && npm -v"},
+    pip:"python3 -m pip install --upgrade pip"
+  }
+};
+
+function buildForm(){
+  var box = $("tasks");
+  TASKS.forEach(function(t, i){
+    var l = document.createElement("label");
+    l.innerHTML = '<input type="checkbox" id="t' + i + '"' + (t.k === "base" || t.k === "update" ? " checked" : "") + '>' + t.n;
+    box.appendChild(l);
+  });
+}
+
+function gen(){
+  var env = $("env").value;
+  var P = PKG[env];
+  var picked = TASKS.filter(function(t, i){ return $("t" + i).checked; }).map(function(t){ return t.k; });
+  var repo = $("repo").value.trim();
+
+  var a = ["# ① 检测：只看，不动任何东西"];
+  a.push("echo \"--- 环境 ---\"; uname -a");
+  a.push("echo \"--- 包管理器 ---\"; command -v " + P.mgr + " || echo \"没有 " + P.mgr + "\"");
+  ["base", "python", "ffmpeg", "node"].forEach(function(k){
+    a.push("command -v " + P.check[k].split(" ")[0] + " >/dev/null && echo \"" +
+      k + "：已装\" || echo \"" + k + "：缺\"");
+  });
+  a.push("echo \"--- 磁盘 ---\"; df -h . | tail -1");
+
+  var b = ["# ② 安装：一行一步，输出同时写日志"];
+  b.push("LOG=~/install-$(date +%F).log");
+  if (picked.indexOf("update") !== -1) b.push(P.upd + " 2>&1 | tee -a $LOG");
+  var pkgs = [];
+  picked.forEach(function(k){
+    if (k === "base" || k === "python" || k === "ffmpeg" || k === "node") pkgs.push(P[k]);
+  });
+  if (pkgs.length){
+    b.push(P.sudo + P.mgr + (P.mgr === "brew" ? " install " : " install -y ") + pkgs.join(" ") + " 2>&1 | tee -a $LOG");
+  }
+  if (picked.indexOf("python") !== -1) b.push(P.pip + " 2>&1 | tee -a $LOG");
+  if (picked.indexOf("clone") !== -1){
+    b.push(repo
+      ? "git clone " + repo + " ~/" + (repo.split("/").pop() || "repo").replace(/\.git$/, "") + " 2>&1 | tee -a $LOG"
+      : "# 克隆：上面那栏填仓库地址后重新生成");
+  }
+  b.push("echo \"日志：$LOG\"");
+
+  var c = ["# ③ 自检：每条都要打出版本号，打不出就是没装上"];
+  if (picked.indexOf("base") !== -1) c.push(P.check.base);
+  if (picked.indexOf("python") !== -1) c.push(P.check.python);
+  if (picked.indexOf("ffmpeg") !== -1) c.push(P.check.ffmpeg);
+  if (picked.indexOf("node") !== -1) c.push(P.check.node);
+  if (picked.indexOf("clone") !== -1) c.push("ls -la ~/ | tail -5   # 看目录在不在");
+  if (c.length === 1) c.push("git --version | head -1");
+
+  var d = ["# ④ 出问题怎么退（这不是命令，照着做）"];
+  d.push("1. 先停手：不要连着重跑，重复装不会变好，只会把日志搅乱。");
+  d.push("2. 看日志最后 30 行：tail -30 ~/install-*.log");
+  d.push("3. 分清是哪一类：网络（超时）/ 权限（Permission denied）/ 找不到包（Unable to locate）/ 磁盘满 / 编译失败。");
+  d.push("4. 装了但用不了：先重开一个终端（让 PATH 生效），再跑③。");
+  d.push("5. 真要卸：用同一个包管理器（" + P.mgr + (P.mgr === "brew" ? " uninstall" : " remove") + " 包名），不要手删目录。");
+  d.push("6. 改过任何正式文件：先从备份恢复，确认服务正常，再复盘。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("p4").textContent = d.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("c2").onclick = function(){ copyText(b.join("\n"), $("c2")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+buildForm();
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

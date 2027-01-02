@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>订单一首歌 · 照歌就能做完一张简单单</title>
+<meta name="description" content="把接单、跑单、出单的要点编成歌：四段加副歌，一句一个动作，带判定。五分钟记住，照着做就能跑完一张简单订单。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.75;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#101828;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:780px;margin:0 auto;padding:12px 12px 50px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .hero{background:#fff;border:2px solid #101828;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .hero h2{font-size:15.5px;margin-bottom:6px}
+  .hero p{font-size:13.5px;color:#374151}
+  .lyr{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .lyr h3{font-size:14px;color:#6b7280;font-weight:600;margin:12px 0 6px}
+  .lyr h3:first-child{margin-top:0}
+  .line{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;padding:7px 0;
+    border-bottom:1px dashed #e5e7eb;align-items:start}
+  .line:last-child{border-bottom:0}
+  .l{font-size:15px;font-weight:700;color:#101828;letter-spacing:.03em}
+  .r{font-size:12.5px;color:#4b5563}
+  .r b{color:#0f6b4f}
+  .chorus{background:#fffbeb;border:2px solid #fcd34d;border-radius:12px;padding:12px 14px;margin:10px 0}
+  .chorus .l{font-size:16px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid #e5e7eb;padding:6px 7px;text-align:left;color:#374151;vertical-align:top}
+  th{background:#f9fafb;font-weight:600}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .blue{background:#eef2ff;border:1px solid #c7d2fe;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#1e3a8a;margin:10px 0}
+  .red{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  .btn{background:#101828;color:#fff;border:0;border-radius:10px;padding:10px 14px;
+    font-size:13.5px;font-family:inherit;cursor:pointer;margin-top:8px}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(max-width:520px){ .line{grid-template-columns:1fr;gap:2px} }
+</style>
+</head>
+<body>
+<header>
+  <b>订单一首歌</b>
+  <small>一句一个动作，唱完就会做；照着做能跑完一张简单单</small>
+</header>
+
+<main>
+
+  <div class="hero">
+    <h2>为什么把流程编成歌</h2>
+    <p>订单做错，多半不是不会做，是<b>顺序错</b>：还没说清就开工、还没验收就交付、客户没点头就重做十条。<br>
+      文档要翻，歌不用翻——手上有动作的人，嘴里哼的就是下一步。</p>
+    <p style="margin-top:8px;font-size:12.5px;color:#6b7280">
+      说明：不配现成曲调（避免版权问题），按<b>四拍一停</b>念出来就行；每句七个字，念着走。</p>
+  </div>
+
+  <div class="chorus">
+    <div class="line"><div class="l">收单只收说得清</div><div class="r"><b>动作：</b>要求不具体的，当场拒</div></div>
+    <div class="line"><div class="l">拆成三块写明白</div><div class="r"><b>动作：</b>3–4 块，每块写交付物与价</div></div>
+    <div class="line"><div class="l">十单一批先给看</div><div class="r"><b>动作：</b>首批 10 条先给客户看方向</div></div>
+    <div class="line"><div class="l">人点三下过改退</div><div class="r"><b>动作：</b>过 / 改一句 / 退回，不重创作</div></div>
+  </div>
+
+  <div class="lyr">
+    <h3>第一段 · 进单（收之前）</h3>
+    <div class="line"><div class="l">要求具体才算单</div><div class="r"><b>判定：</b>能说出「做成什么样」；说不出＝收下必扯皮</div></div>
+    <div class="line"><div class="l">格式不明先别接</div><div class="r"><b>判定：</b>交付格式（尺寸/时长/字数/文件类型）写清才开工</div></div>
+    <div class="line"><div class="l">验收标准写一行</div><div class="r"><b>判定：</b>客户自己能验的一句；验不了＝以后他说了算</div></div>
+    <div class="line"><div class="l">素材来路要干净</div><div class="r"><b>判定：</b>字体、图、音乐能用商用；来路不明就换</div></div>
+
+    <h3>第二段 · 跑单（做的时候）</h3>
+    <div class="line"><div class="l">并发五路不加码</div><div class="r"><b>判定：</b>5–10 路够用；瓶颈在审核，不在跑</div></div>
+    <div class="line"><div class="l">重试两次就停手</div><div class="r"><b>判定：</b>第 3 次失败进「异常」，不无限烧钱</div></div>
+    <div class="line"><div class="l">降级要在单上标</div><div class="r"><b>判定：</b>换了简单做法，必须在单里写出来</div></div>
+    <div class="line"><div class="l">待审三十就停接</div><div class="r"><b>判定：</b>待审超 30 条暂停收单，先清队列</div></div>
+
+    <h3>第三段 · 出单（交之前）</h3>
+    <div class="line"><div class="l">先看数字后看字</div><div class="r"><b>判定：</b>先核尺寸/时长/字数/条数，再看内容</div></div>
+    <div class="line"><div class="l">过改退回只三下</div><div class="r"><b>判定：</b>单条审核 ≤60 秒；超了说明单做大了</div></div>
+    <div class="line"><div class="l">退回原因记一条</div><div class="r"><b>判定：</b>每条退回写一句原因，进改进清单</div></div>
+    <div class="line"><div class="l">同因三次改模板</div><div class="r"><b>判定：</b>同一原因出现三次，改模板不改单</div></div>
+
+    <h3>第四段 · 红线（一条都不能破）</h3>
+    <div class="line"><div class="l">不代发也不代收</div><div class="r"><b>判定：</b>发出去与收钱，一律人点</div></div>
+    <div class="line"><div class="l">不摸别家只碰单</div><div class="r"><b>判定：</b>只碰这一单的素材，不碰客户别的文件</div></div>
+    <div class="line"><div class="l">AI 参与要说清</div><div class="r"><b>判定：</b>哪段平台跑、哪段人改，客户问就直说</div></div>
+    <div class="line"><div class="l">不算清的不接单</div><div class="r"><b>判定：</b>成本算不出（≤报价 15%）就不开</div></div>
+  </div>
+
+  <div class="blue">
+    <b>五分钟版（只记这个也能跑一张简单单）：</b><br>
+    收单只收说得清 · 拆成三块写明白 · 十单一批先给看 · 人点三下过改退<br>
+    上午三十分 · 下午三十分 · 其余只碰异常栏
+  </div>
+
+  <div class="card">
+    <h3>照歌做完一张简单单（十二步）</h3>
+    <table>
+      <tr><th>步</th><th>做</th><th>歌里哪句</th></tr>
+      <tr><td>1</td><td>问清：做成什么样、要什么格式、什么时候要</td><td>要求具体才算单</td></tr>
+      <tr><td>2</td><td>写一行验收标准，念给客户确认</td><td>验收标准写一行</td></tr>
+      <tr><td>3</td><td>核素材：字体图音乐能不能商用</td><td>素材来路要干净</td></tr>
+      <tr><td>4</td><td>拆 3 块（例：脚本 / 制作 / 成稿），各写交付物与价</td><td>拆成三块写明白</td></tr>
+      <tr><td>5</td><td>报单号与工期（按算出的天数，别按客户希望的天数）</td><td>不算清的不接单</td></tr>
+      <tr><td>6</td><td>先做 10 条（或首块），交客户看方向</td><td>十单一批先给看</td></tr>
+      <tr><td>7</td><td>方向确认后并发跑，5–10 路，重试最多 2 次</td><td>并发五路不加码</td></tr>
+      <tr><td>8</td><td>全部进待审，人逐单只点：过 / 改一句 / 退回</td><td>人点三下过改退</td></tr>
+      <tr><td>9</td><td>先核数字（尺寸时长字数条数），再看内容</td><td>先看数字后看字</td></tr>
+      <tr><td>10</td><td>退回的写一句原因，记进改进清单</td><td>退回原因记一条</td></tr>
+      <tr><td>11</td><td>人点过才发出去；钱由客户与认领人直接结</td><td>不代发也不代收</td></tr>
+      <tr><td>12</td><td>在单上标清哪段平台跑、哪段人改</td><td>AI 参与要说清</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>让这首歌传开的六个动作（这才是「火」的做法）</h3>
+    <div class="pit"><b>1 先自己唱熟。</b>自己不熟就往出发，别人听一遍就忘。</div>
+    <div class="pit"><b>2 一句钩子先出。</b>只发副歌四句，不发全词——短才会被转。</div>
+    <div class="pit"><b>3 配一个跟练版。</b>把副歌四句配成「跟着念 + 照着做」的短视频，30 秒。</div>
+    <div class="pit"><b>4 发在客户在的地方。</b>本地群、行业采购群、园区群；同行群只会抄，不会买。</div>
+    <div class="pit"><b>5 允许任何人翻唱、改编、印在工位上。</b>只要注明出处，不收费、不授权独家。</div>
+    <div class="pit"><b>6 每周一条，连着 12 周。</b>换场景不换副歌：做图版、写文案版、剪视频版、批量 100 条版。</div>
+  </div>
+
+  <div class="warn">
+    <b>「火了」的判定（不看播放量）：</b><br>
+    ① 有 3 个陌生人在他自己的群里发这首歌（不是你转的）<br>
+    ② 有人拿它教别人（说明它成了一套方法）<br>
+    ③ 有人唱着歌来问价：能说出「多少钱、多久能好」<br>
+    ④ 出现二次创作（改词、配画、做成工位贴）<br>
+    <b>播放、点赞、涨粉都不算</b>——那些能买能刷，上面四条不能。
+  </div>
+
+  <div class="card">
+    <h3>授权与使用（想传开就别设门槛）</h3>
+    <div class="pit"><b>随便唱：</b>个人、门店、学校、培训班都可以拿去用、改词、配曲、印出来。</div>
+    <div class="pit"><b>唯一要求：</b>注明出自我们，别说是自己原创的流程。</div>
+    <div class="pit"><b>不许：</b>拿它做「学完月入过万」的招生承诺；不许改成算命、荐股、医疗类内容。</div>
+    <div class="pit"><b>不配现成曲调：</b>本页只给词，不附任何受版权保护的旋律；你要配曲，用自己能用的曲子。</div>
+  </div>
+
+  <div class="card">
+    <h3>红线四条</h3>
+    <div class="red">一、歌里不写收益承诺，不出现「月入」「稳赚」「包接单」。</div>
+    <div class="red">二、不引用受版权保护的词曲；只用我们自己写的词，按四拍念。</div>
+    <div class="red">三、客户素材、单号、金额一律不进歌词与视频。</div>
+    <div class="red">四、练兵期的作品标「演练」；歌能传，但别把演练说成业绩。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 歌词是我们自己写的流程口诀，<b>不是研究结论</b>；里面的数（60 秒、30 条、5–10 路、15%）是可用起点，按自己系统调，但要先定死再跑。<br>
+      2 本页无后端、不联网、不采集任何内容。<br>
+      3 相关页：<a href="../zhiying/partner.html">伙伴大练兵</a>（五练与露出）·
+      <a href="./cognition.html">AI 高层认知研究台</a>（十一项门槛）·
+      <a href="./learn.html">学 AI 课件大全</a>（每天交一个东西）。
+    </div>
+  </div>
+
+  <footer>
+    收单只收说得清 · 拆成三块写明白 · 十单一批先给看 · 人点三下过改退<br>
+    <a href="../zhiying/partner.html">伙伴大练兵</a> · <a href="./cognition.html">高层认知研究台</a>
+  </footer>
+</main>
+</body>
+</html>

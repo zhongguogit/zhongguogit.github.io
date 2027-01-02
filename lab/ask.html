@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>说不出问题的时候 · 四条不用会说话的路</title>
+<meta name="description" content="描述不出问题，AI 就帮不到你？给你四条不用描述的路：给原件、让他选、让 AI 设计提问、换人换介质；附三句最低模板与纠正话术。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .say{background:#f3f4f6;border-left:3px solid #0f6b4f;border-radius:8px;
+    padding:8px 10px;font-size:13px;color:#111827;margin:7px 0;white-space:pre-wrap}
+  .bad{background:#fef2f2;border:1px solid #fecaca;border-radius:9px;padding:8px 10px;
+    font-size:13px;color:#9b1c1c;margin:6px 0}
+  .good{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;padding:8px 10px;
+    font-size:13px;color:#065f46;margin:6px 0}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:330px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.sku{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>说不出问题的时候 · 四条不用会说话的路</b>
+  <small>描述不出来，不是你的错；但只靠描述去问 AI，多半问不出来</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张示例单（示例，未实测）</span>
+    <h2>说了半小时「我的钱转不出去」，一张照片 30 秒解决</h2>
+    <div class="q">58 岁的阿姨要转 2 万给在外地的女儿，手机银行一直失败。
+      她跟 AI 说了半小时：「我的钱转不出去」「它一直说不行」「是不是网络不好」。
+      AI 陪她查了 Wi-Fi、重启了 App、换了两张卡，全没用。</div>
+    <p style="font-size:13.5px;color:#374151">后来她做了一件事：把屏幕上那行字拍下来发过去。屏幕上写着——</p>
+    <div class="say">「超出单笔限额，单笔最高 10000 元」</div>
+    <div class="res"><b>结果：</b>30 秒解决——分两笔转，或者去柜台调限额。<br>
+      <b>我们收的钱：</b>19 元，实际花了 6 分钟（其中 4 分钟在教她怎么截图）。<br>
+      <b>关键不是 AI 变聪明了，是那句「超出单笔限额」她自己念不出来、也没意识到要给。</b></div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：示例单，<b>我们未实测、也无真实客户</b>；金额是演示值。
+      这页要解决的问题是：<b>描述不出来的时候，还能怎么拿到帮助。</b></div>
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 描述不出来，通常是这三个原因（都不是笨）</h3>
+    <div class="pit"><b>1 把「原因」当「现象」说了。</b>「网络不好」是你的猜测，屏幕上那行字才是现象。
+      AI 拿猜测去查，只能查到猜测里的东西。</div>
+    <div class="pit"><b>2 不知道哪些信息有用。</b>你会说「就是个普通的转账」，但那句限额、那个时间、那个数字，
+      恰恰是唯一的线索。</div>
+    <div class="pit"><b>3 怕说错、怕被笑。</b>于是越说越短，越短 AI 越只能给通用建议，越通用你越觉得它没用。</div>
+  </div>
+
+  <div class="warn">
+    <b>一句话：</b>AI 要的是「现象」（屏幕上写了什么、报了什么错、原来多少现在多少），
+    不是「原因」（我觉得是网络问题）。分不清这两个，说一百句也白说。
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 四条不用描述的路（按顺序试，第一条最管用）</h3>
+
+    <div class="pit"><b>路一：别转述，给原件。</b>截图、拍照、报错原文、聊天记录、账单、单子——
+      原样发过去，一个字都不用你解释。
+      <div class="say">直接发图，配一句：「这是我手机上的样子，我本来要×××，但卡住了。你看这是怎么回事。」</div>
+      原件为什么更准：你怎么转述都会漏掉那行关键的小字，而 AI 看原图不漏。</div>
+
+    <div class="pit"><b>路二：不会说，就选。</b>让人自由描述很难，让人做选择题很容易。
+      <div class="say">「我描述不清楚，你问我 5 个选择题，我选，你再判断。」</div>
+      选完你再补一句「选这个是因为……」，信息就齐了。</div>
+
+    <div class="pit"><b>路三：反过来问 AI 要清单。</b>不描述问题，先问它需要什么。
+      <div class="say">「我要解决的是【一句大白话】。你别急着回答，先告诉我：要判断这件事，你需要我提供哪 5 样信息？我照着去找。」</div>
+      这一步最省力——你只需要「找东西」，不需要「说清楚」。</div>
+
+    <div class="pit"><b>路四：换人、换介质。</b>AI 卡住时，最快的路常常不是 AI：
+      问同行、问客服、问门店里的人；把手机递给身边懂的人看 10 秒；先拍视频录下「怎么点、怎么错」的过程，再发出去。
+      <div class="say">「我在【什么场景】遇到【什么现象】，你遇到过吗？你怎么弄的？」（问群里的真人，比问 AI 快）</div></div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 三句最低模板（不用学提示词，就三句）</h3>
+    <div class="pit"><b>第一句：我想要什么（结果）。</b>「我要把这 2 万块转给我女儿。」</div>
+    <div class="pit"><b>第二句：现在是什么样（现象，带原文或数字）。</b>「点确认后，屏幕上出现『超出单笔限额』，转不出去。」</div>
+    <div class="pit"><b>第三句：我已经试过什么（防止 AI 重复给）。</b>「我试过换 Wi-Fi、重启 App、换一张卡，都不行。」</div>
+    <p style="font-size:13px;color:#374151;margin-top:10px"><b>对照：</b></p>
+    <div class="bad"><b>差的写法：</b>「我的钱转不出去，怎么办？」——AI 只能给你十条通用排查，全是你已经试过的。</div>
+    <div class="good"><b>好的写法：</b>「我要转 2 万给我女儿，手机银行点确认后出现『超出单笔限额，单笔最高 10000 元』。我试过换网络、重启、换卡。请问接下来怎么办？」——一句话就能出答案。</div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · AI 答非所问时，四个信号与四句纠正话</h3>
+    <div class="pit"><b>信号：它开始讲原理、讲背景、讲「首先你需要了解……」</b><br>
+      <div class="say">「别讲原理，直接给我三步，每步一句话，我能在我手机上做的。」</div></div>
+    <div class="pit"><b>信号：它反复问你已经说过的事</b><br>
+      <div class="say">「你可能没看清——我再发一次图和原文，你就着这张图说，别猜。</div></div>
+    <div class="pit"><b>信号：它的方案里有你不认识的东西（某个软件、某个设置名）</b><br>
+      <div class="say">「用我手机上现有的东西做，不要让我装新东西、不要让我改系统设置。做不到就说做不到。」</div></div>
+    <div class="pit"><b>信号：它说「这取决于……」然后没有下文</b><br>
+      <div class="say">「按最常见的情况给我一个答案，并写明你假设了什么。我不需要所有可能。」</div></div>
+    <div class="pit"><b>还不行，就一句：</b><div class="say">「我没听懂。用给小学生讲的方式，重新说一遍，最多三句。」</div></div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 生成一段能直接粘的求助开头</h3>
+    <div class="fgrid">
+      <label>你卡在哪种情况<select id="level">
+        <option value="dumb" selected>完全说不清，只知道不对劲</option>
+        <option value="half">能说现象，但不知道哪句有用</option>
+        <option value="ai">说得清，但 AI 答非所问</option>
+        <option value="jargon">一开口就被绕进专业词，越听越糊涂</option></select></label>
+      <label>卡在哪个方面<select id="field">
+        <option value="phone" selected>手机与账号（登录、转账、App）</option>
+        <option value="money">钱与账（收款、账单、报销）</option>
+        <option value="work">工作软件（表格、文档、邮箱）</option>
+        <option value="body">身体不舒服</option>
+        <option value="thing">家里的东西坏了（电器、水管）</option>
+        <option value="study">学习与考试</option></select></label>
+    </div>
+    <button class="btn" id="gen">生成求助开头</button>
+
+    <div class="out" id="out">
+      <h3>① 直接粘给 AI 的开头（连图和原文一起发）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制</button>
+      <h3>② 发之前先找齐这些「原件」</h3>
+      <pre id="p2"></pre>
+      <h3>③ 这样还不行，就换这条路</h3>
+      <pre id="p3"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第七屏 · 这件事怎么收钱</h3>
+    <div class="sku">
+      <div><b>A 代问一次</b><br><em>19 元</em><br>你把情况说给我，我替你问成一版能用的，把答案回给你。通常 10 分钟内。</div>
+      <div><b>B 代问三次 + 教你自己问</b><br><em>99 元</em><br>三次之内含「教你怎么截图、怎么找原文」；三次后你自己会问。</div>
+      <div><b>C 月度陪问</b><br><em>299 元 / 月</em><br>随时问，卡住就发；含家人代问（帮父母问）。</div>
+    </div>
+    <p style="font-size:13px;color:#374151;margin-top:9px">
+      <b>判定两条：</b>①问题有没有解决（能自己操作了）；②下次你自己会不会问（能说出「现象＋试过什么」）。
+      只有①没有②，就是我们做得不够，不是你不会。</p>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:6px">
+      定价是我们自己定的，<b>没有做过市场调研</b>；19 元这一档能不能成立，要真有人付过才算。</p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不要密码、不要验证码、不要人脸。谁问你要这三样，无论说得多有理，都是骗子。</div>
+    <div class="red-line">二、不替你操作转账、付款、贷款、签约；只教你怎么做，或陪着你做。</div>
+    <div class="red-line">三、不代填表格、不代报名、不代考试、不代写论文。</div>
+    <div class="red-line">四、身体不舒服、法律纠纷、投资亏钱这三类，只帮你把问题说清、帮你找对的人，<b>不给诊断、不给结论</b>。</div>
+    <div class="red-line">五、截图里出现身份证号、卡号、住址、家人姓名，发出去之前先涂掉；我们也不留你的截图。</div>
+    <div class="red-line">六、不承诺「一定能解决」。做不到就说做不到，并把该找谁告诉你。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 本页无后端、<b>不收集你填的东西、不保存截图</b>；输入只在你手机里，生成后自己复制。<br>
+      2 第一屏的阿姨、19 元、6 分钟都是示例，<b>我们未实测</b>。<br>
+      3 页面里所有话术都可以照抄，不需要改；改一两个字（换成你的场景）反而更好用。<br>
+      4 与 <a href="./private.html">AI 私教课</a> 的关系：私教是每周一件；这页是「已经卡住了」时的急救。
+    </div>
+  </div>
+
+  <footer>
+    不要密码、不要验证码、不要人脸；不代操作、不代填表。<br>
+    <a href="./private.html">AI 私教课</a> ·
+    <a href="./school.html">纠错学校</a> ·
+    <a href="./wall.html">小结果墙</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var FIELD = {
+  phone:{
+    name:"手机与账号",
+    things:["屏幕上那句话的原图（最好是整屏，别只截一半）",
+      "你本来想做什么（一句大白话）",
+      "什么时候开始的、之前正常吗",
+      "手机型号与系统版本（设置里能看到）",
+      "你已经试过哪些（换网络/重启/重装/换卡）"],
+    who:"先问运营商客服或 App 里的在线客服——他们能看到你的账户状态，AI 看不到。",
+    no:"涉及转账失败、账号被锁：直接打银行或平台的官方客服电话（从 App 里找，别搜网页上的号码）。"},
+  money:{
+    name:"钱与账",
+    things:["账单或流水截图（金额、日期、对方名称可打码）",
+      "你算出来的数和对方给的数，各是多少",
+      "这笔钱是什么时候、因为什么发生的",
+      "有没有发票、收据、聊天记录能对上",
+      "你已经问过谁、对方怎么回的"],
+    who:"先问对方财务/平台客服要「明细」，再问 AI 怎么核对——没有明细，AI 只能猜。",
+    no:"涉及被骗：先打 110 或 96110，再谈别的；页面不处理这类。"},
+  work:{
+    name:"工作软件",
+    things:["报错弹窗的截图（整屏）",
+      "你做的是哪一步（点哪个按钮之后出的）",
+      "文件是什么格式、多大、谁发来的",
+      "同一份文件在别人电脑上正常吗",
+      "你已经试过什么（换浏览器/换设备/重开）"],
+    who:"先问同事或发你文件的人「你那边能打开吗」——一句话能排掉一半问题。",
+    no:"公司电脑有管控的，别自己装软件；先问 IT 或主管。"},
+  body:{
+    name:"身体不舒服",
+    things:["哪里不舒服、从什么时候开始",
+      "什么情况下更明显（走路/躺着/吃饭后）",
+      "有没有伴随的别的症状（发烧、麻、没力气）",
+      "量过的数（体温、血压、血糖）与时间",
+      "正在吃的药与过敏史"],
+    who:"去社区医院或挂号问医生；AI 只能帮你把话说清楚，不能判断是什么病。",
+    no:"胸痛、呼吸困难、突然说不清话、剧烈头痛、大量出血——直接打 120，别问 AI。"},
+  thing:{
+    name:"家里的东西坏了",
+    things:["铭牌或型号照片（在背面或底部）",
+      "坏的时候什么表现（不启动/漏水/有异响/跳闸）",
+      "多久了、之前修过没有",
+      "插头和插座的照片",
+      "你已经试过什么（换插座/换保险/重启）"],
+    who:"先问物业或品牌售后；带电和带水的，别自己拆。",
+    no:"闻到焦味、看到冒烟、水管爆裂：先断电断水，再找物业，别拍视频发群。"},
+  study:{
+    name:"学习与考试",
+    things:["题目或教材的原图（连页码）",
+      "你想到哪一步、卡在哪一句",
+      "老师或书上给的标准答案（如果有）",
+      "你之前学过哪些相关内容",
+      "你希望的是「讲懂」还是「给答案」——先说清"],
+    who:"问老师或同学最快；AI 适合讲懂，不适合替你判断对错。",
+    no:"考试、竞赛、论文：不代做、不代写；只讲思路。"}
+};
+
+var LEVEL = {
+  dumb:{open:"我描述不清楚，只知道不对劲。请你别急着回答，先按下面这样帮我：\n1 先问我 5 个选择题（每个 2–3 个选项），我选；\n2 我选完，你再判断最可能是什么；\n3 如果还判断不了，告诉我需要我提供什么（截图/原文/数字），我去找。",
+    extra:"（下面这张图是我现在看到的样子，你先看图和原文，不要猜。）"},
+  half:{open:"我把现象说给你，但不知道哪句有用，所以图上和原文都发你：\n- 我想要的是：______\n- 现在我看到的（原文照抄）：______\n- 我已经试过：______\n请你只做两件事：①告诉我这现象最可能的意思；②告诉我下一步该点什么。别讲原理。",
+    extra:"（重点是「原文照抄」，别用自己的话改写。）"},
+  ai:{open:"上一条你答的方向不对，我按你说的做了但没解决。我们换个方式：\n- 我的目标只有一个：______\n- 现在卡在：______（截图见下）\n- 你已经让我试过：______，都没用\n请你：①只给三步，每步一句话，我在自己手机上能完成；②如果做不到，直接说做不到，并告诉我该找谁。",
+    extra:"（把「你已经让我试过什么」写清，能避免它再给一遍同样的建议。）"},
+  jargon:{open:"你说的话里有我不认识的词，请改用大白话重说一遍，规则如下：\n1 每句不超过 20 字；\n2 不许出现任何英文缩写和专业术语，必须用时后面加一句「就是××」；\n3 最多三句，然后给我一个「现在就能点的按钮」。\n我要解决的事：______（截图见下）",
+    extra:"（它再说术语，就回一句：「这句我没听懂，换个说法」。）"}
+};
+
+function gen(){
+  var lv = LEVEL[$("level").value];
+  var f = FIELD[$("field").value];
+
+  var a = [];
+  a.push(lv.open);
+  a.push("");
+  a.push("—— 我这边的情况 ——");
+  a.push("方面：" + f.name);
+  a.push(lv.extra);
+  a.push("");
+  a.push("规则：不确定就说不确定，不要编；不要让我装新软件、改系统设置；");
+  a.push("如果这件事该找真人（客服/医生/师傅/律师），直接告诉我找谁。");
+
+  var b = [];
+  b.push("发之前，先把这五样找齐（找不到就写「没有」）：");
+  f.things.forEach(function(t, i){ b.push((i + 1) + ". " + t); });
+  b.push("");
+  b.push("找原件的小办法：");
+  b.push("· 截图：同时按住「电源+音量减」，或下拉菜单里找「截屏」；");
+  b.push("· 拍屏：手机对着另一台手机/电脑屏幕拍，字大、看得清就行；");
+  b.push("· 打码：发之前把身份证号、卡号后四位以外、住址、家人姓名涂掉。");
+
+  var c = [];
+  c.push("路四：换人换介质（AI 卡住时最快的路，常常不是 AI）");
+  c.push("· " + f.who);
+  c.push("· " + f.no);
+  c.push("");
+  c.push("再不行就做这一步：用另一台手机把「你怎么点、它怎么错」录成 20 秒视频，");
+  c.push("发给懂的人看一遍。视频比文字省十倍口舌。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

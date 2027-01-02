@@ -967,3 +967,8 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
   边界：只改 zy/partners.txt、zy/migrate.txt、zy/log.txt；不动 zhiying/partner.html 老页面；不搬代码。
   验收：文档里有三问、四档、14 条档位与结论，且明确「原待认领作废，以本节为准」；precheck 15/15。
   状态：欠条。
+
+@2027-01-02|decision|done|伙伴已按变现重排：14 条只留 4 个先做，其余降参考或不碰
+  做法：zy/partners.txt 新增第十节，并写明第九节「待认领」作废、以本节为准。内容：①变现三问（谁付钱／交付物是什么／单价÷工时）；②四档定义（A 变现工具、B 可产品化、C 只做参考、D 不碰）；③14 条逐条落档：先做 4 个（ClauseGuard→A 把 199 元合同清单压到 30 分钟、groupbuy-lite→B 做接龙台账 29/199、prozetta→A 术语锁定保 99 元每千字交付、profscout→B 999 元查人清单），只做参考 7 个（clippy、lq-ai、lawgent、OpenContracts、ainiee、kaeris、EP-WechatApp/pdd），不碰 3 个（zhixing-groupbuy 依赖 RuoYi+Spring Boot 运维过重、advisor_search 与 profscout 重叠、任何替客户出法律意见或代签的用法撞红线）；④立三条规矩（不接没有付费方的项目、进 A/B 必须先写清一行三要素、一次只推进两个）；⑤本周四件事与「跑完回来记实数」。zy/migrate.txt 同步：M9–M12 按变现档位排序，其余降为参考不入 M 清单。
+  验证：文档内三问、四档、14 条档位与结论齐全；单价与工时全部标注「估算未验证」；precheck 15/15。
+  边界：只改 zy/partners.txt、zy/migrate.txt、zy/log.txt；未动 zhiying/partner.html；未搬任何代码。

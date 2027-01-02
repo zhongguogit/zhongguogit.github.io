@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学历不是门槛 · 这三样才是</title>
+<meta name="description" content="在信息加工类任务上，决定产出的不是学历，是有没有原件、会不会拆问题、会不会验证；但在需要执照与责任、动手实验、原创发现的事上，学历仍然压倒性重要。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .danger{background:#fef2f2;border:1px solid #fecaca;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#9b1c1c;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .vs{display:grid;grid-template-columns:1fr;gap:9px}
+  .vs div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px;color:#374151}
+  .vs b{display:block;color:#111827;margin-bottom:4px}
+  .vs .win{border-color:#a7f3d0;background:#f0fdf9}
+  .vs .lose{border-color:#fecaca;background:#fef7f7}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  .out.stop{border-color:#9b1c1c}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.vs{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>学历不是门槛 · 这三样才是</b>
+  <small>在信息加工类任务上，赢的是原件、拆问题、验证；在要执照与责任的事上，学历仍然压倒性重要</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张对照（示例，我们未实测）</span>
+    <h2>同一个任务：初中毕业的店主，赢了硕士运营</h2>
+    <div class="q">任务：给一家社区超市写「进店转化分析」，找出为什么人进来了却不买。</div>
+    <p style="font-size:13.5px;color:#374151">两个人各做一份。</p>
+    <div class="vs">
+      <div class="win"><b>店主（初中）</b>
+        他知道：周三下午三点后没人，是因为旁边小学放学家长都走另一条路；
+        手工皂放在最里面，因为进货时图便宜堆在角落；有两个顾客问过「有没有无糖的」。
+        他写了 400 字，三条原因，每条都能立刻改。</div>
+      <div class="lose"><b>运营（硕士）</b>
+        他用 AI 生成了一份 6 页报告：漏斗模型、四象限、五个优化方向，
+        但<b>没有一个数是他自己看到的</b>，建议是「提升用户体验」。</div>
+    </div>
+    <div class="res"><b>老板选了店主那份。</b>理由只有一句：「他说的我能明天就改。」<br>
+      <b>这不是学历没用，是这件事里学历不是关键变量</b>——一手信息与能不能落地才是。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：这个对照是我们编的示例，<b>没有做过实证</b>；它用来说明「变量在哪」，不是证明学历无用。</div>
+  </div>
+
+  <div class="warn">
+    <b>先把话说清：</b>「初中生干过博士生」只在<b>一类任务</b>上成立——信息加工类（查、整、写、译、做图、算账、做表）。
+    在要执照、要动手、要长期判断、要原创的事上，这句话是错的，硬接会害人。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 决定产出的三样（跟学历无关）</h3>
+    <div class="pit"><b>一、有没有原件。</b>一手的东西：你亲眼看到的、亲手拍的、实际数出来的、见过的人。
+      原件在手，你比任何高学历的人都更接近答案——因为他没有。<br>
+      <span style="color:#6b7280;font-size:12.5px">做法：每次接活先问「我手上有什么是别人没有的」，一样都没有，这活你就不占优。</span></div>
+    <div class="pit"><b>二、会不会把大问题拆小。</b>「怎么提高生意」拆不开；「周三下午为什么人少」能查。
+      拆到「一句话能问清、一天能查完」为止。<br>
+      <span style="color:#6b7280;font-size:12.5px">做法：连续问三次「这句话具体指什么」，问到自己能动手。</span></div>
+    <div class="pit"><b>三、会不会验证。</b>AI 给的每一条，都用下面三招过一遍：<br>
+      ① <b>能不能找到出处</b>（找不到就标「待核」）；<br>
+      ② <b>有没有反例</b>（想一个它不成立的情况）；<br>
+      ③ <b>能不能被我算出来</b>（能算的必须算，不要信描述）。<br>
+      <span style="color:#6b7280;font-size:12.5px">做法：交付前把每条结论标上「已核/待核」，不装全都核过。</span></div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 这五类事，学历仍然压倒性重要（别接）</h3>
+    <div class="pit"><b>1 要执照与责任的</b>：看病、开药、法律意见、审计、结构安全、消防、食品许可。没有资质就是违法，不是能力问题。</div>
+    <div class="pit"><b>2 要动手与实验的</b>：材料配方、工艺调试、临床操作、装配精度。AI 给不了手感，也替不了仪器。</div>
+    <div class="pit"><b>3 要长期领域判断的</b>：一个行业十年里什么在变、谁是真正的买家、什么价能成交——靠年数，不靠检索。</div>
+    <div class="pit"><b>4 要原创发现的</b>：新机制、新方法、新证明。这类事的门槛是训练与同行评议，不是提问技巧。</div>
+    <div class="pit"><b>5 要承担后果的</b>：签字、担保、承诺赔付。谁签谁负责，学历在这里是「敢不敢签」的另一种表达。</div>
+    <div class="danger" style="margin-top:10px">
+      这五类里，AI 只能帮你<b>把问题说清、把材料备齐、把要问医生的三句话写好</b>；
+      判断与责任必须交给有资质的人。我们不做，也不教人假装能做。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 四个套路（初中底子就能用）</h3>
+    <div class="pit"><b>1 只要一个答案。</b>一次只问一件事，拿到一条就用；拿十条等于一条没用。</div>
+    <div class="pit"><b>2 说话用原件，不用形容词。</b>「昨天 12 单，比上周三少 5 单」比「生意不太好」有用十倍。</div>
+    <div class="pit"><b>3 让对方给三步，不给一堆道理。</b>「三步，每步一句，我手机上能做的」——这句话能救回九成跑偏的回答。</div>
+    <div class="pit"><b>4 交付前自己先当一次客户。</b>打印出来，假装第一次看到，问：「我看完知道下一步做什么吗？」不知道就删一半。</div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 学历高的人常输在哪（四处，很真实）</h3>
+    <div class="pit"><b>1 知道太多，反而不敢动手。</b>总想等资料齐了再开始；而客户明天就要。</div>
+    <div class="pit"><b>2 追求完备，交不出答案。</b>写了 30 页，最后没有一句「所以我建议……」。</div>
+    <div class="pit"><b>3 术语把人吓跑。</b>「归因」「漏斗」「抓手」——老板听不懂就问不出价，问不出价就不买。</div>
+    <div class="pit"><b>4 不肯说「不知道」。</b>硬答一句错的，比说「这条我没核过」损失大得多。</div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 这件事你能不能干过学历更高的人</h3>
+    <div class="fgrid">
+      <label>这件事属于<select id="task">
+        <option value="info" selected>查资料 / 整理 / 写文案</option>
+        <option value="table">表格 / 算账 / 对数据</option>
+        <option value="visual">做图 / 做课件 / 剪视频</option>
+        <option value="talk">找客户 / 谈价 / 客服</option>
+        <option value="craft">动手 / 调试 / 修东西</option>
+        <option value="license">看病 / 法律 / 审计 / 安全</option>
+        <option value="research">原创研究 / 新方法</option></select></label>
+      <label>你的底子<select id="edu">
+        <option value="junior" selected>初中或以下</option>
+        <option value="high">高中 / 中专</option>
+        <option value="college">大专 / 本科</option>
+        <option value="grad">研究生以上</option></select></label>
+      <label>你手上有没有一手东西<select id="first">
+        <option value="yes" selected>有：我自己看到的、拍的、数出来的</option>
+        <option value="part">有一点，不全</option>
+        <option value="no">没有，全靠查</option></select></label>
+      <label>能不能找到人验证<select id="check">
+        <option value="yes" selected>能：有同行/老客/师傅可以问</option>
+        <option value="no">不能，只能自己判断</option></select></label>
+    </div>
+    <button class="btn" id="gen">判断一下</button>
+
+    <div class="out" id="out">
+      <h3 id="ttl">结论</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制</button>
+      <h3>三条具体动作</h3>
+      <pre id="p2"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第七屏 · 判定（三句，问客户不如问自己）</h3>
+    <div class="pit"><b>1 能不能明天就改？</b>你的结论里，有没有一条是对方明天能动手的。没有，就是空话。</div>
+    <div class="pit"><b>2 有没有一个数是你自己的？</b>全场只有一个数是你亲手数的，这份东西就比纯检索的强。</div>
+    <div class="pit"><b>3 对方有没有再问第二句？</b>问第二句才是真需求；只回「收到」的，不算。</div>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不贬学历：这页只说「哪类任务学历不是关键变量」，不说学历没用。</div>
+    <div class="red-line">二、不承诺「零基础月入」：任何把这句话当卖点的，都是在骗人。</div>
+    <div class="red-line">三、不冒充专业身份：不说自己是医生、律师、工程师、会计师。</div>
+    <div class="red-line">四、不接需要执照的活：看病、法律意见、审计、结构安全，一律转给有资质的人。</div>
+    <div class="red-line">五、不伪造资质与案例：不编客户、不编数据、不编「某某学校/某某医院用过」。</div>
+    <div class="red-line">六、不确定就标「待核」，不装全都核过。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 第一屏的对照是我们编的示例，<b>没有做过实证</b>；它用来说明变量，不是结论。<br>
+      2 这页不给「学历无用」背书：在需要执照、动手、长期判断、原创发现、承担后果的五类事上，学历与资质是硬门槛，
+      AI 替不了，我们也不接。<br>
+      3 本页无后端、不联网，输入的选项只在你手机里。<br>
+      4 相关页：<a href="./ask.html">说不出问题的时候</a>（怎么要到一个能用的答案）·
+      <a href="./moneyloop.html">AI 变现接龙</a>（先看有没有单价）·
+      <a href="./lead.html">代企业初级获客</a>（一手信息怎么变成生意）。
+    </div>
+  </div>
+
+  <footer>
+    一手信息、拆问题、会验证——这三样不看学历；执照与责任，只看资质。<br>
+    <a href="./ask.html">说不出问题的时候</a> ·
+    <a href="./moneyloop.html">AI 变现接龙</a> ·
+    <a href="./lead.html">代企业初级获客</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var TASK = {
+  info:{n:"查资料 / 整理 / 写文案", kind:"win",
+    why:"信息加工类：AI 能代劳大部分，胜负在原件与判断。",
+    act:["把你亲眼看到的三件事写成三行（带数字），这是别人没有的；",
+      "一次只问 AI 一个问题，拿到一条就用；",
+      "交付前把每条结论标「已核 / 待核」，不装全都核过。"]},
+  table:{n:"表格 / 算账 / 对数据", kind:"win",
+    why:"有标准答案的活：算得对就是赢，跟学历无关。",
+    act:["先手算一遍小样本，确认口径一致，再让 AI 批量算；",
+      "每次结果抽 3 行复核，错一行就重来；",
+      "把口径写进表头（含不含税、算不算运费），免得后面扯皮。"]},
+  visual:{n:"做图 / 做课件 / 剪视频", kind:"win",
+    why:"审美靠练，不靠文凭；但素材授权是硬门槛。",
+    act:["先定一个卖点或一个观点，其余全删；",
+      "字体只用明确可商用的，图只用自己拍或客户给的；",
+      "交付三个尺寸与源文件，省掉一半返工。"]},
+  talk:{n:"找客户 / 谈价 / 客服", kind:"mid",
+    why:"这件事学历几乎不影响，但靠的是耐心与脸皮，不是技巧。",
+    act:["一天只做 20 家，一封一封发，不群发；",
+      "第一句给一个只有你说得出的具体事实；",
+      "三轮之后停手，记一行「无回应」，半年后再来。"]},
+  craft:{n:"动手 / 调试 / 修东西", kind:"lose",
+    why:"这活靠手上的年数，学历与 AI 都不补。",
+    act:["先跟师傅做 20 次，再独立做；",
+      "每次失败记一行原因，攒够 50 行再谈效率；",
+      "带电带水带压的活，不熟就不接。"]},
+  license:{n:"看病 / 法律 / 审计 / 安全", kind:"stop",
+    why:"这五类要执照与责任，学历是硬门槛，AI 只能帮你把问题说清。",
+    act:["把你看到的现象与数字写成一页（不带自己的判断）；",
+      "带着这页去找有资质的人，问三句话；",
+      "不替人下结论、不代签、不冒充专业身份。"]},
+  research:{n:"原创研究 / 新方法", kind:"stop",
+    why:"门槛是长期训练与同行评议，不是提问技巧。",
+    act:["先把已有研究读够 20 篇，列出别人做到哪一步；",
+      "找一个能被推翻的小问题，而不是一个大愿景；",
+      "找真正的同行看一遍，不要只问 AI。"]}
+};
+
+var EDU = {
+  junior:"初中或以下", high:"高中 / 中专", college:"大专 / 本科", grad:"研究生以上"
+};
+
+function gen(){
+  var t = TASK[$("task").value];
+  var edu = EDU[$("edu").value];
+  var first = $("first").value;
+  var chk = $("check").value;
+
+  var verdict, tone;
+  if (t.kind === "stop"){
+    verdict = "这件事你干不过学历更高的人——但更准确地说：谁都不该只靠 AI 干这件事。";
+    tone = "stop";
+  } else if (t.kind === "lose"){
+    verdict = "这件事不看学历，看年数。你现在多半干不过有十年经验的人，但跟学历无关。";
+    tone = "stop";
+  } else if (t.kind === "mid"){
+    verdict = first === "no" ? "可以做，但你现在不占优：先去攒一手信息，再谈接活。"
+      : "可以做，胜负在耐心：一天 20 家、一封一封发，比什么技巧都管用。";
+    tone = "go";
+  } else {
+    if (first === "yes" && chk === "yes") verdict = "能。你手上有一手信息、又有人能验证，这就是这件事的全部优势。";
+    else if (first === "yes") verdict = "能，但要把验证补上：没有同行可问，就把每条结论标「待核」，别当成定论。";
+    else if (chk === "yes") verdict = "一半。找个人补一手信息（拍、数、亲眼去看），比多问十遍 AI 有用。";
+    else verdict = "现在不能。你既没有原件、又没人验证，做出来的东西会和那位硕士一样：好看，但不落地。";
+    tone = "go";
+  }
+
+  var a = [];
+  a.push("任务类型：" + t.n);
+  a.push("你的底子：" + edu + "（在这类任务上，" + (t.kind === "stop" ? "底子直接决定能不能碰" : "底子不是关键变量") + "）");
+  a.push("一手信息：" + (first === "yes" ? "有" : (first === "part" ? "有一点，不全" : "没有")) +
+    "；可验证的人：" + (chk === "yes" ? "有" : "没有"));
+  a.push("");
+  a.push("结论：" + verdict);
+  a.push("");
+  a.push("为什么：" + t.why);
+
+  var b = [];
+  t.act.forEach(function(x, i){ b.push((i + 1) + ". " + x); });
+  b.push("");
+  if (t.kind === "stop"){
+    b.push("另外三句必须守住：");
+    b.push("· 不冒充专业身份；");
+    b.push("· 不替人签字、不承诺结果；");
+    b.push("· 把「我看到的现象」和「我的判断」分开写，前者可以给，后者交给有资质的人。");
+  } else if (first === "no"){
+    b.push("补一手信息最省力的三件：");
+    b.push("· 去现场站 30 分钟，数三个数（来多少人、看多久、买没买）；");
+    b.push("· 拍 5 张照（货架、门口、价签、排队、竞争店）；");
+    b.push("· 找 3 个老客各问一句「你上次为什么买/没买」。");
+  } else if (chk === "no"){
+    b.push("找不到人验证时，用这三招替：");
+    b.push("· 能算的自己算，别信描述；");
+    b.push("· 每条结论找一个反例，找不到才写成「可能」；");
+    b.push("· 交付时明写「以下 3 条已核，2 条待核」。");
+  } else {
+    b.push("下一步：先接一单小而具体的（一个客户、一件活、一个数），别做套餐。");
+    b.push("跑完回来记一行：花了多久、收了多少、对方原话是什么。");
+  }
+
+  var ttl = $("ttl");
+  ttl.textContent = t.kind === "stop" ? "结论：这件事不要接" : "结论";
+  var box = $("out");
+  box.className = "out" + (tone === "stop" ? " stop" : "");
+  box.style.display = "block";
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  box.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

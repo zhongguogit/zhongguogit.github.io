@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卡脖子难题 · 立等可查：先能把题说清，才查得到人</title>
+<meta name="description" content="查不到人，多半不是没人才，是难题写得不可检索。给六个可查入口、难题描述模板、以及把题拆开的三段 AI 指令。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case ol{margin:8px 0 0 18px;font-size:13.5px;color:#374151}
+  .case ol li{margin:5px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .entry{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;margin:8px 0;font-size:13.5px}
+  .entry b{font-size:13.5px}
+  .entry small{display:block;color:#6b7280;font-size:12.5px;margin-top:3px}
+  .free{display:inline-block;font-size:11px;border-radius:4px;padding:0 5px;margin-left:6px;
+    background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+  .pay{display:inline-block;font-size:11px;border-radius:4px;padding:0 5px;margin-left:6px;
+    background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
+  .ba{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+  .ba div{border-radius:10px;padding:9px 11px;font-size:13px}
+  .ba .bad{background:#fef2f2;border:1px solid #fecaca;color:#9b1c1c}
+  .ba .good{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  input,select,textarea{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  textarea{min-height:64px;resize:vertical;line-height:1.6}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.sku{grid-template-columns:1fr 1fr 1fr}.ba{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>卡脖子难题 · 立等可查</b>
+  <small>先能把题说清，才查得到人；查人的入口不超过七个，全都能当天打开</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张真单子（示例）</span>
+    <h2>「提高陶瓷球研磨精度」——这句话，谁都搜不到</h2>
+    <div class="q">「我们卡在高精度陶瓷球研磨，找了半年人，行业群问遍了，高校打了几十个电话，都说没做过。」</div>
+    <p style="font-size:13.5px;color:#374151">不是没人做过。是他那句话，在任何一个库里的检索结果都是零。
+      我们收 1999 元，五天出三样：</p>
+    <ol>
+      <li><b>把难题写成可检索的句子。</b>材料 φ3.2 mm 氮化硅、圆度 0.25 → 0.08 µm、Ra 0.03 → 0.01 µm、
+        节拍 180 → 90 秒、良率 82% → 95%，并写清「已试过 W1.5 金刚石液＋铸铁盘、双面研磨三道、
+        Ra 卡在 0.02 再延时就划伤」——这几句才是检索词。</li>
+      <li><b>从专利、标准、基金、论文四个库反查人。</b>谁在这个指标上申请过专利、谁起草过相关标准、
+        谁拿过这个方向的基金、谁在这个问题上发过论文。四张名单交叉，得到 23 个候选团队，按「做过同类指标」排序。</li>
+      <li><b>给 5 条攻关路线。</b>每条写清需要什么设备、大概多久、风险在哪，让他能判断哪条值得投钱试。</li>
+    </ol>
+    <div class="res"><b>结果：</b>其中一所高校的实验室做过同量级指标的其它材料，联合验证三个月，圆度做到 0.11 µm（未到 0.08）。<br>
+      <b>我们收的钱：</b>1999 元 · 五天 · 23 个候选 + 5 条路线 + 一份拆题表。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：示例单，<b>我们未实测、也无真实客户</b>；指标与结果是为了让流程看得见，
+      真做时每一个候选都要附可打开的链接（专利号、标准号、基金项目、论文）。</div>
+  </div>
+
+  <div class="warn">
+    <b>边界：</b>我们不承诺「帮你把难题攻下来」。我们只做两件事——
+    把题写成能被检索的样子，把做过的人找出来、附上证据链接。谈不谈得成、做得出来，是企业和团队之间的事。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 为什么「查不到人」（四个真原因）</h3>
+    <div class="pit"><b>1 难题写成了口号。</b>「提高精度」「提升稳定性」「降本增效」——这类词在专利库、论文库、基金库里都没有对应记录，搜了等于没搜。</div>
+    <div class="pit"><b>2 只搜网页，不搜专利与标准。</b>专利和标准是最硬的「谁做过」证据：专利有申请人、发明人；标准有起草单位和起草人，都是实名。</div>
+    <div class="pit"><b>3 只盯高校和研究所。</b>真正解决过同类问题的，常常是给你供设备的厂、给你供原料的厂、同行的工艺工程师——他们不写论文，但做过。</div>
+    <div class="pit"><b>4 不问「谁拿过钱做这个」。</b>基金项目查询是免费的，谁拿过这个方向的基金，谁就有实验室、有学生、有设备。</div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 六个入口（加一个，共七个；当天都能打开）</h3>
+
+    <div class="entry"><b>1 科创中国（中国科协）</b><span class="free">免费</span>
+      <small>kczg.org.cn。可发布技术需求、人才需求，也有「科技服务团」按产业配对。
+        查什么：本行业学会的服务团、已发布的同类需求、成果库里的对口技术。<br>
+        用法：先看本行业的全国学会有没有服务团，再发需求；发需求时把上面那句「可检索的难题」原样贴进去。</small></div>
+
+    <div class="entry"><b>2 专利检索</b><span class="free">国知局免费</span><span class="pay">商业库收费</span>
+      <small>国家知识产权局专利检索及分析系统（免费）；智慧芽、incoPat（收费）。
+        查什么：关键词 + 分类方向 + 申请人聚合，看谁在这个指标上申请得最多、法律状态是否有效。
+        这一层最值钱的是「技术功效矩阵」：把指标和手段交叉，一眼看出谁在哪条路线上有积累。</small></div>
+
+    <div class="entry"><b>3 标准起草单位</b><span class="free">免费</span>
+      <small>全国标准信息公共服务平台（std.samr.gov.cn）。查国标、行标、团标的起草单位与起草人。
+        查什么：这个产品/工艺的标准是谁写的——写标准的人，通常就是这行里做得最熟的人。</small></div>
+
+    <div class="entry"><b>4 基金项目查询</b><span class="free">免费</span>
+      <small>国家自然科学基金等公开项目库，按关键词查历年资助项目与负责人。
+        查什么：谁拿过这个方向的资助、在哪个单位、什么学科。拿过钱＝有实验室、有设备、有学生。</small></div>
+
+    <div class="entry"><b>5 论文与会议</b><span class="pay">部分收费</span>
+      <small>知网、万方、Web of Science。查什么：近五年这个指标附近的论文与会议报告人。
+        小技巧：看「实验条件」那一节——写清用了什么设备、做到什么精度的人，才是真做过的人。</small></div>
+
+    <div class="entry"><b>6 技术转移机构与技术交易所</b><span class="pay">撮合收费</span>
+      <small>各地科技大市场、技术交易所、国家技术转移示范机构。查什么：可交易成果、技术经理人。
+        技术经理人是这行的「中介」，他们手里有现成的团队名单，按次或按佣金收费。</small></div>
+
+    <div class="entry"><b>7 招标与中标记录</b><span class="free">免费</span>
+      <small>中国政府采购网、企业招投标信息。查什么：谁给同类企业供过设备或整线方案。
+        给同行供过设备的人，往往比高校更懂你的产线。</small></div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 把难题写成能检索的句子（这一步决定成败）</h3>
+    <div class="ba">
+      <div class="bad"><b>差写法：</b>「提高陶瓷球研磨精度，急需专家解决，报酬面议。」<br>
+        → 检索结果：0。任何人看了都不知道从哪下手。</div>
+      <div class="good"><b>好写法：</b>「φ3.2 mm 氮化硅陶瓷球，批量圆度需 ≤0.08 µm（现状 0.25），
+        表面 Ra ≤0.01 µm（现状 0.03），单件节拍 ≤90 s（现状 180），良率 ≥95%（现状 82%）。
+        已试：W1.5 金刚石研磨液 + 铸铁盘、双面研磨三道。失败边界：Ra 到 0.02 再延时就出现划伤。」<br>
+        → 检索词自己就出来了：氮化硅 陶瓷球 超精研磨 / silicon nitride ceramic ball superfinishing / 磁流变抛光。</div>
+    </div>
+    <p style="font-size:13px;color:#374151;margin-top:9px">
+      五个要素缺一不可：<b>材料与规格</b>、<b>指标（现状值 → 目标值）</b>、<b>节拍与良率</b>、
+      <b>约束（设备、成本、产线）</b>、<b>已试过什么 + 卡在哪一步</b>。
+      最后那条最关键：卡点写清楚，懂的人一眼就知道是不是他的领域。</p>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · AI 分析工具：把题拆开，再按拆开的词去找人</h3>
+    <div class="fgrid">
+      <label>一句话说难题<textarea id="q" placeholder="例：φ3.2 mm 氮化硅陶瓷球，圆度从 0.25 做到 0.08 µm，Ra 到 0.02 就划伤"></textarea></label>
+      <label>行业 / 工艺<select id="ind">
+        <option value="mach">精密加工 / 研磨抛光</option>
+        <option value="mat">材料 / 粉末冶金</option>
+        <option value="elec">电子 / 半导体</option>
+        <option value="chem">化工 / 涂层</option>
+        <option value="equip">装备 / 自动化</option>
+        <option value="other">其它制造</option></select></label>
+      <label>现在做到多少<input id="cur" placeholder="0.25 µm"></label>
+      <label>要做到多少<input id="tgt" placeholder="0.08 µm"></label>
+    </div>
+    <button class="btn" id="gen">生成三段话</button>
+    <div class="out" id="out">
+      <h3>① 拆题指令（复制给任何 AI）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制拆题指令</button>
+      <h3>② 找人画像与核验要求</h3>
+      <pre id="p2"></pre>
+      <h3>③ 找到人之后先问这十句</h3>
+      <pre id="p3"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 收钱与验收</h3>
+    <div class="sku">
+      <div><b>A 查人清单</b><br><em>999 元</em><br>拆题表 + 15 个候选，每个带可打开链接（专利/标准/论文/基金）。</div>
+      <div><b>B 路线与对接</b><br><em>2999 元</em><br>A 的全部 + 5 条攻关路线（设备/周期/风险）+ 2 次对接陪同。</div>
+      <div><b>C 攻关陪跑</b><br><em>9999 元 / 3 个月</em><br>按月里程碑，每个月交一次进度表；做不出来不退款，但每周有记录。</div>
+    </div>
+    <p style="font-size:13px;color:#374151;margin-top:9px">
+      <b>验收标准（写进合同）：</b>
+      ① 候选不少于 15 个，每个候选必须带至少一个可核实的证据链接；
+      ② 子问题不少于 5 个，每个子问题有中英检索词；
+      ③ 每条路线写清需要什么设备、大概多久、最大风险；
+      ④ 客户能说出「为什么这个团队匹配」——说不出来，是我们没讲清。</p>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:6px">
+      定价自定，不是市场调研价。<b>不按「攻关成功」收费</b>，只按交付物收费。</p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不承诺攻关成功，不承诺「一定找到能解决的人」。只承诺交付物与可核实链接。</div>
+    <div class="red-line">二、不编造专家、机构、专利号、标准号、分类号。查不到就写「查不到」。</div>
+    <div class="red-line">三、不转卖客户的技术资料与工艺参数；不在公网模型里跑客户的配方与图纸。</div>
+    <div class="red-line">四、涉密项目、涉及出口管制的技术，一律不接，并说明原因。</div>
+    <div class="red-line">五、不代写项目申报材料、不虚构合作与指标。申报造假是刑事风险。</div>
+    <div class="red-line">六、不收「包过」「保落地」的费用；不做中介佣金以外的事。</div>
+  </div>
+
+  <div class="card">
+    <h3>出处与免责</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 科创中国的定位与功能（技术服务平台、供需对接、可发布技术需求与人才需求）
+      <a href="https://www.kczg.org.cn/rules/about">科创中国·关于我们</a>
+      <a href="http://www.gykp.cn/gygov/DFS/file/2021/08/23/20210823101145864xe9vye.pdf">平台用户操作手册（需求发布）</a><br>
+      2 全国标准信息公共服务平台 <a href="https://std.samr.gov.cn/">std.samr.gov.cn</a>；
+      国家知识产权局专利检索及分析系统 <a href="https://pss-system.cponline.cnipa.gov.cn/">pss-system</a>；
+      中国政府采购网 <a href="https://www.ccgp.gov.cn/">ccgp.gov.cn</a><br>
+      3 以上平台与入口，我们未逐个实测其当前可用性与收费方式，<b>以打开后的实际页面为准</b>；
+      各地科技大市场、技术交易所的名称与服务范围差异很大，用前先打电话问一句「收不收个人/小企业的单」。<br>
+      4 文中「23 个候选、0.11 µm」等数字是示例写法，<b>我们未实测</b>。
+    </div>
+  </div>
+
+  <footer>
+    本页不承诺技术攻关结果，只提供检索路径与拆题方法。<br>
+    <a href="./biz.html">商人漏洞自查 30 项</a> ·
+    <a href="./contract.html">合同避坑 24 条</a> ·
+    <a href="./trans.html">多语言翻译装配台</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var IND = {
+  mach:{n:"精密加工 / 研磨抛光", sub:["研磨介质与磨料（粒径、浓度、分散）","研磨盘与工装（材质、沟槽、刚性）","工艺参数（压力、转速、时间、轨迹）","表面完整性（划伤、亚表面损伤、残余应力）","检测方法与重复性（圆度仪、白光干涉）","批量一致性与良率控制"]},
+  mat:{n:"材料 / 粉末冶金", sub:["原料纯度与粒度分布","成型工艺（压制、注射、凝胶注模）","烧结曲线与致密化","微观结构与缺陷","热处理与残余应力","批次稳定性与检测标准"]},
+  elec:{n:"电子 / 半导体", sub:["设计与仿真","工艺窗口（光刻、刻蚀、薄膜）","封装与互连","可靠性（热、湿、电迁移）","测试与良率分析","设备与耗材国产替代"]},
+  chem:{n:"化工 / 涂层", sub:["配方与树脂体系","固化/交联机理","附着与界面","耐候与耐介质","施工窗口（温度、湿度、膜厚）","放量与批次稳定"]},
+  equip:{n:"装备 / 自动化", sub:["机构与运动精度","伺服与振动抑制","控制算法与标定","节拍与稼动率","可靠性与维护","安全与合规"]},
+  other:{n:"其它制造", sub:["材料与来料","工艺参数窗口","设备与工装","检测与判定","一致性与良率","成本与节拍"]}
+};
+
+function gen(){
+  var q = $("q").value.trim() || "（我还没写难题，下面按通用模板给）";
+  var ind = IND[$("ind").value];
+  var cur = $("cur").value.trim() || "现状值（请补）";
+  var tgt = $("tgt").value.trim() || "目标值（请补）";
+
+  var a = [];
+  a.push("你是技术情报分析员，不是专家，也不做技术承诺。");
+  a.push("我的难题：" + q);
+  a.push("行业/工艺：" + ind.n + "；现状：" + cur + "；目标：" + tgt + "。");
+  a.push("");
+  a.push("硬性禁令：");
+  a.push("1. 不编人名、机构名、专利号、标准号、基金项目号。一个都不许编。");
+  a.push("2. 分类号（IPC/CPC）只给「方向」并注明「需到专利库核对」，不许给具体号码。");
+  a.push("3. 不承诺「这个问题能解决」，不许给成功率。");
+  a.push("4. 不许把难题简化成一句口号；拆不出来就说拆不出来，并指出缺哪几项信息。");
+  a.push("");
+  a.push("任务：把这个难题拆成 5–8 个可以独立检索的子问题。");
+  a.push("每个子问题给：子问题一句话 / 涉及的学科 / 中文检索词 3 个 / 英文检索词 3 个 / 可能的技术路线 / 该找什么类型的单位（高校实验室、研究所、设备厂、材料厂、同行工艺专家）。");
+  a.push("");
+  a.push("参考这个行业的常见拆法（可增删）：");
+  ind.sub.forEach(function(s, i){ a.push((i + 1) + ". " + s); });
+  a.push("");
+  a.push("最后单独写一段：为了把题说得更清楚，我还缺哪些数据（最多 5 项，按重要性排）。");
+
+  var b = [];
+  b.push("找人画像与核验要求：");
+  b.push("");
+  b.push("对每个子问题，告诉我该找谁，按这四类分开写：");
+  b.push("① 高校/研究所：什么学科、什么类型实验室（有哪类设备才算对口）；");
+  b.push("② 设备与材料供应商：谁的设备/耗材能覆盖这个指标；");
+  b.push("③ 同行企业的工艺工程师：哪类工厂会有这个工序；");
+  b.push("④ 退休高工/产业教授：哪些学会的专业委员会可能有人。");
+  b.push("");
+  b.push("每个候选必须给「可核实的一条证据」，格式固定：");
+  b.push("  - 专利：申请人 + 技术点（不给号，号我去库里查）");
+  b.push("  - 标准：标准名称方向 + 起草单位类型");
+  b.push("  - 论文：期刊方向 + 实验条件里写到的设备或指标");
+  b.push("  - 基金：项目方向 + 承担单位类型");
+  b.push("每条都标「待核实」——我不接受任何未经我打开链接确认的结论。");
+  b.push("");
+  b.push("排序规则：先看「做过同类指标」，再看「有设备」，再看「有批量经验」，最后看距离与预算。");
+
+  var c = [];
+  c.push("找到人之后，先问这十句（照着念，别客套）：");
+  c.push("1. 您做过最接近的一次，指标是多少？用什么设备、什么耗材？");
+  c.push("2. 那次是单件试样还是批量？批量多少件、良率多少？");
+  c.push("3. 从我现在的 " + cur + " 到 " + tgt + "，您判断卡点在哪一步？");
+  c.push("4. 按您的经验，这条路线的物理/工艺极限在哪？");
+  c.push("5. 需要我提供什么（样件、图纸、数据、产线时间）？");
+  c.push("6. 第一期怎么验证？多少件、多长时间、判定标准谁定？");
+  c.push("7. 失败了怎么算？费用怎么结？");
+  c.push("8. 成的成果归谁？我能不能在自己产线上用？");
+  c.push("9. 您这边谁实际动手？是您本人还是学生/助理？");
+  c.push("10. 您能不能给我一个您做过的、可以核实的例子（专利/论文/客户）？");
+  c.push("");
+  c.push("提醒：最容易漏掉的三类人——给你供设备的厂的应用工程师、给你供原料的厂的技术支持、同行厂里退休的工艺师傅。他们不写论文，但做过。");
+  c.push("我们未实测：以上是检索与提问的方法，不构成任何技术结论。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

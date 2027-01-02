@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>各国语言翻译 · 把任何 AI 逼成能交付的译者</title>
+<meta name="description" content="翻译引擎已经够多了。缺的是把引擎逼到能交付的流程：术语表、语域、回译核对、数字单位自检。这里给可直接复制的指令。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case ol{margin:8px 0 0 18px;font-size:13.5px;color:#374151}
+  .case ol li{margin:5px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:8px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .bad{color:#9b1c1c}
+  .good{color:#0f6b4f}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select,input,textarea{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  textarea{min-height:76px;resize:vertical;line-height:1.6}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none}
+  .out h4{font-size:13.5px;margin:12px 0 5px;color:#111827}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  .chk{font-size:13.5px;color:#374151;padding:5px 0;border-bottom:1px dashed #eef0f2}
+  .chk:last-child{border-bottom:0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.sku{grid-template-columns:1fr 1fr 1fr}.fgrid{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>各国语言翻译 · 把任何 AI 逼成能交付的译者</b>
+  <small>不造引擎，造流程：术语表 → 语域 → 分段 → 回译核对 → 数字与否定自检</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张真单子（示例）</span>
+    <h2>12 页说明书翻成阿拉伯语，客户回了一句「像机器翻的」</h2>
+    <div class="q">「我们自己用翻译软件翻完发过去了，对方采购经理说看不懂，像机器翻的。
+      这单 80 万美元，卡在说明书上。」</div>
+    <p style="font-size:13.5px;color:#374151">他不缺翻译工具——他缺的是把工具逼到能交付的流程。我们收 199 元，只做三件事：</p>
+    <ol>
+      <li><b>先做术语表，不是先翻。</b>12 页里 86 个重复术语（型号、材质、公差、认证名），
+        锁定 30 条左右的高频项：出现即用同一个词，不许同义替换。</li>
+      <li><b>定读者与语域。</b>这份东西的读者是采购经理和安装工，不是法务：
+        条款句要正式，安装步骤要短句、动词开头、每步一行；不要写成宣传语气。</li>
+      <li><b>回译核对数字与否定。</b>把译文再翻回中文，逐段只比五样：数字、单位、否定与条件词、专名、漏句。
+        这一轮抓出 7 处：3 处单位、2 处否定（「不得」被译成「可以」）、1 处人名、1 处日期格式。</li>
+    </ol>
+    <div class="res"><b>结果：</b>第二轮交付后对方签字，没有第三轮。<br>
+      <b>我们收的钱：</b>199 元（术语表 + 指令 + 一轮回译核对），翻译本身是他自己的 AI 干的。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：这是演示流程的示例单，<b>我们未实测、也无真实客户</b>；「86 个术语 / 抓出 7 处」是为了让流程看得见，
+      真做时每一栏都要留原文与译文的对照截图。
+    </div>
+  </div>
+
+  <div class="warn">
+    <b>先把话说明白：</b>翻译引擎已经够多了。Google 翻译 2024 年一次加了 110 种语言，
+    总数到 243 种（官方说是史上最大一次扩容）。我们不跟它比引擎——
+    <b>我们比的是「交付前那五道检查」</b>，这是它不做、也不替你做的那部分。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 机器翻译翻车的六个坑（每个都有具体样子）</h3>
+    <div class="pit"><b>1 敬语层级（日、韩、泰）</b><br>
+      中文「请确认」→ <span class="bad">確認してください</span>（对客户太硬，像下命令）<br>
+      应当是 <span class="good">ご確認いただけますでしょうか</span>。
+      日语还要分内外：对社外客户和自己上司，用词不是一套。</div>
+    <div class="pit"><b>2 否定与条件词（合同、免责）</b><br>
+      中文「除不可抗力外，卖方不承担任何责任」→ 机器常把「除……外」翻丢，变成无条件免责或无条件担责。<br>
+      中文「不得」「仅限」「不超过」「至少」这四个词，是回译时第一个要对的。</div>
+    <div class="pit"><b>3 数字、单位与量词（中→外最常错）</b><br>
+      1.5 万 → <span class="bad">1.5 ten-thousand</span>，应为 <span class="good">15,000</span>；
+      一斤 → 500 g，不是 1 jin；一亩 → 约 666.7 m²；37 度 → 37 °C；「三季度」→ Q3，不是 three quarters。
+      温度、公差、百分比、折扣（打八折 ≠ 80% discount）都要人核。</div>
+    <div class="pit"><b>4 从右到左（阿拉伯语、希伯来语、波斯语、乌尔都语）</b><br>
+      整段方向反转后，数字、括号、百分号、斜杠、连字符的视觉位置会错位；
+      混进英文型号时更乱。交付必须给能正确显示的格式（不是纯文本粘进聊天框）。</div>
+    <div class="pit"><b>5 专名与型号不该译</b><br>
+      品牌名、SKU、型号、公司名、人名、代码、URL、邮箱——译了就是事故。
+      反过来，中文里的「总公司」「分公司」「甲方乙方」必须译成对方的合同习惯词，不能直译。</div>
+    <div class="pit"><b>6 性别、格与数（俄、阿、德、法、西）</b><br>
+      俄语过去时按性别变形，阿拉伯语有双数，德语名词要大写、复合词要拆。
+      中文原文没有性别信息，译过去必须做选择——这个选择要人定，不能交给模型猜。</div>
+    <p style="font-size:12px;color:#6b7280;margin-top:8px">
+      为什么这些坑值得单列：2025 年的综述写得很直白——大模型译文更流畅，
+      但增删改和幻觉更多，高风险的严格准确场景要小心；低资源语言对更容易出现幻觉，尤其是从英语译出去。</p>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 四步流程（顺序不能换）</h3>
+    <div class="chk"><b>第一步 术语表：</b>先把重复出现的词挑出来，一次定死。术语表在手，后面所有段落才一致。</div>
+    <div class="chk"><b>第二步 定读者与语域：</b>同一句话，给采购经理、给安装工、给法务，三种写法。先写清楚给谁看。</div>
+    <div class="chk"><b>第三步 分段翻：</b>一段一段来，不整篇丢进去；表格按行列数量对齐；每段保留原文编号。</div>
+    <div class="chk"><b>第四步 回译核对：</b>把译文翻回中文，只比五样——数字单位、否定条件、术语一致、专名、漏句。不改风格，只报差异。</div>
+    <p style="font-size:12.5px;color:#374151;margin-top:8px">
+      第四步是这套流程里唯一「别人不做」的一步。它不提高译文上限，但它把事故挡在交付前——这是能收费的原因。</p>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 装配台：选好之后复制两段话，粘给任何 AI</h3>
+    <div class="fgrid">
+      <label>原文语言<select id="src">
+        <option value="zh" selected>中文</option><option value="en">英语</option>
+        <option value="ja">日语</option><option value="ko">韩语</option></select></label>
+      <label>目标语言<select id="dst">
+        <option value="en">英语</option><option value="ja">日语</option><option value="ko">韩语</option>
+        <option value="de">德语</option><option value="fr">法语</option><option value="es">西班牙语</option>
+        <option value="ru">俄语</option><option value="ar">阿拉伯语</option><option value="pt">葡萄牙语</option>
+        <option value="vi">越南语</option><option value="th">泰语</option><option value="id">印尼语</option></select></label>
+      <label>场景<select id="scene">
+        <option value="trade">外贸合同 / 报价</option><option value="manual" selected>产品说明 / 安装手册</option>
+        <option value="mail">客服邮件</option><option value="paper">论文摘要</option>
+        <option value="cv">简历</option><option value="travel">出行与住宿</option></select></label>
+      <label>语域<select id="tone">
+        <option value="formal">正式（条款、合同）</option>
+        <option value="neutral" selected>中性（说明、邮件）</option>
+        <option value="warm">亲切（客服、社媒）</option></select></label>
+      <label>篇幅<select id="len">
+        <option value="short">短（1 页内）</option>
+        <option value="mid" selected>中（3–10 页）</option>
+        <option value="long">长（10 页以上）</option></select></label>
+      <label>表格/格式<select id="fmt">
+        <option value="keep" selected>保留表格与编号</option>
+        <option value="plain">只要纯文本</option></select></label>
+    </div>
+    <label style="margin-top:8px">术语表（一行一条，写成「中文 = 译文」；不填也能生成）
+      <textarea id="terms" placeholder="不锈钢 = stainless steel&#10;额定功率 = rated power&#10;甲方 = the Buyer"></textarea></label>
+    <button class="btn" id="build">生成两段话</button>
+
+    <div class="out" id="out">
+      <h4>① 翻译指令（整段复制，粘给 AI，后面再接你的原文）</h4>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制翻译指令</button>
+      <h4>② 回译校验指令（贴完译文再发这一段）</h4>
+      <pre id="p2"></pre>
+      <button class="btn ghost" id="c2">复制校验指令</button>
+      <h4>③ 这个语种要额外盯的地方</h4>
+      <pre id="p3"></pre>
+      <p style="font-size:12px;color:#6b7280;margin-top:8px">
+        这两段话不保证译文好，只保证「该问的都问了、该对的都对了」。真出问题，多数出在术语表和读者没定清。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 交付前自检八条（逐条打勾，不打完不交）</h3>
+    <div class="chk">1 数字：把原文所有数字列一遍，逐个数一遍，一个不少。</div>
+    <div class="chk">2 单位：斤 / 亩 / 度 / 万 / 亿 / 里 / 尺，全部换算成对方习惯，并把换算写在术语表里。</div>
+    <div class="chk">3 货币与小数：币种写清（USD/CNY/EUR），小数位与千分位不能乱。</div>
+    <div class="chk">4 日期：03/04 是哪天，中文的「下周三」在译文里必须落到具体日期。</div>
+    <div class="chk">5 专名：公司名、人名、型号、SKU，回译后必须一字不差。</div>
+    <div class="chk">6 否定与条件：不得、仅限、除非、至少、不超过——五个词逐句对。</div>
+    <div class="chk">7 免责与法律句：一句不落，不改写，不合并；拿不准就保留原文并标注。</div>
+    <div class="chk">8 方向与标点：阿拉伯语、希伯来语、波斯语、乌尔都语的段落，数字与括号的方向单独看一遍。</div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 怎么收钱（三个价位，交付物写得死死的）</h3>
+    <div class="sku">
+      <div><b>A 译前准备</b><br><em>29 元</em><br>
+        术语表一份 + 翻译指令一段。客户自己拿 AI 翻。</div>
+      <div><b>B 交付一稿</b><br><em>99 元 / 千字起</em><br>
+        术语表 + 翻译 + 一轮回译核对 + 八条自检表。</div>
+      <div><b>C 长期术语库</b><br><em>299 元 / 月</em><br>
+        同一客户的所有语种共用一张术语表，每次来稿先套表。</div>
+    </div>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:9px">
+      成本：一张表、一段指令、一次回译。不压货、不垫钱。
+      这三个价是我们自己定的，<b>不是市场调研价</b>——先用一个月看复购再调。
+      最容易买的人：做外贸的小老板、跨境电商运营、要给海外客户写说明书的小厂。</p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不接证件、公证、法律定稿的「签字背书」。翻可以，签字不行；要签字请找有资质的翻译机构盖章。</div>
+    <div class="red-line">二、不承诺零误差。能承诺的只有：八条自检做完、术语表一致、回译核对留痕。</div>
+    <div class="red-line">三、机器翻译必须标注「机翻 + 人工校对」，不冒充人工全译。</div>
+    <div class="red-line">四、不翻涉密、不翻他人隐私、不翻用于诈骗与伪造的内容（印章、签名、流水、公文抬头）。</div>
+    <div class="red-line">五、不接「帮我改一下合同条款」——改条款是律师的事，我们只做语言层。</div>
+    <div class="red-line">六、医疗、药品、法律文书这类高风险文本，交稿时明确写「须由持证专业人士复核」。</div>
+  </div>
+
+  <div class="card">
+    <h3>出处</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 Google 翻译 2024-06-27 一次新增 110 种语言、总数 243 种、覆盖约 6.14 亿人（PaLM 2 驱动）
+      <a href="https://blog.google/products/translate/google-translate-new-languages-2024/">Google 官方博客</a>
+      <a href="https://siliconangle.com/2024/06/27/google-uses-ai-bring-110-new-languages-translate/">总数 243 的报道</a><br>
+      2 大模型时代的机器翻译综述（Information 2025, 16(9):723）：更流畅但增删改与幻觉更多，
+      高风险严格准确场景要谨慎；低资源语言对幻觉更多，尤其英译外
+      <a href="https://www.mdpi.com/2078-2489/16/9/723">MDPI Information</a><br>
+      3 《Translation in the Wild》综述：2023–2024 的共识是——大模型是很好的通用译者，
+      但针对特定领域与风格训练的专门翻译模型在细分场景仍有优势
+      <a href="https://arxiv.org/html/2505.23548v3">arXiv 2505.23548</a><br>
+      4 《Salute the Classic》（TACL 2025）：大模型在低资源语言上表现偏弱，源于预训练资源不均衡
+      <a href="https://aclanthology.org/anthology-files/anthology-files/pdf/tacl/2025.tacl-1.4.pdf">TACL</a><br>
+      5 WMT 2026 阿伊努语—日语案例：极低资源下，通用大模型反而胜过极度欠训练的小模型，
+      但仍需术语与词表信息配合 <a href="https://aclanthology.org/2026.wmt-main.13.pdf">WMT 2026</a><br>
+      6 各语种的敬语、格、双数、方向规则属语言学常识，本页只给示例，不做规则库；
+      真要逐条核，以目标语言的官方写作规范为准（我们未逐条核原文）
+    </div>
+  </div>
+
+  <footer>
+    本页不承诺译文质量，只提供流程与检查清单。<br>
+    第一屏是示例单，数据为演示值，<b>我们未实测</b>。<br>
+    <a href="./bone.html">骨骼健康 · 一张 29 元的单子</a> ·
+    <a href="./kind.html">亲人类动物行为模拟器</a> ·
+    <a href="./animal.txt">与动物交流尝试器</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var LANG = {
+  en:{n:"英语", note:"中文的「万/亿」必须换成 thousand / million；中文爱用四字并列，英语要拆成短句；「甲方/乙方」按合同习惯译 the Buyer / the Seller，不要直译 First Party。"},
+  ja:{n:"日语", note:"敬语层级要定：对客户用尊敬语＋谦让语（ご確認いただけますでしょうか），社内沟通用另一套。不要直译「你」；内外关系（社内/社外）决定用词。数字用半角，单位用「mm」「kg」。"},
+  ko:{n:"韩语", note:"敬语阶称要定（습니다体 / 해요体）；「贵公司」用 귀사；公司内部职称不要直译，按对方习惯（팀장 / 부장）。"},
+  de:{n:"德语", note:"名词一律大写；复合词要拆开或加连字符；对客户用 Sie，不用 du；句子太长要拆，德语动词放句末容易读不懂。"},
+  fr:{n:"法语", note:"正式场合用 vous；性数配合逐句核；数字用空格做千分位（15 000），小数用逗号（1,5）。"},
+  es:{n:"西班牙语", note:"对客户用 usted；拉美与西班牙用词不同，先问清发往哪里；性数配合与形容词位置要核。"},
+  ru:{n:"俄语", note:"名词六个格、动词体（完成/未完成）必须选；过去时按性别变形——原文没写性别时要问清；合同里「不得」用 не вправе，不是 нельзя。"},
+  ar:{n:"阿拉伯语", note:"整段从右到左：数字、括号、百分号、斜杠的方向要单独看；英文型号混排最容易错位；交付要给能正确显示的格式（PDF 或网页），不要纯文本聊天记录。称呼与敬称按对方国家习惯。"},
+  pt:{n:"葡萄牙语", note:"巴西与葡萄牙用词差别大（você / o senhor），先问清发往哪里；数字千分位用点、小数用逗号。"},
+  vi:{n:"越南语", note:"人称代词按年龄与关系选，直译「你」会失礼；声调符号必须完整保留，不能省。"},
+  th:{n:"泰语", note:"敬语尾词 ครับ / ค่ะ 按说话人性别选；称呼用 คุณ；不要直译中文的「领导」「同志们」这类词。"},
+  id:{n:"印尼语", note:"正式文书用 Anda；尽量少用被动直译；缩写第一次出现要给全称。"}
+};
+
+var SCENE = {
+  trade:{n:"外贸合同 / 报价", reader:"对方的采购经理与法务", reg:"条款句用正式书面语，情态词（应、可、不得）逐一对准，不口语化", keep:"条款编号与层级必须保持，一段对一段"},
+  manual:{n:"产品说明 / 安装手册", reader:"对方的安装工与售后人员", reg:"步骤用短句、动词开头、每步一行；警示语单独成行并保留符号", keep:"步骤号、图示编号、表格行列数必须一致"},
+  mail:{n:"客服邮件", reader:"对方的普通客户", reg:"礼貌但简短，先给结论再给做法；不用成语与客套套话", keep:"称呼与落款保留，段落不要合并"},
+  paper:{n:"论文摘要", reader:"同领域审稿人与读者", reg:"学术书面语，术语按领域惯例，被动语态按目标语言习惯，不添加原文没有的结论", keep:"数字、单位、统计符号（P、n、±）原样"},
+  cv:{n:"简历", reader:"对方公司的招聘者", reg:"动词开头、结果导向；职称按对方行业习惯对应，不逐字直译", keep:"时间倒序、公司与学校名不译"},
+  travel:{n:"出行与住宿", reader:"对方的前台与服务人员", reg:"口语、短句、可以直接念出来；地名保留原文并附译名", keep:"地址与电话原样，不做改写"}
+};
+
+var TONE = {
+  formal:"正式（书面，条款与合同用）",
+  neutral:"中性（说明书、邮件用）",
+  warm:"亲切（客服、社媒用）"
+};
+
+function nameOf(code){
+  if (code === "zh") return "中文";
+  return LANG[code] ? LANG[code].n : code;
+}
+
+function build(){
+  var src = $("src").value, dst = $("dst").value;
+  var scene = SCENE[$("scene").value], tone = TONE[$("tone").value];
+  var termsRaw = $("terms").value.trim();
+  var terms = termsRaw ? termsRaw.split("\n").map(function(s){ return s.trim(); }).filter(Boolean) : [];
+  var fmt = $("fmt").value === "keep" ? "保留原表格、编号、层级与段落数，行列数不许变" : "只输出纯文本，段落之间空一行";
+
+  var t = [];
+  t.push("你是资深" + LANG[dst].n + "技术译者，母语为" + LANG[dst].n + "，同时能读" + nameOf(src) + "。");
+  t.push("任务：把下面内容从" + nameOf(src) + "译成" + LANG[dst].n + "。");
+  t.push("");
+  t.push("读者：" + scene.reader);
+  t.push("语域：" + tone + "；场景：" + scene.n + "。");
+  t.push("格式：" + fmt + "；" + scene.keep + "。");
+  t.push("");
+  t.push("必须遵守：");
+  t.push("1. 术语锁定：下面这些词出现就用右列译法，不许同义替换、不许改大小写：" +
+    (terms.length ? "" : "（本条暂无词条，遇到重复出现的技术词，先列出来问我，不要自己定）"));
+  if (terms.length){
+    terms.forEach(function(s){ t.push("   - " + s); });
+  }
+  t.push("2. 不译项：品牌名、公司名、人名、型号、SKU、代码、URL、邮箱、单位符号，原样保留。");
+  t.push("3. 数字与单位：真值不许改；按" + LANG[dst].n + "习惯书写；中文的万/亿换算成阿拉伯数字全写（1.5 万 = 15,000）；斤/亩/度这类中国单位换算后括注原单位。");
+  t.push("4. 不许增删：不合并、不拆分段落，不加解释，不加译注，不写「以下是译文」。");
+  t.push("5. 否定与条件词（不、无、除……外、仅限、至少、不超过）逐一对准，宁可生硬也不许改变语气强度。");
+  t.push("6. 拿不准的地方，用【?原文片段】标出并说明原因，不要猜。");
+  t.push("");
+  t.push("输出：先只给译文；译文之后再给一节「疑点清单」，列出所有标记处与理由。");
+  t.push("");
+  t.push("—— 以下是原文 ——");
+
+  var k = [];
+  k.push("校验任务：不要润色，不要重写，只做核对。");
+  k.push("第一步：把下面这段" + LANG[dst].n + "译文逐段翻回中文，保持段号。");
+  k.push("第二步：逐段对照原文，只列五类差异——");
+  k.push("  ① 数字与单位（含万/亿、斤/亩/度、千分位、小数）");
+  k.push("  ② 否定与条件（不、无、除……外、仅限、至少、不超过）");
+  k.push("  ③ 术语是否与术语表一致");
+  k.push("  ④ 专有名词（公司、人名、型号、SKU）是否一字不差");
+  k.push("  ⑤ 漏句、多出来的句子、段落合并或拆分");
+  k.push("第三步：输出一张表：段号 | 类别 | 原文 | 译文 | 问题 | 建议改法。没有差异就写「无」。");
+  k.push("不要评价风格好坏，不要给整篇重译。");
+  k.push("");
+  k.push("—— 以下是译文 ——");
+
+  var n = [];
+  n.push("【" + LANG[dst].n + "】");
+  n.push(LANG[dst].note);
+  if (dst === "ar") n.push("提醒：从右到左排版，交付请用 PDF 或网页，不要用聊天框纯文本。");
+  if (dst === "ja" || dst === "ko" || dst === "th") n.push("提醒：敬语层级先定，再动笔；同一份文件里不许两套敬语混用。");
+  if (dst === "ru" || dst === "de" || dst === "fr" || dst === "es" || dst === "pt") n.push("提醒：性、数、格（俄语还有体）要先定规则，否则同一段里会前后不一致。");
+  n.push("场景提醒：" + scene.reg + "。");
+  n.push("自检：交付前把第五屏的八条逐条打勾，缺一条不交。");
+
+  $("p1").textContent = t.join("\n");
+  $("p2").textContent = k.join("\n");
+  $("p3").textContent = n.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(t.join("\n"), $("c1")); };
+  $("c2").onclick = function(){ copyText(k.join("\n"), $("c2")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("build").onclick = build;
+</script>
+</body>
+</html>

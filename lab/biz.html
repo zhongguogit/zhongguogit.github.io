@@ -195,6 +195,56 @@
   </div>
 
   <div class="card">
+    <h3>最后一屏 · 跑通一次（不跑通，前面全是纸）</h3>
+    <p style="font-size:13.5px;color:#374151">30 项一次性丢给 AI，一定跑不通。四个原因：</p>
+    <div class="q"><span class="t"><b>1 一次问太多。</b>AI 会给你 30 行漂亮话，但没有一行能当整改单用：
+      等级乱标、把「临期专区」和「温度记录」混成一条、关键处写「建议咨询专业人士」。</span></div>
+    <div class="q"><span class="t"><b>2 输出没有固定格式。</b>每次格式都不一样，你没法对比、没法存、没法交给别人执行。</span></div>
+    <div class="q"><span class="t"><b>3 没有人做判定。</b>AI 说「你没做」你就信；其实你要自己判：做了没做、证据在不在。</span></div>
+    <div class="q"><span class="t"><b>4 没有复跑时间。</b>不写「哪天回来看」，这条记录三天后就等于没发生。</span></div>
+
+    <p style="font-size:13.5px;color:#374151;margin-top:10px"><b>改成一次只跑一项，四步闭环：</b><br>
+      ① 问一项（只问一项，别贪）→ ② 只让它答四行（现状／证据／后果／动作）→
+      ③ 你自己判（做了 / 没做 / 不确定）→ ④ 写一行台账，写上复跑日期。<br>
+      3 项 ≈ 9 分钟。今天跑 3 项，明天再 3 项，一周能跑完 14 个致命项。</p>
+
+    <label style="margin-top:10px">今天只跑这一项
+      <select id="one"></select></label>
+    <button class="btn" id="oneGen">生成「只问这一项」的指令</button>
+
+    <div class="out" id="out3">
+      <h3>① 问这一项的指令（复制给 AI，然后说你的实际情况）</h3>
+      <pre id="o1"></pre>
+      <button class="btn ghost" id="c3">复制指令</button>
+      <h3>② 台账这一行（判定完照着填，存进一个表格）</h3>
+      <pre id="o2"></pre>
+    </div>
+
+    <div class="case" style="border-width:1px;margin-top:12px">
+      <span class="tag">实测记录 · 我们真的跑过一次</span>
+      <h2 style="font-size:14.5px">先失败一次：30 项一次性投喂</h2>
+      <p style="font-size:13px;color:#374151">2027-01-02，我们在这个对话里试了一次。
+        把 30 项一股脑丢过去，AI 回了 30 行，看着很整齐，但没法用：等级乱标（把「价格明码标价」标成致命）、
+        两条合成一条（临期专区与温度记录）、五处写「建议咨询专业人士」。
+        <b>结论：跑不通，不是 AI 不行，是问法不对。</b></p>
+      <h2 style="font-size:14.5px;margin-top:8px">再跑一次：一次只问一项（健康证）</h2>
+      <p style="font-size:13px;color:#374151">改成只问「接触食品的员工健康证齐全、到期日设了提醒」这一项，只许答四行，它给出：</p>
+      <div style="font-size:13px;color:#374151;background:#f9fafb;border-radius:9px;padding:9px 11px;margin-top:6px">
+        1. 现状：两个店员，一个健康证过期两个月，一个下月到期，都没设提醒。<br>
+        2. 证据：两人的健康证照片（正反面）、到期日在日历里的提醒截图。<br>
+        3. 后果：检查时拿不出有效健康证，属于当场就能认定的问题，会被要求限期整改并处罚。<br>
+        4. 动作：今天把两人的证拍照存进「证照」文件夹，并在手机日历里各设一条提前 60 天的提醒。
+      </div>
+      <p style="font-size:13px;color:#374151;margin-top:7px">
+        我们判：<b>能用</b>。四行里三行能直接执行，第二行给出了要留的证据。
+        9 分钟跑了 3 项（健康证、临期专区、进货台账），出了 3 行台账，写上 7 天后复跑。</p>
+      <div style="font-size:12px;color:#6b7280;margin-top:8px">
+        说明：这是我们在对话里内部跑的一次，<b>不是对外交付、也没有真实客户</b>；
+        「两个店员」是按示例设定的。真跑时第一行要照抄客户原话，不许 AI 编。</div>
+    </div>
+  </div>
+
+  <div class="card">
     <h3>红线六条（写了就不改）</h3>
     <div class="red-line">一、不代办证、不代账、不做假账、不代开发票。要这些，找有资质的机构。</div>
     <div class="red-line">二、不教规避监管：不教拆单、不教私户避税、不教改台账日期。发现这类需求直接退单。</div>
@@ -492,7 +542,50 @@ function fallback(text, done){
   document.body.removeChild(ta);
 }
 
+var FATAL = all.filter(function(x){ return x.w === 5; });
+
+function fillOne(){
+  $("one").innerHTML = FATAL.map(function(x, i){
+    return '<option value="' + i + '">' + x.t + '</option>';
+  }).join("");
+}
+
+function oneGen(){
+  var it = FATAL[parseInt($("one").value, 10)] || FATAL[0];
+  var today = new Date();
+  var again = new Date(today.getTime() + 7 * 86400000);
+  var fmt = function(d){
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  };
+
+  var a = [];
+  a.push("只做一件事，不要扩展到别的检查项，也不要顺手点评其它风险。");
+  a.push("检查项：" + it.t);
+  a.push("");
+  a.push("请只回答下面四行，每行一句话，不要加标题、不要加总结、不要加「建议咨询专业人士」：");
+  a.push("1. 现状：（照抄我说的，不要编；我说不清就写「我说不清」）");
+  a.push("2. 证据：要向检查的人证明这一项做了，需要拿出什么（1–3 样具体东西，说清是纸、是照片、还是记录）");
+  a.push("3. 后果：不修会怎样，用大白话；不许引法条编号，不许报罚款金额");
+  a.push("4. 动作：今天能做完的一个动作（谁做、做什么、多久）");
+  a.push("");
+  a.push("如果我的回答缺信息，只问我一个问题，然后停下等我答，不要自己替我补。");
+
+  var b = [];
+  b.push("日期 | 检查项 | 判定（做了/没做/不确定） | 证据（齐/缺/无） | 今天动作 | 截止 | 复跑日期");
+  b.push(fmt(today) + " | " + it.t + " |  |  |  | 今天 | " + fmt(again));
+  b.push("");
+  b.push("规矩：判定那一栏由人填，不由 AI 填；复跑日期填了就一定回来看，不回来看等于没做。");
+
+  $("o1").textContent = a.join("\n");
+  $("o2").textContent = b.join("\n");
+  $("out3").style.display = "block";
+  $("c3").onclick = function(){ copyText(a.join("\n"), $("c3")); };
+  $("out3").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
 buildForm();
+fillOne();
+$("oneGen").onclick = oneGen;
 $("score").onclick = score;
 $("gen").onclick = gen;
 </script>

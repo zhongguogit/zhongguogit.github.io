@@ -1148,3 +1148,15 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
   验证：python 断言两处替换均命中；grep 确认新样式在行 2105；precheck 15/15；线上 200 待核对。
   边界：只改 CSS；菜单里原有三组入口未动。
   说明：若刷新仍只看到菜单，请在地址后加 ?v=3 强刷一次，把判断回传（可见/仍不可见/被什么挡住）。
+
+@2027-01-02|page|todo|改法换掉：不再靠右侧悬浮，把咨询/伙伴/磁力获客做成顶部常驻一行
+  现象：连续两轮调位置与层级后，用户仍明确「不点开三个点，三个按钮都不显示」——说明右侧悬浮条在这台手机上根本不渲染，继续调 CSS 是浪费。
+  改法：在 .topbar 之后插一行 #zyQuickBar（横向三个胶囊：🧠 咨询 / 🤝 伙伴 / 🧲 磁力获客），走正常文档流，不依赖 position:fixed；磁力获客用 onclick 触发原 guideTab 的点击逻辑。原 #zyEntryRail 保留不删（precheck A5 依赖三个 id），桌面端仍可用。
+  边界：只加一行 HTML 与一段 CSS；不动 topbar 内部、不动结构、不动脚本、不动底部留白。
+  验收：precheck 15/15；线上 200；不点⋯也能看到三个按钮。
+  状态：欠条。
+
+@2027-01-02|page|done|顶部常驻三入口已上线：不再依赖悬浮定位
+  做法：备份 index.html.bak-0102b；在 .topbar 结束处插入 <div id="zyQuickBar">，三个胶囊（🧠 咨询 → consult.html、🤝 伙伴 → partner.html、🧲 磁力获客 → 触发原 guideTab 的 click），另加 <style id="zyq-css"> 六条样式（横向 flex、三等分、三色渐变、34px 高、z-index 60）。原 #zyEntryRail 保留未删（precheck A5 依赖三个 id，桌面端仍可用）。
+  验证：grep 确认 HTML 在 354 行、样式在 2107 行起；.topbar 无 position:fixed（flex:none），故新行在正常文档流中不会被顶栏遮住；guideTab 已绑定 addEventListener，click() 可触发；precheck 15/15；线上 200 待核对。
+  边界：只新增一行 HTML 与一段 style；未动 topbar 内部、菜单、脚本与底部留白。

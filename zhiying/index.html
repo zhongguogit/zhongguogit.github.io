@@ -350,6 +350,13 @@
       <button class="morebtn" id="btnMore" aria-label="更多功能">⋯</button>
     </div>
 
+    <!-- 顶部常驻三入口：不依赖悬浮定位，窄屏一定可见 -->
+    <div id="zyQuickBar">
+      <a href="consult.html">🧠 咨询</a>
+      <a href="partner.html">🤝 伙伴</a>
+      <b onclick="document.getElementById('guideTab').click()">🧲 磁力获客</b>
+    </div>
+
     <!-- 下单入口已收进左侧栏「下单页」，保持聊天页清爽干净 -->
     <div class="views">
       <!-- 对话 -->
@@ -2096,6 +2103,14 @@ aside{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,
 .views{background:transparent}
 </style>
 <!-- F 聚合通道（FreeLLMAPI / OpenAI 兼容），独立右侧窗口，不改变原流程 -->
+<style id="zyq-css">
+#zyQuickBar{display:flex;gap:8px;padding:8px 12px;background:rgba(8,12,22,.94);border-bottom:1px solid rgba(255,255,255,.09);position:relative;z-index:60}
+#zyQuickBar a,#zyQuickBar b{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;height:34px;border-radius:10px;font-size:13px;font-weight:800;color:#fff;text-decoration:none;cursor:pointer;border:1px solid rgba(255,255,255,.22);user-select:none}
+#zyQuickBar a:nth-child(1){background:linear-gradient(160deg,#1e3a8a,#0e7490)}
+#zyQuickBar a:nth-child(2){background:linear-gradient(160deg,#0f6b4f,#0a4a37)}
+#zyQuickBar b{background:linear-gradient(160deg,#b45309,#7c2d12)}
+#zyQuickBar a:active,#zyQuickBar b:active{filter:brightness(1.15)}
+</style>
 <style id="zyf-css">
 #zyf-tab{position:fixed;right:0;top:32%;z-index:9990;writing-mode:vertical-rl;letter-spacing:3px;
   background:linear-gradient(180deg,#1e3a8a,#0e7490);color:#eaf2ff;border:1px solid rgba(255,255,255,.18);

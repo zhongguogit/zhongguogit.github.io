@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>练兵场 · 五练、一道歌、一张台账</title>
+<meta name="description" content="不是上课，是流水线：五练各有判定，十二步照歌就能做完一张简单单；台账留痕，验收有标准。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0d1117;color:#e6edf3;line-height:1.75;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{padding:22px 16px 18px;background:linear-gradient(160deg,#101828,#1b1030 70%,#0d1117);
+    border-bottom:1px solid #21262d}
+  header b{font-size:20px;letter-spacing:.02em;display:block}
+  header .sub{font-size:13px;color:#9aa7b8;margin-top:5px}
+  main{max-width:800px;margin:0 auto;padding:14px 12px 54px}
+  .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+  .num{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:11px 8px;text-align:center}
+  .num b{display:block;font-size:20px;color:#7ee2b8;font-variant-numeric:tabular-nums}
+  .num span{font-size:11.5px;color:#8b949e}
+  .card{background:#161b22;border:1px solid #30363d;border-radius:13px;padding:14px 15px;margin:12px 0}
+  .card h3{font-size:15px;margin-bottom:8px;color:#fff}
+  .lead{font-size:13.5px;color:#c3cddb}
+  .drill{border-left:3px solid #2f81f7;padding:8px 0 8px 11px;margin:9px 0}
+  .drill b{font-size:14px;color:#fff}
+  .drill .g{font-size:12.5px;color:#7ee2b8;margin-top:2px}
+  .drill .d{font-size:12.5px;color:#9aa7b8;margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid #30363d;padding:6px 7px;text-align:left;color:#c3cddb;vertical-align:top}
+  th{background:#1c2128;color:#fff;font-weight:600}
+  .song{background:#1b1030;border:1px solid #6b46c1;border-radius:12px;padding:12px 14px;margin:10px 0}
+  .song div{font-size:16px;font-weight:700;color:#e9d8fd;letter-spacing:.04em;padding:3px 0}
+  .path{background:#0f172a;border:1px solid #1f6feb;border-radius:11px;padding:10px 12px;margin:8px 0;font-size:13px}
+  .path b{color:#79c0ff;display:block;margin-bottom:2px}
+  .yes,.no{border-radius:11px;padding:11px 12px;font-size:13px;margin:8px 0}
+  .yes{background:#0d2818;border:1px solid #2ea043;color:#7ee2b8}
+  .no{background:#2d1417;border:1px solid #f85149;color:#ffb3ae}
+  .pill{display:inline-block;font-size:11.5px;border:1px solid #f0883e;color:#f0883e;
+    border-radius:999px;padding:2px 9px;margin-bottom:8px}
+  a{color:#79c0ff}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btns a{display:block;padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:700;
+    text-decoration:none;text-align:center;flex:1;min-width:150px}
+  .b1{background:#238636;color:#fff}
+  .b2{background:#21262d;color:#e6edf3;border:1px solid #30363d}
+  footer{text-align:center;font-size:12px;color:#6e7681;padding:18px 14px 44px;line-height:1.9}
+  @media(max-width:520px){ .nums{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<header>
+  <b>练兵场</b>
+  <div class="sub">不是上课，是流水线：五练各有判定，十二步照歌就能做完一张简单单</div>
+</header>
+
+<main>
+
+  <div class="nums">
+    <div class="num"><b>5</b><span>项练习，各有判定</span></div>
+    <div class="num"><b>12</b><span>步照歌就能做完一单</span></div>
+    <div class="num"><b>60 秒</b><span>单条审核上限</span></div>
+    <div class="num"><b>30 条</b><span>待审队列上限</span></div>
+  </div>
+
+  <div class="card">
+    <h3>一 · 五练看板（练不过不往下走）</h3>
+    <div class="drill"><b>1 拆单</b>
+      <div class="g">判定：客户能看懂、伙伴能认领，不用再问一句</div>
+      <div class="d">练法：拿一张真需求，拆 3–4 块，每块写交付物、价、验收</div></div>
+    <div class="drill"><b>2 分块交付</b>
+      <div class="g">判定：48 小时到点有文件，不是「快好了」</div>
+      <div class="d">练法：认领一块，限时交出去；强制出成品，不许无限打磨</div></div>
+    <div class="drill"><b>3 互相验收</b>
+      <div class="g">判定：每块至少挑出 1 条真问题；挑不出说明标准太松</div>
+      <div class="d">练法：另一个人按标准挑错，挑错的人要写理由</div></div>
+    <div class="drill"><b>4 批量 20 条</b>
+      <div class="g">判定：单条 ≤15 分钟、报废 ≤10%</div>
+      <div class="d">练法：同类 20 条，限时 4 小时；达不到先修模板，不加人不加时</div></div>
+    <div class="drill"><b>5 百单并发台</b>
+      <div class="g">判定：单条审核 ≤60 秒、待审 ≤30、每单成本 ≤报价 15%</div>
+      <div class="d">练法：单做小、平台并发、人只点过/改/退</div></div>
+  </div>
+
+  <div class="card">
+    <h3>二 · 三件证据（看得到痕，才叫练过）</h3>
+    <p class="lead">练兵场不靠形容词，靠三样能点开看的东西：</p>
+
+    <div style="font-size:13px;color:#fff;margin-top:11px">证据一 · 一张单怎么拆（示例、演练用、非真实客户）</div>
+    <table>
+      <tr><th>块</th><th>交付物</th><th>价（示例）</th><th>验收（客户能自己验）</th><th>限时</th></tr>
+      <tr><td>脚本</td><td>5 条 30 秒口播稿</td><td>120 元</td><td>每条能念完 28–32 秒，不出专业词</td><td>12 小时</td></tr>
+      <tr><td>成片</td><td>5 个 mp4，1080×1920</td><td>600 元</td><td>竖屏无黑边，产品名念得清</td><td>48 小时</td></tr>
+      <tr><td>字幕</td><td>srt + 可改工程</td><td>80 元</td><td>错字 ≤2 个，时间轴不飘</td><td>12 小时</td></tr>
+    </table>
+
+    <div style="font-size:13px;color:#fff;margin-top:13px">证据二 · 验收记录长什么样</div>
+    <table>
+      <tr><th>批次</th><th>条数</th><th>过</th><th>改</th><th>退</th><th>退回原因</th><th>返工次数</th></tr>
+      <tr><td>001</td><td>10</td><td>7</td><td>2</td><td>1</td><td>第 6 条口播超时 3 秒</td><td>1</td></tr>
+      <tr><td>002</td><td>10</td><td>9</td><td>1</td><td>0</td><td>—</td><td>1</td></tr>
+    </table>
+
+    <div style="font-size:13px;color:#fff;margin-top:13px">证据三 · 台账一行（五练共用）</div>
+    <table>
+      <tr><th>日期</th><th>第几练</th><th>单号/批次</th><th>交付物</th><th>验收人</th><th>过否</th><th>返工</th><th>复盘一句</th></tr>
+      <tr><td>2027-01-02</td><td>4 批量</td><td>B-001</td><td>（链接）</td><td>甲</td><td>过</td><td>1</td><td>第 6 条脚本太长，改模板加了字数硬限</td></tr>
+    </table>
+    <p style="font-size:12px;color:#6e7681;margin-top:7px">
+      以上三表为<b>格式演示</b>，数字为演练值，<b>不是真实交付记录</b>。</p>
+  </div>
+
+  <div class="card">
+    <h3>三 · 一道歌（照歌就能做完一张简单单）</h3>
+    <div class="song">
+      <div>收单只收说得清</div>
+      <div>拆成三块写明白</div>
+      <div>十单一批先给看</div>
+      <div>人点三下过改退</div>
+    </div>
+    <p class="lead">副歌就是顺序。全词四段 16 句，每句带动作与判定，另有十二步对照表。</p>
+    <div class="btns">
+      <a class="b1" href="./song.html">看全词与十二步</a>
+      <a class="b2" href="./cognition.html">十一项门槛</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>四 · 三条加入路径（挑一条就能开始）</h3>
+    <div class="path"><b>路径一 · 认知接龙（不接活也能来）</b>
+      交一条认知：40 字内一条结论 + 一个数或原文出处 + 一个反例。复核通过 +5，被推翻写清原因 +3。</div>
+    <div class="path"><b>路径二 · 认领卡住的件</b>
+      开源件跑通记 5 分，改成我们自己的记 10 分；跑不通就写清卡在哪，不挂。</div>
+    <div class="path"><b>路径三 · 拆块接单（等真客户下单）</b>
+      一张单拆成 3–4 块，只认你自己那块，分块验收、分块结算。</div>
+  </div>
+
+  <div class="card">
+    <h3>五 · 我们担保什么、不担保什么（先说清）</h3>
+    <div class="yes"><b>担保：</b>有判定标准、有台账、有验收记录；你说的每一句都能追到出处；交付物出问题我们一起去改。</div>
+    <div class="no"><b>不担保：</b>不担保有人接、不担保质量、不代收资金、不代签订单、不承诺收益；急单一律不接，请直接找专业团队。</div>
+  </div>
+
+  <div class="card">
+    <span class="pill">当前阶段：演练期</span>
+    <h3>六 · 现在到哪一步了（实话）</h3>
+    <p class="lead">
+      五练、歌、台账、判定都已摆出来，<b>但还没有真实客户，也没有完成过真实交付</b>。
+      现在的状态是：标准齐了，人在练，等第一张真单。<br>
+      退出演练期只有一条：<b>第一张真单交付、客户确认验收。</b>在那之前，我们不说「已经在做业务」。
+    </p>
+    <div class="btns">
+      <a class="b1" href="../zhiying/partner.html">去伙伴页下单或加入</a>
+      <a class="b2" href="../lab/voice.html">语音转学习卡</a>
+    </div>
+  </div>
+
+  <footer>
+    五练各有判定 · 十二步照歌就做 · 台账留痕 · 演练期不接急单<br>
+    <a href="./song.html">订单一首歌</a> · <a href="./cognition.html">高层认知研究台</a> · <a href="../zhiying/partner.html">伙伴</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老板全程自动化工作台 · 早上 7 分钟，白天不用管</title>
+<meta name="description" content="老板能全自动的只有检查、提醒、生成草稿、存档；不能自动的是拍板、收钱、见人、道歉。一屏看今天三件，异常才叫你。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .tl{display:grid;grid-template-columns:72px 1fr;gap:9px;border-bottom:1px dashed #e5e7eb;padding:9px 0;
+    font-size:13px;color:#374151}
+  .tl:last-child{border-bottom:0}
+  .tl .t{font-size:12px;color:#0f6b4f;font-weight:600;padding-top:1px}
+  .tl b{color:#111827;font-size:13.5px}
+  .tl small{display:block;color:#6b7280;font-size:12.5px;margin-top:2px}
+  .lvl{display:grid;grid-template-columns:1fr;gap:8px}
+  .lvl div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .lvl b{display:block;margin-bottom:3px}
+  .lvl em{font-style:normal;color:#0f6b4f;font-weight:600}
+  .lvl .no em{color:#9b1c1c}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid #e5e7eb;padding:6px 7px;text-align:left;color:#374151;vertical-align:top}
+  th{background:#f9fafb;font-weight:600}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.lvl{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>老板全程自动化工作台</b>
+  <small>早上 7 分钟看一屏，白天只处理异常，傍晚 3 分钟签三件</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 老板的一天（示例，我们未实测）</span>
+    <h2>不是「什么都自动」，是「老板只做四件人事，其余全交给装置」</h2>
+    <div class="tl"><div class="t">07:10</div><div><b>7 分钟看一屏</b><small>昨天卖了几单、有没有异常、今天三件是什么。三件之外不打开任何东西。</small></div></div>
+    <div class="tl"><div class="t">白天</div><div><b>不主动看，只接异常</b><small>装置只在出事时叫你（断货、超时、差评、过期）。没叫你，说明一切正常，你不必确认。</small></div></div>
+    <div class="tl"><div class="t">18:30</div><div><b>3 分钟签三件</b><small>今天要发的文案（AI 已写三版，你挑一版改一句）、要批的一笔支出、要回的一个难缠客户。</small></div></div>
+    <div class="tl"><div class="t">周日</div><div><b>15 分钟复盘四问</b><small>哪件白做了、哪个数掉了、下周砍什么、有没有人该回话没回。</small></div></div>
+    <div class="res"><b>这套东西能省多少（估算，非实测）：</b>日常确认与翻账时间从每天约 90 分钟压到 15 分钟以内；
+      漏事率主要靠「到期提醒 + 异常才叫」两项压下来，我们没在真实门店量过，<b>不敢给百分比</b>。</div>
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 「全程自动化」到底能到哪（三档，别混）</h3>
+    <div class="lvl">
+      <div><b>真能全自动</b><em>不用你参与</em><br>按时检查（页面是否 200、证书是否过期、备份是否成了）、按时提醒（复购/合同/证照/体检到期）、按时生成草稿（日报、文案三版、台账摘要）、按时存档（每天一份，不覆盖）。</div>
+      <div><b>只能半自动</b><em>你点一下才发</em><br>发消息、发朋友圈、回复客户、下单采购、批款。这些必须过你手——不是我保守，是发错一次要赔。</div>
+      <div class="no"><b>不能自动</b><em>只能你做</em><br>拍板（砍哪条线）、收钱与定价、见人（谈合作、赔礼）、认错。这四件是老板的全部价值，交出去就不是老板了。</div>
+    </div>
+  </div>
+
+  <div class="warn">
+    <b>先记住一句：</b>自动化的目标不是「让你不干活」，是<b>让你一天只干四件别人替不了的事</b>
+    ——拍板、收钱、见人、道歉。其余的都该被装置接走。
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 老板只维护三张表（多了就废）</h3>
+    <table>
+      <tr><th>表</th><th>一行是什么</th><th>谁写</th><th>怎么用</th></tr>
+      <tr><td>日历表</td><td>一个到期日（证照、合同、复购、体检）</td><td>你录一次，装置天天看</td><td>到期前 7 天叫你，不提前吵</td></tr>
+      <tr><td>台账表</td><td>今天做了哪三件、出了一个什么数</td><td>装置自动生成，你只补一句</td><td>周日复盘就看这张</td></tr>
+      <tr><td>异常表</td><td>出过什么事、怎么处理、下次怎么防</td><td>出事才写，一年也就几十行</td><td>同类第二次出现，就改成装置规则</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 六件自动化装置（每件都写失败怎么办）</h3>
+    <div class="pit"><b>1 早上自检</b>：每天 7:00 跑一次检查（页面 200、链接不断、关键文件在），<b>只出一行「过 / 不过」</b>。
+      失败怎么办：不修、只叫人；连着两天不过，才动手。</div>
+    <div class="pit"><b>2 异常才叫我</b>：成功不推送，失败才推送。手机装一个能收通知的就行，别装一堆。
+      失败怎么办：连续 3 次没收到任何消息，说明推送本身坏了，人工看一次。</div>
+    <div class="pit"><b>3 每天一页日报</b>：把台账表当天的行拼成一页，早上一眼看完。
+      失败怎么办：缺一天不算事，缺三天就补一行「这三天空白」，别假装没缺。</div>
+    <div class="pit"><b>4 草稿先备好</b>：文案、回复、报价单先由 AI 出三版，<b>你只挑一版改一句</b>。
+      失败怎么办：三版都不行就手写，别跟它磨——超过 10 分钟就该自己写。</div>
+    <div class="pit"><b>5 到期提醒</b>：日历表里哪天到期，提前 7 天叫一次、当天叫一次，共两次。
+      失败怎么办：漏叫一次，就把该条改成「提前 14 天」，别只怪装置。</div>
+    <div class="pit"><b>6 自动存档</b>：每天一份，<b>不覆盖、带日期</b>，能回到任何一天。
+      失败怎么办：发现某天缺失，先手动补一份，再查是不是磁盘满了。</div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 四种「装法」，按你手上有什么挑一种</h3>
+    <div class="pit"><b>A 手机日历（最省事，零配置）</b>：把每天的「7:00 看一屏」「18:30 签三件」设成重复事件，
+      再给证照、合同、复购各设一个到期日。缺点：不会自动生成日报，全靠提醒。<br>
+      <span style="color:#6b7280;font-size:12.5px">适合：只想先把「每天三件」跑起来的人。</span></div>
+    <div class="pit"><b>B 手机定时任务（Termux）</b>：手机装 Termux，用 cron 每天跑一个脚本。
+      缺点：手机重启后可能要重新拉起，耗电略增。<br>
+      <span style="color:#6b7280;font-size:12.5px">适合：想在手机上跑检查、不想开电脑的人。</span></div>
+    <div class="pit"><b>C 电脑定时（cron / 任务计划）</b>：一台常开的电脑，cron 一行就能每天跑。
+      缺点：电脑关机就不跑。<br>
+      <span style="color:#6b7280;font-size:12.5px">适合：本来就有一台常开机器的人。</span></div>
+    <div class="pit"><b>D 仓库定时（GitHub Actions）</b>：让托管方每天替你跑一次检查，产出写进仓库。
+      缺点：<b>它跑在别人机器上，绝不能在里面放密钥、也不能让它自动改线上页面</b>；
+      免费额度用完就停。<br>
+      <span style="color:#6b7280;font-size:12.5px">适合：已经有托管仓库、只做只读检查的人。</span></div>
+
+    <p style="font-size:13px;color:#374151;margin-top:10px"><b>可复制的最小配置（三种，按需挑一个）</b></p>
+    <pre style="font-size:12px">① 电脑 cron（每天 7:00 跑一次检查，只记结果，不动任何文件）
+0 7 * * * cd ~/你的目录 && python3 zy/precheck.py >> ~/desk_$(date +\%Y\%m\%d).log 2&gt;&amp;1
+
+② 手机 Termux（先装 cron 包，再写一行；手机不 root 也能跑）
+pkg install cronie -y
+# 编辑定时表：crontab -e
+0 7 * * * cd ~/你的目录 && python3 zy/precheck.py >> ~/desk.log 2&gt;&amp;1
+
+③ 仓库定时（只读检查，产出写文件；不要放任何密钥）
+name: daily-check
+on:
+  schedule: [{cron: "0 23 * * *"}]   # UTC，对应北京时间次日 7:00
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 zy/precheck.py || true
+      - run: echo "check done $(date -u)" >> zy/precheck_run.log</pre>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:6px">
+      以上三种都是<b>示例文本</b>，路径要换成你自己的；我们没在你的机器上跑过，<b>未实测</b>。</p>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 生成「老板今天三件」</h3>
+    <div class="fgrid">
+      <label>你每天能给自己多少分钟<select id="min">
+        <option value="5">5 分钟（只看一眼）</option>
+        <option value="15" selected>15 分钟（看 + 签）</option>
+        <option value="40">40 分钟（能动手）</option></select></label>
+      <label>最怕哪件事漏<select id="fear">
+        <option value="order" selected>漏单 / 漏回客户</option>
+        <option value="money">漏账 / 钱对不上</option>
+        <option value="paper">漏证照 / 漏到期</option>
+        <option value="stock">断货 / 断人</option>
+        <option value="body">自己身体扛不住</option></select></label>
+      <label>你现在的活是<select id="role">
+        <option value="shop" selected>开店（有人上门）</option>
+        <option value="online">线上卖货 / 接单</option>
+        <option value="service">接活（写稿/设计/剪辑/维修）</option>
+        <option value="teach">带人（培训/私教）</option></select></label>
+      <label>手上有没有已经能跑的检查<select id="have">
+        <option value="no" selected>没有，全靠脑子记</option>
+        <option value="cal">有日历提醒</option>
+        <option value="script">有脚本，但不常跑</option></select></label>
+    </div>
+    <button class="btn" id="gen">生成今天三件</button>
+
+    <div class="out" id="out">
+      <h3>① 今天三件（其余今天不用管）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制</button>
+      <h3>② 只点一下的两件（不点也不出事）</h3>
+      <pre id="p2"></pre>
+      <h3>③ 今天明确不用管的（写出来才敢不管）</h3>
+      <pre id="p3"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第七屏 · 每周一次 15 分钟复盘（四问，按顺序问）</h3>
+    <div class="pit"><b>问一：这周哪件事白做了？</b>白做的当场砍，不解释、不留着「也许有用」。</div>
+    <div class="pit"><b>问二：哪个数掉了？</b>只看三个数：成交、复购、工时。掉了就问「是不是上上周改了什么」。</div>
+    <div class="pit"><b>问三：下周砍什么？</b>必须砍掉一件。只加不减，三周就瘫。</div>
+    <div class="pit"><b>问四：有没有人该回话没回？</b>客户、伙伴、供应商，挨个想一遍，回一句就行。</div>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不无人值守改线上：任何自动任务只许读、只许写日志，改页面必须过人。</div>
+    <div class="red-line">二、不自动发消息：群发、自动回复客户、自动发朋友圈，一律不做（封号风险与说错话风险都扛不住）。</div>
+    <div class="red-line">三、不自动付款下单：采购、投放、续费，必须过人。</div>
+    <div class="red-line">四、失败必须留痕，并且降级到人工：不静默失败，不「重试到成功为止」。</div>
+    <div class="red-line">五、密钥不进页面、不进仓库：定时任务里要密码的，一律改成本地跑。</div>
+    <div class="red-line">六、台账不上传第三方：自己的经营数，只放本地或自己的仓库。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 第一屏的时间（7 分钟 / 3 分钟 / 15 分钟）与「压到 15 分钟以内」都是估算，<b>我们未在真实门店实测</b>。<br>
+      2 第五屏的三种配置是示例文本，路径与时间要改成你自己的；GitHub Actions 那段<b>我们没有替你装进仓库</b>，
+      也不建议让它自动改任何线上文件。<br>
+      3 这页不存任何数据、不联网：三张表你自己用表格软件或纸记，装置只管按时叫你。<br>
+      4 相关页：<a href="./private.html">AI 私教课</a>（每周一件）、
+      <a href="./biz.html">商人漏洞自查</a>（漏证照）、
+      <a href="./install.html">远程安装器</a>（装环境）、
+      <a href="./ask.html">说不出问题的时候</a>（装置报错看不懂时用）。
+    </div>
+  </div>
+
+  <footer>
+    全自动的只有检查、提醒、草稿、存档；拍板、收钱、见人、道歉永远是你。<br>
+    <a href="./private.html">AI 私教课</a> ·
+    <a href="./biz.html">商人漏洞自查</a> ·
+    <a href="./install.html">远程安装器</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var FEAR = {
+  order:{
+    pain:"漏单 / 漏回客户",
+    one:"把昨天所有问过话、还没回的人列出来（谁、问什么、多久没回），先回最久的 3 个，一人一句。",
+    num:"3 个客户在今天中午前都收到你的回话。",
+    device:"装置该接的：到期未回提醒（超过 24 小时没回的自动列出来，早上推给你）。"
+  },
+  money:{
+    pain:"漏账 / 钱对不上",
+    one:"把昨天每一笔进出对一遍：平台到账、现金、赊账。对不上就记一行「差多少、可能在哪」。",
+    num:"昨天的账对完，差额写成一行字（哪怕是 0）。",
+    device:"装置该接的：每天自动汇总「昨天的应收未收」，早上只推一笔数。"
+  },
+  paper:{
+    pain:"漏证照 / 漏到期",
+    one:"把手上所有会到期的东西写进日历表：证照、合同、房租、保险、体检（一个一行，写到期日）。",
+    num:"写满 5 行，每行都有具体日期。",
+    device:"装置该接的：提前 7 天与当天各提醒一次，其余时间不吵。"
+  },
+  stock:{
+    pain:"断货 / 断人",
+    one:"把最容易断的 5 样东西写下来（货、耗材、能顶班的人），每样加一句「低于多少就该补」。",
+    num:"5 样都写出来，且都有「低于多少」这个数。",
+    device:"装置该接的：每周一次提醒你看这 5 样，别每天看。"
+  },
+  body:{
+    pain:"自己身体扛不住",
+    one:"今天只做一件对身体有用的事：睡够、走 20 分钟、或按时吃饭——选一个，写进日历当天。",
+    num:"这件事今天真的做了（不用记效果，只记做没做）。",
+    device:"装置该接的：每天固定时间提醒一次，反复提醒只这一次，不追。"
+  }
+};
+
+var ROLE = {
+  shop:{n:"开店", open:"开门前 10 分钟做一遍：价签、临期品、零钱、门口。",
+    close:"关门后 5 分钟记三个数：单数、客单、谁没来。"},
+  online:{n:"线上卖货 / 接单", open:"开电脑先看三样：未发货、未回消息、差评。",
+    close:"睡前记三个数：单数、客单、退款。"},
+  service:{n:"接活", open:"开电脑先看两样：在做的活卡在哪、今天必须交的有几件。",
+    close:"收工前记三个数：交了件、返工次、报价被压了几次。"},
+  teach:{n:"带人", open:"上课前 5 分钟看：谁上次没交、谁连续两次没来。",
+    close:"下课后记三个数：到场、交作业、续费意向。"}
+};
+
+function gen(){
+  var m = $("min").value;
+  var f = FEAR[$("fear").value];
+  var r = ROLE[$("role").value];
+  var have = $("have").value;
+
+  var a = [];
+  a.push("【今天三件】" + r.n + " · 可用 " + (m === "5" ? "5 分钟" : (m === "15" ? "15 分钟" : "40 分钟")));
+  a.push("");
+  a.push("第一件（不花钱、5 分钟内能做）：");
+  a.push("  " + f.one);
+  a.push("  验收：" + f.num);
+  a.push("");
+  a.push("第二件（开门 / 开工前）：");
+  a.push("  " + r.open);
+  a.push("");
+  a.push("第三件（关门 / 收工后）：");
+  a.push("  " + r.close);
+  a.push("");
+  a.push("你要亲自做的只有这三件；其余交装置，或干脆今天不做。");
+
+  var b = [];
+  if (have === "no"){
+    b.push("今天先点一下这两处（10 分钟内）：");
+    b.push("1 手机日历：新建一个「每天 07:00 看一屏」和一个「每天 18:30 签三件」的重复事件。");
+    b.push("2 手机日历：把最怕漏的那件事（" + f.pain + "）设成每周只提醒一次，别设每天。");
+  } else if (have === "cal"){
+    b.push("今天先点一下这两处：");
+    b.push("1 把日历里的重复事件改成只有两条（早一屏、晚一签），其余全删——提醒太多就等于没有提醒。");
+    b.push("2 给「" + f.pain + "」单独加一个到期日，带一个具体日期。");
+  } else {
+    b.push("今天先点一下这两处：");
+    b.push("1 把不常跑的脚本加入定时（电脑 cron 或手机 Termux 各一行即可），先只跑检查、只写日志。");
+    b.push("2 让它「成功不吵、失败才叫」：先改推送逻辑，再谈别的。");
+  }
+  b.push("");
+  b.push("这两件不做也不出事，但做了明天会轻松一点。");
+
+  var c = [];
+  c.push("今天明确不用管（写出来才敢不管）：");
+  c.push("· 不用看昨天的总账——一周看一次就够；");
+  c.push("· 不用回不着急的消息——统一放到 18:30 那三件里；");
+  c.push("· 不用研究新工具——手上这套还没跑顺，加一个就多一个漏；");
+  c.push("· 不用为「" + f.pain + "」焦虑——它今天已经在第一件里被处理了。");
+  c.push("");
+  c.push("装置明天该替你接的：" + f.device);
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

@@ -539,3 +539,7 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 验收：sitemap.xml 仍是合法 XML；条目数 12 → 14；线上可访问且含这两条新地址。
 边界：只加两行；不动下单页、agent.py、后端、老页面内容。
 状态：本条为欠条，提交后才允许改 sitemap.xml。
+
+@2027-01-02|page|done|sitemap.xml 追加 services/ 与 partner/（只加两条，原有不动）
+做法：在 </urlset> 前插入两条 url，lastmod 2027-01-02；原有 12 条一字未改。
+验证：xml 解析通过，url 条数 12 → 14；原有条目未删未改。

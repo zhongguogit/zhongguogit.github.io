@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>亲人类动物 · 行为模拟器（只在屏幕里试）</title>
+<meta name="description" content="把动物的攻击与躲避拆成可测的数字，在模拟里试训练方案。方案不合格就不许用到真动物身上。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.7;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .who{display:flex;gap:8px;flex-wrap:wrap}
+  .who button{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:7px 13px;
+    font-size:13px;font-family:inherit;cursor:pointer;color:#374151}
+  .who button.on{background:#111827;color:#fff;border-color:#111827}
+  .bars div{font-size:12.5px;color:#374151;margin-top:7px;display:flex;align-items:center;gap:8px}
+  .bars span.lab{width:74px;flex:none;color:#6b7280}
+  .track{flex:1;height:9px;background:#f3f4f6;border-radius:99px;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:99px;transition:width .18s}
+  .f{background:#dc2626}.t{background:#0f6b4f}.a{background:#2563eb}.s{background:#b45309}
+  .num{width:34px;text-align:right;color:#111827;font-variant-numeric:tabular-nums}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .acts button{border:1px solid #d1d5db;background:#fff;border-radius:10px;padding:10px 8px;
+    font-size:13.5px;font-family:inherit;cursor:pointer;color:#111827;text-align:left}
+  .acts button small{display:block;font-size:11.5px;color:#6b7280;margin-top:2px}
+  .acts button:disabled{opacity:.45;cursor:default}
+  .acts button.bad{border-color:#fecaca;color:#9b1c1c}
+  .log{font-size:12.5px;color:#4b5563;max-height:150px;overflow:auto}
+  .log div{padding:3px 0;border-bottom:1px dashed #eef0f2}
+  .log div:last-child{border-bottom:0}
+  .rep{background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .rep.no{border-color:#dc2626}
+  .rep h3{font-size:15px}
+  .rep .line{font-size:13.5px;color:#374151;padding:4px 0;border-bottom:1px dashed #e5e7eb}
+  .rep .line:last-of-type{border-bottom:0}
+  .rep button{margin-top:10px;width:100%;background:#111827;color:#fff;border:0;border-radius:10px;
+    padding:10px;font-size:14px;font-family:inherit;cursor:pointer}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+</style>
+</head>
+<body>
+<header>
+  <b>亲人类动物 · 行为模拟器</b>
+  <small>把「攻击」拆成恐惧与应激的数字，在屏幕里试方案；方案不合格，就不许用到真动物身上</small>
+</header>
+
+<main>
+  <div class="warn">
+    <b>先纠一句口径：</b>动物没有「恶意」。咬人、炸毛、躲、踢，多半是恐惧、疼痛、护食、护幼、护地盘。
+    能改的是<b>人的做法</b>，不是动物的性格。这个模拟器只做一件事：先在虚拟里把方案试坏一百次。
+  </div>
+
+  <div class="card">
+    <h3>一、选一个对象</h3>
+    <div class="who" id="who"></div>
+    <div style="font-size:12.5px;color:#6b7280;margin-top:8px">
+      四个对象都带着过去的坏经历。数字是我们的假设，不是测量值——它的用处是让你看见「哪种做法会让情况变坏」。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>二、现在四个数字（0–100）</h3>
+    <div class="bars">
+      <div><span class="lab">恐惧</span><span class="track"><i class="f" id="bf"></i></span><span class="num" id="nf">0</span></div>
+      <div><span class="lab">信任</span><span class="track"><i class="t" id="bt"></i></span><span class="num" id="nt">0</span></div>
+      <div><span class="lab">接近动机</span><span class="track"><i class="a" id="ba"></i></span><span class="num" id="na">0</span></div>
+      <div><span class="lab">应激负荷</span><span class="track"><i class="s" id="bs"></i></span><span class="num" id="ns">0</span></div>
+    </div>
+    <div style="font-size:12.5px;color:#6b7280;margin-top:9px">
+      第 <b id="rd">0</b> / 20 回合 · 应激峰值 <b id="pk">0</b> · 惩罚 <b id="pn">0</b> 次 · 退出通道 <b id="bk">0</b> 次
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>三、这一回合你做什么</h3>
+    <div class="acts" id="acts"></div>
+    <div style="font-size:12.5px;color:#6b7280;margin-top:9px">
+      提示：恐惧高的时候，任何靠近都会被记成威胁；先给退出通道，比给食物管用。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>四、发生了什么</h3>
+    <div class="log" id="log"><div>选好对象，点一个动作开始。</div></div>
+    <button id="reset" style="margin-top:10px;border:1px solid #d1d5db;background:#fff;border-radius:10px;padding:9px 13px;font-size:13px;font-family:inherit;cursor:pointer">重来一次</button>
+  </div>
+
+  <div id="out"></div>
+
+  <footer>
+    模拟器不含药物、器械、电击项圈，也不模拟「压制式服从」——那种方案在这里一律判不合格。<br>
+    真动物阶段必须有兽医或行为师在场；野生动物、濒危物种不在本模范围（法律与伦理都不允许）。<br>
+    <a href="animal.txt">为什么不做「翻译」</a> · <a href="../ai/">AI 特征库</a>
+  </footer>
+</main>
+
+<script>
+var SPECIES = [
+  {k:"dog",   n:"狗（曾被踢过）",   F:70, T:15, A:45, S:20, sense:1.0},
+  {k:"cat",   n:"猫（救助站来的）", F:65, T:10, A:30, S:25, sense:1.1},
+  {k:"parrot",n:"鹦鹉（转过三次手）",F:55, T:20, A:50, S:15, sense:0.9},
+  {k:"horse", n:"马（挨过打）",     F:75, T:10, A:35, S:25, sense:1.2}
+];
+
+var ACTS = [
+  {k:"back",  t:"后退两步，不看它", d:"给它一条退路（最常用，也最不起眼）", bad:0},
+  {k:"still", t:"站着不动，侧身",   d:"不当面盯着，降低压迫",           bad:0},
+  {k:"food",  t:"把食物放在远处",   d:"建立「人来了不等于坏事」",         bad:0},
+  {k:"step",  t:"靠近一步",         d:"只在恐惧低的时候才有用",           bad:0},
+  {k:"punish",t:"大声制止 / 拉绳",  d:"看起来立刻见效，实际最伤",         bad:1}
+];
+
+var st, rd, log, peakS, punishes, backs, over;
+
+function rand(){ return Math.random(); }
+function cl(x){ return Math.max(0, Math.min(100, Math.round(x))); }
+
+function init(i){
+  var s = SPECIES[i];
+  st = {F:s.F, T:s.T, A:s.A, S:s.S, sense:s.sense, name:s.n, idx:i};
+  rd = 0; log = []; peakS = st.S; punishes = 0; backs = 0; over = "";
+  document.getElementById("out").innerHTML = "";
+  render("开始。恐惧 " + st.F + "，信任 " + st.T + "。它现在把你当威胁，不是当坏人。");
+  paint();
+}
+
+function render(msg){
+  var box = document.getElementById("log");
+  box.innerHTML = log.map(function(x){ return "<div>" + x + "</div>"; }).join("") || "<div>" + msg + "</div>";
+  box.scrollTop = box.scrollHeight;
+}
+
+function paint(){
+  document.getElementById("nf").textContent = st.F;
+  document.getElementById("nt").textContent = st.T;
+  document.getElementById("na").textContent = st.A;
+  document.getElementById("ns").textContent = st.S;
+  document.getElementById("bf").style.width = st.F + "%";
+  document.getElementById("bt").style.width = st.T + "%";
+  document.getElementById("ba").style.width = st.A + "%";
+  document.getElementById("bs").style.width = st.S + "%";
+  document.getElementById("rd").textContent = rd;
+  document.getElementById("pk").textContent = peakS;
+  document.getElementById("pn").textContent = punishes;
+  document.getElementById("bk").textContent = backs;
+  var done = !!over;
+  Array.prototype.forEach.call(document.querySelectorAll("#acts button"), function(b){
+    b.disabled = done;
+  });
+}
+
+function act(k){
+  if(over) return;
+  rd++;
+  var a = null;
+  for(var i=0;i<ACTS.length;i++) if(ACTS[i].k === k) a = ACTS[i];
+  var line = "第 " + rd + " 回合 · " + a.t + "：";
+
+  if(k === "back"){
+    st.F -= 9 * st.sense; st.A += 1; st.S -= 5; st.T += 1; backs++;
+    line += "恐惧降，应激降，它记住了「人可以退」。";
+  } else if(k === "still"){
+    st.F -= 5; st.S -= 3; st.A += 0.5;
+    line += "你没逼近，它开始习惯你的存在。";
+  } else if(k === "food"){
+    if(st.F < 60){ st.A += 5; st.F -= 3; st.T += 2; line += "它吃了。这一步才算数——吃了就是接受了。"; }
+    else { st.F += 3; st.S += 2; line += "它没吃。恐惧太高时，食物就是威胁的一部分。"; }
+  } else if(k === "step"){
+    if(st.F < 40){ st.T += 3; st.A += 3; st.F -= 1; line += "它没退。这一步可以再走一次。"; }
+    else { st.F += 12 * st.sense; st.S += 8; st.T -= 2; line += "它退了、炸毛、低吼——你逼近得太早。"; }
+  } else if(k === "punish"){
+    st.F += 14 * st.sense; st.S += 16; st.T -= 8; st.A -= 4; punishes++;
+    line += "它停了。但这是「压住」，不是「变好」：恐惧和应激一起上去了。";
+  }
+
+  // 自然恢复：习惯化让恐惧缓慢下降；信任低时恐惧回弹
+  st.F -= 0.8;
+  if(st.T < 30) st.F += 0.7;
+  if(st.S > 0) st.S -= 0.6;
+  if(st.F > 60) st.S += 2;
+  if(st.T > 60) st.F -= 1;
+  st.F = cl(st.F); st.T = cl(st.T); st.A = cl(st.A); st.S = cl(st.S);
+  if(st.S > peakS) peakS = st.S;
+
+  if(st.F >= 85 || (st.S >= 70 && rand() < 0.5)){
+    var ev = st.F >= 85 ? "扑咬 / 猛冲" : "僵住不动、拒食";
+    st.S += 10; st.T -= 5;
+    st.F = cl(st.F); st.T = cl(st.T); st.S = cl(st.S);
+    line += " 事件：" + ev + "。";
+  }
+
+  log.push(line);
+  paint();
+
+  if(st.S >= 80){ over = "broken"; finish(); return; }
+  if(rd >= 20){ over = (st.F <= 25 && st.T >= 40 && st.S < 40) ? "pass" : "fail"; finish(); return; }
+  if(st.F <= 25 && st.T >= 40 && st.S < 40){ over = "pass"; finish(); return; }
+  render("");
+}
+
+function finish(){
+  var pass = over === "pass";
+  var red = [];
+  red.push(punishes > 0 ? "用了惩罚动作 " + punishes + " 次 —— 不合格" : "全程没用惩罚动作 —— 合格");
+  red.push(peakS <= 60 ? "应激峰值 " + peakS + "，没到伤身线 —— 合格" : "应激峰值 " + peakS + "，超过 60 —— 方案会让动物长期紧张");
+  red.push(backs >= 2 ? "给过 " + backs + " 次退出通道 —— 合格" : "退出通道只给了 " + backs + " 次 —— 太少，等于逼它硬扛");
+
+  var title, concl;
+  if(over === "pass"){
+    title = "结论：这个方案可以拿到真动物身上试（仍需兽医或行为师在场）";
+    concl = "20 回合内恐惧降到 " + st.F + "、信任到 " + st.T + "、应激 " + st.S + "。关键是没靠压制。";
+  } else if(over === "broken"){
+    title = "结论：不合格 —— 这是压制，不是改善";
+    concl = "应激负荷到 " + st.S + "，动物已经在硬扛。这种方案在真动物身上会变成突然攻击或崩溃。";
+  } else {
+    title = "结论：20 回合没做到，别急着上真动物";
+    concl = "恐惧 " + st.F + "、信任 " + st.T + "。要么回合不够，要么顺序错了：先退，再静，再食物，最后才靠近。";
+  }
+
+  var txt = "亲人类动物模拟器 · 报告\n对象：" + st.name + "\n回合：" + rd + " / 20\n"
+    + "恐惧 " + st.F + "｜信任 " + st.T + "｜接近动机 " + st.A + "｜应激 " + st.S + "（峰值 " + peakS + "）\n"
+    + "惩罚 " + punishes + " 次｜退出通道 " + backs + " 次\n"
+    + title + "\n" + concl + "\n福利红线：\n· " + red.join("\n· ")
+    + "\n说明：数字是模型假设，不是测量值；真动物阶段必须有人在场。";
+
+  var h = '<div class="rep' + (pass ? "" : " no") + '">';
+  h += '<h3>' + title + '</h3>';
+  h += '<div class="line">恐惧 ' + st.F + '｜信任 ' + st.T + '｜接近动机 ' + st.A + '｜应激 ' + st.S + '（峰值 ' + peakS + '）</div>';
+  h += '<div class="line">' + concl + '</div>';
+  red.forEach(function(r){ h += '<div class="line">· ' + r + '</div>'; });
+  h += '<div class="line" style="color:#6b7280">数字是模型假设，不是测量值。真动物阶段必须有兽医或行为师在场；野生动物不在范围内。</div>';
+  h += '<button id="cp">复制这份报告</button>';
+  h += '</div>';
+  document.getElementById("out").innerHTML = h;
+  document.getElementById("cp").onclick = function(){
+    var b = this, t = txt;
+    function ok(s){ b.textContent = s ? "已复制" : "复制失败：长按报告手动选"; setTimeout(function(){ b.textContent = "复制这份报告"; }, 1800); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ ok(1); }, function(){ ok(0); }); return; }
+    var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+    var r = false; try { r = document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta); ok(r);
+  };
+  paint();
+}
+
+var who = document.getElementById("who");
+SPECIES.forEach(function(s, i){
+  var b = document.createElement("button");
+  b.textContent = s.n;
+  b.onclick = function(){
+    Array.prototype.forEach.call(who.children, function(c){ c.className = ""; });
+    b.className = "on";
+    init(i);
+  };
+  who.appendChild(b);
+});
+
+var acts = document.getElementById("acts");
+ACTS.forEach(function(a){
+  var b = document.createElement("button");
+  if(a.bad) b.className = "bad";
+  b.innerHTML = a.t + "<small>" + a.d + "</small>";
+  b.onclick = function(){ act(a.k); };
+  acts.appendChild(b);
+});
+
+document.getElementById("reset").onclick = function(){
+  if(st) init(st.idx); else init(0);
+};
+
+init(0);
+who.children[0].className = "on";
+</script>
+</body>
+</html>

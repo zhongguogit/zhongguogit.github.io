@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纠错学校 · 老师没有教的那几件具体事</title>
+<meta name="description" content="不教道理，只改判断：六课对照「你以为 → 其实是 → 怎么办」，加一段能用的纠错指令。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case ol{margin:8px 0 0 18px;font-size:13.5px;color:#374151}
+  .case ol li{margin:5px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .les{border-bottom:1px dashed #e5e7eb;padding:10px 0}
+  .les:last-child{border-bottom:0}
+  .les .n{font-size:11.5px;color:#6b7280}
+  .les b{font-size:13.5px;color:#111827}
+  .les .wrong{color:#9b1c1c;font-size:13px;margin-top:3px}
+  .les .right{color:#0f6b4f;font-size:13px}
+  .les .do{color:#374151;font-size:13px}
+  .q3{background:#f9fafb;border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;
+    font-size:13.5px;margin:8px 0;color:#374151}
+  .q3 b{color:#111827}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  textarea,select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  textarea{min-height:78px;resize:vertical;line-height:1.6}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:330px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.sku{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>纠错学校 · 老师没有教的那几件具体事</b>
+  <small>不教道理，只改判断：你以为 → 其实是 → 怎么办</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张真单子（示例）</span>
+    <h2>第一份工作，三处没人告诉他的地方</h2>
+    <div class="q">「offer 上写月薪 8000，试用期 6 个月。入职后才发现社保按最低基数交，
+      人事说『试用期先不缴，转正一起补』。租房的时候房东要押二付三，另外每月 200 服务费。」</div>
+    <p style="font-size:13.5px;color:#374151">他要的不是安慰，是三句「哪不对、怎么说、要什么凭证」。我们收 199 元，三处纠错：</p>
+    <ol>
+      <li><b>社保基数。</b>按最低基数缴、而不是按实际工资缴，是常见的「省钱」做法，但不符合规定。
+        要做的不是吵，是要一张东西：书面确认缴费基数（工资条、社保缴费明细截图）。</li>
+      <li><b>「试用期先不缴社保」。</b>试用期是劳动关系的一部分，没有「先不缴」这一说。
+        说法就一句：「麻烦把社保起缴月份写进合同或邮件确认。」</li>
+      <li><b>押二付三 + 每月服务费。</b>押金与租金是常规，服务费必须写进合同、写清是干什么的；
+        不写清就可以要求去掉或写进合同再签。</li>
+    </ol>
+    <div class="res"><b>结果（示例）：</b>社保基数改按实际工资，公积金比例谈到 8%（每月多进 800 元）；
+      服务费去掉，一年少掏 2,400 元；拿到一封写清起缴月份的邮件。<br>
+      <b>我们收的钱：</b>199 元 · 三处纠错 + 三句能原样发出去的话。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：示例单，<b>我们未实测、也无真实客户</b>，金额为演示值。
+      具体是否合规、能谈到什么程度，各地口径不同，正式维权请找人社部门或专业人士——我们只做「指出哪不对、要什么凭证」。</div>
+  </div>
+
+  <div class="warn">
+    <b>这页不教成功学。</b>只教一种能力：听到一句话、看到一份文件，能立刻问三件事——
+    谁受益、最坏结果能不能承受、有没有一手来源或书面凭证。剩下的都是细节。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 六课（每课只有三行）</h3>
+
+    <div class="les">
+      <div class="n">第一课 · 钱</div>
+      <b>月薪 8000 ≠ 到手 8000</b>
+      <div class="wrong">你以为：谈好 8000，每月就能拿 8000。</div>
+      <div class="right">其实是：要问四个数——税前月薪、五险一金基数与比例、公积金比例、年终奖是否写进合同。</div>
+      <div class="do">怎么办：面试最后问一句「社保和公积金的基数是按实际工资吗」，把回答留成邮件或聊天文字。</div>
+    </div>
+
+    <div class="les">
+      <div class="n">第二课 · 合同</div>
+      <b>口头答应，等于没有</b>
+      <div class="wrong">你以为：领导拍胸脯说了，就算数。</div>
+      <div class="right">其实是：能当证据的只有三样——合同、盖章文件、双方确认的文字（含聊天记录）。</div>
+      <div class="do">怎么办：谈完立刻发一条「我理解的是……对吗」，对方回「对」就够了。</div>
+    </div>
+
+    <div class="les">
+      <div class="n">第三课 · 求职</div>
+      <b>简历不是写得全，是写得对岗</b>
+      <div class="wrong">你以为：把所有经历都写上，显得丰富。</div>
+      <div class="right">其实是：筛简历的人只看前三行——岗位关键词、一件事的结果、一个数字。</div>
+      <div class="do">怎么办：一个岗位一版简历，把 JD 里的词原样写进前三行，删掉与岗位无关的三段。</div>
+    </div>
+
+    <div class="les">
+      <div class="n">第四课 · 信息</div>
+      <b>搜到的第一条，常常不是真的</b>
+      <div class="wrong">你以为：搜索排第一、或者 AI 说得像模像样，就可信。</div>
+      <div class="right">其实是：要看三样——一手来源（原文/官网/文件）、发布时间、说这话的人有没有利益。
+        AI 也会编：斯坦福测过，连专门做法律的 AI 工具答错率都在 17%–33%。</div>
+      <div class="do">怎么办：任何要花钱、要签字、要发出去的信息，找一手来源核一遍；找不到就写「未核实」。</div>
+    </div>
+
+    <div class="les">
+      <div class="n">第五课 · 沟通</div>
+      <b>先说结论，再说依据，最后给选择</b>
+      <div class="wrong">你以为：把事情从头讲清楚，对方自然明白。</div>
+      <div class="right">其实是：对方只有 30 秒。先给结论，再给三条依据，最后给两个选项。</div>
+      <div class="do">怎么办：任何一条消息，第一行必须是「我要什么/结论是什么」，超过五行的先砍一半。</div>
+    </div>
+
+    <div class="les">
+      <div class="n">第六课 · 身体与情绪</div>
+      <b>「年轻扛得住」是最贵的错觉</b>
+      <div class="wrong">你以为：熬夜、久坐、外卖，等出问题再说。</div>
+      <div class="right">其实是：几项检查有明确阈值（血压、血脂、血糖、体重腰围），超过就该管，别等「有感觉」。</div>
+      <div class="do">怎么办：每年一次体检，把四项数字抄在一张纸上，和去年比；异常项找医生，不靠搜索自我诊断。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 纠错三问（什么事都能用）</h3>
+    <div class="q3"><b>一问：这句话、这份文件，谁受益？</b><br>
+      对方多赚的每一块，可能就是你多付的每一块。先找出受益方，再判断信息可不可信。</div>
+    <div class="q3"><b>二问：最坏结果是什么，我能不能承受？</b><br>
+      签字前先算最坏：赔多少、丢什么、多久能恢复。承受不了，就先别签，回去改条款。</div>
+    <div class="q3"><b>三问：有没有一手来源或书面凭证？</b><br>
+      没有凭证的承诺＝没有。要凭证不是不信任，是让双方都少扯皮。</div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 纠错器：把一段话丢进去，让它只挑错</h3>
+    <div class="fgrid">
+      <label>场景<select id="scene">
+        <option value="job" selected>求职 / 入职 / 离职</option>
+        <option value="rent">租房 / 押金 / 中介费</option>
+        <option value="buy">消费 / 退款 / 维权</option>
+        <option value="info">信息辨别（一条新闻或一段 AI 回答）</option></select></label>
+      <label>你听到的原话或看到的原文<textarea id="txt" placeholder="例：人事说试用期 6 个月，试用期先不缴社保，转正一起补。"></textarea></label>
+    </div>
+    <button class="btn" id="gen">生成纠错指令</button>
+    <div class="out" id="out">
+      <h3>① 纠错指令（复制给任何 AI，后面接你的原文）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制指令</button>
+      <h3>② 要求它按这四行回，别写成文章</h3>
+      <pre id="p2"></pre>
+      <h3>③ 这个场景最容易漏的一句</h3>
+      <pre id="p3"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 六课的作业（每课 15 分钟，做完才算学过）</h3>
+    <div class="les"><b>1 钱：</b>把上一份工资条拿出来，写下四个数：税前、社保基数、公积金比例、到手。缺哪个就去问哪个。</div>
+    <div class="les"><b>2 合同：</b>把最近一次「口头答应」的事，补一条文字确认发出去。</div>
+    <div class="les"><b>3 求职：</b>把简历前三行重写，塞进目标岗位的五个原词，删掉三段无关经历。</div>
+    <div class="les"><b>4 信息：</b>挑一条你今天转发的消息，找它的一手来源；找不到就在群里补一句「这条我没核到来源」。</div>
+    <div class="les"><b>5 沟通：</b>把今天最长的一条消息重写：第一行结论，三条依据，两个选项。</div>
+    <div class="les"><b>6 身体：</b>把去年体检的血压、血脂、血糖、腰围抄一张纸，标出异常项，约一次复查。</div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 收钱与验收</h3>
+    <div class="sku">
+      <div><b>A 一处纠错</b><br><em>29 元</em><br>一段话或一份文件，指出哪里不对 + 怎么说 + 要什么凭证。</div>
+      <div><b>B 三课</b><br><em>199 元</em><br>自选三课，各出一次作业批改 + 30 分钟通话。</div>
+      <div><b>C 季卡</b><br><em>999 元 / 季</em><br>随时发来问，每月一次复盘；不代做、不代签。</div>
+    </div>
+    <p style="font-size:13px;color:#374151;margin-top:9px">
+      <b>验收（一句话）：</b>交付后，你能不能说出「三个具体改动」——改哪句话、要哪张凭证、最坏情况是什么。
+      说不出来，就是我们没讲清，退钱。</p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不替代律师、医生、会计；不做法律意见、不做诊断、不做税务筹划。</div>
+    <div class="red-line">二、不编法条、判例、数据、政策；拿不准就写「未核实，请向主管部门确认」。</div>
+    <div class="red-line">三、不承诺结果（能谈到多少、能不能赢、能不能赔），只给判断与话术。</div>
+    <div class="red-line">四、不代写简历造假、不教伪造证明、不教对抗性话术去骗人。</div>
+    <div class="red-line">五、不收未成年人的个人信息与敏感资料；不打听与事无关的隐私。</div>
+    <div class="red-line">六、不卖焦虑：不制造「不学就完了」的紧迫感，不为卖课夸大风险。</div>
+  </div>
+
+  <div class="card">
+    <h3>出处与说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 法律 AI 工具出错率 17%–33%（Westlaw 辅助检索一项超过 34%），预注册实测，200+ 开放式法律问题
+      <a href="https://onlinelibrary.wiley.com/doi/10.1111/jels.12413">Journal of Empirical Legal Studies 2025</a>
+      <a href="https://hai.stanford.edu/news/ai-trial-legal-models-hallucinate-1-out-6-or-more-benchmarking-queries">Stanford HAI</a><br>
+      2 社保、试用期、押金与服务费的合规判断，本页只给方向与要凭证的做法，
+      <b>不写条文号、不下结论</b>；各地口径不同，正式维权请向人社部门、住建部门或专业人士确认（我们未逐条核对条文）。<br>
+      3 六课与三问是工作方法，不是研究结论；第一屏金额与结果均为示例，<b>我们未实测</b>。<br>
+      4 与 <a href="./contract.html">合同避坑 24 条</a> 配合用：那边看条款，这边改判断。
+    </div>
+  </div>
+
+  <footer>
+    本页不构成法律、医疗、税务意见，不承诺结果。<br>
+    <a href="./contract.html">合同避坑 24 条</a> ·
+    <a href="./money.html">花钱变赚钱</a> ·
+    <a href="./jielong.html">接龙神器</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var SC = {
+  job:{n:"求职 / 入职 / 离职", miss:"最常漏的是「书面」两个字：口头答应的社保基数、试用期、年终奖，全都要一条文字确认，否则等于没有。"},
+  rent:{n:"租房 / 押金 / 中介费", miss:"最常漏的是「这笔钱是干什么的」：服务费、清洁费、维修费，问清用途并写进合同；不写清就不签。"},
+  buy:{n:"消费 / 退款 / 维权", miss:"最常漏的是「证据链」：订单截图、商品问题照片、与客服的聊天记录，三样齐全再谈退款，别只打电话。"},
+  info:{n:"信息辨别", miss:"最常漏的是「时间与来源」：三年前的旧闻、被别人剪过的截图、没有署名的『据说』，都先当未核实。"}
+};
+
+function gen(){
+  var s = SC[$("scene").value];
+  var t = $("txt").value.trim() || "（把原话或原文粘在这里）";
+
+  var a = [];
+  a.push("你是纠错教练，不是律师、不是医生、不是会计。你不安慰我，只挑错。");
+  a.push("场景：" + s.n);
+  a.push("我要核的原文/原话：" + t);
+  a.push("");
+  a.push("硬性禁令：");
+  a.push("1. 不引法条编号、不举判例——你引的大概率是错的。只说「这不符合通行做法/这有风险」。");
+  a.push("2. 不编数据、不编政策、不编别人的案例。");
+  a.push("3. 不做医疗诊断、不给用药建议。");
+  a.push("4. 不承诺结果（能谈到多少、能不能退），不说「你放心」。");
+  a.push("5. 不替我做决定，只给判断与下一步。");
+  a.push("");
+  a.push("任务：指出这段话里（1）事实层面的错误或风险；（2）对方可能获得的好处（谁受益）；");
+  a.push("（3）我手里缺哪张凭证。最后给出一句我可以原样发出去的话。");
+
+  var b = [];
+  b.push("请严格按这四行回，不要写成文章，不要加小标题：");
+  b.push("");
+  b.push("1. 哪里不对：把有问题的那一句原样引出来，一句话说清问题。");
+  b.push("2. 为什么：用大白话讲后果，不引条文；如果是「常见但未必违法」，要明确区分。");
+  b.push("3. 正确说法：给一句我能直接发出去的话（不超过 60 字，语气正常，不吵架）。");
+  b.push("4. 要什么凭证：列出 1–3 样具体东西（哪张纸、哪条记录、哪个截图），拿不到就写「拿不到，需向主管部门确认」。");
+
+  var c = [];
+  c.push("【" + s.n + "】");
+  c.push(s.miss);
+  c.push("");
+  c.push("三问自查：谁受益？最坏结果能不能承受？有没有一手来源或书面凭证？");
+  c.push("我们未实测：以上是判断方法，不构成法律、医疗或税务意见。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

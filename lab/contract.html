@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合同避坑 · 24 条清单 + 一段能用的审查指令</title>
+<meta name="description" content="不做法律意见，只做风险清单：24 条最常见的合同坑，每条给原文样子、风险、改法；再用一段指令让任何 AI 逐条定位。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case ol{margin:8px 0 0 18px;font-size:13.5px;color:#374151}
+  .case ol li{margin:5px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .grp{font-size:12.5px;color:#6b7280;margin:12px 0 4px;letter-spacing:.04em}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .bad{color:#9b1c1c}
+  .good{color:#0f6b4f}
+  .lv{display:inline-block;font-size:11px;border-radius:5px;padding:1px 6px;margin-right:5px;
+    background:#fef2f2;color:#9b1c1c;border:1px solid #fecaca}
+  .lv.i{background:#fffbeb;color:#92400e;border-color:#fcd34d}
+  .lv.n{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;font-size:14px;
+    font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .checks label{display:flex;gap:7px;align-items:flex-start;font-size:13px}
+  .checks input{width:17px;height:17px;margin-top:3px;flex:none}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none}
+  .out h4{font-size:13.5px;margin:12px 0 5px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.sku{grid-template-columns:1fr 1fr 1fr}.fgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>合同避坑 · 24 条清单</b>
+  <small>不做法律意见，只做风险清单：哪儿有坑、为什么是坑、改成什么、哪条必须争</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张真单子（示例）</span>
+    <h2>18 页的入驻协议，坑在附件第 3 条</h2>
+    <div class="q">「平台发来的协议，正文看着挺正常，我签了。
+      后来货款压了 90 天，我现金流断了才知道，附件里写着『甲方有权根据运营情况调整结算周期』。」</div>
+    <p style="font-size:13.5px;color:#374151">他是做小五金的，18 页协议，正文 12 页看着没问题，坑在附件和表格里。
+      我们收 199 元，出三页清单：</p>
+    <ol>
+      <li><b>逐条定位，不给整体评价。</b>不写「这份合同基本没问题」——那句话最坑人。
+        18 页扫出 12 条风险，标出位置：正文第 7 条、附件二第 3 条、价格表脚注。</li>
+      <li><b>分三档：致命 / 重要 / 提示。</b>12 条里 3 条致命：单方调结算周期、扣款无上限、管辖地在对方所在地。</li>
+      <li><b>每条给可以直接替换的句子。</b>不说「建议协商」，而是给一句能发过去的话：
+        「结算周期调整需双方书面确认，提前 30 天通知，已确认订单不受影响。」</li>
+    </ol>
+    <div class="res"><b>结果：</b>拿去谈，改掉 2 条（结算周期、扣款上限），第 3 条（管辖地）谈到互相让步没成，但他知道了风险在哪。<br>
+      <b>我们收的钱：</b>199 元 · 三页清单 · 一次 30 分钟通话。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：这是演示流程的示例单，<b>我们未实测、也无真实客户</b>。
+      真做的时候，客户信息要脱敏，原文只截取有风险的句子，不整份外传。</div>
+  </div>
+
+  <div class="warn">
+    <b>先把边界说死：</b>我们不是律师，不出法律意见、不代签、不承诺「审过就没问题」。
+    我们做的是把 24 条常见坑逐条对一遍，给出改法和谈判优先级；金额大、结构复杂的合同，必须再找律师复核一遍。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 直接让 AI 审合同，会栽在四个地方</h3>
+    <div class="pit"><b>1 它会编法条和判例。</b>斯坦福的实测：连专门做法律的 AI 工具（Lexis+ AI、Westlaw 的辅助检索）
+      答错的比率都在 <span class="bad">17%–33%</span>，Westlaw 那一项超过 <span class="bad">34%</span>。
+      所以我们的指令里有一条硬禁令：<span class="good">不引条文号、不举判例</span>，只说「这句话会带来什么后果」。</div>
+    <div class="pit"><b>2 它会漏附件。</b>正文干净、坑在附件和价格表脚注——这是最常见的情形。
+      所以指令里要求：<span class="good">正文、附件、表格、脚注一起看，逐份列清单</span>，缺一份就停下来说缺。</div>
+    <div class="pit"><b>3 它把商业条款当法律风险讲。</b>账期、单价、验收标准、扣款，这些才是真金白银；
+      只讲「请咨询专业律师」等于没干活。</div>
+    <div class="pit"><b>4 它爱给整体结论。</b>「该合同总体合规」——这种话一句都不能出现在交付里。
+      只许逐条：位置 → 原文 → 风险 → 改法 → 优先级。</div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 24 条坑清单（照着对，一条一条过）</h3>
+    <p style="font-size:12.5px;color:#6b7280;margin-bottom:4px">
+      每条格式：原文长什么样 → 风险是什么 → 怎么改。标记：<span class="lv">致命</span>不签或必须改；
+      <span class="lv i">重要</span>争取改；<span class="lv n">提示</span>知道就行。</p>
+
+    <div class="grp">一 · 钱（六条）</div>
+    <div class="pit"><span class="lv">致命</span><b>1 账期太长</b><br>
+      原文：<span class="bad">「验收合格后 90 日内付款」「月结 90 天」</span><br>
+      风险：你先垫料、垫工、垫税，等于给对方无息贷款。<br>
+      改法：<span class="good">预付 30% + 验收付 60% + 质保 10%；账期不超过 45 天；逾期按日万分之五计。</span></div>
+    <div class="pit"><span class="lv">致命</span><b>2 单方调价 / 调结算周期</b><br>
+      原文：<span class="bad">「甲方有权根据市场情况调整价格或结算周期，通知即生效」</span><br>
+      风险：你的成本、回款全在对方手里，签的是一张空白支票。<br>
+      改法：<span class="good">调整需双方书面确认，提前 30 天通知，已确认订单不受影响。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>3 扣款无上限</b><br>
+      原文：<span class="bad">「甲方有权从应付货款中扣除由此造成的一切损失」</span><br>
+      风险：扣多少、凭什么扣，全由对方说。<br>
+      改法：<span class="good">扣款须书面通知并附依据；单次不超过对应订单金额 10%；争议部分不影响无争议部分付款。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>4 保证金退还条件模糊</b><br>
+      原文：<span class="bad">「合作终止后 90 日内退还，扣除相关费用」</span><br>
+      风险：「相关费用」是无限口袋。<br>
+      改法：<span class="good">退还期限 30 日内；扣费项目逐项列明；逾期按日万分之五计息。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>5 先开票后付款</b><br>
+      原文：<span class="bad">「乙方开具全额发票后，甲方启动付款流程」</span><br>
+      风险：你先垫税，且「启动流程」不等于付款。<br>
+      改法：<span class="good">按进度开票、票款同步；付款时间与开票脱钩。</span></div>
+    <div class="pit"><span class="lv n">提示</span><b>6 单价含不含税、谁付运费</b><br>
+      原文：<span class="bad">「单价 100 元/件」</span>（没写含税与运费）<br>
+      改法：<span class="good">写明含 13% 增值税专用发票、运费承担方、包装与装卸责任。</span></div>
+
+    <div class="grp">二 · 责任（四条）</div>
+    <div class="pit"><span class="lv">致命</span><b>7 无限责任</b><br>
+      原文：<span class="bad">「乙方承担由此给甲方造成的全部损失」</span><br>
+      风险：赔偿没有天花板，一次事故吃掉全部利润。<br>
+      改法：<span class="good">赔偿以合同总额（或该订单金额）为上限；排除间接损失、可得利益、商誉损失。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>8 为别人的错兜底</b><br>
+      原文：<span class="bad">「乙方对其合作方、员工的行为承担连带责任」</span><br>
+      改法：<span class="good">仅对自身直接过错负责；分包方责任以其合同金额为限。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>9 违约金比例过高</b><br>
+      原文：<span class="bad">「违约方支付合同总额 30% 违约金」</span><br>
+      风险：可能被法院调减，但先被扣走的是你的现金流。<br>
+      改法：<span class="good">按日万分之五，累计不超过合同总额 10%。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>10 单向免责</b><br>
+      原文：<span class="bad">「因甲方原因导致的延误，甲方不承担责任」</span><br>
+      改法：<span class="good">免责对等，且「甲方原因」逐项列举（如未按期提供物料、未按期确认图纸）。</span></div>
+
+    <div class="grp">三 · 变更与终止（四条）</div>
+    <div class="pit"><span class="lv">致命</span><b>11 单方变更权</b><br>
+      原文：<span class="bad">「甲方可随时修改本协议及附件，通知后生效」</span><br>
+      改法：<span class="good">变更须双方书面签署；异议期 15 天；重大变更我方有权无责退出并按已完成部分结算。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>12 自动续约</b><br>
+      原文：<span class="bad">「期满前 30 日未提出书面异议，自动续约一年」</span><br>
+      风险：忘一次，再锁一年。<br>
+      改法：<span class="good">续约需双方书面确认，不设默示续约。</span></div>
+    <div class="pit"><span class="lv">致命</span><b>13 随时终止且不补偿</b><br>
+      原文：<span class="bad">「甲方可提前 7 日通知终止，无需承担任何责任」</span><br>
+      风险：备好的货、招的人全砸手里。<br>
+      改法：<span class="good">提前 30 天书面通知；已投入按实际结算；无理由终止支付不低于三个月服务费的补偿。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>14 排他 / 竞业过宽</b><br>
+      原文：<span class="bad">「合作期内乙方不得与任何同类平台合作」</span><br>
+      改法：<span class="good">限定品类与区域；期限不超过合作期；超出合理范围部分不生效。</span></div>
+
+    <div class="grp">四 · 交付与验收（四条）</div>
+    <div class="pit"><span class="lv">致命</span><b>15 验收标准是「甲方满意」</b><br>
+      原文：<span class="bad">「质量应符合甲方要求」</span><br>
+      风险：对方永远可以说「不满意」，你永远收不到尾款。<br>
+      改法：<span class="good">列明量化指标、抽检比例、判定方法、争议时的第三方检测机构。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>16 默示验收对谁有利</b><br>
+      原文：<span class="bad">「交付后 3 日内未反馈视为验收合格」</span><br>
+      提示：这条对我方（乙方）有利；若我方是甲方，要改成 7–10 个工作日并保留异议权。看清自己站哪边。</div>
+    <div class="pit"><span class="lv i">重要</span><b>17 验收期限没写</b><br>
+      原文：<span class="bad">「甲方验收合格后付款」</span>——但没写多久验收<br>
+      改法：<span class="good">7 个工作日内完成验收；逾期未提异议视为合格。</span></div>
+    <div class="pit"><span class="lv n">提示</span><b>18 交付范围无边界</b><br>
+      原文：<span class="bad">「乙方提供必要的技术支持」</span><br>
+      改法：<span class="good">写明次数、时长、响应时间（如 4 小时响应）、超范围按 X 元/小时计。</span></div>
+
+    <div class="grp">五 · 知识产权与数据（三条）</div>
+    <div class="pit"><span class="lv">致命</span><b>19 成果归属一刀切</b><br>
+      原文：<span class="bad">「乙方在本项目中形成的全部成果归甲方所有」</span><br>
+      风险：连你原有的工具、模板、代码库都被划走。<br>
+      改法：<span class="good">区分背景知识产权与项目成果：成果归甲方，我方原有工具、通用方法保留并可复用。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>20 商标与宣传授权无期限</b><br>
+      原文：<span class="bad">「甲方有权使用乙方商标用于宣传推广」</span><br>
+      改法：<span class="good">限定渠道、地域、期限；可随时书面撤回；不得用于暗示背书。</span></div>
+    <div class="pit"><span class="lv">致命</span><b>21 数据与保密没有边界</b><br>
+      原文：<span class="bad">「双方对合作中知悉的信息保密」</span><br>
+      改法：<span class="good">保密期限 3 年（商业秘密可更长）；排除已公开信息与法定披露；数据处理写清目的、范围、是否跨境、能否用于训练。</span></div>
+
+    <div class="grp">六 · 争议与管辖（三条）</div>
+    <div class="pit"><span class="lv">致命</span><b>22 管辖地在外地</b><br>
+      原文：<span class="bad">「争议由甲方所在地人民法院管辖」</span><br>
+      风险：一趟差旅加律师费，可能比你要的货款还多，等于放弃维权。<br>
+      改法：<span class="good">被告所在地、合同履行地，或双方所在地二选一。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>23 仲裁机构写得不明</b><br>
+      原文：<span class="bad">「提交仲裁委员会仲裁」</span>（没写哪一家）<br>
+      风险：条款可能因约定不明而无效，白写。<br>
+      改法：<span class="good">写机构全称与规则，例如「上海国际经济贸易仲裁委员会按其现行规则仲裁」。</span></div>
+    <div class="pit"><span class="lv i">重要</span><b>24 没写送达地址与律师费</b><br>
+      原文：<span class="bad">（整份合同没有送达条款）</span><br>
+      改法：<span class="good">约定送达地址与电子送达邮箱；违约方承担律师费、保全费、差旅费。</span></div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 审查装配台：选完复制两段话，粘给任何 AI</h3>
+    <div class="fgrid">
+      <label>合同类型<select id="kind">
+        <option value="platform" selected>平台入驻 / 供应商协议</option>
+        <option value="buy">采购供货合同</option>
+        <option value="service">服务外包合同</option>
+        <option value="lease">房屋 / 设备租赁</option>
+        <option value="labor">劳动 / 劳务合同</option>
+        <option value="nda">保密协议 NDA</option></select></label>
+      <label>我方身份<select id="side">
+        <option value="b" selected>乙方（收钱、供货、干活的一方）</option>
+        <option value="a">甲方（付钱、收货的一方）</option>
+        <option value="p">个人（劳动者、租客、个体）</option></select></label>
+      <label>合同金额<select id="amt">
+        <option value="s">10 万以内</option>
+        <option value="m" selected>10 万–100 万</option>
+        <option value="l">100 万以上</option></select></label>
+      <label>看得最重的<select id="focus">
+        <option value="money" selected>钱（账期、扣款、调价）</option>
+        <option value="risk">责任（赔偿上限、违约金）</option>
+        <option value="exit">退出（终止、续约、排他）</option>
+        <option value="ip">知识产权与数据</option></select></label>
+    </div>
+    <button class="btn" id="build">生成审查指令</button>
+
+    <div class="out" id="out">
+      <h4>① 审查指令（整段复制，粘给 AI，再接合同全文或截图）</h4>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制审查指令</button>
+      <h4>② 输出格式（要求它按这个表出，不许自由发挥）</h4>
+      <pre id="p2"></pre>
+      <h4>③ 这类合同要额外盯的地方</h4>
+      <pre id="p3"></pre>
+      <p style="font-size:12px;color:#6b7280;margin-top:8px">
+        AI 出的是初稿。你要做的是：把「致命」那几条挑出来，逐条打勾，再决定哪条去谈。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 怎么收钱（三档，交付物写死）</h3>
+    <div class="sku">
+      <div><b>A 体检</b><br><em>29 元</em><br>
+        AI 过一遍 + 人工挑 5 条最要命的，一页纸。<br>适合：签不签还没定。</div>
+      <div><b>B 逐条清单</b><br><em>199 元</em><br>
+        24 条全过，三页表（位置/原文/风险/改法/优先级）+ 30 分钟通话。<br>适合：已经在谈。</div>
+      <div><b>C 陪谈</b><br><em>999 元</em><br>
+        清单 + 谈判话术（每条给你一句话怎么开口）+ 会后修订对照表。<br>适合：金额大、对方强势。</div>
+    </div>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:9px">
+      成本：一份合同的阅读时间 + 一张表。不压货、不垫钱、不需要资质（因为我们不出法律意见）。
+      这三个价是我们自己定的，<b>不是市场调研价</b>。</p>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 怎么算审得合格（可测的四项）</h3>
+    <div class="pit"><b>一、致命条数</b>：每份合同必须报出致命条数。报 0 条要说明为什么（真的没有，还是没看附件）。</div>
+    <div class="pit"><b>二、位置可核</b>：每条都带位置（第几条/第几页/哪个附件），能让人翻回去找到原文。</div>
+    <div class="pit"><b>三、改法可替</b>：每条给一句能直接替换的话，不是「建议协商」。</div>
+    <div class="pit"><b>四、客户能复述</b>：交付后问一句「哪三条不能签」，他答得出来，才算交付完；答不出来，是清单写得不好。</div>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不做法律意见、不判断合同是否有效、不解释法条。要这些，请律师。</div>
+    <div class="red-line">二、不代签、不代盖章、不代替对方谈判出席。</div>
+    <div class="red-line">三、不承诺「审过就没问题」。能承诺的只有：24 条过完、每条有位置、有改法。</div>
+    <div class="red-line">四、不接诉讼、仲裁代理，不写诉状。</div>
+    <div class="red-line">五、不接金额巨大或结构复杂的合同（比如股权、担保、涉外），这类直接建议找律师，钱不赚。</div>
+    <div class="red-line">六、客户资料脱敏，原文不外传、不上传公网模型；只用本地或客户自己的账号跑。</div>
+  </div>
+
+  <div class="card">
+    <h3>出处</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 法律 AI 工具实测：Lexis+ AI 与 Ask Practical Law AI 出错率超过 17%，Westlaw AI-Assisted Research 超过 34%，
+      论文给的整体区间是 17%–33%（预注册研究，200+ 开放式法律问题）
+      <a href="https://onlinelibrary.wiley.com/doi/full/10.1111/jels.12413">Journal of Empirical Legal Studies 2025</a>
+      <a href="https://hai.stanford.edu/news/ai-trial-legal-models-hallucinate-1-out-6-or-more-benchmarking-queries">Stanford HAI 报道</a><br>
+      2 同论文预印本（可免费读）
+      <a href="https://arxiv.org/abs/2405.20362v1">arXiv 2405.20362</a><br>
+      3 24 条里的条款逻辑属商务常识与《民法典》合同编的通行理解；
+      <b>我们刻意不引条文号</b>——一是避免误导，二是这类引用必须由律师核（我们未逐条核对条文）
+    </div>
+  </div>
+
+  <footer>
+    本页不是法律意见，不替代律师。<br>
+    第一屏是示例单，数据为演示值，<b>我们未实测</b>。<br>
+    <a href="./trans.html">多语言翻译装配台</a> ·
+    <a href="./bone.html">骨骼健康 · 一张 29 元的单子</a> ·
+    <a href="./kind.html">亲人类动物行为模拟器</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var KIND = {
+  platform:{n:"平台入驻 / 供应商协议", tips:[
+    "重点看结算周期与「甲方有权调整」的条款——这两条决定你的现金流。",
+    "看扣款条款有没有上限，罚款是不是可以直接从货款里划。",
+    "看排他与「不得与其他平台合作」的范围，是品类、区域还是全部。",
+    "看附件与价格表脚注：坑八成在这里，正文往往写得很客气。"]},
+  buy:{n:"采购供货合同", tips:[
+    "看验收标准是不是「符合甲方要求」这种无法判定的写法。",
+    "看数量、批次、交期与违约的对应关系：迟一天罚多少、上限多少。",
+    "看价格是否含税含运、原材料涨价时能不能调。",
+    "看质保期与质保金比例、退还条件。"]},
+  service:{n:"服务外包合同", tips:[
+    "看服务范围与「必要的支持」这类无法计量的表述。",
+    "看付款节点是否与可验证的交付物绑定（不是与「满意」绑定）。",
+    "看人员条款：能不能换人、驻场、加班怎么算。",
+    "看成果归属：你原有的工具与方法是否被一并划走。"]},
+  lease:{n:"房屋 / 设备租赁", tips:[
+    "看押金退还条件与扣减项目是否逐项列明。",
+    "看提前退租与续租条款，尤其是「自动续租」。",
+    "看维修责任划分：主体结构、设备大修、日常损耗。",
+    "看涨租机制与涨幅上限。"]},
+  labor:{n:"劳动 / 劳务合同", tips:[
+    "看试用期长度与试用期工资是否合规（同岗位的八成是常见下限）。",
+    "看竞业限制的范围、期限与补偿——没有补偿的竞业限制，签了也难执行。",
+    "看加班与调休的算法、工资构成（基本工资压低会影响所有补偿）。",
+    "看解除条件与赔偿约定，注意「严重违反规章制度」是否被写得很宽。"]},
+  nda:{n:"保密协议 NDA", tips:[
+    "看保密范围是否包含「已知悉的一切信息」这种无限口袋。",
+    "看期限：三年是常见做法，永久保密要问清是否真有商业秘密。",
+    "看例外：已公开信息、独立开发、法定披露，这三条例外必须有。",
+    "看违约后果：是否直接约定高额违约金，而没有实际损失证明。"]}
+};
+
+var SIDE = {
+  a:{n:"甲方（付钱、收货的一方）", len:"我方作为甲方，重点在交付能否达标、验收与追责是否可执行"},
+  b:{n:"乙方（收钱、供货、干活的一方）", len:"我方作为乙方，重点在回款、扣款、单方变更与我方责任上限"},
+  p:{n:"个人（劳动者、租客、个体）", len:"我方是个人，处于相对弱势，重点在解除条件、押金与竞业限制"}
+};
+
+var FOCUS = {
+  money:"钱：账期、扣款、调价、押金、税费、发票",
+  risk:"责任：赔偿上限、违约金比例、免责范围、连带责任",
+  exit:"退出：单方终止、自动续约、排他、竞业、退出补偿",
+  ip:"知识产权与数据：成果归属、背景知产、许可范围、数据用途与跨境"
+};
+
+function build(){
+  var kind = KIND[$("kind").value];
+  var side = SIDE[$("side").value];
+  var amt = $("amt").value;
+  var amtTxt = amt === "s" ? "10 万以内" : (amt === "m" ? "10 万–100 万" : "100 万以上");
+  var focus = FOCUS[$("focus").value];
+
+  var a = [];
+  a.push("你是商务合同的风险审阅员，不是律师，也不做法律意见。");
+  a.push("任务：逐条找出下面这份" + kind.n + "里对我方不利的条款，给出位置、风险、改法。");
+  a.push("我方身份：" + side.n + "。" + side.len + "。");
+  a.push("合同金额区间：" + amtTxt + "。金额越大，越要盯赔偿上限与管辖。");
+  a.push("最看重：" + focus + "。");
+  a.push("");
+  a.push("硬性禁令（违反任何一条，这次输出作废）：");
+  a.push("1. 不引任何法条编号、司法解释编号、判例名称——你引的大概率是错的。只说「这句话会带来什么后果」。");
+  a.push("2. 不给整体评价。禁止出现「该合同总体合规」「基本没有问题」这类句子。");
+  a.push("3. 不判断合同是否有效，不判断能不能签。");
+  a.push("4. 不许猜。条款没写就写「未约定」，不要替对方补。");
+  a.push("");
+  a.push("必须做到：");
+  a.push("5. 正文、全部附件、价格表、脚注、表格一起看；缺哪份就明确说「缺附件 X，无法判断」，然后停下。");
+  a.push("6. 每条都给准确位置（第几条/第几页/哪个附件），能让人翻回去找到原文。");
+  a.push("7. 每条都给一句可以直接替换进合同的改写句，不要写「建议协商」。");
+  a.push("8. 每条标风险等级：致命（不改就别签）/ 重要（要争）/ 提示（知道就行）。");
+  a.push("9. 最后给一张「必争清单」，按谈判优先级排序，最多 5 条。");
+  a.push("");
+  a.push("—— 以下是合同全文或截图 ——");
+
+  var b = [];
+  b.push("请按这张表输出，一条一行，不要自由发挥：");
+  b.push("");
+  b.push("序号 | 位置 | 原文摘录（照抄，别改写） | 等级（致命/重要/提示） | 为什么有风险（一句话大白话） | 改法（可直接替换的句子） | 谈判优先级（必争/可让/放弃）");
+  b.push("");
+  b.push("表格之后另起一段，写三行：");
+  b.push("1. 致命 N 条，分别是第几号；");
+  b.push("2. 我最该先谈的是哪一条，为什么；");
+  b.push("3. 这份合同我还没看到的部分（附件/页数），如果有，列出来。");
+
+  var c = [];
+  c.push("【" + kind.n + " · 我方是" + side.n.split("（")[0] + "】");
+  kind.tips.forEach(function(t, i){ c.push((i + 1) + ". " + t); });
+  c.push("");
+  c.push("金额 " + amtTxt + " 的额外提醒：" +
+    (amt === "l" ? "赔偿上限、担保、管辖、税务，这四项必须律师复核。" :
+      amt === "m" ? "赔偿上限与账期是这一档最容易吃掉全年利润的两条。" :
+        "小金额也照样看账期与扣款——亏的都是小单。"));
+  c.push("我们不是律师：致命条款谈之前，让对方公司出书面确认；金额大的，再找律师看一遍。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("c2").onclick = function(){ copyText(b.join("\n") + "\n\n" + c.join("\n"), $("c2")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("build").onclick = build;
+</script>
+</body>
+</html>

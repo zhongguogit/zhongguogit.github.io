@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商人漏洞自查 · 30 项打分，先修要命的那几条</title>
+<meta name="description" content="小老板挨罚与亏钱，八成不在战略，在证照、台账、私户收款、合同这四件小事。30 项逐条打分，出漏洞单与 30 天整改顺序。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case ol{margin:8px 0 0 18px;font-size:13.5px;color:#374151}
+  .case ol li{margin:5px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .grp{font-size:12.5px;color:#6b7280;margin:12px 0 4px;letter-spacing:.04em}
+  .q{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:#374151;
+    border-bottom:1px dashed #eef0f2;padding:8px 0}
+  .q:last-child{border-bottom:0}
+  .q .t{flex:1}
+  .q select{width:88px;flex:none;border:1px solid #d1d5db;border-radius:8px;padding:5px 6px;
+    font-size:12.5px;font-family:inherit;background:#fff;color:#111827}
+  .w5{display:inline-block;font-size:10.5px;border-radius:4px;padding:0 5px;margin-right:5px;
+    background:#fef2f2;color:#9b1c1c;border:1px solid #fecaca;vertical-align:1px}
+  .w3{display:inline-block;font-size:10.5px;border-radius:4px;padding:0 5px;margin-right:5px;
+    background:#fffbeb;color:#92400e;border:1px solid #fcd34d;vertical-align:1px}
+  .w1{display:inline-block;font-size:10.5px;border-radius:4px;padding:0 5px;margin-right:5px;
+    background:#f3f4f6;color:#4b5563;border:1px solid #e5e7eb;vertical-align:1px}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;
+    padding:13px 14px;margin:10px 0}
+  .out.bad{border-color:#dc2626}
+  .out.mid{border-color:#b45309}
+  .out h3{font-size:15px;margin-bottom:6px}
+  .out .line{font-size:13.5px;color:#374151;padding:5px 0;border-bottom:1px dashed #e5e7eb}
+  .out .line:last-of-type{border-bottom:0}
+  .out .line b{color:#111827}
+  .bar{height:12px;background:#f3f4f6;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;border-radius:99px;background:#0f6b4f;transition:width .2s}
+  .bar i.bad{background:#dc2626}.bar i.mid{background:#b45309}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;font-size:14px;
+    font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.sku{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>商人漏洞自查 · 30 项</b>
+  <small>先查会挨罚、会被欠、会被扣的那几条；大道理一律不查</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张真单子（示例）</span>
+    <h2>罚的不是假货，是两瓶过期酸奶和两张过期健康证</h2>
+    <div class="q">「我一直以为被罚是因为卖假货。结果来检查，翻出来两瓶过期三天的酸奶，
+      还有两个员工的健康证过期两个月。罚了 5000，停业整改两天。」</div>
+    <p style="font-size:13.5px;color:#374151">小超市，两个店员，一天流水三四千。我们收 199 元，做三件事：</p>
+    <ol>
+      <li><b>30 项逐条打分。</b>他自评「差不多都做了」，实际查出 9 个漏洞，5 个是致命项：
+        临期没设专区、进货台账是手写便签、健康证没设提醒、收款混在个人码、冷柜温度没记录。</li>
+      <li><b>排 30 天整改顺序。</b>先修「当天能修、下次检查必看」的五项，再修台账与票据；
+        台账这种要攒三周的，第一天就开个头。</li>
+      <li><b>做一张「检查来了拿什么」的单子。</b>把要交的东西提前装进一个文件袋：
+        许可、健康证、进货票据、温度记录、处置记录。被查时不用满屋翻。</li>
+    </ol>
+    <div class="res"><b>结果：</b>两个月后再来检查，只问了两句就走了。<br>
+      <b>我们收的钱：</b>199 元 · 一次 40 分钟 + 一张整改单 + 一个文件袋清单。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：这是演示流程的示例单，<b>我们未实测、也无真实客户</b>；罚款金额与情形为示例写法，
+      各地执法尺度不同，以当地监管部门为准。</div>
+  </div>
+
+  <div class="warn">
+    <b>边界先说死：</b>我们不做代办证、不代账、不做假账、不教你绕监管。
+    自查是把「会被罚、会被欠、会被扣」的项列出来，让你自己排顺序去修。
+    涉税与涉刑的事，找税务师和律师，我们不接。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 为什么商人自查总漏（四个真实原因）</h3>
+    <div class="q"><span class="t"><b>1 只盯大风险，不盯证照小事。</b>
+      假货、走私谁都知道不能碰；过期健康证、没设临期专区，天天在眼前，反而看不见。</span></div>
+    <div class="q"><span class="t"><b>2 不知道要留什么证据。</b>
+      检查要的是「拿得出来」：台账、票据、温度记录、处置记录。做过但没留痕，等于没做。</span></div>
+    <div class="q"><span class="t"><b>3 私户收款觉得没事。</b>
+      流水混着生活开销，一旦要举证收入、要开发票、要应对核查，全说不清。</span></div>
+    <div class="q"><span class="t"><b>4 合同签完就锁抽屉。</b>
+      账期、验收、扣款条款不看，等到被欠钱才翻出来，那时候已经晚了。</span></div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 30 项自查（逐条选，选完点下面的按钮）</h3>
+    <p style="font-size:12.5px;color:#6b7280;margin-bottom:6px">
+      权重：<span class="w5">致命 5</span>不改就可能挨罚或收不回钱；
+      <span class="w3">重要 3</span>该修；<span class="w1">提示 1</span>知道就行。
+      「不确定」按没做算，但会单列进待确认。</p>
+    <div id="qs"></div>
+    <button class="btn" id="score">算出漏洞分与整改顺序</button>
+  </div>
+
+  <div class="out" id="out">
+    <h3 id="title"></h3>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="line" id="l1"></div>
+    <div class="line" id="l2"></div>
+    <div class="line" id="l3"></div>
+    <div class="line" id="l4"></div>
+    <div class="line" id="l5"></div>
+    <button class="btn" id="copy">复制这张整改单</button>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 今天就能做的四件事（不花钱）</h3>
+    <div class="q"><span class="t"><b>1 把证照到期日写进手机日历，提前 60 天提醒。</b>营业执照、许可证、健康证、灭火器有效期，四类各一条。</span></div>
+    <div class="q"><span class="t"><b>2 开一个专门收货款的对公账户。</b>个人码只收零星小额，并且单独记一笔账。</span></div>
+    <div class="q"><span class="t"><b>3 建一个三列台账。</b>日期 / 供货方 / 票据编号，进货时顺手填一行。这是检查最常要的东西。</span></div>
+    <div class="q"><span class="t"><b>4 把宣传语里「最」「第一」「国家级」删掉。</b>这类绝对化用语，法律上是二十万起的罚则档位。</span></div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 自查指令生成（复制给任何 AI，让它当检查员）</h3>
+    <div class="fgrid">
+      <label>行业<select id="ind">
+        <option value="food" selected>餐饮 / 小吃</option>
+        <option value="retail">零售 / 便利店 / 超市</option>
+        <option value="ecom">电商 / 直播带货</option>
+        <option value="make">小加工 / 作坊</option>
+        <option value="serve">服务（美发 / 维修 / 教培）</option>
+        <option value="whole">批发 / 仓储</option></select></label>
+      <label>规模<select id="size">
+        <option value="one" selected>个体，没雇人</option>
+        <option value="few">3–10 人</option>
+        <option value="many">10 人以上</option></select></label>
+      <label>最担心<select id="fear">
+        <option value="fine" selected>被罚（证照、食品、广告）</option>
+        <option value="owe">被欠钱 / 收不回货款</option>
+        <option value="labor">用工（工资、社保、离职）</option>
+        <option value="fire">消防与场所安全</option>
+        <option value="plat">平台扣款与规则</option></select></label>
+      <label>有没有对公账户且货款走对公<select id="acct">
+        <option value="no" selected>没有 / 混着用</option>
+        <option value="yes">有，且货款走对公</option></select></label>
+    </div>
+    <button class="btn" id="gen">生成三段话</button>
+    <div class="out" id="out2">
+      <h3>给 AI 的自查指令（整段复制）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制自查指令</button>
+      <h3>要求它按这张表出</h3>
+      <pre id="p2"></pre>
+      <h3>这个行业要额外盯的地方</h3>
+      <pre id="p3"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 怎么收钱（三档，交付物写死）</h3>
+    <div class="sku">
+      <div><b>A 自评</b><br><em>29 元</em><br>30 项打分 + 一页整改单。<br>适合：先摸摸底。</div>
+      <div><b>B 逐项过</b><br><em>199 元</em><br>视频或上门 40 分钟，逐项看现场，出整改单 + 文件袋清单 + 模板（台账、合同、告示）。<br>适合：刚被查过。</div>
+      <div><b>C 季度复检</b><br><em>999 元 / 季</em><br>每季度复检一次，检查前陪你过一遍。<br>适合：连锁店、有雇工。</div>
+    </div>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:9px">
+      成本：一张表、一次走动、一个模板包。不押货、不垫钱。
+      这三个价是我们自己定的，<b>不是市场调研价</b>。</p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不代办证、不代账、不做假账、不代开发票。要这些，找有资质的机构。</div>
+    <div class="red-line">二、不教规避监管：不教拆单、不教私户避税、不教改台账日期。发现这类需求直接退单。</div>
+    <div class="red-line">三、不承诺「照做就不会被罚」。能承诺的只有：该查的项查到、该留的凭证留齐。</div>
+    <div class="red-line">四、不代替客户与监管部门沟通，不出面说情。</div>
+    <div class="red-line">五、涉税、涉刑、涉食品安全的重大案件，一律建议找税务师/律师，不接。</div>
+    <div class="red-line">六、客户资料脱敏，现场照片不外传，不上传公网。</div>
+  </div>
+
+  <div class="card">
+    <h3>出处</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 《广告法》规定广告不得使用「国家级」「最高级」「最佳」等用语；违反的，对广告主可处
+      20 万元以上 100 万元以下罚款，情节严重可吊销营业执照
+      <a href="https://www.gov.cn/guoqing/2021-10/29/content_5647620.htm">中国政府网 广告法全文</a><br>
+      2 地方市场监管部门的《涉企行政合规指导清单》把这类情形逐条列出，可作为自查项来源
+      <a href="http://scjg.huangshi.gov.cn/ztzl/sqxzjcgszl/202512/t20251226_1294470.html">黄石市局合规指导清单</a><br>
+      3 食品经营需取得许可、从业人员需健康证、进货需查验并留存凭证，出自《食品安全法》与相关管理办法；
+      <b>具体罚则档位我们未逐条核对，标待核</b>，以当地监管口径为准<br>
+      4 明码标价要求出自《价格法》及明码标价相关规定；各地执行细则不同（我们未逐条核对）
+    </div>
+  </div>
+
+  <footer>
+    本页不是法律意见，不替代监管认定与专业人士。<br>
+    第一屏是示例单，<b>我们未实测</b>。<br>
+    <a href="./contract.html">合同避坑 · 24 条清单</a> ·
+    <a href="./trans.html">多语言翻译装配台</a> ·
+    <a href="./bone.html">骨骼健康 · 一张 29 元的单子</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var QS = [
+  {g:"A · 证照与公示", items:[
+    {t:"营业执照在有效期内，经营范围与实际生意对得上", w:5},
+    {t:"该办的许可证都办了，且在有效期内（食品经营、烟草、酒类、特种行业等）", w:5},
+    {t:"接触食品的员工健康证齐全，到期日在手机上设了提醒", w:5},
+    {t:"价格明码标价，改价时标签同步换", w:3},
+    {t:"门头、菜单、宣传语里没有「最」「第一」「国家级」这类绝对化用语", w:5},
+    {t:"营业执照、许可证、投诉电话挂在店里看得见的地方", w:1}
+  ]},
+  {g:"B · 票据与账", items:[
+    {t:"货款走对公账户，个人码只收零星小额并单独记账", w:5},
+    {t:"每笔进货都有凭证或票据编号，能对得上货", w:5},
+    {t:"进货台账（日期/供货方/品名/数量/票据号）能随时拿出来", w:5},
+    {t:"每天或每周盘点，账实差异说得清", w:3},
+    {t:"平台结算单每月对账，扣款项目逐笔看", w:3},
+    {t:"开出的发票与流水、合同能一一对应", w:3}
+  ]},
+  {g:"C · 用工", items:[
+    {t:"每个员工都有书面合同或劳务协议，签字与日期齐全", w:5},
+    {t:"工资有发放记录（转账加签收），不发现金不留痕", w:5},
+    {t:"考勤与加班有记录，加班费或调休算得清", w:3},
+    {t:"买了社保，或至少买了工伤/意外险", w:5},
+    {t:"离职有结算单，押金与工服扣款写清楚", w:1}
+  ]},
+  {g:"D · 场所与食品", items:[
+    {t:"消防通道不堆货，灭火器在有效期、压力正常", w:5},
+    {t:"燃气、电线、插排没有私拉乱接", w:5},
+    {t:"冷藏冷冻有温度记录，坏设备当天处理", w:3},
+    {t:"临期与过期分专区，过期当场下架并留处置记录", w:5},
+    {t:"后厨或仓储有摄像头，录像能存 30 天以上", w:1}
+  ]},
+  {g:"E · 合同与交易", items:[
+    {t:"大客户账期写在纸面上（多少天、逾期怎么算）", w:5},
+    {t:"验收标准写清楚，不是「客户满意为准」", w:3},
+    {t:"定金、预付款、退款的规则写在单子上", w:3},
+    {t:"常用合同有固定模板，改动用书面确认", w:3},
+    {t:"盖章与签字有登记本，谁盖的能查", w:1}
+  ]},
+  {g:"F · 兜底", items:[
+    {t:"过去 12 个月被投诉/被检查过几次，处理结果有留档", w:3},
+    {t:"买了公众责任险或财产险", w:3},
+    {t:"出事能立刻找到人：会计/税务师、律师、供货方", w:3}
+  ]}
+];
+
+var TOTAL = 0;
+var all = [];
+QS.forEach(function(g){
+  g.items.forEach(function(it){ TOTAL += it.w; all.push(it); });
+});
+
+function buildForm(){
+  var box = $("qs");
+  QS.forEach(function(g, gi){
+    var h = document.createElement("div");
+    h.className = "grp";
+    h.textContent = g.g;
+    box.appendChild(h);
+    g.items.forEach(function(it, ii){
+      var row = document.createElement("div");
+      row.className = "q";
+      var cls = it.w === 5 ? "w5" : (it.w === 3 ? "w3" : "w1");
+      var t = document.createElement("div");
+      t.className = "t";
+      t.innerHTML = '<span class="' + cls + '">' + it.w + '</span>' + it.t;
+      var sel = document.createElement("select");
+      sel.id = "q" + gi + "_" + ii;
+      sel.innerHTML = '<option value="0" selected>没做</option><option value="1">做了</option><option value="0.5">不确定</option>';
+      row.appendChild(t);
+      row.appendChild(sel);
+      box.appendChild(row);
+    });
+  });
+}
+
+function score(){
+  var got = 0, done = [], missing = [], unsure = [], fatal = [];
+  QS.forEach(function(g, gi){
+    g.items.forEach(function(it, ii){
+      var v = parseFloat($("q" + gi + "_" + ii).value);
+      got += it.w * v;
+      if (v === 1) done.push(it);
+      else if (v === 0.5) unsure.push(it);
+      else missing.push(it);
+      if (it.w === 5 && v < 1) fatal.push(it);
+    });
+  });
+
+  var pct = Math.round(got / TOTAL * 100);
+  var level = "bad", title = "结论：先停手，把这些修了再谈扩张";
+  if (pct >= 90){ level = "ok"; title = "结论：底子干净，守住提醒就行"; }
+  else if (pct >= 75){ level = "mid"; title = "结论：有洞，但不致命的多——按顺序修 30 天"; }
+
+  var box = $("out");
+  box.className = "out " + (level === "ok" ? "" : level);
+  box.style.display = "block";
+  $("title").textContent = title;
+  var b = $("barI");
+  b.style.width = pct + "%";
+  b.className = level === "bad" ? "bad" : (level === "mid" ? "mid" : "");
+
+  var l1 = "漏洞分：" + Math.round(TOTAL - got) + " / " + TOTAL + "（得分率 " + pct + "%）";
+  var l2 = "致命项未补齐：" + fatal.length + " 条" +
+    (fatal.length ? "——" + fatal.slice(0, 3).map(function(x){ return x.t; }).join("；") + (fatal.length > 3 ? " 等" : "") : "——这条最要紧");
+  var l3 = "已做 " + done.length + " 项，没做 " + missing.length + " 项，不确定 " + unsure.length + " 项";
+
+  var order = fatal.slice(0, 5);
+  if (order.length < 5){
+    missing.filter(function(x){ return x.w === 3; }).slice(0, 5 - order.length).forEach(function(x){ order.push(x); });
+  }
+  var l4 = "30 天整改顺序：<br>" + (order.length ? order.map(function(x, i){
+    return (i + 1) + ". " + x.t + "（" + (x.w === 5 ? "7 天内" : "30 天内") + "）";
+  }).join("<br>") : "没有待修项");
+
+  var l5 = "检查来了能拿出什么：";
+  l5 += ($("q0_1").value === "1" ? "许可证能拿；" : "许可证或经营范围对不上，先把证照拍照存一个文件夹；");
+  l5 += ($("q0_2").value === "1" ? "健康证能拿；" : "健康证缺人，先办；");
+  l5 += ($("q1_2").value === "1" ? "台账能拿；" : "台账拿不出来，今天先建三列台账（日期/供货方/票据号）；");
+  l5 += ($("q3_2").value === "1" ? "温度记录在。" : "温度记录没有，先挂一支温度计每天拍一张。");
+
+  $("l1").textContent = l1;
+  $("l2").textContent = l2;
+  $("l3").textContent = l3;
+  $("l4").innerHTML = l4;
+  $("l5").innerHTML = l5;
+
+  var text = "商人漏洞自查单（" + new Date().toLocaleDateString("zh-CN") + "）\n" + title + "\n" +
+    l1 + "\n" + l2 + "\n" + l3 + "\n" +
+    "30 天整改顺序：\n" + order.map(function(x, i){
+      return (i + 1) + ". " + x.t + "（" + (x.w === 5 ? "7 天内" : "30 天内") + "）";
+    }).join("\n") +
+    "\n\n没做项共 " + missing.length + " 条：\n" + missing.map(function(x){ return "- " + x.t; }).join("\n") +
+    "\n\n待确认 " + unsure.length + " 条：\n" + unsure.map(function(x){ return "- " + x.t; }).join("\n") +
+    "\n\n自查不等于合规认定，具体以当地监管部门口径为准。";
+  $("copy").onclick = function(){ copyText(text, $("copy")); };
+  box.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+var IND = {
+  food:{n:"餐饮 / 小吃", tips:[
+    "健康证：接触食品的人一个都不能少，到期前两个月就办。",
+    "留样、温控、消毒记录：检查最常翻这三本。",
+    "进货查验与台账：供货方的许可证复印件、票据、检疫证明要留。",
+    "油烟、燃气、消防通道：这三项一票否决，别等通知。"],
+    note:"餐饮的重点永远是「人证」与「留痕」，不是菜好不好吃。"},
+  retail:{n:"零售 / 便利店 / 超市", tips:[
+    "临期专区与过期下架记录，是罚款最高频的触发点。",
+    "明码标价：促销价与实际结算价必须一致。",
+    "宣传语禁用「最」「第一」「国家级」——这是二十万起的档位。",
+    "烟草、酒类、预包装食品的经营许可范围要看清楚。"],
+    note:"小店最容易被罚的三件事：过期食品、健康证、价格标签。"},
+  ecom:{n:"电商 / 直播带货", tips:[
+    "详情页与直播口播里的绝对化用语，逐句删。",
+    "七日无理由退货规则要写进页面，不能只在嘴上说。",
+    "发票与流水要能对上；平台扣款逐笔核。",
+    "保健、医疗、化妆品的宣称红线，别自己编功效。"],
+    note:"线上被投诉的起点通常是「页面写的话」，截图就是证据。"},
+  make:{n:"小加工 / 作坊", tips:[
+    "安全生产与消防：电线、易燃品、通道。",
+    "排污与固废：有没有该办的登记或备案。",
+    "特种设备（锅炉、压力容器、叉车）有没有证、有没有年检。",
+    "员工防护用品与操作培训记录。"],
+    note:"小作坊的罚款往往是「没证 + 没记录」两件事叠加。"},
+  serve:{n:"服务（美发 / 维修 / 教培）", tips:[
+    "预付费卡：写清退款规则，别只发卡不写字。",
+    "价目表与附加收费（耗材、上门费）提前公示。",
+    "教培要看资质与收费期限的限制。",
+    "消费者个人信息（联系方式、照片）不得随意外传。"],
+    note:"预付费跑路是这一行最常见的投诉与刑事风险点。"},
+  whole:{n:"批发 / 仓储", tips:[
+    "仓储消防：堆垛高度、通道宽度、灭火器数量。",
+    "进出货台账与票据，一单都不能少。",
+    "危化品、冷链各有专门要求，别混放。",
+    "装卸与临时工的安全责任要写清。"],
+    note:"批发的风险集中在「货多、人多、票据乱」。"}
+};
+
+var FEAR = {
+  fine:"被罚（证照、食品、广告）",
+  owe:"被欠钱 / 收不回货款",
+  labor:"用工（工资、社保、离职）",
+  fire:"消防与场所安全",
+  plat:"平台扣款与规则"
+};
+
+function gen(){
+  var ind = IND[$("ind").value];
+  var size = $("size").value;
+  var fear = FEAR[$("fear").value];
+  var acct = $("acct").value === "yes";
+
+  var a = [];
+  a.push("你现在是一名基层市场监管检查员 + 一个抠门的会计，帮我做经营漏洞自查。");
+  a.push("我的情况：行业＝" + ind.n + "；规模＝" +
+    (size === "one" ? "个体，没雇人" : (size === "few" ? "3–10 人" : "10 人以上")) +
+    "；我最担心＝" + fear + "；货款是否走对公＝" + (acct ? "是" : "否，混着用") + "。");
+  a.push("");
+  a.push("硬性禁令：");
+  a.push("1. 不引法条编号、不引判例——你引的大概率是错的，说人话讲后果就行。");
+  a.push("2. 不预测罚款金额，不承诺「照做就不会被罚」。");
+  a.push("3. 不教我拆单、私户避税、改台账日期这类规避动作；发现我的需求属于这类，直接指出来并拒绝。");
+  a.push("4. 不编造我这里没有的情况。缺信息就问我，一次问不超过 5 个问题。");
+  a.push("");
+  a.push("要做的事：按五组逐项问我——证照与公示 / 票据与账 / 用工 / 场所与安全 / 合同与交易。");
+  a.push("每组问完先等我答，再进下一组。全部问完后出表。");
+  a.push("");
+  a.push("最后给我三样：");
+  a.push("① 一张整改表（见下一条消息的格式）；");
+  a.push("② 一份「检查来了带什么」清单，按文件袋顺序排；");
+  a.push("③ 今天就能做完的三件事，每件 30 分钟内能完成。");
+
+  var b = [];
+  b.push("请按这张表输出，一条一行：");
+  b.push("");
+  b.push("组 | 项目 | 我的现状 | 证据是否齐全（齐/缺/无） | 不修的后果（大白话） | 整改动作（具体到谁做什么） | 截止（今天/7天/30天） | 优先级（致命/重要/提示）");
+  b.push("");
+  b.push("表格之后再写两段：");
+  b.push("1. 致命项共 N 条，按先后顺序排；");
+  b.push("2. 我这份自查里，还有哪些是我没提但你怀疑的（最多 3 条），标注「待确认」。");
+
+  var c = [];
+  c.push("【" + ind.n + "】");
+  ind.tips.forEach(function(t, i){ c.push((i + 1) + ". " + t); });
+  c.push("");
+  c.push("一句话：" + ind.note);
+  c.push("");
+  c.push("你现在的规模（" + (size === "one" ? "个体" : (size === "few" ? "3–10 人" : "10 人以上")) + "）要额外注意：" +
+    (size === "one" ? "没雇人就没有用工风险，但证照与食品项一样跑不掉。"
+      : size === "few" ? "有雇工就要有合同、有工资记录、有保险；这三样是仲裁时最常被翻的。"
+        : "人多就要有制度与登记本：谁负责消防、谁负责台账、谁负责离职结算，写名字。"));
+  c.push("货款走对公：" + (acct ? "已走对公，注意把平台结算单与发票也对上。"
+    : "还没走对公——先开对公账户，个人码只收零星小额并单独记账。这一步不做，后面全是糊账。"));
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out2").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+buildForm();
+$("score").onclick = score;
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

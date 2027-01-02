@@ -746,3 +746,10 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
   做法：.gitignore 末尾加 `!ai/list.json`（附一行说明：数据源要公开），zy/precheck.py 白名单加 ".gitignore" 一项，然后 git add 将 ai/list.json 入库。
   验证：git add 后状态为 A（新增）；precheck 15 项全过；待线上核对 200。教训记下：加文件不能只看本地存在，要 git ls-files 确认入过库。
   边界：只动 .gitignore 一行、precheck 白名单一项、log。
+
+@2027-01-02|tool|todo|新建 world/ 「外面出了什么」：不出国也能第一手，用来反逼国外大佬
+  依据：用户要求——不用出国胜于出国，收集国外新技术信息，反过来逼国外科技大佬加入我们。
+要做什么：新建 world/index.html 五块：一、这一周外面出了什么（五条真事：Meta Muse Glimmer 1.5 30B Apache-2.0 单卡可跑、Sand.ai MAGI-2 482B 视频需 8 卡×240GB 商用要许可、Mistral 5 Nano 95B/7B、NVIDIA Dory2.0 4B、INTELLECT-4 284B/13B MIT，均标「我们未实测」）；二、不出国的三条路线（镜像、订阅三张已筛过的榜、只看标题与摘要）；三、三行摘要模板与每周一节奏；四、反逼说明（想进中文圈就按格式交材料，链 ai/spec.txt 与 missing.txt）；五、版权底线（只摘标题与三行结论加链接，有异议即删）。同时 sitemap 加一条、precheck 白名单加 world/。
+边界：只新增 world/ 目录与两处一行追加；不碰老页面、下单页、agent.py。
+验收：world/ 线上 200；五条新闻都有出处链接与硬件/许可门槛；三条路线各自写清门槛；不出现「最全」「独家」这类没证据的话。
+状态：欠条。

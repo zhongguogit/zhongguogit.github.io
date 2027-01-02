@@ -49,6 +49,7 @@
     <button class="chip" data-f="phone">手机可跑</button>
     <button class="chip" data-f="net">要联网</button>
     <button class="chip" data-f="gpu">要显卡</button>
+    <button class="chip" data-f="phys">实体 / 材料</button>
   </div>
 
   <div id="list"></div>
@@ -77,6 +78,10 @@ const ITEMS = [
   {n:"流程编排（Langflow）", what:"把一串步骤连成自动流程，不用写代码。", s:"hold", t:["要显卡"], lic:"MIT", id:"langflow"},
   {n:"音色克隆（GPT-SoVITS）", what:"用一段声音样本复制音色。", s:"hold", t:["要显卡"], lic:"MIT", id:"GPT-SoVITS"},
   {n:"防打转 · 失控刹车（governor）", what:"AI 开始重复、打转、越改越乱时自动叫停并升级处置，不用人盯着。", s:"hold", t:["手机可跑"], lic:"待核", id:"governor"},
+  {n:"汽车座椅模型（OpenVT 实验室座椅）", what:"公开可用的汽车座椅有限元模型，做碰撞／舒适度分析时有现成底子。", s:"hold", t:["实体 / 材料"], lic:"免费使用（条款待核）", id:"openvt-seat"},
+  {n:"人体工学可调夹具（Formula SAE）", what:"一套可调、可折叠的坐姿定位夹具，做座椅与驾驶位人机验证时直接用。", s:"hold", t:["实体 / 材料"], lic:"待核", id:"ergonomic-jig"},
+  {n:"开源硬件许可体系（CERN OHL / OSHWA）", what:"判断一份硬件设计能不能商用、要怎么署名，照这套走不会侵权。", s:"hold", t:["实体 / 材料"], lic:"体系说明", id:"oshw"},
+  {n:"无毒胶水类配方（实话：基本没有开源成品）", what:"公开的多是论文与到期专利，可参考思路，但没有能直接照做的配方仓库。", s:"hold", t:["实体 / 材料"], lic:"论文／专利", id:"adhesive"},
   {n:"AI 工具导航（ai-bot.cn）", what:"外部导航站，找更多工具用。", s:"hold", t:["要联网"], lic:"外部站", id:"ai-bot"}
 ];
 
@@ -91,6 +96,7 @@ function render(){
     if(filter === "phone") return x.t.includes("手机可跑");
     if(filter === "net") return x.t.includes("要联网");
     if(filter === "gpu") return x.t.includes("要显卡");
+    if(filter === "phys") return x.t.includes("实体 / 材料");
     return true;
   });
   if(!rows.length){ box.innerHTML = '<div class="empty">这一类现在没有，先看看别的</div>'; return; }

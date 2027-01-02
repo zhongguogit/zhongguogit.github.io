@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 高层认知研究台 · 十一项，每项一个门槛</title>
+<meta name="description" content="把「AI 高层」定义清楚：改动前后能否证明没变差、出事能否三分钟定位、单次成本与耗时是否算得清。十一项研究清单，每项带门槛与现状。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#101828;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:780px;margin:0 auto;padding:12px 12px 50px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .def{background:#fff;border:2px solid #101828;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .def h2{font-size:15.5px;margin-bottom:6px}
+  .def p{font-size:13.5px;color:#374151}
+  .q3{display:grid;gap:7px;margin-top:9px}
+  .q3 div{background:#f3f4f6;border-radius:10px;padding:8px 10px;font-size:13px;color:#111827}
+  .q3 b{color:#0f6b4f}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid #e5e7eb;padding:6px 7px;text-align:left;color:#374151;vertical-align:top}
+  th{background:#f9fafb;font-weight:600}
+  td.n{white-space:nowrap;font-weight:600;color:#111827}
+  .lv{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;color:#fff}
+  .lv-mid{background:#1e3a8a}
+  .lv-top{background:#0f6b4f}
+  .u{color:#b45309;font-weight:600}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .btn{width:100%;background:#101828;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#101828;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:440px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .red{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+</style>
+</head>
+<body>
+<header>
+  <b>AI 高层认知研究台</b>
+  <small>十一项，每项一个门槛；没有实验的项，一律写「未知」，不写「我觉得」</small>
+</header>
+
+<main>
+
+  <div class="def">
+    <h2>壹 · 「高层」的一句话定义</h2>
+    <p><b>高层不是懂得多，是能证明自己的改动没把东西改坏。</b><br>
+      会做 RAG、会调工具，是中层；能拿出证据说「这次改动之后，好的一百条里没有一条变差」，才是高层。</p>
+    <div class="q3">
+      <div><b>反问一：</b>改动前后，你能不能证明<b>没有变差</b>？（靠评测集，不靠感觉）</div>
+      <div><b>反问二：</b>用户投诉那一次，你能不能<b>三分钟内</b>翻出完整记录？（靠可观测）</div>
+      <div><b>反问三：</b>一次对话几毛钱、几秒钟，你<b>算得清</b>吗？（靠成本与延迟预算）</div>
+    </div>
+    <p style="margin-top:9px;font-size:12.5px;color:#6b7280">
+      三个反问里有两个答不出，就还在中层——不管你用了多少框架。</p>
+  </div>
+
+  <div class="card">
+    <h3>贰 · 十一项研究清单（现状默认「我们未实测」）</h3>
+    <table>
+      <tr><th>层</th><th>项</th><th>门槛（做到就算过）</th><th>现状</th></tr>
+      <tr><td><span class="lv lv-mid">中</span></td><td class="n">1 检索链</td>
+        <td>20 个客户真问过的问题，前三条能答对过半</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-mid">中</span></td><td class="n">2 工具调用</td>
+        <td>每个工具都有失败返回，失败时模型说「没查到」而不是编一个</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-mid">中</span></td><td class="n">3 结构化输出</td>
+        <td>输出能直接入表，字段缺失会被校验挡下</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-mid">中</span></td><td class="n">4 上下文管理</td>
+        <td>同一问题问三遍要点一致；塞满后不明显变差（使用率控在 50–70%，经验值）</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-mid">中</span></td><td class="n">5 单 Agent 工作流</td>
+        <td>每一步的中间输出都能单独看</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-top">高</span></td><td class="n">6 评测集</td>
+        <td>50–100 条真实问题；每次改动跑一遍，不低于基线</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-top">高</span></td><td class="n">7 可观测</td>
+        <td>任一投诉三分钟内翻出输入/召回/输出/花费/耗时</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-top">高</span></td><td class="n">8 成本与延迟</td>
+        <td>知道单次成本与单次耗时，并设了阈值告警</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-top">高</span></td><td class="n">9 人审关口</td>
+        <td>不可逆动作列成清单，清单每项代码里都有中断点</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-top">高</span></td><td class="n">10 安全与权限</td>
+        <td>能说清「能碰什么、碰不到什么」；密钥不在代码与前端</td><td class="u">未实测</td></tr>
+      <tr><td><span class="lv lv-top">高</span></td><td class="n">11 发布与回滚</td>
+        <td>出事十分钟内能退到上一个好版本</td><td class="u">未实测</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:7px">
+      「现状」一栏我们全部写<b>未实测</b>——不是谦虚，是我们确实一项都还没在自己的系统上跑过门槛。</p>
+  </div>
+
+  <div class="warn">
+    <b>补齐顺序（不许按编号补）：</b>先补 <b>6 评测集</b>，再补 <b>7 可观测</b>。
+    这两项不到位，前面每一项改动你都判断不了是好是坏——改了三个月，只是在原地换姿势。
+  </div>
+
+  <div class="card">
+    <h3>叁 · 研究进度表（每周只推一项，结论写一行）</h3>
+    <table>
+      <tr><th>项</th><th>状态</th><th>一手材料</th><th>结论一行（含实数）</th><th>下次</th></tr>
+      <tr><td>6 评测集</td><td>研究中</td><td>待填</td><td>待填（例：60 条问题，前三条答对 41 条＝68%）</td><td>待填</td></tr>
+      <tr><td>7 可观测</td><td>排队</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>其余九项</td><td>挂起</td><td>—</td><td>—</td><td>—</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:6px">
+      状态只有四种：研究中 / 已过门槛 / 没过 / 挂起。没做实验就写挂起，不许写「基本可以」。</p>
+  </div>
+
+  <div class="card">
+    <h3>肆 · 每周一项，三步研究法</h3>
+    <div class="pit"><b>第一步 找一手材料（30 分钟）</b>：官方文档、标准、论文原文、开源仓库的 README 与 issue，
+      <b>不看二手解读</b>。二手文普遍漏掉条件，而条件恰恰是高层要的。</div>
+    <div class="pit"><b>第二步 自己跑一遍小实验（1 小时）</b>：拿自己的真实数据做，规模可以很小（20–60 条），
+      但必须是真数据。跑不起来的，就写「跑不起来，卡在____」，这本身也是结论。</div>
+    <div class="pit"><b>第三步 写一行结论与一个实数（10 分钟）</b>：<b>结论 + 数字 + 边界</b>。
+      例：「60 条问题，前三条答对 41 条（68%）；换来的是每问多花 0.4 秒。样本只覆盖售后咨询，售前未测。」</div>
+    <p style="font-size:13px;color:#374151;margin-top:8px">
+      一项一项来：一周只推一项。同时推三项，三周后三项都是半截。</p>
+  </div>
+
+  <div class="card">
+    <h3>伍 · 研究卡生成器</h3>
+    <div class="fgrid">
+      <label>研究哪一项<select id="item">
+        <option value="6" selected>6 评测集</option>
+        <option value="7">7 可观测</option>
+        <option value="8">8 成本与延迟</option>
+        <option value="9">9 人审关口</option>
+        <option value="10">10 安全与权限</option>
+        <option value="11">11 发布与回滚</option>
+        <option value="1">1 检索链</option>
+        <option value="2">2 工具调用</option>
+        <option value="3">3 结构化输出</option>
+        <option value="4">4 上下文管理</option>
+        <option value="5">5 单 Agent 工作流</option></select></label>
+      <label>你手上有多少真数据<select id="data">
+        <option value="none">几乎没有（先攒）</option>
+        <option value="some" selected>有几十条（够小实验）</option>
+        <option value="much">有几百条以上</option></select></label>
+    </div>
+    <button class="btn" id="gen">生成研究卡</button>
+
+    <div class="out" id="out">
+      <h3>① 这一项的研究步骤（照着跑）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制研究卡</button>
+      <h3>② 最小实验（一小时能跑完）</h3>
+      <pre id="p2"></pre>
+      <h3>③ 结论怎么写才作数</h3>
+      <pre id="p3"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>陸 · 缺口登记（我们现在最缺的）</h3>
+    <div class="pit"><b>缺一：真问题。</b>没有 50 条客户真问过的问题，评测集就建不起来。攒问题的办法：把最近一个月所有咨询原话存下来，不改字。</div>
+    <div class="pit"><b>缺二：基线。</b>没有「改动前」的一组数字，就无法证明改好了。所以<b>第一次跑评测要在动手改之前</b>。</div>
+    <div class="pit"><b>缺三：时间。</b>每周一项是上限。这页的意义不是快点做完，是别做完十项都是半截。</div>
+  </div>
+
+  <div class="card">
+    <h3>红线五条（写了就不改）</h3>
+    <div class="red">一、不把别人文章里的结论当成我们的实测结论；引用必须写出处。</div>
+    <div class="red">二、不编数字。没有数就写「未知」，不写「大约」「基本」「应该有」。</div>
+    <div class="red">三、没跑过实验的项，一律标「我们未实测」，不标「已验证」。</div>
+    <div class="red">四、不承诺效果与收益；研究结论只描述过去跑出来的数，不预测未来。</div>
+    <div class="red">五、样本小就说样本小。20 条得出的结论，不许写成「普遍成立」。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 这页是研究纲领，不是成果：十一项现状全部<b>我们未实测</b>。<br>
+      2 门槛里的数字（50–100 条、50–70% 使用率、三分钟、十分钟）是可用起点，不是研究结论，可按自己系统调，但要先定死再跑。<br>
+      3 本页无后端、不联网；研究卡生成后自己复制，进度记在纸上或表里都行。<br>
+      4 相关页：<a href="./learn.html">学 AI 课件大全</a>（每天交一个东西）·
+      <a href="./voice.html">把语音听成自己的话</a>（一手材料进脑子的办法）·
+      <a href="./tech.html">卡脖子难题立等可查</a>（找一手材料的入口）。
+    </div>
+  </div>
+
+  <footer>
+    十一项，每项一个门槛；没有实验就写未知。<br>
+    <a href="./learn.html">课件大全</a> · <a href="./voice.html">语音转学习卡</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var ITEMS = {
+  "1":{n:"检索链", gate:"20 个客户真问过的问题，前三条能答对过半",
+    step:["把 20 个真问题抄下来，不改字","先用最简单的方式召回（关键词或向量 top-5），不做任何优化",
+      "人工标：前三条里有没有能答的","统计答对条数，写下来"],
+    exp:"最小实验：20 条问题 × top-5 召回，人工判对错。约 40 分钟。",
+    num:"答案命中率（答对条数 ÷ 20）；顺便记平均召回耗时。"},
+  "2":{n:"工具调用", gate:"每个工具有失败返回，失败时模型说没查到而不会编",
+    step:["列出所有工具，每个写一行「失败会返回什么」","故意制造失败：断网、查不存在的单号、权限不足",
+      "看模型反应：说没查到 / 编一个 / 沉默","三种反应各记一次"],
+    exp:"最小实验：3 个工具 × 3 种失败，共 9 次，每次记模型原话首句。约 30 分钟。",
+    num:"9 次里「老实说没查到」的次数；编造次数。"},
+  "3":{n:"结构化输出", gate:"输出能直接入表，缺字段会被校验挡下",
+    step:["定死字段（3–6 个，不要更多）","让模型跑 10 次同样的输入",
+      "校验：字段齐不齐、类型对不对","统计不合格次数"],
+    exp:"最小实验：同一输入跑 10 次，人工校验字段。约 20 分钟。",
+    num:"10 次里字段齐全的次数；缺哪个字段最多。"},
+  "4":{n:"上下文管理", gate:"同一问题问三遍要点一致；塞满后不明显变差",
+    step:["选一个问题，问三遍，比对要点","再往上下文里塞 3 倍无关内容，重问",
+      "看最初那几条指令还在不在","记哪一条开始被忘掉"],
+    exp:"最小实验：同一问题 × 3 次；再灌满上下文 × 3 次。约 30 分钟。",
+    num:"要点一致次数（满分 3）；灌满后丢失的指令条数。"},
+  "5":{n:"单 Agent 工作流", gate:"每一步中间输出都能单独看",
+    step:["把任务拆成 3–5 步，画出来","每步单独跑一次，把输出存下来",
+      "找一步输出明显变差的那一步","只修那一步"],
+    exp:"最小实验：拆 4 步，各跑 2 次，共 8 次输出。约 40 分钟。",
+    num:"8 次里可用输出次数；最差那步的可用率。"},
+  "6":{n:"评测集", gate:"50–100 条真实问题；每次改动跑一遍，不低于基线",
+    step:["收集最近一个月的真实问题原话，不改字","挑 50 条覆盖主要场景",
+      "每条写一个「什么样的答案算过」","动手改任何东西之前，先跑一次记下基线"],
+    exp:"最小实验：50 条问题 + 人工判过/不过，跑一次记基线。约 2 小时（第一次最费时）。",
+    num:"通过率（过 ÷ 总）；分场景看哪类最差。"},
+  "7":{n:"可观测", gate:"任一投诉三分钟内翻出输入/召回/输出/花费/耗时",
+    step:["定死要记的五个字段：输入、召回、输出、花费、耗时","每次调用落一行，存本地文件就够",
+      "随便挑一次历史对话，试着复现","计时：几分钟翻出来"],
+    exp:"最小实验：记 20 次调用，随机抽 3 次复现，各计时。约 40 分钟。",
+    num:"复现所需分钟数（目标 ≤3）；缺字段条数。"},
+  "8":{n:"成本与延迟", gate:"知道单次成本与单次耗时，并设了阈值告警",
+    step:["记 20 次调用的 token 与耗时","各自取中位数，别用平均数",
+      "算一次完整对话的真实花费（含重试与多轮）","定一个告警阈值"],
+    exp:"最小实验：20 次调用记账，取中位数。约 30 分钟。",
+    num:"单次成本（元）与单次耗时（秒）的中位数；超阈值次数。"},
+  "9":{n:"人审关口", gate:"不可逆动作列成清单，每项代码里都有中断点",
+    step:["列不可逆动作：发出去、付钱、删数据、对外承诺","逐个问：现在是谁按的确认键",
+      "找出「没有确认键」的那个","补上中断点"],
+    exp:"最小实验：清单 5–8 项，逐项标注有无中断点。约 20 分钟。",
+    num:"无中断点的项数（目标 0）。"},
+  "10":{n:"安全与权限", gate:"能说清能碰什么、碰不到什么；密钥不在代码与前端",
+    step:["列它能访问的库、账号、接口","逐个问：这个真的需要吗","收窄到最小集合",
+      "查密钥：代码里、前端里、日志里有没有"],
+    exp:"最小实验：权限清单 1 张 + 密钥搜索 3 处。约 30 分钟。",
+    num:"可收窄的权限条数；明文密钥命中条数（目标 0）。"},
+  "11":{n:"发布与回滚", gate:"出事十分钟内能退到上一个好版本",
+    step:["给每次上线打版本号","留上一个好版本的完整快照","真做一次回滚演练（不是想一遍）",
+      "计时：几分钟退回去"],
+    exp:"最小实验：演练一次回滚，全程计时。约 20 分钟。",
+    num:"回滚耗时（分钟，目标 ≤10）；演练中发现的卡点条数。"}
+};
+
+function gen(){
+  var k = $("item").value;
+  var it = ITEMS[k];
+  var d = $("data").value;
+
+  var dataNote = d === "none" ? "你现在数据不足：先把真问题攒够 50 条，再谈门槛。这一项今天只能做「攒数据」这一步。"
+    : (d === "some" ? "你有几十条真数据，够跑最小实验——今天就把基线跑出来。"
+    : "你数据够多：可以直接分场景统计，别只看总分。");
+
+  var a = [];
+  a.push("研究卡 · 第 " + k + " 项「" + it.n + "」");
+  a.push("门槛：" + it.gate);
+  a.push("数据情况：" + dataNote);
+  a.push("");
+  a.push("步骤：");
+  it.step.forEach(function(s, i){ a.push("  " + (i+1) + " " + s); });
+  a.push("");
+  a.push("要记的数：" + it.num);
+  a.push("");
+  a.push("记录行（跑完填这一行）：");
+  a.push("  日期 | 第" + k + "项 " + it.n + " | " + it.num + " | 样本量 | 边界（只覆盖了什么） | 结论");
+
+  var b = [];
+  b.push(it.exp);
+  b.push("");
+  b.push("时间怎么分配：");
+  b.push("  看材料 30 分钟 → 跑 30–60 分钟 → 写结论 10 分钟");
+  b.push("");
+  b.push("跑不起来也算结果：写「卡在____」，并记下卡住的原因。");
+  b.push("别为了跑通而把样本换成好答的——那等于自己骗自己。");
+
+  var c = [];
+  c.push("作数的写法（三样齐全）：");
+  c.push("  结论 + 数字 + 边界");
+  c.push("");
+  c.push("例：" + (k === "6" ? "「60 条问题，通过 41 条（68%）；只覆盖售后咨询，售前未测。」"
+    : "「20 次调用，单次成本 0.6 元中位、耗时 4.2 秒中位；重试 3 次已计入。」"));
+  c.push("");
+  c.push("不作数的写法（一律不算）：");
+  c.push("  「基本可以」「大概没问题」「效果不错」「比之前好很多」");
+  c.push("");
+  c.push("判定：这一项要么写「已过门槛」，要么写「没过，差在____」。没有第三种。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

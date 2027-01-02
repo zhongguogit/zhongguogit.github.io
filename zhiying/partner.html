@@ -103,6 +103,52 @@ footer a{color:#2563eb;text-decoration:none}
   </section>
 
   <section class="card">
+    <h2>下一张单（我是要人做事的那个）</h2>
+    <div class="sub">
+      上面那块是「我有项目，做不下去」；这块反过来：<b>我有活要人干</b>。
+      六项填完生成一张需求单，复制发给我们，进池等伙伴认领。<br>
+      这是<b>需求单，不是付款单</b>：我们不代收钱、不垫资，谈成了由你和做的人直接结算。
+    </div>
+
+    <label>要做什么 <em>（一句话，具体到东西）</em></label>
+    <input type="text" id="ordWhat" autocomplete="off" placeholder="例：把 40 张产品图做成 30 秒短视频，5 条">
+
+    <label>交付什么 <em>（文件、格式、能不能改）</em></label>
+    <input type="text" id="ordDeliver" autocomplete="off" placeholder="例：5 个 mp4（1080×1920）、字幕文件、可改的字幕工程">
+
+    <label>什么时候要</label>
+    <input type="text" id="ordWhen" autocomplete="off" placeholder="例：10 天内；最晚 1 月 15 日">
+
+    <label>预算区间 <em>（写区间，别写「面议」）</em></label>
+    <input type="text" id="ordBudget" autocomplete="off" placeholder="例：800–1500 元；低于 600 不做">
+
+    <label>怎么算合格 <em>（对方能自己验）</em></label>
+    <input type="text" id="ordAccept" autocomplete="off" placeholder="例：产品名与价格念得清；竖屏无黑边；时长 28–32 秒">
+
+    <label>能不能拆开做 <em>（拆了才有更多人认领）</em></label>
+    <select id="ordSplit">
+      <option value="整单">整单做，不拆</option>
+      <option value="可拆 2 块">可拆 2 块（例：拍摄 / 剪辑）</option>
+      <option value="可拆 3–4 块" selected>可拆 3–4 块（例：脚本 / 拍摄 / 剪辑 / 配音）</option>
+    </select>
+
+    <label>联系方式 <em>（可只留邮箱）</em></label>
+    <input type="text" id="ordContact" autocomplete="off" placeholder="例：xxx@qq.com">
+
+    <button class="btn" id="ordGen" type="button">生成需求单</button>
+    <div id="ordWrap" style="display:none">
+      <pre class="out" id="ordOut"></pre>
+      <button class="btn blue" id="ordCopy" type="button">复制，发给我们</button>
+    </div>
+    <div class="tip">
+      写不清的单，伙伴不敢认：<b>最常见的三种退单</b>——只说「做个视频」不说时长；只说「好看」不说怎么验；预算写「面议」。
+    </div>
+    <div class="tip">
+      我们只做中间牵线：单子进池、有人认领、交付验收由你确认。不收佣金、不担保质量、不代管钱。
+    </div>
+  </section>
+
+  <section class="card">
     <h2>接到之后怎么走</h2>
     <div class="sub">
       1 收：登记进池，24 小时内给你回一句「接 / 不接 / 要更多信息」<br>
@@ -271,6 +317,47 @@ function fallback(text){
   catch(e){ toast("复制失败，手动长按选中"); }
   document.body.removeChild(ta);
 }
+
+function ordVal(id){ var el = $("#" + id); return el ? el.value.trim() : ""; }
+
+function composeOrder(){
+  var d = new Date();
+  var ymd = d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
+  var split = ($("#ordSplit") && $("#ordSplit").value) ? $("#ordSplit").value : "整单";
+  var L = [];
+  L.push("【需求单 · 待登记】");
+  L.push("建议单号：" + ymd + "-01（我们登记后回你正式单号）");
+  L.push("要做什么：" + ordVal("ordWhat"));
+  L.push("交付什么：" + ordVal("ordDeliver"));
+  L.push("什么时候要：" + ordVal("ordWhen"));
+  L.push("预算区间：" + ordVal("ordBudget"));
+  L.push("怎么算合格：" + ordVal("ordAccept"));
+  L.push("拆块：" + split + (split === "整单" ? "" : "，允许伙伴只认其中一块，分块验收、分块结算"));
+  L.push("联系：" + ordVal("ordContact"));
+  L.push("");
+  L.push("说明：这是需求单，不是付款单。我们不代收资金、不担保质量、不代管钱；");
+  L.push("谈成了由客户与认领人直接结算。没有人认领时，我们只会告诉你「没人接」，不会硬派。");
+  L.push("可拆块的单，认领人各自对自己那块负责；验收由客户逐块确认。");
+  return L.join("\n");
+}
+
+function ordCheck(){
+  var need = [["ordWhat","要做什么"],["ordDeliver","交付什么"],["ordWhen","什么时候要"],
+              ["ordBudget","预算区间"],["ordAccept","怎么算合格"],["ordContact","联系方式"]];
+  for (var i = 0; i < need.length; i++){
+    if (!ordVal(need[i][0])) { toast("还差一项：" + need[i][1]); return false; }
+  }
+  if (/面议/.test(ordVal("ordBudget"))) { toast("预算别写「面议」，写个数或区间"); return false; }
+  return true;
+}
+
+$("#ordGen").onclick = function(){
+  if (!ordCheck()) return;
+  $("#ordWrap").style.display = "block";
+  $("#ordOut").textContent = composeOrder();
+  $("#ordWrap").scrollIntoView({behavior:"smooth", block:"start"});
+};
+$("#ordCopy").onclick = function(){ if (!ordCheck()) return; clip(composeOrder()); };
 
 $("#gen").onclick = function(){
   if(!validate()) return;

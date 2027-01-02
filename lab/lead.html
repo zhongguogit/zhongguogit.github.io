@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代企业初级获客 · 找得到、筛得准、约得上</title>
+<meta name="description" content="不买名单、不群发、不冒充客户：代跑最前端三段——找到线索、四问筛掉假需求、三轮跟到对方说来或说不。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .danger{background:#fef2f2;border:1px solid #fecaca;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#9b1c1c;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .say{background:#f3f4f6;border-left:3px solid #0f6b4f;border-radius:8px;
+    padding:8px 10px;font-size:13px;color:#111827;margin:7px 0;white-space:pre-wrap}
+  .flow{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}
+  .flow div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .flow b{display:block;margin-bottom:3px}
+  .flow small{color:#6b7280;font-size:12.5px;display:block;margin-top:3px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid #e5e7eb;padding:6px 7px;text-align:left;color:#374151;vertical-align:top}
+  th{background:#f9fafb;font-weight:600}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.flow{grid-template-columns:1fr 1fr}.sku{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>代企业初级获客 · 找得到、筛得准、约得上</b>
+  <small>不买名单、不群发、不冒充客户：只代跑最前端三段，跟到对方说「来」或「不」</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张示例单（示例，我们未实测）</span>
+    <h2>30 天，120 条线索，2 个来厂——靠的不是名单，是第 12 天那句</h2>
+    <div class="q">一家做注塑件的小厂，业务员说：「我加了一堆群，天天发资料，没人理我。」</div>
+    <p style="font-size:13.5px;color:#374151">我们没给他名单（买名单是红线），做的是三段：</p>
+    <div class="flow">
+      <div><b>找得到</b><small>地图与产业带里筛出「有注塑需求的下游厂」，一天 20 家，不重复</small></div>
+      <div><b>筛得准</b><small>四问：要什么、什么时候要、预算区间、谁拍板</small></div>
+      <div><b>约得上</b><small>开场一句给具体信息，第 2/5/12 天各一句，三轮后停手</small></div>
+    </div>
+    <div class="res"><b>30 天账（示例）：</b>120 条线索 → 40 条开口（33%）→ 8 条报需求（7%）→ 2 个来厂（1.7%）。
+      其中 1 个来厂的，前 11 天一句没回，是第 12 天那句「你们上次说的那个壁厚 2.0，我们做过同款」把他叫回来的。<br>
+      <b>我们收的钱：</b>3000 元 / 30 天；来厂另算 500 元 / 次。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：示例单，<b>我们未实测、也无真实客户</b>；比率用来演示「该看哪三个数」，不是承诺。</div>
+  </div>
+
+  <div class="danger">
+    <b>先说我们不做的四件：</b>不买名单（来路不明的手机号，打了就是骚扰）、不群发、不冒充客户询价套底价、
+    不承诺成单。<b>代获客卖的是「前三段跑完」，不是「保证签单」。</b>
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 线索从哪来（五个来源，全都能自己找）</h3>
+    <div class="pit"><b>1 地图与产业带</b>：按行业关键词在地图上搜「下游用到你产品的地方」（做工作台的搜「餐饮」），
+      一条一条看营业状态与规模。<b>免费</b>，一天能出 20–40 家。</div>
+    <div class="pit"><b>2 招标与中标公告</b>：搜「你的产品名 + 采购/招标」，看谁在买、谁在供。
+      买过的人有预算、有周期，比陌生名单强十倍。<b>免费</b>，一周出 5–15 条。</div>
+    <div class="pit"><b>3 同行的上下游</b>：同行给谁供货（看他们公开的案例、展会照片、招聘岗位里的产线名），
+      顺着找同类的厂。<b>免费</b>，靠耐心。</div>
+    <div class="pit"><b>4 行业群与展会名录</b>：展会观众名录、协会会员名单（多数可申请）。
+      <b>部分收费</b>；群只用来「看谁在问」，不在群里发广告。</div>
+    <div class="pit"><b>5 老客转介绍</b>：交付完一个月问一句「有没有同行也需要」。
+      <b>免费，质量最高</b>，一单顶二十条陌生线索。</div>
+    <div class="pit"><b>不建议的：</b>买号码包、爬平台客户信息、让员工拿私人号加人。省事，但既违规也不有效。</div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 四问筛掉假需求（问完就知道要不要跟）</h3>
+    <div class="pit"><b>问一：你要的是什么？</b>让他用自己的话描述产品与用途。说不清的，多半还没立项。</div>
+    <div class="pit"><b>问二：什么时候要？</b>「最近」「以后」「看看」都算假；能说出月份或周次的才算真。</div>
+    <div class="pit"><b>问三：量级与预算区间？</b>不给数也行，但要说得出「大概几百件还是几万件」。</div>
+    <div class="pit"><b>问四：这件事谁拍板？</b>他自己、老板、还是技术+采购一起。不知道谁拍板的，跟三个月也白跟。</div>
+    <p style="font-size:13px;color:#374151;margin-top:8px"><b>「假需求」的五个特征（遇到就记一行、不投时间）：</b></p>
+    <div class="pit">①只要报价单，不给任何参数；②问「最便宜能做多少」；③不肯说用途；
+      ④一直问能不能先做样品免费；⑤对接人换了三次。</div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 开场一句 + 三轮跟进（这是全部话术，不用再多）</h3>
+    <p style="font-size:13.5px;color:#374151"><b>开场（不寒暄、先给一个只有你才说得出的具体信息）：</b></p>
+    <div class="say">「你好，我们是做【产品】的。【具体事实：看到你们在做 ×× / 你们那条招标是 ××】。
+我们给【同类客户】做过【一个可核实的具体件】。你们这块现在是自己做还是外发？一句话就行，不方便回也没关系。」</div>
+    <p style="font-size:13.5px;color:#374151;margin-top:8px"><b>三轮跟进（每条都不催，只加一个新信息）：</b></p>
+    <div class="say">第 2 天：「补一张图，是我们给 ×× 做的同款，你看和你们要的是不是一类。」
+第 5 天：「上周你问的那个壁厚，我们常规能做到 ××，具体要工程师看图纸。」
+第 12 天：「上次说的那个规格，我们这周刚好在产同款，要不要来厂看一眼？不方便就当我没说。」</div>
+    <div class="pit"><b>三轮之后停手。</b>不回就不回，记一行「第 12 天无回应」，半年后再来一次。
+      一天给同一个人只发一条，绝不连发——这是骚扰，也会被拉黑。</div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 台账（一行一家，只记六列）</h3>
+    <table>
+      <tr><th>日期</th><th>公司/人</th><th>来源</th><th>到第几步</th><th>四问进展</th><th>下一步·日期</th></tr>
+      <tr><td>01-02</td><td>××餐饮（王）</td><td>地图</td><td>已开口</td><td>要什么✓ 时间✗</td><td>第 5 天再问时间</td></tr>
+      <tr><td>01-02</td><td>××食品厂（李）</td><td>招标</td><td>已报需求</td><td>四问全✓</td><td>约来厂 01-06</td></tr>
+    </table>
+    <p style="font-size:13px;color:#374151;margin-top:8px">
+      <b>每天固定 40 分钟：</b>找 20 家新线索（20 分钟）→ 发 20 条开场（10 分钟）→ 回昨天的（10 分钟）。
+      超过 40 分钟就是效率出了问题，不是线索不够。</p>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 生成今天的名单模板与话术</h3>
+    <div class="fgrid">
+      <label>你们做什么<select id="ind">
+        <option value="metal" selected>五金 / 机加工 / 注塑</option>
+        <option value="wood">家具 / 定制柜</option>
+        <option value="food">食品 / 中央厨房</option>
+        <option value="pack">包装 / 印刷</option>
+        <option value="service">服务（维修/安装/保洁）</option></select></label>
+      <label>先用哪个来源<select id="src">
+        <option value="map" selected>地图与产业带</option>
+        <option value="bid">招标与中标公告</option>
+        <option value="peer">同行上下游</option>
+        <option value="fair">展会与协会名录</option>
+        <option value="refer">老客转介绍</option></select></label>
+      <label>每天能联系几家<select id="num">
+        <option value="10">10 家（约 20 分钟）</option>
+        <option value="20" selected>20 家（约 40 分钟）</option>
+        <option value="40">40 家（1 小时以上）</option></select></label>
+      <label>谁去发<select id="who">
+        <option value="self" selected>老板自己</option>
+        <option value="sales">业务员</option>
+        <option value="us">你们代跑</option></select></label>
+    </div>
+    <button class="btn" id="gen">生成名单模板与话术</button>
+
+    <div class="out" id="out">
+      <h3>① 今天要填的名单表（六列，填满 10 行再发）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制</button>
+      <h3>② 开场一句（改成你的具体事实再用）</h3>
+      <pre id="p2"></pre>
+      <h3>③ 四问与三轮跟进（照抄）</h3>
+      <pre id="p3"></pre>
+      <h3>④ 这周该看的三个数（别看线索条数）</h3>
+      <pre id="p4"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第七屏 · 收钱与判定</h3>
+    <div class="sku">
+      <div><b>A 代跑 30 天</b><br><em>2999 元</em><br>每天 20 家线索 + 开场 + 三轮跟进 + 台账；开口率与来厂数按周报。</div>
+      <div><b>B 代跑 30 天 · 含电话</b><br><em>4999 元</em><br>上面全部 + 每天 10 通电话（一天一通/人，绝不连打）。</div>
+      <div><b>C 只做工具与培训</b><br><em>999 元</em><br>不代跑，把名单模板、话术、台账与 1 小时培训给你的人。</div>
+      <div><b>D 来厂另计</b><br><em>500 元 / 次</em><br>约到人并陪同接待才算；约到没来不收。</div>
+    </div>
+    <p style="font-size:13px;color:#374151;margin-top:9px">
+      <b>判定三个数，按周报：</b>①开口率（回了话 / 发出条数，做到 20% 以上算合格）；
+      ②报需求率（四问至少答三问，5% 以上算合格）；③来厂数（一个不来，说明话术没打到点上）。<br>
+      <b>无效不收的约定写死：</b>30 天一条开口都没有，退全款。</p>
+  </div>
+
+  <div class="card">
+    <h3>红线七条（写了就不改）</h3>
+    <div class="red-line">一、不买名单、不用爬来的客户信息；来路不明的号码一律不用。</div>
+    <div class="red-line">二、不群发、不连发：同一个人一天只发一条，三轮后停手。</div>
+    <div class="red-line">三、不冒充客户询价、不套同行底价、不假扮采购。</div>
+    <div class="red-line">四、不承诺成单、不承诺询价量、不承诺来厂数。</div>
+    <div class="red-line">五、不电话轰炸：一天通一次，被明确拒绝后不再联系。</div>
+    <div class="red-line">六、客户资料不外传、不转卖、不跨客户复用；项目结束删名单。</div>
+    <div class="red-line">七、不刷平台数据（不刷浏览、不刷评论、不买排名）。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 本页无后端、不联网；生成的模板自己复制去用，我们不代发任何消息。<br>
+      2 第一屏的 120／40／8／2 与「20%／5% 算合格」都是示例值与我们的经验口径，<b>未做统计、未实测</b>；
+      真实比率跟行业与客单价关系极大，低客单行业通常更低。<br>
+      3 与 <a href="./factory.html">产线内容化</a> 配合：那边解决「来了看什么」，这边解决「人从哪来、第一句说什么」。<br>
+      4 与 <a href="./jielong.html">接龙神器</a> 配合：老客复购不靠新线索，靠这两张表。<br>
+      5 与 <a href="./boss.html">老板工作台</a> 配合：把「每天 40 分钟获客」排进每天三件，否则一周就断。
+    </div>
+  </div>
+
+  <footer>
+    不买名单、不群发、不冒充、不承诺成单；三轮之后停手。<br>
+    <a href="./factory.html">产线内容化</a> ·
+    <a href="./jielong.html">接龙神器</a> ·
+    <a href="./boss.html">老板工作台</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var IND = {
+  metal:{n:"五金 / 机加工 / 注塑", who:"下游用到你件的厂", kw:"注塑 五金 机加工 冲压",
+    fact:"你们在做××件（看到你们的产品/招标）", proof:"给同类厂做过同款，可发图"},
+  wood:{n:"家具 / 定制柜", who:"门店、装修公司、工程方", kw:"定制家具 装修 工装",
+    fact:"你们在做××工程/门店", proof:"给同规模门店做过整批柜体"},
+  food:{n:"食品 / 中央厨房", who:"餐饮门店、连锁、食堂", kw:"餐饮 连锁 食堂 团餐",
+    fact:"你们在开新店/换供应商", proof:"给同商圈几家店在供"},
+  pack:{n:"包装 / 印刷", who:"有包装需求的品牌与厂", kw:"品牌 电商 食品厂 日化",
+    fact:"你们新品在换包装", proof:"做过同规格的盒型与工艺"},
+  service:{n:"服务（维修/安装/保洁）", who:"物业、门店、写字楼", kw:"物业 门店 写字楼 园区",
+    fact:"你们这栋楼的××（看到你们在招租/新店）", proof:"同片区做过几家，可现场看"}
+};
+
+var SRC = {
+  map:{n:"地图与产业带", how:"在地图搜关键词，按「营业中 + 规模像」筛；一条一条点开看主营与照片",
+    cost:"免费", out:"一天 20–40 家"},
+  bid:{n:"招标与中标公告", how:"搜「产品名 + 采购/招标/中标」，记下买过的人和供过的人",
+    cost:"免费", out:"一周 5–15 条"},
+  peer:{n:"同行上下游", how:"看同行公开案例、展会照片、招聘岗位里的产线名，顺着找同类厂",
+    cost:"免费", out:"一周 5–10 条"},
+  fair:{n:"展会与协会名录", how:"申请观众名录或协会会员名单，按行业筛",
+    cost:"部分收费", out:"一次几十到几百条"},
+  refer:{n:"老客转介绍", how:"交付满一个月，问一句「有没有同行也需要」，请对方牵个线",
+    cost:"免费，质量最高", out:"一月 1–3 条"}
+};
+
+function gen(){
+  var ind = IND[$("ind").value];
+  var src = SRC[$("src").value];
+  var n = $("num").value;
+  var who = $("who").value === "self" ? "老板自己" : ($("who").value === "sales" ? "业务员" : "我们代跑");
+
+  var a = [];
+  a.push("【今日名单表】目标 " + n + " 家 · 来源：" + src.n + "（" + src.cost + "）");
+  a.push("");
+  a.push("怎么找：" + src.how + "；预计产出 " + src.out + "。");
+  a.push("");
+  a.push("表格六列（一次填满 10 行再开始发，别边找边发）：");
+  a.push("  日期 | 公司/人 | 来源 | 到第几步 | 四问进展 | 下一步·日期");
+  a.push("");
+  a.push("筛选条件（不满足的直接跳过，别浪费时间）：");
+  a.push("  · 跟他做的生意对得上：" + ind.who);
+  a.push("  · 规模像（有厂房/门店、在营业、近期有动态）");
+  a.push("  · 找得到一个能对话的人（不是只有总机）");
+  a.push("");
+  a.push("填表示例：");
+  a.push("  01-02 | ××" + ind.who.slice(0,6) + "（王）| " + src.n + " | 已开口 | 要什么✓ 时间✗ | 第 5 天再问时间");
+  a.push("");
+  a.push("谁去发：" + who + "。同一个人一天只发一条。");
+
+  var b = [];
+  b.push("开场一句（把括号里的换成你的具体事实）：");
+  b.push("");
+  b.push("「你好，我们是做【你的产品】的。" + ind.fact + "。");
+  b.push(" " + ind.proof + "。你们这块现在是自己做还是外发？一句话就行，不方便回也没关系。」");
+  b.push("");
+  b.push("三条禁忌：");
+  b.push("· 不写「您好，我们公司专业生产各类……」（对方一眼就删）；");
+  b.push("· 不发长图与 PDF（第一次只发文字，最多一张图）；");
+  b.push("· 不问「在吗」「方便吗」（直接说事，给对方省时间）。");
+
+  var c = [];
+  c.push("四问（按顺序问，别一次全扔）：");
+  c.push("  1 你要的是什么？（让他用自己的话描述产品与用途）");
+  c.push("  2 什么时候要？（能说出月份/周次才算真）");
+  c.push("  3 量级大概多少？（几百件 还是 几万件）");
+  c.push("  4 这件事谁拍板？（他自己 / 老板 / 技术+采购）");
+  c.push("");
+  c.push("三轮跟进（每条只加一个新信息，不催）：");
+  c.push("  第 2 天：补一张同款图，「你看和你们要的是不是一类」；");
+  c.push("  第 5 天：给一个具体的数（常规能做到多少），并说「具体要工程师看图纸」；");
+  c.push("  第 12 天：给一个低成本下一步，「要不要来厂看一眼？不方便就当我没说」。");
+  c.push("");
+  c.push("三轮之后停手，记一行「第 12 天无回应」，半年后再来一次。");
+  c.push("");
+  c.push("假需求五个特征（遇到就记一行、不投时间）：");
+  c.push("  只要报价不给参数 / 只问最便宜 / 不肯说用途 / 要免费样品 / 对接人换了三次。");
+
+  var d = [];
+  d.push("这周只看三个数（别看线索条数）：");
+  d.push("");
+  d.push("  1 开口率 = 回了话的人数 ÷ 发出条数　　合格线：20% 以上");
+  d.push("  2 报需求率 = 四问答满三问的人数 ÷ 发出条数　　合格线：5% 以上");
+  d.push("  3 来厂数 = 真正来的人数　　一个不来，说明话术没打到点上");
+  d.push("");
+  d.push("低于合格线怎么改（按顺序）：");
+  d.push("  · 开口率低 → 换开场第一句，把「我们是什么」换成「我看到你们什么」；");
+  d.push("  · 报需求率低 → 四问顺序改成先问「什么时候要」，筛得更快；");
+  d.push("  · 来厂少 → 把第 12 天那句提前到第 8 天，并给一个具体时间点。");
+  d.push("");
+  d.push("提醒：线索条数是工作量，不是效果。只报条数的，就是在糊弄你。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("p4").textContent = d.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

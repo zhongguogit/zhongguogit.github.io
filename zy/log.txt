@@ -734,3 +734,10 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
   做法：查了 MCP 官方登记处（免费无审核、只验命名空间，第三方目录普遍直接读它）、Chatbot Arena 的两篇论文（总榜可被策略操纵，第一名对第二十名胜率仅 58%）、Gartner 买方评价库（核验过的买方评价，被分析师报告与采购流程引用），以及 Google 2026 年 6 月指南（明确不使用 llms.txt、不因此提权）。据此写 ai/leverage.txt 十条：成为被引用的源、只做需求榜、买方评价库、把登记变身份、缺席可见、标准先写死、认证培训、采购准入、流程件（发票验收单）、公开淘汰理由；每条写「别人怎么做／为什么有效／我们能不能做／成本」，末尾给立刻落手三条（list.json 定版本号、域名 TXT 认领、每两周发一次淘汰说明）与四条红线，并如实写「现在被动是因为没人非看我们不可」。spec.txt 第十一节加一行指向该清单。
   验证：precheck 待跑；线上待核对 leverage.txt 200。
   边界：只新增 ai/leverage.txt、spec.txt 一行、zy/log.txt；未碰老页面、下单页、agent.py。
+
+@2027-01-02|tool|todo|修 list.json 线上 404：.gitignore 的 *.json 把它吞了
+  依据：核对线上发现 ai/list.json 返回 404，本地有 25,302 字节但 git ls-files 里没有——.gitignore 第 5 行 *.json 把它忽略，git add ai/ 静默跳过。
+要做什么：一、.gitignore 追加例外 !ai/list.json；二、zy/precheck.py 白名单加 ".gitignore" 一项；三、提交并核对线上 200。
+边界：只动 .gitignore 一行、zy/precheck.py 白名单一项、zy/log.txt；不碰老页面、下单页、agent.py。
+验收：git check-ignore 对 ai/list.json 无输出；线上 ai/list.json 200 且能解析出 52 条。
+状态：欠条。

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 AI 做课件与设计 · 两门手艺，分开卖</title>
+<meta name="description" content="课件重结构与认知顺序，设计重视觉与信息层级，混着卖两头不讨好。含示例单、交付清单、版权与字体、生成器与红线。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .danger{background:#fef2f2;border:1px solid #fecaca;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#9b1c1c;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .two{display:grid;grid-template-columns:1fr;gap:9px}
+  .two div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px;color:#374151}
+  .two b{display:block;color:#111827;margin-bottom:4px}
+  .eg{color:#6b7280;font-size:12.5px;display:block;margin-top:4px}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.two{grid-template-columns:1fr 1fr}.sku{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>用 AI 做课件与设计 · 两门手艺，分开卖</b>
+  <small>课件重结构与认知顺序，设计重视觉与信息层级；混着卖，两头都不满意</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 两张示例单（示例，我们未实测）</span>
+    <h2>老师那份课件，外包报 800，我们 199 做了 3 小时</h2>
+    <div class="q">「下周市级公开课，28 页课件、一页学案、还要板书设计。设计公司报 800，
+      还得等五天。你能明天给我吗？」</div>
+    <p style="font-size:13.5px;color:#374151">我们没做“好看”，做的是三件老师真正要的事：</p>
+    <div class="pit"><b>一、每页只放一个观点</b>：原本一页塞五个知识点的，拆成三页，其中两页只有一句话。</div>
+    <div class="pit"><b>二、每 5 页插一个互动点</b>：一个提问、一个小测、一次“同桌互相说一遍”。评委看的就是这个。</div>
+    <div class="pit"><b>三、最后留一页板书图</b>：把整节课的结构画成一棵树，老师照着写黑板。</div>
+    <div class="res"><b>结果（示例）：</b>199 元 / 3 小时交付（28 页 pptx + 学案 + 板书图 + 改 2 稿）。
+      同一位老师后来介绍来两个同事。<br>
+      <b>另一张：</b>社区培训机构 3 张招生海报，150 元/张，一次做完收 450 元，用时 2 小时。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：示例单，<b>我们未实测、也无真实客户</b>；报价是我们自己定的，没做市场调研。
+      老师这一档付费能力有限、但转介绍强；机构这一档更愿意付钱。</div>
+  </div>
+
+  <div class="danger">
+    <b>这个行当最容易翻车的不是审美，是授权：</b>字体、图片、图标、AI 生成图，任何一样来路不清，
+    都可能让客户在学校或门店被人指出来。<b>下面第四节要一条条守住。</b>
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 两门手艺，别混着做</h3>
+    <div class="two">
+      <div><b>课件：管顺序，不管漂亮</b>
+        1 一页一个观点（超了就拆页）<br>
+        2 字少：每页正文不超过 40 字<br>
+        3 图必须说明一件事，不是装饰<br>
+        4 每 5 页一个互动点<br>
+        5 结尾一页把结构画出来
+        <span class="eg">反例：一页 8 行字 + 一张无关背景图 + 三段动画——老师念不完，学生记不住。</span>
+      </div>
+      <div><b>设计：管层级，不管堆料</b>
+        1 一眼看清主体（缩到手机大小还认得出）<br>
+        2 对比：标题比正文大一倍以上<br>
+        3 对齐：只用一条看不见的线<br>
+        4 留白：边距不小于内容的 1/10<br>
+        5 颜色不超过三种（含黑白灰）
+        <span class="eg">反例：五个颜色 + 四种字体 + 三个特效，客户只会说"感觉乱"。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 交付清单（少一样就要返工）</h3>
+    <div class="pit"><b>课件交五样</b>：① .pptx 可编辑源文件；② PDF（防字体跑版）；
+      ③ 学案或讲义（一页 A4）；④ 素材来源表（图/图标/字体的出处与授权）；
+      ⑤ 板书或结构图（一张）。</div>
+    <div class="pit"><b>设计交四样</b>：① 源文件（分层）；② 三个尺寸（竖版/横版/方形，手机端各留一版）；
+      ③ 字体与图片授权说明（客户转给别家也能证明合法）；
+      ④ 一份「改哪里会崩」提醒（比如主视觉不能裁、字不能再加）。</div>
+    <div class="pit"><b>改稿规则写进报价</b>：含 2 稿修改；第 3 稿起按次收费；
+      换主题（比如整套换风格）算新单，不算改稿。这条不写清，一定扯皮。</div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 版权与字体（四条硬规矩）</h3>
+    <div class="pit"><b>1 字体</b>：只用以「商用免费」明确授权的字族（如思源系列、部分开源字族），
+      或让客户提供他们已购的字体。系统自带字体（微软雅黑等）<b>不能当作可商用</b>交付给别人。</div>
+    <div class="pit"><b>2 图片与图标</b>：只用自己拍的、明确 CC0/可商用的、或客户提供的；每张都在来源表里写清。
+      <b>不要从搜索结果里直接存图。</b></div>
+    <div class="pit"><b>3 AI 生成图</b>：先看你用的那个工具的服务条款允许什么用途；交付时在来源表里注明「AI 生成」，
+      并<b>不冒充实拍</b>（尤其不能用在“我们的教室/我们的门店”这类场景图上）。</div>
+    <div class="pit"><b>4 使用范围</b>：校内教学、机构内部培训、对外招生，是三种不同授权。同一份东西，
+      校内用可以，印成对外招生海报就要再确认素材是否允许商用。</div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 生成你的制作指令与骨架</h3>
+    <div class="fgrid">
+      <label>做哪一类<select id="kind">
+        <option value="ppt" selected>课件（教学/培训）</option>
+        <option value="poster">海报 / 招生图</option>
+        <option value="cover">封面 / 主图</option>
+        <option value="detail">详情页 / 长图</option></select></label>
+      <label>给谁看<select id="who">
+        <option value="kid" selected>中小学生</option>
+        <option value="adult">成人学员 / 员工</option>
+        <option value="client">客户 / 顾客</option>
+        <option value="judge">评委 / 领导</option></select></label>
+      <label>规模<select id="size">
+        <option value="small">小（12–18 页 / 1 张）</option>
+        <option value="mid" selected>中（20–30 页 / 一组 3 张）</option>
+        <option value="big">大（35 页以上 / 一套）</option></select></label>
+      <label>有没有现成内容<select id="mat">
+        <option value="none">没有，只有主题</option>
+        <option value="rough" selected>有草稿/旧版</option>
+        <option value="full">有完整文字稿</option></select></label>
+    </div>
+    <button class="btn" id="gen">生成指令与骨架</button>
+
+    <div class="out" id="out">
+      <h3>① 直接粘给 AI 的制作指令</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制</button>
+      <h3>② 骨架（照着填，不许改顺序）</h3>
+      <pre id="p2"></pre>
+      <h3>③ 交付清单与报价工时</h3>
+      <pre id="p3"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 收钱与判定</h3>
+    <div class="sku">
+      <div><b>A 单份课件</b><br><em>199 元</em><br>20–30 页 + 学案 + 板书图，含 2 稿；3 小时内交。</div>
+      <div><b>B 精品课件</b><br><em>499 元</em><br>35 页以上或参赛级，含素材来源表与逐页讲稿提示。</div>
+      <div><b>C 单张设计</b><br><em>150 元 / 张</em><br>海报、封面、招生图；含三个尺寸与源文件。</div>
+      <div><b>D 一套设计</b><br><em>900 元</em><br>6 张同系列（色彩与字体统一）+ 一份使用说明。</div>
+    </div>
+    <p style="font-size:13px;color:#374151;margin-top:9px">
+      <b>判定三条：</b>①客户拿到能直接用（不用返工改结构）；②改稿不超过 2 次；
+      ③有没有第二单或转介绍。<b>只有①不叫成，②③才是生意。</b></p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不用来路不明的字体与图片；客户说不出授权，就不接这份素材。</div>
+    <div class="red-line">二、不代写参赛教案、论文、评优材料——可以帮排版与做图，内容必须作者本人写。</div>
+    <div class="red-line">三、不承诺评奖、评级、招生效果；我们只保证交付物与交付时间。</div>
+    <div class="red-line">四、不冒用他人作品，不把别人的课件改个名字交出去。</div>
+    <div class="red-line">五、AI 生成图不冒充实拍；涉及“我们的教室/我们的门店”这类场景图，一律用真实照片。</div>
+    <div class="red-line">六、学生与学员的照片、姓名、成绩，未经监护人或本人同意不用于任何对外物料。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 本页无后端、不联网；生成的指令自己去粘，我们不存你的稿子。<br>
+      2 第一屏的 199 元/3 小时/800 元报价都是示例，<b>我们未实测</b>；各地价格差很大，
+      先按当地问三家再定自己的价。<br>
+      3 字体与素材的授权以具体字族、图库的现行条款为准；这页只给判断方法，不构成法律意见。<br>
+      4 相关页：<a href="./moneyloop.html">AI 变现接龙</a>（先看有没有单价）·
+      <a href="./private.html">AI 私教课</a>（教别人的那一路）·
+      <a href="./wall.html">小结果墙</a>（做完的作品贴上去）·
+      <a href="./factory.html">产线内容化</a>（企业客户的素材从哪来）。
+    </div>
+  </div>
+
+  <footer>
+    课件管顺序，设计管层级；字体与素材先问授权，再谈好看。<br>
+    <a href="./moneyloop.html">AI 变现接龙</a> ·
+    <a href="./wall.html">小结果墙</a> ·
+    <a href="./private.html">AI 私教课</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var WHO = {
+  kid:{n:"中小学生", tone:"句子短、每页一个例子、多用图与比喻",
+    rule:"不许出现成人化术语；每 5 页一个互动（提问/小测/同桌互说）"},
+  adult:{n:"成人学员 / 员工", tone:"先给结论、再给依据、最后给操作",
+    rule:"每页可略多字，但必须有「你能照着做」的一步"},
+  client:{n:"客户 / 顾客", tone:"一眼看清好处与价格，不要长句",
+    rule:"主视觉只放一个卖点；行动按钮或联系方式必须在第一屏可见"},
+  judge:{n:"评委 / 领导", tone:"结构清晰、有亮点、能复述",
+    rule:"首页给结论，中间给证据，结尾给一句可复述的总结"}
+};
+
+var SIZE = {
+  small:{n:"小（12–18 页 / 1 张）", hour:"1.5–2 小时", price:"课件 129 元；单张设计 99 元"},
+  mid:{n:"中（20–30 页 / 3 张）", hour:"3–4 小时", price:"课件 199 元；三张 399 元"},
+  big:{n:"大（35 页以上 / 一套）", hour:"6–8 小时", price:"课件 499 元；一套 6 张 900 元"}
+};
+
+var MAT = {
+  none:{step:"先让 AI 出「三级大纲」：3 个大块，每块 3 个点，每个点一句例子；你再删掉一半。"},
+  rough:{step:"把旧版整段复制给 AI，只让它做三件事：拆页、删字、补互动点。不许它改你的观点。"},
+  full:{step:"把文字稿交给 AI，只让它分配页数与配图建议；标题与结论必须用你原来的句子。"}
+};
+
+function gen(){
+  var k = $("kind").value;
+  var w = WHO[$("who").value];
+  var s = SIZE[$("size").value];
+  var m = MAT[$("mat").value];
+  var isPpt = k === "ppt";
+
+  var a = [];
+  a.push(isPpt ? "【课件制作指令】" : "【设计制作指令】");
+  a.push("");
+  a.push("你是" + (isPpt ? "教学设计师" : "平面设计师") + "，服务对象是" + w.n + "。");
+  a.push("语气与写法：" + w.tone + "。");
+  a.push("硬规则：" + w.rule + "。");
+  a.push("");
+  if (isPpt){
+    a.push("请按下面五条做，违反任何一条就重做：");
+    a.push("  1 一页只讲一个观点，超了就拆页；");
+    a.push("  2 每页正文不超过 40 字（例子与引用不算）；");
+    a.push("  3 每 5 页插一个互动点，并写明怎么互动；");
+    a.push("  4 每页给我一句话讲稿（老师照念就能讲）；");
+    a.push("  5 最后一页只放一张结构图（树状或流程），不放感谢。");
+    a.push("");
+    a.push("素材约束：只用我能提供的图；不要编造数据、案例、人物；");
+    a.push("不要出现具体学校名与人名；不确定的地方写「此处需老师补」。");
+    a.push("");
+    a.push("工作顺序：" + m.step);
+  } else {
+    a.push("请按下面五条做，违反任何一条就重做：");
+    a.push("  1 一眼看清主体——缩到手机屏幕大小还认得出；");
+    a.push("  2 标题比正文大一倍以上，层级不超过三级；");
+    a.push("  3 所有元素只对齐一条线，边距不小于内容的十分之一；");
+    a.push("  4 颜色不超过三种（含黑白灰），并给出色值；");
+    a.push("  5 给出三个尺寸的排版差异（竖版/横版/方形）。");
+    a.push("");
+    a.push("素材约束：不要生成带人脸的人像；不要出现品牌 logo 与商标；");
+    a.push("文字必须逐条列出（我用来核对，不许你自己改文案重点）。");
+    a.push("");
+    a.push("工作顺序：" + (m === MAT.none ? "先给我三版主视觉方向（每版一句话说明），我挑一版再做细。" :
+      (m === MAT.rough ? "先把我给的旧版拆成「必留/可删/要补」三栏，再做。" :
+        "先把我的文字按「主标题/副标题/说明/行动」四类分好，再排版。")));
+  }
+  a.push("");
+  a.push("输出格式：先给一页目录或版式说明，再逐页/逐块给内容；不要一次给全部而不给结构。");
+
+  var b = [];
+  if (isPpt){
+    b.push("课件骨架（顺序不许改）：");
+    b.push("  1 封面：一句话说这节课解决什么问题（不写「第 X 章」）");
+    b.push("  2 目标：三条，用「能说出/能做出/能判断」开头");
+    b.push("  3 导入：一个真实场景或一个问题（30 秒内能听懂）");
+    b.push("  4–5 知识点一（含一个例子 + 一个反例）");
+    b.push("  6 互动点一（提问或 30 秒小测）");
+    b.push("  7–9 知识点二（拆成两页 + 一页图）");
+    b.push("  10 互动点二（同桌互说一遍，给一句提示语）");
+    b.push("  11–13 知识点三（含一个易错点）");
+    b.push("  14 练习：两道题，一道基础一道变式");
+    b.push("  15 总结：只放结构图，不放文字堆");
+    b.push("  16 作业：一条，能明天交");
+    b.push("  （页数多就把知识点扩到 4–5 个，互动点与练习按比例加）");
+  } else {
+    b.push("版式骨架（按这个分区，先定区块再填内容）：");
+    b.push("  上 1/3：主视觉或主标题（只放一个卖点）");
+    b.push("  中 1/3：三条支撑（每条不超过 12 字 + 一个数或一个事实）");
+    b.push("  下 1/3：行动区（联系方式 / 二维码 / 地点 / 时间）");
+    b.push("  底部：机构名 + 一句资质或保障（不写「最」「第一」）");
+    b.push("");
+    b.push("三尺寸差异：");
+    b.push("  竖版（手机）：主视觉占上 50%，文字按上到下一条线");
+    b.push("  横版（群发/公众号）：左图右文，行动区放右下");
+    b.push("  方形（朋友圈）：只保留一个卖点 + 行动区");
+  }
+
+  var c = [];
+  c.push("规模：" + s.n + "；预计工时 " + s.hour + "；参考报价 " + s.price + "。");
+  c.push("");
+  c.push("交付清单：");
+  if (isPpt){
+    c.push("  1 .pptx 可编辑源文件");
+    c.push("  2 PDF（防字体跑版）");
+    c.push("  3 学案或讲义（一页 A4）");
+    c.push("  4 素材来源表（图/图标/字体的出处与授权）");
+    c.push("  5 板书或结构图（一张）");
+  } else {
+    c.push("  1 源文件（分层）");
+    c.push("  2 三个尺寸（竖版/横版/方形）");
+    c.push("  3 字体与图片授权说明");
+    c.push("  4 「改哪里会崩」提醒（主视觉不能裁、字不能再加）");
+  }
+  c.push("");
+  c.push("报价里必须写清：含 2 稿修改；第 3 稿起按次收费；换主题算新单。");
+  c.push("");
+  c.push("接单前先问客户三句：");
+  c.push("  ① 用在哪（校内 / 内部培训 / 对外招生）——决定素材能不能商用；");
+  c.push("  ② 什么时候要（今天 / 本周 / 下周）——决定接不接；");
+  c.push("  ③ 有没有现成的字与图（没有就先出大纲，别直接做成品）。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

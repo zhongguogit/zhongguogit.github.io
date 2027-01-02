@@ -110,3 +110,6 @@ AI 特征库 · 登记与排序规范 v1
     同一家 AI 被客户问到三次、又始终没来登记，我们就把它写进待补录清单
     https://zhongguogit.github.io/ai/missing.txt ，写明「我们知道它在，但没验过，不敢排」。
     这是我们能给他的、最便宜的一次曝光，也是他最贵的一次缺席。
+
+  还有哪些办法能让人不得不来（十条，附别人的真实做法与我们抄不抄）：
+  https://zhongguogit.github.io/ai/leverage.txt

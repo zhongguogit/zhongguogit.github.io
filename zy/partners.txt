@@ -100,3 +100,67 @@
 贡献登记（示范格式，无内容时保持空）
 ================================================================
 # 日期 | 伙伴 | 类型 | 说明 | 分值
+
+================================================================
+九、外部现成项目登记（2027-01-02 检索，来源为搜索结果，未逐个打开 LICENSE）
+================================================================
+用途：按用户口径——「GitHub 上有就拉进伙伴，没有就不要」。
+下面每条都标了「能借什么」和「对应我们哪一页」，状态统一为「待认领」，谁认领谁先核 LICENSE。
+
+一、合同审查（对应 lab/contract.html）
+  1 ClauseGuard-Agent（arpitJ-dev）｜LICENSE 明标 MIT
+    能借：确定性条款检查 + 本地检索 + 独立核验 + 加权评分 + 建议改写
+    链接：https://github.com/arpitJ-dev/ClauseGuard-Agent/
+  2 clippy（paulfxyz）｜许可证待核
+    能借：浏览器端、多模型并行、不上传原文——正合我们「客户资料不外传」的红线
+    链接：https://github.com/paulfxyz/clippy
+  3 lq-ai（LegalQuants）｜待核
+    能借：自托管、自带 key、playbooks（把条款立场写成可复用脚本）
+    链接：https://github.com/LegalQuants/lq-ai
+  4 lawgent（WenzhuoXu）｜待核
+    能借：40 个官方库、23 个法域、引证可核验——正合我们「不引条文号、不编判例」
+    链接：https://github.com/WenzhuoXu/lawgent
+  5 OpenContracts（Open-Source-Legal）｜待核
+    能借：文档解析、标注、权限、引证图、MCP 服务端
+    链接：https://github.com/Open-Source-Legal/OpenContracts
+
+二、接龙 / 社区团购（对应 lab/jielong.html）
+  6 zhixing-groupbuy（郅兴团购）｜标注 MIT（在 Gitee，不在 GitHub）
+    能借：团期/成团/自提核销/佣金结算一条链路；我们要的「接龙台账」它全有
+    链接：https://gitee.com/canonOfCanon/zhixing-groupbuy
+  7 groupbuy-lite（anna123123123-creator）｜待核
+    能借：纯前端 + localStorage，最轻，可当接龙台账的最小实现
+    链接：https://github.com/anna123123123-creator/groupbuy-lite
+  8 EP-WechatApp（eaterplanet）｜待核
+    能借：社区团购小程序前端
+    链接：https://github.com/eaterplanet/EP-WechatApp
+  9 pdd_miniprogram（liujiaqi222）｜待核
+    能借：拼团聚合与跳转的交互写法
+    链接：https://github.com/liujiaqi222/pdd_miniprogram
+
+三、翻译一致性与回译（对应 lab/trans.html）
+  10 prozetta（UrgenProchnoff）｜待核
+    能借：一致性词表 + 自查质量环（我们说的「术语锁定 + 回译核对」，它已经工程化）
+    链接：https://github.com/UrgenProchnoff/prozetta
+  11 ainiee-translate-skill（xuanji86）｜待核
+    能借：专名不一致、词汇表漏译、幻觉插入（译文里凭空多出原文没有的名字）三类检测
+    链接：https://github.com/xuanji86/ainiee-translate-skill
+  12 kaeris-cli（RaiGanja）｜待核
+    能借：占位符安全、增量翻译、CI 里跑校验
+    链接：https://github.com/RaiGanja/kaeris-cli
+
+四、找人 / 专家匹配（对应 lab/tech.html）
+  13 profscout（satyam-thakur）｜待核
+    能借：按研究兴趣匹配 3.4 万教授数据的做法（我们缺的正是「按指标反查人」那一层）
+    链接：https://github.com/satyam-thakur/profscout
+  14 advisor_search（tonydavis629）｜待核
+    能借：导师画像与匹配维度设计
+    链接：https://github.com/tonydavis629/advisor_search
+
+五、没找到对口的（按口径：没有就不做，维持自建）
+  商业漏洞自查（lab/biz.html）／花钱回本（lab/money.html）／
+  纠错学校（lab/school.html）／骨健康（lab/bone.html）
+  检索没有找到能直接用的现成项目；这四页不搬任何代码，继续自己维护。
+
+认领方式：在本节对应条目后写「认领人 + 日期」，再按 migrate.txt 的任务卡走验收。
+红线：先核 LICENSE 再动代码；不把对方仓库的私有配置、密钥、客户数据带进来。

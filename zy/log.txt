@@ -960,3 +960,10 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
   做法：新建 lab/install.html。第一节装不上的三个原因（源慢/权限混淆/没自检）；第二节四段结构；第三节生成器：环境（Termux/Debian-Ubuntu/macOS）× 六类任务（基础工具/Python+dist/ffmpeg/Node/先更新/克隆仓库）× 仓库地址 → 出四段：①检测（uname、包管理器、逐个 command -v、df）②安装（按环境给 pkg/apt-get/brew，带 tee 到 ~/install-日期.log）③自检（每条打版本号）④回滚说明（停手、看日志最后 30 行、按包管理器卸载、别手删目录）。第四节手机与服务器的粘法差异（Termux 不要 sudo、服务器 sudo 只用于系统包）。第五节七个常见报错对应做法。红线六条（不含删除类操作、先备份再改、不写密钥、不用 curl|bash、不加非官方源、失败先看日志停手）。说明四条（包名以官方源为准、未全环境实测、本页无后端不收集输入、与宪法第十条一致）。
   验证：node --check 通过；页面全文 rm -rf 出现 0 次；无头按「Debian＋基础＋Python＋更新＋克隆」生成：检测段含 apt-get 探测与 df，安装段为 sudo apt-get update/upgrade 与 install -y git curl wget ca-certificates python3 python3-pip python3-venv 并 tee 到日志，自检段打 git 版本；precheck 15/15；线上 200 待核对。
   边界：只新增 lab/install.html、sitemap、zy/log.txt；不执行任何命令、不联网、不写后端；未碰老页面与下单页。
+
+@2027-01-02|decision|todo|伙伴纠偏：不是全都打通，先用「变现三问」筛出价值点
+  依据：用户指出——伙伴里不一定全部都要转为打通，关键是找到有价值点、有变现能力的东西。上一轮我把 14 个项目一律标「待认领」，等于把清单当成果，方向错了。
+要做什么：改 zy/partners.txt，第九节末尾加「按变现重排」——①三问（谁付钱 / 交付物是什么 / 单价除以工时等于每小时多少钱），答不出三问的不进 A、B；②四档定义（A 变现工具：让我们现有服务更快更好；B 可产品化：能包成客户直接买；C 只做内部参考；D 不碰：许可不清、依赖重、撞红线）；③14 条逐条给档位、变现路径、谁付钱、单价区间、结论；④结论只留 4 个先做，7 个只做参考，3 个不碰；⑤立一条规矩：接盘台不接「没有付费方」的项目，接盘≠接活。同时把 zy/migrate.txt 的 M9–M12 标成只剩 4 张有效卡。
+  边界：只改 zy/partners.txt、zy/migrate.txt、zy/log.txt；不动 zhiying/partner.html 老页面；不搬代码。
+  验收：文档里有三问、四档、14 条档位与结论，且明确「原待认领作废，以本节为准」；precheck 15/15。
+  状态：欠条。

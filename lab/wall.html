@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小结果墙 · 做出来了，但没人知道</title>
+<meta name="description" content="不是接盘，是展示。有可演示结果、但获客困难的 AI 小东西，贴在这里：一句话说清结果，一个 30 秒能试的入口，一个价。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case ol{margin:8px 0 0 18px;font-size:13.5px;color:#374151}
+  .case ol li{margin:5px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  input,select,textarea{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  textarea{min-height:64px;resize:vertical;line-height:1.6}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  .kinds div{border:1px solid #e5e7eb;border-radius:11px;padding:9px 11px;font-size:13px;
+    color:#374151;margin:7px 0}
+  .kinds b{color:#111827}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+</style>
+</head>
+<body>
+<header>
+  <b>小结果墙 · 做出来了，但没人知道</b>
+  <small>不是接盘，是展示：一句话说清结果，一个 30 秒能试的入口，一个价</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张示例卡（示例，不是真实客户）</span>
+    <h2>「批量给商品图去背景」的脚本，只卖给过两个朋友</h2>
+    <div class="q">「我写了个脚本，一次能把 200 张商品图去背景，比手工快得多。
+      只给两个朋友用过，一个给了 200，一个请我吃了饭。我不敢发朋友圈，
+      怕人家说这不就是个工具。」</div>
+    <p style="font-size:13.5px;color:#374151">他的问题不是东西不好，是没人知道它能干什么、多少钱、怎么试。
+      贴出来只需要三样：</p>
+    <ol>
+      <li><b>一句话说清结果，带数字。</b>「200 张商品图，10 分钟处理完，边缘可手工修」——
+        比「AI 智能抠图工具」管用十倍。</li>
+      <li><b>一个 30 秒能试的入口。</b>给 3 张样例图的处理前后对比，别人不用装任何东西就能判断。</li>
+      <li><b>一个价。</b>「5 元一张，10 张起」比「价格私聊」多三倍询价——价格是筛子，不是秘密。</li>
+    </ol>
+    <div class="res"><b>贴出后的样子（示例）：</b>一周收到 6 个询价，成了 2 单，共 380 元；
+      其中 1 个人问「能不能长期做」，转成了每月 300 元的包月。<br>
+      <b>我们收的钱：</b>0 元。墙不收费，也不抽成。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：这是示例卡，<b>我们未实测、也没有真实客户</b>；数字用来演示「怎么把结果说清」，不是承诺。</div>
+  </div>
+
+  <div class="warn">
+    <b>这面墙不做三件事：</b>不接盘（那是伙伴的接盘台）、不担保东西好用、不替你谈价。
+    它只做一件事：把你已经做出来的东西，写成别人看得懂的一张卡。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 贴什么、不贴什么</h3>
+    <p style="font-size:13.5px;color:#374151"><b>贴（必须已经有能演示的结果）：</b></p>
+    <div class="pit">· 跑得起来的小脚本、小工具、小网页（能截图或给样例）</div>
+    <div class="pit">· 一套模板、一份提示词包、一张对照表（用过、有前后对比）</div>
+    <div class="pit">· 整理好的小数据集、小词表（来源清楚、许可允许）</div>
+    <p style="font-size:13.5px;color:#374151;margin-top:10px"><b>不贴（贴了也白贴）：</b></p>
+    <div class="pit">· 只有想法、还没做出来的（那是许愿）</div>
+    <div class="pit">· 卖课、拉人头、招代理、收「入门费」的</div>
+    <div class="pit">· 要先付款才能试的（没人会在墙上付第一笔钱）</div>
+    <div class="pit">· 涉及他人隐私、盗用素材、绕平台规则、刷单刷评的</div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 获客难，通常难在这三处（各有对应动作）</h3>
+    <div class="pit"><b>1 发错地方。</b>发在同行群里，同行不会买，只会问「怎么做的」。
+      对应动作：去客户在的地方——本地商家群、行业采购群、小区群；同行群只发「我用它接了什么活」。</div>
+    <div class="pit"><b>2 说不清结果。</b>写「基于大模型的图像分割方案」，客户看不懂。
+      对应动作：写成「200 张图 10 分钟」「一次 5 元」「不用装软件，发我就行」。</div>
+    <div class="pit"><b>3 不敢定价。</b>写「价格私聊」，等于把一半人挡在门外。
+      对应动作：先报一个敢报的价，标清起订量；被嫌贵就改交付范围，不要直接降价。</div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 生成你的卡片（六项，填完就能贴）</h3>
+    <div class="fgrid">
+      <label>你做的是什么<input id="what" placeholder="例：批量去背景脚本"></label>
+      <label>谁用过<select id="who">
+        <option value="none" selected>还没人用过</option>
+        <option value="friend">朋友用过（没收钱）</option>
+        <option value="paid">有人付过钱</option></select></label>
+      <label>能做什么（一行一条，最多三条）<textarea id="cans" placeholder="200 张图 10 分钟处理完&#10;边缘可以手工修&#10;导出 PNG 带透明底"></textarea></label>
+      <label>想收的价格<input id="price" placeholder="例：5 元/张，10 张起"></label>
+      <label>用没用别人的代码 / 素材<input id="lic" placeholder="例：用了开源抠图模型，MIT；素材自己拍的"></label>
+      <label>怎么联系<input id="way" placeholder="例：群里 @我，或站内留言"></label>
+    </div>
+    <button class="btn" id="gen">生成卡片</button>
+
+    <div class="out" id="out">
+      <h3>① 卡片（复制后贴到群里 / 发给要的人）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制卡片</button>
+      <h3>② 三条展示建议（按你的情况给）</h3>
+      <pre id="p2"></pre>
+      <h3>③ 贴之前把这三样删掉</h3>
+      <pre id="p3"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 五类小结果，怎么展示才有询价</h3>
+    <div class="kinds">
+      <div><b>脚本</b>：给「输入什么 → 输出什么 → 多久」三段，附一张前后对比图。别贴代码截图，客户看不懂。</div>
+      <div><b>小工具 / 网页</b>：给一个点开就能用的链接，或 30 秒录屏。要能在手机上打开。</div>
+      <div><b>模板 / 提示词包</b>：给「用之前／用之后」两段真实文字对比，不写「效果拔群」。</div>
+      <div><b>数据集 / 词表</b>：写清来源、条数、更新时间、许可，以及「能拿来干什么」。</div>
+      <div><b>流程 / 自动化</b>：写「原来几个人几天 → 现在几个人几小时」，带一张流程图。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不贴未验证的能力。没跑通的，写「在调试」，不许写成「已实现」。</div>
+    <div class="red-line">二、不贴他人隐私与客户资料；示例图要打码或换素材。</div>
+    <div class="red-line">三、不贴侵权内容：盗用素材、破解软件、绕过付费墙的一律不贴。</div>
+    <div class="red-line">四、不承诺撮合成功，不担保质量，不参与收款与分账。</div>
+    <div class="red-line">五、不收上墙费、不抽成；谁要收，就不是这面墙。</div>
+    <div class="red-line">六、不贴需要先交钱才能试的东西；不贴拉人头与卖课。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 这面墙是静态页：<b>没有后端、不收集你的输入</b>。卡片生成后你自己复制、自己发；
+      想让我们看到，就把卡片贴到群里 @ 我们。<br>
+      2 第一屏的数字与结果都是示例，<b>我们未实测</b>；「6 个询价、2 单 380 元」不代表任何人的实际情况。<br>
+      3 与 <a href="./moneyloop.html">AI 变现接龙</a>（有单价、有第二单）配合用：
+      那边筛方向，这边把已经做出来的东西写成别人看得懂的一张卡。<br>
+      4 与 <a href="../partner/">伙伴接盘台</a> 的区别：接盘台收「做不下去的」，这面墙放「做出来了没人知道的」。
+    </div>
+  </div>
+
+  <footer>
+    这面墙不收费、不抽成、不担保质量。<br>
+    <a href="./moneyloop.html">AI 变现接龙</a> ·
+    <a href="./jielong.html">接龙神器</a> ·
+    <a href="./money.html">花钱变赚钱</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+function gen(){
+  var what = $("what").value.trim() || "（还没写名字）";
+  var whoSel = $("who").value;
+  var who = whoSel === "paid" ? "有人付过钱" : (whoSel === "friend" ? "朋友用过（没收钱）" : "还没人用过（可当第一批试用）");
+  var cans = $("cans").value.trim().split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  var price = $("price").value.trim() || "还没定价（建议先报一个敢报的价 + 起订量）";
+  var lic = $("lic").value.trim() || "未注明（用别人的代码或素材必须写来源与许可）";
+  var way = $("way").value.trim() || "群里 @ 我";
+
+  var a = [];
+  a.push("【小结果】" + what);
+  a.push("");
+  a.push("能做什么：");
+  if (cans.length) cans.slice(0, 3).forEach(function(c, i){ a.push("  " + (i + 1) + ". " + c); });
+  else a.push("  1. （补一条：输入什么 → 输出什么 → 多久）");
+  a.push("");
+  a.push("谁用过：" + who);
+  a.push("价格：" + price);
+  a.push("许可与来源：" + lic);
+  a.push("怎么试：" + "发我 3 张样例，给你出前后对比，30 秒能看清");
+  a.push("联系：" + way);
+  a.push("卡在哪：东西能用，没人知道");
+
+  var b = [];
+  b.push("1 一句话要带数字：把「快」改成「200 张 10 分钟」，把「好用」改成「一次 5 元」。");
+  if (whoSel === "none") b.push("2 现在最该做的不是推广，是找 3 个人免费试一次，换回一句能写进卡片的话（他们怎么说这个东西）。");
+  else if (whoSel === "friend") b.push("2 你已经有人用过——把他们的原话抄下来（获准后），比自己写十句管用。");
+  else b.push("2 你已经有付费记录——把「做过多少单、返工几次」写进卡片，这是最硬的信任状。");
+  if (!price || price.indexOf("还没") === 0) b.push("3 先定价：报一个你敢报的数 + 起订量；被嫌贵就减交付范围，别直接降价。");
+  else b.push("3 价格已经有了——再加一句「超范围怎么算」，省掉后面八成的扯皮。");
+
+  var c = [];
+  c.push("贴之前删掉：");
+  c.push("· 身份证、住址、手机号、客户真名与门头照片；");
+  c.push("· 「保证」「稳赚」「包过」这类词；");
+  c.push("· 别人的商标与素材原图（换成你自己的或已授权的）。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

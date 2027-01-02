@@ -1121,3 +1121,11 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
   做法：按最近这批 lab 页面的能力检索 GitHub，结果写进 zy/partners.txt 第十二节（九小节）。课件/PPT 侧：slidepoise（图像探索版式→重建可编辑 pptx）、pptx-nova（真 .pptx 的 agent skill）、deepPPT（每次修订存档+逐页预览+未视觉复核不许标完成）、ppt-master（MIT）、Auro（桌面端）。设计侧：Penpot（可自托管、设计即代码）、Artboard（MIT 本地 JSON 可 diff）、Adobe-Alternatives 清单。验证侧：CiteGuard（死链/标题不符/跨站/词重叠逐条校验，自称不能证明为真）、deep-research（重新抓原文判定，矛盾丢弃、不可验证标旗）、gpt-researcher、AI-research-agent。获客侧：openoutreach（MIT，Create never sends、Activate 显式才发）、batuda（MIT，CRM+研究 agent 每条带来源）、Lead Hunter（MIT，每封发送前人批）、HyperDrive（MIT）。另写明不碰 AI-python-lead-scraper（爬站抓邮箱撞红线）、老板工作台与产线内容化无对应、whichai 不检索、替不了的四类、以及将来真有人要时的搬运优先序。
   验证：文档含七个能力方向、逐条许可证状态（能确认的写 MIT，其余标待核）、三处「不碰/不做」理由与搬运优先序；precheck 15/15。
   边界：只改 zy/partners.txt 与 zy/log.txt；未下代码、未 fork、未改任何页面；未入触发登记表（按第十节：没信号不动手）。
+
+@2027-01-02|page|todo|修复右侧「咨询/伙伴/磁力获客」被遮挡：z-index 低于底部 dock
+  现象：手机竖屏打开 zhiying/ 看不见右边缘三个入口（用户截图）。线上文件里 zyEntryRail、consultTab、partnerTab、guideTab 均在（curl 核对），本地与线上计数一致，故不是代码丢失。
+  根因：#zy_dock 为 position:fixed;top:50%;z-index:99990，而 #zyEntryRail 为 top:38%;z-index:9990——低一个数量级，被底部那排「聊天/下单/一句话短剧」整排盖住；且 38% 与 50% 的视觉位置在窄屏上很近。
+  改法：只动 CSS 两处——#zyEntryRail 的 top 38%→30%、z-index 9990→99991（高于 dock 99990，低于全屏遮罩 99992 与语音面板 99999，保证遮罩打开时仍盖住它）；矮屏媒体查询 top 40%→26%。
+  边界：只改 zhiying/index.html 两行 CSS；不动结构、不动脚本、不动底部模式条与发送栏留白（precheck A7 依赖 padding-right）。
+  验收：node 语法不受影响；线上刷新后右边缘三标签可见且不被底部按钮排盖住；precheck 15/15。
+  状态：欠条。

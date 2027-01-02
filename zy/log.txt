@@ -1196,3 +1196,10 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
   做法：新建 lab/cognition.html。壹一句话定义（高层不是懂得多，是能证明改动没把东西改坏）＋三个反问（能否证明没变差/三分钟能否翻出记录/成本与耗时算不算得清）。贰十一项清单表：中五件（检索链/工具调用/结构化输出/上下文管理/单 Agent 工作流）、高六件（评测集/可观测/成本延迟/人审关口/安全权限/发布回滚），每项写门槛与现状，现状一律标「未实测」。叁研究进度表（研究中/已过门槛/没过/挂起四种状态，结论必须一行含实数）。肆每周一项三步研究法（找一手材料 30 分钟/自己跑小实验 1 小时/写一行结论加实数 10 分钟）。伍研究卡生成器：十一项任选 × 数据量三档 → 研究步骤、最小实验与耗时、要记的数、记录行模板、作数与不作数的写法对照。陸缺口登记三条（真问题、基线要在改动前跑、每周一项是上限）。红线五条。
   验证：node --check 通过；无头选「6 评测集 + 有几十条」生成研究卡，门槛行、四步、记录行（含边界字段）均正确输出；precheck 15/15；线上 200 待核对。
   边界：只新增 lab/cognition.html、sitemap、zy/log.txt；无后端、不联网；未碰老页面；门槛数字为可用起点非研究结论，页面已注明。
+
+@2027-01-02|tool|todo|做 lab/agents.html：AI 高级智能体一览表（可长期追加）
+  依据：用户要求——把 Antigravity、Codex、Muse、Instagram 与中高层十一项合成一张完整一览表，以后新出来的随时加。判断：一览表必须有固定字段与收录标准，否则一个月后变成收藏夹。已查证：Antigravity 为 Google DeepMind 的 agent-first IDE，Gemini 4 分档（Helium 快/Neon 中/Carbon 难），有 Orchestrator、/swarm、Remote Agents，Managed Agents 一次 API 调用开远程 Linux 沙箱（官方称 Antigravity agent 为默认）；Codex 为 OpenAI 编码智能体，循环是理解→计划→实现→测试→评审，带 approvals 权限控制；Muse 为 SalesRobot 对话式外呼，发布与花费需人批；Instagram 不是智能体，是发布地。
+要做什么：新建 lab/agents.html：壹收录标准（四条收四条不收）；贰总表：名称/谁做的/类型/能干什么/覆盖层（中/高/场地）/风险，含 Antigravity、Codex、Claude Code、browser-use、Muse、openoutreach、Lead Hunter、gpt-researcher、CiteGuard、Instagram 等；叁五类分述（编码/通用操作/获客营销/研究验证/场地）；肆用十一项判覆盖层；伍新增登记器（填六项出一行表格 + 收录判定）；陸更新日志与淘汰规则；柒红线（许可待核、不写没验证的功能、不推荐未核过的）。
+边界：只新增 lab/agents.html、sitemap、zy/log.txt；不接 API、不写后端；不动老页面；未核过的标待核。
+验收：node --check 通过；登记器能输出一行含覆盖层与来源的表格；precheck 15/15；线上 200。
+状态：欠条。

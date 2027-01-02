@@ -1116,3 +1116,8 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 边界：只改 zy/partners.txt 与 zy/log.txt；不下代码、不改页面；许可证拿不准的一律标待核。
 验收：文档里有能力对照表与「替不了的四类」；precheck 15/15。
 状态：欠条。
+
+@2027-01-02|tool|done|GitHub 能力对照已登记：12 个候选，最有价值的是「人按确认键」与「引用逐条校验」
+  做法：按最近这批 lab 页面的能力检索 GitHub，结果写进 zy/partners.txt 第十二节（九小节）。课件/PPT 侧：slidepoise（图像探索版式→重建可编辑 pptx）、pptx-nova（真 .pptx 的 agent skill）、deepPPT（每次修订存档+逐页预览+未视觉复核不许标完成）、ppt-master（MIT）、Auro（桌面端）。设计侧：Penpot（可自托管、设计即代码）、Artboard（MIT 本地 JSON 可 diff）、Adobe-Alternatives 清单。验证侧：CiteGuard（死链/标题不符/跨站/词重叠逐条校验，自称不能证明为真）、deep-research（重新抓原文判定，矛盾丢弃、不可验证标旗）、gpt-researcher、AI-research-agent。获客侧：openoutreach（MIT，Create never sends、Activate 显式才发）、batuda（MIT，CRM+研究 agent 每条带来源）、Lead Hunter（MIT，每封发送前人批）、HyperDrive（MIT）。另写明不碰 AI-python-lead-scraper（爬站抓邮箱撞红线）、老板工作台与产线内容化无对应、whichai 不检索、替不了的四类、以及将来真有人要时的搬运优先序。
+  验证：文档含七个能力方向、逐条许可证状态（能确认的写 MIT，其余标待核）、三处「不碰/不做」理由与搬运优先序；precheck 15/15。
+  边界：只改 zy/partners.txt 与 zy/log.txt；未下代码、未 fork、未改任何页面；未入触发登记表（按第十节：没信号不动手）。

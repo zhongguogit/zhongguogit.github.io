@@ -566,3 +566,8 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 边界：只新增文件与 fork 上游仓库；不改老页面、不碰下单页与 agent.py、不引入任何依赖。
 验收：fork 返回 full_name=zhongguogit/hindsight；memory.txt 线上 200；伙伴首页入口存在。
 状态：欠条。
+
+@2027-01-02|tool|done|Hindsight 已拷入自家名下并完成拆解，结论：取核心做法、不接服务端
+做法：一、fork hindsightai/hindsight → zhongguogit/hindsight（HTTP 202，full_name 已确认）。二、新建 partner/memory.txt 八节：为什么选它（77,289 星 MIT，Mem0 71,193 为备选）、拆解五看、有没有用的判断、重写三问、优化两方向、现在要不要接、三条风险（要数据库手机跑不动／记忆即隐私／MIT 需署名）、一句结论。三、伙伴首页加入口。
+验证：precheck 15 项全过；待线上核对 memory.txt 200 与伙伴首页入口。
+边界：只新增文档与 fork 上游；未引入任何依赖、不碰老页面与下单页。

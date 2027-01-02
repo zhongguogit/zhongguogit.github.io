@@ -1203,3 +1203,9 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 边界：只新增 lab/agents.html、sitemap、zy/log.txt；不接 API、不写后端；不动老页面；未核过的标待核。
 验收：node --check 通过；登记器能输出一行含覆盖层与来源的表格；precheck 15/15；线上 200。
 状态：欠条。
+
+@2027-01-02|tool|todo|一览表扩为两层：AI 之内十一项 + AI 之外八域
+  依据：用户要求——都加在「高层 AI 认知」和「超出 AI 范围之外的领域」。即一张表要有里外两侧：里边是智能体与中高层能力（覆盖层高中低），外边是不能交给 AI 的八个领域（法律与责任、医疗用药、现场实物、关系信任、监管申报、资金收付、工期承诺、人的判断），每个领域写清「为什么不能替、人必须做什么、AI 只能帮到哪一步」。
+要做什么：lab/agents.html 同时含：壹里外两层定义与三步交界判断（可逆吗/出事谁赔/能不能核实）；贰智能体总表（Antigravity、Codex、Claude Code、browser-use、Muse、openoutreach、Lead Hunter、gpt-researcher、CiteGuard、Instagram 等，标覆盖层与风险）；叁 AI 之外八域表；肆五类分述；伍登记器（可登两侧）；陸更新日志与淘汰；柒红线。
+边界：只新增该页与 sitemap、zy/log.txt；许可未核的标待核。
+状态：欠条。

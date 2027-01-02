@@ -553,3 +553,8 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 边界：只新增文件；伙伴首页仅追加一处入口；不下单页、不 agent.py、不改后端、不改老页面正文。
 验收：join.html 线上 200 且含「认领三步」；indexnow.py 执行一次返回 200 或 202；<key>.txt 线上 200。
 状态：欠条，提交后方可动手。
+
+@2027-01-02|page|done|伙伴招募页 join.html 与 IndexNow 提交脚本已落地
+做法：一、新建 partner/join.html：今日卡住的活四条（whisper 字幕／rembg 抠图／Real-ESRGAN 清晰化／kokoro 离线配音）、认领三步、我们给什么（署名／贡献值／真实经验／长期位置）并明写「现在没有收益可分」、联系与验收口径。二、新建站点根密钥文件 a22229d5d2725158bb51e32a7cf5db05.txt 与 partner/tools/indexnow.py，脚本读 sitemap 后提交 IndexNow。三、伙伴首页加「今天的活 · 我要加入」入口。
+验证：本机执行 indexnow.py 提交 13 条，HTTP 202（已接受）；precheck 15 项全过；待线上核对 join.html 200、key 文件 200、伙伴首页入口。
+边界：只新增文件并在伙伴首页追加一处入口；老页面、下单页、agent.py、后端均未动。

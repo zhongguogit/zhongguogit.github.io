@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我要加入 · 智影伙伴</title>
+<meta name="description" content="认领一条卡住的活，跑通一条命令就算完成。署名公开，现在没有收益，参与前请先看清。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.75;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#0f6b4f;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}
+  main{max-width:720px;margin:0 auto;padding:14px 14px 50px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:15px 16px;margin:12px 0}
+  h2{font-size:15.5px;margin-bottom:8px}
+  .sub{font-size:13px;color:#6b7280;margin-bottom:8px}
+  ul{padding-left:18px;font-size:14px}
+  li{margin:5px 0}
+  .job{border:1px solid #e5e7eb;border-radius:11px;padding:11px 12px;margin:9px 0;background:#fafafa}
+  .job b{font-size:14.5px}
+  .job .m{font-size:12.5px;color:#6b7280;margin-top:3px}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 7px;border-radius:999px;background:#e6f4ef;color:#0f6b4f;margin-left:6px}
+  .warn{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:13px;color:#78350f;margin-top:8px}
+  .step{font-size:14px;padding:7px 0;border-bottom:1px dashed #e5e7eb}
+  .step:last-child{border-bottom:0}
+  a{color:#0f6b4f;word-break:break-all}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <b>我要加入</b>
+  <small>认领一条卡住的活 · 跑通一条命令就算完成</small>
+</header>
+
+<main>
+
+  <section class="card">
+    <h2>今天卡住的活</h2>
+    <div class="sub">每条都是「已经有人做了一半、只差跑通一次」的活。挑一条，跑通，交回来。</div>
+
+    <div class="job">
+      <b>手机跑 whisper.cpp 出字幕</b><span class="tag">待认领</span>
+      <div class="m">要做：在 Termux 编译 → 下 base 中文模型 → 跑一段 20 秒音频 → 得到 srt<br>
+      交回：编译命令原文 + srt 前 10 行 + 占多少空间</div>
+    </div>
+
+    <div class="job">
+      <b>抠图跑通（rembg）</b><span class="tag">待认领</span>
+      <div class="m">要做：装好 → 处理一张人像 → 得到透明底 PNG<br>
+      交回：命令原文 + 输出文件名与大小 + 一张效果图</div>
+    </div>
+
+    <div class="job">
+      <b>老照片变清晰（Real-ESRGAN）</b><span class="tag">待认领</span>
+      <div class="m">要做：装好 → 处理一张老照片 → 得到放大版<br>
+      交回：命令原文 + 前后两张图的尺寸对比</div>
+    </div>
+
+    <div class="job">
+      <b>离线配音（kokoro）</b><span class="tag">待认领</span>
+      <div class="m">要做：断网情况下出一段中文语音<br>
+      交回：命令原文 + 音频时长与大小 + 是否真断网</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>认领三步</h2>
+    <div class="step">① 挑一条，记下名字</div>
+    <div class="step">② 自己跑一次，出得来文件就算跑通（打不开、内容不对算没通）</div>
+    <div class="step">③ 把「命令原文 + 产出文件名与大小 + 一行结果」发给我们</div>
+    <div class="sub" style="margin-top:9px">不用写文档、不用美化、不用做网页。只交这三样。</div>
+  </section>
+
+  <section class="card">
+    <h2>我们给你什么（实话）</h2>
+    <ul>
+      <li><b>署名</b>：谁跑通的写进公开台账，长期可查</li>
+      <li><b>贡献值</b>：跑通记 5 分，改成能长期用的记 10 分</li>
+      <li><b>真实经验</b>：手机低显存跑 AI，这种场景少见，写进简历比 demo 硬</li>
+      <li><b>长期位置</b>：做通了留在伙伴池，将来有收益按贡献分</li>
+    </ul>
+    <div class="warn"><b>必须先说清</b>：现在<b>没有收益可分</b>，也没有承诺什么时候会有。参与前请把这句看清楚，别指望先赚钱。</div>
+  </section>
+
+  <section class="card">
+    <h2>怎么联系我们</h2>
+    <ul>
+      <li>邮箱：<a href="mailto:3923833208@qq.com">3923833208@qq.com</a>（标题写「认领 + 活的名字」）</li>
+      <li>也可以直接开 issue / 提 PR 到我们的仓库，把命令和产出贴在里面</li>
+    </ul>
+    <div class="sub" style="margin-top:8px">收到后我们会自己再跑一遍：对得上就记账挂出，对不上会说清哪一条没过。</div>
+  </section>
+
+</main>
+
+<footer>
+  <a href="./">← 返回伙伴页</a>
+</footer>
+</body>
+</html>

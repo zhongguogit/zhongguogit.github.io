@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发现 · 能用的开源件，按「能帮你做什么」排</title>
+<meta name="description" content="每个都写清能帮你做什么、能不能手机跑、要不要联网、许可证，以及现在能不能用。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.7;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.8;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px}
+  .chip{flex:none;border:1px solid #d1d5db;background:#fff;border-radius:999px;
+    padding:6px 13px;font-size:13px;cursor:pointer;color:#374151}
+  .chip.on{background:#111827;color:#fff;border-color:#111827}
+  .item{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .item h3{font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .item .what{font-size:13.5px;color:#374151;margin-top:5px}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .t{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f3f4f6;color:#4b5563}
+  .t.ok{background:#e6f4ef;color:#0f6b4f;font-weight:600}
+  .t.wait{background:#fff7e6;color:#92400e}
+  .t.hold{background:#eef2ff;color:#3730a3}
+  .t.gpu{background:#fdecec;color:#9b1c1c}
+  .steps{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 15px;margin-top:14px}
+  .steps h2{font-size:15px;margin-bottom:7px}
+  .steps div{font-size:14px;padding:6px 0;border-bottom:1px dashed #e5e7eb}
+  .steps div:last-child{border-bottom:0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:18px}
+  a{color:#0f6b4f}
+  .empty{text-align:center;color:#9ca3af;padding:26px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <b>发现</b>
+  <small>能用的开源件，按「能帮你做什么」排 · 写清能不能用，不凑数</small>
+</header>
+
+<main>
+  <div class="chips" id="chips">
+    <button class="chip on" data-f="all">全部</button>
+    <button class="chip" data-f="ok">已验通</button>
+    <button class="chip" data-f="wait">待认领</button>
+    <button class="chip" data-f="phone">手机可跑</button>
+    <button class="chip" data-f="net">要联网</button>
+    <button class="chip" data-f="gpu">要显卡</button>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="steps">
+    <h2>怎么用这三步</h2>
+    <div>① 挑一条你感兴趣的</div>
+    <div>② 自己跑一次，出得来文件就算跑通</div>
+    <div>③ 把「命令 + 产出大小 + 一行结果」发给我们，写你名字</div>
+  </div>
+</main>
+
+<footer>
+  <a href="../partner/">← 伙伴页</a> · <a href="../services/">能做什么</a>
+</footer>
+
+<script>
+const ITEMS = [
+  {n:"配音（edge-tts）", what:"给成片配人声旁白，中文自然，可调语速。", s:"ok", t:["手机可跑","要联网"], lic:"LGPL", id:"edge-tts"},
+  {n:"字幕（whisper.cpp）", what:"把说话变成带时间点的字幕，成片自动上字。", s:"wait", t:["手机可跑"], lic:"MIT", id:"whisper.cpp"},
+  {n:"抠图（rembg）", what:"一张图去掉背景，出透明底 PNG，做头像、贴商品图。", s:"wait", t:["手机可跑","要联网"], lic:"MIT", id:"rembg"},
+  {n:"老照片变清晰（Real-ESRGAN）", what:"糊的、旧的照片放大变清楚，能打印。", s:"wait", t:["手机可跑"], lic:"BSD-3", id:"Real-ESRGAN"},
+  {n:"离线配音（kokoro）", what:"没网也能出声，断网也能交付。", s:"wait", t:["手机可跑"], lic:"Apache-2.0", id:"kokoro"},
+  {n:"项目记忆（Hindsight）", what:"让 AI 记住你的项目，下次不用重讲。", s:"hold", t:["要显卡"], lic:"MIT", id:"hindsight"},
+  {n:"口型对齐（MuseTalk）", what:"让人物嘴型跟着配音动。", s:"hold", t:["要显卡"], lic:"MIT", id:"MuseTalk"},
+  {n:"流程编排（Langflow）", what:"把一串步骤连成自动流程，不用写代码。", s:"hold", t:["要显卡"], lic:"MIT", id:"langflow"},
+  {n:"音色克隆（GPT-SoVITS）", what:"用一段声音样本复制音色。", s:"hold", t:["要显卡"], lic:"MIT", id:"GPT-SoVITS"},
+  {n:"AI 工具导航（ai-bot.cn）", what:"外部导航站，找更多工具用。", s:"hold", t:["要联网"], lic:"外部站", id:"ai-bot"}
+];
+
+const LABEL = {ok:["已验通","ok"], wait:["待认领","wait"], hold:["待核 / 暂不接","hold"]};
+let filter = "all";
+
+function render(){
+  const box = document.getElementById("list");
+  const rows = ITEMS.filter(x => {
+    if(filter === "all") return true;
+    if(filter === "ok" || filter === "wait") return x.s === filter;
+    if(filter === "phone") return x.t.includes("手机可跑");
+    if(filter === "net") return x.t.includes("要联网");
+    if(filter === "gpu") return x.t.includes("要显卡");
+    return true;
+  });
+  if(!rows.length){ box.innerHTML = '<div class="empty">这一类现在没有，先看看别的</div>'; return; }
+  box.innerHTML = rows.map(x => {
+    const [txt, cls] = LABEL[x.s];
+    const tags = x.t.map(t => `<span class="t${t === "要显卡" ? " gpu" : ""}">${t}</span>`).join("");
+    return `<div class="item">
+      <h3>${x.n}<span class="t ${cls}">${txt}</span></h3>
+      <div class="what">${x.what}</div>
+      <div class="meta">${tags}<span class="t">许可证 ${x.lic}</span></div>
+    </div>`;
+  }).join("");
+}
+
+document.getElementById("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+  filter = b.dataset.f; render();
+});
+
+render();
+</script>
+</body>
+</html>

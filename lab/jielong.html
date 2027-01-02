@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接龙神器 · 被遗忘的视角：接龙不是收单，是名录</title>
+<meta name="description" content="群接龙人人都用来收单，但工具只给当次的表格，不给跨次的人。三张最小表，把接龙变成客户名录与复购节奏。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case ol{margin:8px 0 0 18px;font-size:13.5px;color:#374151}
+  .case ol li{margin:5px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .q3{background:#f9fafb;border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;
+    font-size:13.5px;margin:8px 0;color:#374151}
+  .q3 b{color:#111827}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid #e5e7eb;padding:6px 7px;text-align:left;color:#374151;vertical-align:top}
+  th{background:#f9fafb;font-weight:600}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  input,select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.sku{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>接龙神器 · 被遗忘的视角</b>
+  <small>接龙不是收单工具，是最便宜的客户名录入口；漏掉的不是那一单，是那个人</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张真单子（示例）</span>
+    <h2>一年 4,000 单，一个客户都没留下</h2>
+    <div class="q">「群里接龙挺好用，一周两次，一次四十来单。就是每次接完就散了，
+      我也说不清谁买过、谁常买、该去找谁。」</div>
+    <p style="font-size:13.5px;color:#374151">社区水果店，一个 300 人的群，每期 40 单，客单 35 元。
+      一年下来 4,000 多单，但客户信息一条没存——接龙工具只给他「这一期」的表格。
+      我们收 199 元，只做三件事：</p>
+    <ol>
+      <li><b>每期结束 10 分钟内，把名单抄进一张表。</b>不做分析，只抄：昵称、称呼、楼栋、买的是什么。</li>
+      <li><b>给每个品定一个「复购天数」。</b>水果 5–7 天、鸡蛋 10–14 天、米面 30 天。
+        到期的前一天，在群里点一句名字（不群发骚扰）。</li>
+      <li><b>每月一次只给老客的价。</b>不加人、不裂变，只对买过三次以上的人开一个价，写在接龙标题里。</li>
+    </ol>
+    <div class="res"><b>三个月后的数（示例）：</b>复购率 20% → 38%；客单 35 → 47 元；
+      新增人数没变，但每期单数从 40 到 52。<br>
+      <b>我们收的钱：</b>199 元 · 三张表 + 一期文案模板。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：示例单，<b>我们未实测、也无真实客户</b>；复购率与客单是演示值。
+      真做时，人名表必须让当事人知道你在记什么、用来干什么（见红线第五条）。</div>
+  </div>
+
+  <div class="warn">
+    <b>被遗忘的那个视角：</b>所有人都在比「哪家接龙工具好用」，没人问「接完这一期，我留下了什么」。
+    工具给的是当次的单，你要的是跨次的人。这两样东西，从来不在一个地方。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 接龙其实有三层，大家只用第一层</h3>
+    <div class="q3"><b>第一层 收单（人人都在做）</b><br>
+      开接龙、定价、截止、自提。做到位就行，没什么可优化的。</div>
+    <div class="q3"><b>第二层 名录（几乎没人做）</b><br>
+      每一期接龙都是一次「谁在这个群里、他买了什么」的免费采样。
+      抄下来，三期就有画像，十期就知道谁是真客户。不抄，就永远从零开始。</div>
+    <div class="q3"><b>第三层 节奏（几乎没人做）</b><br>
+      每个品有自己的消耗周期。到期不提醒，客户就去别家买了；
+      到期提醒一次，等于白捡一单。这一层不花钱，只花记性——所以要写进表里。</div>
+    <p style="font-size:13px;color:#374151;margin-top:8px">
+      为什么被忘：接龙工具的界面只服务「这一期」，导出也只导当次；
+      而人脑记不住 300 个人。两层都卡在「没有表」上——所以下面只给三张表。</p>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 三张最小表（够用就行，别搞系统）</h3>
+    <p style="font-size:13px;color:#374151"><b>表 1 接龙台账</b>：一期一行，月末一眼看出趋势。</p>
+    <table>
+      <tr><th>日期</th><th>品</th><th>单价</th><th>单数</th><th>金额</th><th>新增人数</th><th>复购人数</th><th>退单</th></tr>
+      <tr><td>01-05</td><td>砂糖橘</td><td>5.8/斤</td><td>42</td><td>1,470</td><td>6</td><td>11</td><td>1</td></tr>
+    </table>
+    <p style="font-size:13px;color:#374151;margin-top:10px"><b>表 2 人名表</b>：一个人一行，才有「人」。</p>
+    <table>
+      <tr><th>微信昵称</th><th>称呼</th><th>楼栋</th><th>偏好</th><th>最近一次</th><th>累计次数</th><th>累计金额</th></tr>
+      <tr><td>花开</td><td>王姐</td><td>3 栋</td><td>只买应季、不要礼盒</td><td>01-05</td><td>14</td><td>620</td></tr>
+    </table>
+    <p style="font-size:13px;color:#374151;margin-top:10px"><b>表 3 复购节奏表</b>：到期提醒靠它，不靠记性。</p>
+    <table>
+      <tr><th>品</th><th>自然复购天数</th><th>提醒时机</th><th>怎么提醒</th></tr>
+      <tr><td>水果（应季）</td><td>5–7 天</td><td>提前 1 天</td><td>群里点一句名字</td></tr>
+      <tr><td>鸡蛋</td><td>10–14 天</td><td>提前 2 天</td><td>接龙标题里写「老客续单」</td></tr>
+      <tr><td>米面粮油</td><td>30 天</td><td>提前 3 天</td><td>私聊一句，附上次买的规格</td></tr>
+    </table>
+    <p style="font-size:12px;color:#6b7280;margin-top:8px">
+      复购天数是常见经验值，不是研究结论；按你群里实际的回购间隔修正。</p>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 当天就能做的四个动作</h3>
+    <div class="pit"><b>1 每期结束后 10 分钟内抄名单。</b>超过一晚就不想抄了。只抄五行，不写分析。</div>
+    <div class="pit"><b>2 给昵称加「称呼 + 楼栋」。</b>这是把陌生人变成熟人的最小动作，也是提醒时不叫错的唯一办法。</div>
+    <div class="pit"><b>3 按品设复购天数，写进手机日历。</b>到点只提醒 3–5 个人，不要群发。</div>
+    <div class="pit"><b>4 每月开一次「老客价」。</b>只对累计三次以上的人，写在接龙标题第一行，别做裂变。</div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 接龙文案模板（提升接单率，不靠刷）</h3>
+    <div class="q3"><b>标题四要素：</b>品名 + 规格 + 价格 + 截止时间。<br>
+      例：<b>砂糖橘 5.8/斤（10 斤装）· 明晚 8 点截单 · 3 栋门口自提</b></div>
+    <div class="q3"><b>正文固定三段：</b>①这一批的情况（产地/到货时间/为什么这个价）；②自提与不来自提怎么处理；
+      ③兜底（坏了怎么办、缺货怎么退）。<br>
+      <b>兜底那段最值钱</b>：写清「坏果拍照直接退，不用寄回」，退单率反而降。</div>
+    <div class="q3"><b>限量只能写真话：</b>「这批只有 60 箱」是真的才能写。假限量被识破一次，后面全不信。</div>
+    <div class="q3"><b>缺货与坏天气：</b>先说结论再说道歉——「今天到不了，明早 9 点前送门口，不要的现在说一声，全额退。」
+      不要长篇解释，客户只关心「我的钱和货」。</div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 生成一期（填四个数，出文案与表头）</h3>
+    <div class="fgrid">
+      <label>卖什么<select id="cat">
+        <option value="fruit" selected>应季水果</option>
+        <option value="egg">鸡蛋 / 禽蛋</option>
+        <option value="veg">蔬菜 / 生鲜</option>
+        <option value="meal">团餐 / 熟食</option>
+        <option value="daily">日用品 / 纸品</option>
+        <option value="year">年货 / 礼盒</option></select></label>
+      <label>群里多少人<input id="ppl" type="number" value="300" min="10"></label>
+      <label>上期单数<input id="ord" type="number" value="40" min="0"></label>
+      <label>客单（元）<input id="avg" type="number" value="35" min="0"></label>
+    </div>
+    <button class="btn" id="gen">生成文案 + 表头 + 提醒话术</button>
+
+    <div class="out" id="out">
+      <h3>① 这一期的接龙文案（改好就发）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制文案</button>
+      <h3>② 台账表头与一行示例</h3>
+      <pre id="p2"></pre>
+      <h3>③ 到期提醒话术（只发给对的人）</h3>
+      <pre id="p3"></pre>
+      <h3>④ 这个月该做的三件事</h3>
+      <pre id="p4"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第七屏 · 收钱与判定</h3>
+    <div class="sku">
+      <div><b>A 三张表</b><br><em>29 元</em><br>表头 + 填法 + 一期文案。</div>
+      <div><b>B 陪跑一个月</b><br><em>199 元</em><br>每期帮你抄与提醒，月末出一张趋势表（复购率、客单、新增、退单）。</div>
+      <div><b>C 多群托管</b><br><em>999 元 / 月</em><br>3 个群以上，统一台账、分群复购节奏。</div>
+    </div>
+    <p style="font-size:13px;color:#374151;margin-top:9px">
+      <b>判定四个数（月对月比）：</b>①复购率（买过两次以上的人 ÷ 总人数）；
+      ②客单；③新增人数（新面孔，不是新单）；④退单率。
+      四个数里只要复购率与客单同时涨，这套就是有效的；只涨单数不涨复购，说明还在靠拉新硬撑。</p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不刷单、不自己冒充客户接龙、不虚标「已售 N 单」。</div>
+    <div class="red-line">二、不写假限量。真实库存是多少就写多少。</div>
+    <div class="red-line">三、不做违规抽奖与强制转发（「转发三个群才发货」这类），平台规则与法规都不允许。</div>
+    <div class="red-line">四、不群发骚扰私信。提醒只发给买过该品的人，一条只提一次。</div>
+    <div class="red-line">五、个人信息只记最小必要：昵称、称呼、楼栋、买过什么。
+      不记身份证、不记手机号（除非送货必须），不转卖、不外传；被问就答「记来提醒你回购」，并允许对方随时要求删除。</div>
+    <div class="red-line">六、卖食品必须有许可、留票据、按温控存放；临期与过期不上接龙。这条不为成本让步。</div>
+  </div>
+
+  <div class="card">
+    <h3>出处与说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 本页的三张表与判定四项是我们整理的工作方法，<b>不是研究结论</b>；复购天数（水果 5–7 天、蛋 10–14 天、米面 30 天）
+      为常见经验值，请按自己群里的实际回购间隔修正。<br>
+      2 第一屏的复购率与客单为示例值，<b>我们未实测</b>。<br>
+      3 个人信息处理遵循最小必要、告知用途、可删除的原则，出自《个人信息保护法》的通行要求；
+      <b>具体条文我们未逐条核对</b>，规模做大前请找专业人士确认。<br>
+      4 食品安全相关（许可、票据、温控、临期）与 <a href="./biz.html">商人漏洞自查</a> 里的对应项一致，可对照使用。
+    </div>
+  </div>
+
+  <footer>
+    本页不承诺涨单量，只给表与写法。<br>
+    <a href="./money.html">花钱变赚钱 · 支出转资产</a> ·
+    <a href="./biz.html">商人漏洞自查 30 项</a> ·
+    <a href="./contract.html">合同避坑 24 条</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var CAT = {
+  fruit:{n:"应季水果", day:"5–7 天", unit:"箱", tip:"到货当天发，隔一天口感就掉了", bad:"坏果拍照直接退，不用寄回"},
+  egg:{n:"鸡蛋 / 禽蛋", day:"10–14 天", unit:"盘", tip:"按日期分筐，先到先出", bad:"破蛋当场补，缺货顺延到下一期"},
+  veg:{n:"蔬菜 / 生鲜", day:"3–5 天", unit:"份", tip:"早上摘，下午送，不要过夜", bad:"蔫了拍照退一半，不用寄回"},
+  meal:{n:"团餐 / 熟食", day:"1–3 天", unit:"份", tip:"当天做当天送，不留到第二天", bad:"送晚了整单退，不用解释"},
+  daily:{n:"日用品 / 纸品", day:"20–30 天", unit:"提", tip:"整提卖，不要拆", bad:"少发漏发补发，不用寄回旧货"},
+  year:{n:"年货 / 礼盒", day:"按节令", unit:"盒", tip:"节前两周开，节后不压货", bad:"礼盒破损整盒换，不用寄回"}
+};
+
+function gen(){
+  var c = CAT[$("cat").value];
+  var ppl = parseInt($("ppl").value, 10) || 300;
+  var ord = parseInt($("ord").value, 10) || 0;
+  var avg = parseInt($("avg").value, 10) || 0;
+  var amount = ord * avg;
+
+  var a = [];
+  a.push("【接龙】" + c.n + " · 明晚 8 点截单 · 3 栋门口自提");
+  a.push("");
+  a.push("1）这一批：" + c.tip + "。本期预计 " + (ord > 0 ? ord : 40) + " " + c.unit + "左右，先接先得。");
+  a.push("2）怎么拿：3 栋门口自提，晚 8 点后到；不方便来的回一句「送」，我按楼栋送，送费自理。");
+  a.push("3）兜底：" + c.bad + "。缺货我会提前一天在群里说，不要的直接回「退」。");
+  a.push("");
+  a.push("接龙格式：楼栋 + 称呼 + 数量");
+  a.push("例：3栋 王姐 2" + c.unit);
+  a.push("");
+  a.push("—— 以下接龙 ——");
+  a.push("1. 3栋 王姐 2" + c.unit);
+
+  var b = [];
+  b.push("表 1 接龙台账（一期一行）");
+  b.push("日期 | 品 | 单价 | 单数 | 金额 | 新增人数 | 复购人数 | 退单");
+  b.push(new Date().toLocaleDateString("zh-CN") + " | " + c.n + " | | " + ord + " | " + amount + " | | | ");
+  b.push("");
+  b.push("表 2 人名表（一人一行）");
+  b.push("微信昵称 | 称呼 | 楼栋 | 偏好 | 最近一次 | 累计次数 | 累计金额");
+  b.push("");
+  b.push("表 3 复购节奏表");
+  b.push("品 | 自然复购天数 | 提醒时机 | 怎么提醒");
+  b.push(c.n + " | " + c.day + " | 提前 1 天 | 群里点名字，一条只提一次");
+
+  var d = [];
+  d.push("到期提醒（只发给买过这个品的人，一条只发一次）：");
+  d.push("「王姐，上回那批" + c.n + "差不多吃完了吧？这期还是老价，要的话我直接给你留一份，不用在群里接。」");
+  d.push("");
+  d.push("老客价（每月一次，只对累计三次以上）：");
+  d.push("「这个价只给群里买过三次以上的老客，不对外，接龙标题写了『老客』两个字的就是。」");
+  d.push("");
+  d.push("不要群发；不要一天发两次；对方说不要，就记下来，这个品下次不再提醒。");
+
+  var e = [];
+  e.push("这个月三件事：");
+  e.push("1. 每期结束 10 分钟内抄名单（表 1 + 表 2），抄 4 期。");
+  e.push("2. 给表 2 里买过两次以上的人补齐「称呼 + 楼栋」，至少 30 个人。");
+  e.push("3. 设好" + c.n + "的复购提醒（" + c.day + "），到期只点 3–5 个人。");
+  e.push("");
+  e.push("月末算四个数：复购率、客单、新增人数、退单率。群 " + ppl + " 人，" +
+    (ord > 0 ? "上期 " + ord + " 单、客单 " + avg + " 元、约 " + amount + " 元，" : "") +
+    "下期只要复购率与客单同时涨，这套就成立。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = d.join("\n");
+  $("p4").textContent = e.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

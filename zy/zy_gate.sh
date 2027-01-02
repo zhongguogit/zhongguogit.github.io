@@ -39,7 +39,9 @@ if printf '%s\n' "$staged" | grep -qx 'zy/log.txt'; then
   # 时序校验：欠条必须在上一个提交里已经存在，不许事后补账
   prev_log="$(git show HEAD:zy/log.txt 2>/dev/null || true)"
   today="@$(date +%Y-%m-%d)"
-  if printf '%s' "$prev_log" | grep -qF "$today" || printf '%s' "$prev_log" | grep -q '|todo|'; then
+  # 注意：这里不能用 printf | grep -q。pipefail 下 grep -q 提前退出会让 printf 收到
+  # SIGPIPE（141），整条管道被判成失败，正常的欠条会被误判成「事后补账」。
+  if grep -qF -- "$today" <<< "$prev_log" || grep -qF -- '|todo|' <<< "$prev_log"; then
     exit 0
   fi
   echo ""

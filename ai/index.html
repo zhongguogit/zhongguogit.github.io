@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 特征库 · 你说不清，我按特征给你挑</title>
+<meta name="description" content="把现在常见的 AI 逐个标注特征：擅长什么、要不要钱、国内能不能直连、手机能不能用。需求说不清也能匹配出三条。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.7;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.8;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .ask{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:13px}
+  .ask label{font-size:13px;color:#374151}
+  .ask textarea{width:100%;min-height:74px;margin-top:7px;border:1px solid #d1d5db;border-radius:10px;
+    padding:10px 11px;font-size:15px;font-family:inherit;resize:vertical;background:#fcfcfd}
+  .ask textarea:focus{outline:2px solid #111827;outline-offset:1px}
+  .go{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
+  .go button{flex:1;min-width:120px;background:#111827;color:#fff;border:0;border-radius:10px;
+    padding:11px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+  .go button.ghost{flex:0 0 auto;background:#fff;color:#111827;border:1px solid #d1d5db;font-weight:500;min-width:auto;padding:11px 14px}
+  .hint{font-size:12.5px;color:#6b7280;margin-top:8px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px}
+  .chip{flex:none;border:1px solid #d1d5db;background:#fff;border-radius:999px;
+    padding:6px 13px;font-size:13px;cursor:pointer;color:#374151;font-family:inherit}
+  .chip:active{background:#f3f4f6}
+  .secttl{font-size:13.5px;color:#374151;font-weight:600;margin:14px 2px 2px}
+  .item{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .item h3{font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pct{margin-left:auto;font-size:12px;color:#0f6b4f;background:#e6f4ef;border-radius:999px;padding:2px 9px;font-weight:600}
+  .why{font-size:13px;color:#0f6b4f;background:#f3faf7;border-radius:9px;padding:6px 9px;margin-top:8px}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .t{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f3f4f6;color:#4b5563}
+  .t.free{background:#e6f4ef;color:#0f6b4f;font-weight:600}
+  .t.cn{background:#eef2ff;color:#3730a3}
+  .t.out{background:#fff7e6;color:#92400e}
+  .t.mob{background:#f0f9ff;color:#075985}
+  .t.hard{background:#fdecec;color:#9b1c1c}
+  .first{font-size:13.5px;color:#374151;margin-top:8px;border-top:1px dashed #e5e7eb;padding-top:8px}
+  .first b{color:#111827}
+  .item a{font-size:13px;display:inline-block;margin-top:7px}
+  .guide{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .guide h3{font-size:15px}
+  .guide p{font-size:13.5px;color:#374151;margin-top:6px}
+  .guide .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .guide .row button{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:8px 14px;
+    font-size:13.5px;font-family:inherit;cursor:pointer;color:#111827}
+  details{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:0 14px;margin:9px 0}
+  summary{cursor:pointer;font-size:14.5px;font-weight:600;padding:12px 0;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary .num{font-size:12px;color:#6b7280;font-weight:400;margin-left:6px}
+  .row2{font-size:13.5px;color:#374151;padding:9px 0;border-top:1px dashed #e5e7eb}
+  .row2 b{color:#111827}
+  .row2 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+  .goalnote{font-size:12.5px;color:#6b7280;margin:2px 2px 6px;line-height:1.8}
+  .rank1{border:2px solid #0f6b4f}
+  .rank1 .crown{font-size:12px;background:#0f6b4f;color:#fff;border-radius:999px;padding:2px 9px;font-weight:600}
+  .sub{font-size:12.5px;color:#6b7280;margin-top:9px}
+  .reg{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin:16px 0 4px}
+  .reg h2{font-size:15.5px}
+  .reg h4{font-size:13.5px;margin-top:11px;color:#111827}
+  .reg ol,.reg ul{margin:5px 0 0 18px}
+  .reg li{font-size:13.5px;color:#374151;padding:2px 0}
+  .reg .copy{margin-top:11px;width:100%;background:#111827;color:#fff;border:0;border-radius:10px;
+    padding:11px;font-size:14.5px;font-family:inherit;font-weight:600;cursor:pointer}
+  .reg .tpl{font-size:12.5px;background:#f9fafb;border:1px dashed #d1d5db;border-radius:9px;
+    padding:9px 10px;margin-top:9px;white-space:pre-wrap;color:#4b5563;line-height:1.8}
+  .reg a{font-size:13.5px}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:18px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  .empty{text-align:center;color:#9ca3af;padding:22px 0;font-size:14px}
+  .more{display:block;width:100%;background:#fff;border:1px solid #d1d5db;border-radius:11px;
+    padding:11px;font-size:14px;font-family:inherit;color:#111827;cursor:pointer;margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <b>AI 特征库</b>
+  <small>每个 AI 都标了特征：擅长什么、要不要钱、国内能不能直连、手机能不能用、第一步做什么</small>
+</header>
+
+<main>
+  <div class="ask">
+    <label for="q">你要做什么？说不清也没关系，写你脑子里那句话就行</label>
+    <textarea id="q" placeholder="例：老板让我做个口播视频 / 老照片糊了想弄清 / 我要一张能用的海报 / 有点累不想写周报"></textarea>
+    <div class="go">
+      <button id="btn">按特征给我挑</button>
+      <button class="ghost" id="clr">清空</button>
+    </div>
+    <div class="hint">我们只做匹配，不替你注册、不替你付款；费用与可用性以官网为准。</div>
+  </div>
+
+  <div class="chips" id="quick"></div>
+
+  <div id="out"></div>
+
+  <div class="secttl">按目的看第一名</div>
+  <div class="goalnote">总榜会说「最强的是某某」；可你要抠一百张图，它连门都进不去。<br>
+    所以我们不排总榜，只排一件事：<b>你这个目的下，谁最合适</b>。同一个 AI 换个目的，名次就变。</div>
+  <div class="chips" id="goals"></div>
+  <div id="board"></div>
+
+  <div class="secttl" id="allttl">全部条目（按类别，点开看特征）</div>
+  <div id="all"></div>
+
+  <div class="reg">
+    <h2>新的 AI 想被人找到，得先按这个格式登记</h2>
+    <p style="font-size:13.5px;color:#374151;margin-top:6px">
+      我们按特征收，不按热度收。没登记的，在这里搜不到——就算搜到了，也和客户那句话对不上。<br>
+      每天都有新的 AI 出来，能进这张表的只有一个条件：<b>它说清自己适合干哪件事</b>。
+    </p>
+
+    <h4>一、要交九项（缺一项进不了榜）</h4>
+    <ol>
+      <li>名字 + 出品方</li>
+      <li>类别（只能选一个，如 视频生成 / 图片处理）</li>
+      <li>三个特征词（它最擅长什么，不要形容词）</li>
+      <li>客户会说的五种说法（原话，如「老照片糊了」）</li>
+      <li>输入什么、输出什么（一句话）</li>
+      <li>免费还是有偿；有免费额度就写额度多大</li>
+      <li>中国网络能不能直连（不能就写「需海外网络」，别让人充了钱才发现）</li>
+      <li>几步能上手（写分钟数）+ 手机能不能用</li>
+      <li>官网地址</li>
+    </ol>
+
+    <h4>二、我们怎么验（三条全过才上）</h4>
+    <ul>
+      <li>在中国网络能打开，不用翻</li>
+      <li>能真的出一次结果，截图为准，不听口头</li>
+      <li>免费额度够客户试一次（试不了就等于没免费）</li>
+    </ul>
+
+    <h4>三、我们不做什么</h4>
+    <ul>
+      <li>不收钱改排序：名次只按「这个目的下谁更合适」算</li>
+      <li>测不过就写「测不过」，不美化、不删除</li>
+      <li>不承诺效果：它只是工具，出片好坏仍看人怎么用</li>
+    </ul>
+
+    <h4>四、怎么交</h4>
+    <button class="copy" id="copyBtn">复制登记模板</button>
+    <div class="tpl" id="tpl">登记：名称｜出品方
+类别：____（视频生成/图片处理/配音语音/代码/搜索研究/其他）
+三个特征词：____ / ____ / ____
+客户会说的五种说法：____ / ____ / ____ / ____ / ____
+输入输出：____ 进 → ____ 出
+费用：免费 / 有免费额度（额度____）/ 有偿
+中国网络：能直连 / 需海外网络
+上手：约____分钟；手机能用吗：能 / 不能
+官网：https://
+自测截图：有 / 没有</div>
+    <p class="sub">填好贴到
+      <a href="https://github.com/zhongguogit/zhongguogit.github.io/issues/new" target="_blank" rel="noopener">登记页（GitHub Issue）</a>，
+      或直接发给客服。我们测完会回你「上了 / 没上，卡在哪一条」。</p>
+
+    <h4>五、数据和算法都是公开的</h4>
+    <p class="sub">
+      做导航站、做选型工具、做采购比价的，可以直接抓这两个文件，不用一家一家问：<br>
+      <a href="list.json">list.json</a> —— 全部条目数据，UTF-8，字段写清；<br>
+      <a href="spec.txt">spec.txt</a> —— 字段定义、排序公式、我们怎么验、怎么交。<br>
+      引用不收费、不要求互链，只要求一件事：改过的数字别赖在我们头上。
+    </p>
+  </div>
+
+  <footer>
+    数据整理于 2027-01-02 · 这表是地图，不是承诺<br>
+    写「需海外网络」的意思是：不翻出去用不了，别花了钱才发现<br>
+    标「免费」的指有免费额度或完全免费，具体额度以官网为准
+  </footer>
+</main>
+
+<script>
+var DATA = [
+{n:"DeepSeek",o:"深度求索",c:"对话推理",t:["推理强","长文","中文好","免费"],k:["写文案","分析报告","写代码","数学题","总结","改合同","翻译","问点事"],io:"文字进 → 文字出",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"打开网页，把「给谁看、要多长、什么风格」三句写进去，再让它一次只改一处",u:"https://chat.deepseek.com"},
+{n:"豆包",o:"字节跳动",c:"对话推理",t:["中文好","手机App","日常问答","免费"],k:["聊天","写文案","问点事","翻译","口语陪练"],io:"文字/语音进 → 文字出",cost:"免费",cn:"国内直连",lv:1,mob:1,f:"装 App 或开网页，直接说人话；要它帮忙时把背景一句说清",u:"https://www.doubao.com"},
+{n:"Kimi",o:"月之暗面",c:"对话推理",t:["超长文档","读PDF","中文好","免费额度"],k:["看文件","总结报告","长文","读合同","整理资料"],io:"文档进 → 摘要/问答出",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"把文件拖进去，先问「这份东西讲了哪三件事、哪条对我最不利」",u:"https://kimi.moonshot.cn"},
+{n:"通义千问",o:"阿里",c:"对话推理",t:["中文好","办公","多模态","免费额度"],k:["写文案","做表","翻译","问点事","整理会议"],io:"文字/图片进 → 文字出",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"打开网页先选场景（写作/分析/翻译），再贴素材，别只丢一句话",u:"https://tongyi.aliyun.com"},
+{n:"腾讯元宝",o:"腾讯",c:"对话推理",t:["微信生态","中文好","免费"],k:["聊天","写文案","公众号","问点事"],io:"文字进 → 文字出",cost:"免费",cn:"国内直连",lv:1,mob:1,f:"手机装 App；公众号稿子先给它读三篇同类，再让它照着写",u:"https://yuanbao.tencent.com"},
+{n:"智谱清言",o:"智谱AI",c:"对话推理",t:["中文好","智能体","免费额度"],k:["写文案","做小工具","问点事","翻译"],io:"文字进 → 文字/文件出",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"先挑一个现成智能体试，再自己建，别一上来就自己搭",u:"https://chatglm.cn"},
+{n:"ChatGPT",o:"OpenAI",c:"对话推理",t:["综合最强","多模态","生态全"],k:["写文案","写代码","分析","画图","做表","问点事"],io:"文字/图片/文件进 → 文字/图片出",cost:"订阅",cn:"需海外网络",lv:1,mob:1,f:"先定角色和目标各一句，再给一段真实例子，它照着你的例子写最准",u:"https://chat.openai.com"},
+{n:"Claude",o:"Anthropic",c:"对话推理",t:["长文写作","代码稳","改稿细"],k:["写文案","改稿","写代码","长文档","润色"],io:"文字/文件进 → 文字出",cost:"订阅",cn:"需海外网络",lv:1,mob:1,f:"把「哪里不满意」说具体：太长、太硬、像广告；别说「再优化一下」",u:"https://claude.ai"},
+{n:"Gemini",o:"Google",c:"对话推理",t:["多模态","长上下文","整合办公","免费额度"],k:["写文案","分析","翻译","做表","看视频总结"],io:"文字/图片/视频进 → 文字出",cost:"免费额度",cn:"需海外网络",lv:1,mob:1,f:"有 Google 账号就能用；视频总结先上传再问「讲了什么、结论是什么」",u:"https://gemini.google.com"},
+{n:"文心一言",o:"百度",c:"对话推理",t:["中文好","国内生态","免费"],k:["写文案","问点事","翻译","起标题"],io:"文字进 → 文字/图片出",cost:"免费",cn:"国内直连",lv:1,mob:1,f:"要它写东西时先给三个关键词和一句「给谁看」，否则出来全是套话",u:"https://yiyan.baidu.com"},
+
+{n:"即梦AI",o:"字节跳动",c:"图片生成",t:["中文提示词","出图快","免费额度"],k:["配图","海报","插画","头像","商品图","封面"],io:"一句话 → 图片",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"先写「谁、在干嘛、什么光线、什么风格」，四样齐了才出得像样",u:"https://jimeng.jianying.com"},
+{n:"通义万相",o:"阿里",c:"图片生成",t:["中文提示词","风格多","免费额度"],k:["配图","插画","海报","换风格"],io:"一句话/参考图 → 图片",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"上传一张你想要的风格图当参考，比写一百字描述有用",u:"https://tongyi.aliyun.com/wanxiang"},
+{n:"Midjourney",o:"Midjourney",c:"图片生成",t:["画质最好","风格多","英文提示词"],k:["插画","海报","艺术图","氛围图"],io:"英文描述 → 图片",cost:"订阅",cn:"需海外网络",lv:2,mob:1,f:"别自己憋英文：先用中文写好，再让对话 AI 翻成英文提示词贴过去",u:"https://www.midjourney.com"},
+{n:"Stable Diffusion（本地）",o:"开源社区",c:"图片生成",t:["完全免费","可本地跑","可控性强","要显卡"],k:["配图","批量出图","不出网","固定画风"],io:"提示词 → 图片",cost:"免费",cn:"装在自己电脑",lv:3,mob:0,f:"先在一台带显卡的电脑上装整合包，跑通一张再调，别在手机上折腾",u:"https://github.com/AUTOMATIC1111/stable-diffusion-webui"},
+{n:"Flux",o:"Black Forest Labs",c:"图片生成",t:["写实","文字准","开源可商用"],k:["写实图","人像","带字的图"],io:"提示词 → 图片",cost:"免费额度",cn:"需海外网络",lv:2,mob:0,f:"要图里出现准确汉字仍不靠谱，字还是后期加上去",u:"https://blackforestlabs.ai"},
+
+{n:"佐糖",o:"佐糖",c:"图片处理",t:["抠图准","中文界面","手机可用","免费额度"],k:["抠图","去背景","透明底","白底图","老照片"],io:"图片进 → 去背/修复图出",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"打开网页上传，一键去背；边缘毛发不干净就换一张对比度高的原图",u:"https://picwish.cn"},
+{n:"remove.bg",o:"Kaleido",c:"图片处理",t:["抠图最准","免费额度"],k:["抠图","去背景","透明底","白底图"],io:"图片进 → 透明底图出",cost:"免费额度",cn:"需海外网络",lv:1,mob:1,f:"小图免费、大图收费；先用它出小图看效果，再决定要不要付",u:"https://www.remove.bg"},
+{n:"Real-ESRGAN（开源）",o:"开源社区",c:"图片处理",t:["放大清晰","完全免费","可本地跑"],k:["图片模糊","放大","要清晰","老照片"],io:"小图进 → 高清图出",cost:"免费",cn:"装在自己电脑",lv:2,mob:0,f:"4 倍放大一张先看效果；脸糊的话还得配修脸的模型，单靠放大救不回五官",u:"https://github.com/xinntao/Real-ESRGAN"},
+{n:"GFPGAN（开源）",o:"开源社区",c:"图片处理",t:["修人脸","老照片","完全免费"],k:["老照片","人脸糊","合影修复"],io:"旧照片进 → 修好的脸出",cost:"免费",cn:"装在自己电脑",lv:3,mob:0,f:"只修脸不修背景；全身老照片要分两步：先修脸，再整体放大",u:"https://github.com/TencentARC/GFPGAN"},
+{n:"rembg（开源）",o:"开源社区",c:"图片处理",t:["批量抠图","完全免费","可本地跑"],k:["批量抠图","几十张","去背景","白底图"],io:"一批图进 → 一批透明图出",cost:"免费",cn:"装在自己电脑",lv:2,mob:1,f:"一次只能处理一种主体（人/商品），混着放容易抠错",u:"https://github.com/danielgatis/rembg"},
+
+{n:"可灵AI",o:"快手",c:"视频生成",t:["中文提示词","图生视频","免费额度"],k:["AI视频","图片动起来","广告片","动态图"],io:"一句话/图 → 短视频",cost:"免费额度",cn:"国内直连",lv:2,mob:1,f:"先生成 5 秒看动作对不对，再决定要不要加时长；一次到位不现实",u:"https://klingai.kuaishou.com"},
+{n:"海螺AI",o:"MiniMax",c:"视频生成",t:["画面稳","口播视频","中文"],k:["口播","AI视频","产品展示"],io:"一句话/图 → 短视频",cost:"免费额度",cn:"国内直连",lv:2,mob:1,f:"口播就让它生成人物说话，声音另外配，嘴型对不齐是常态",u:"https://hailuoai.com"},
+{n:"剪映",o:"字节跳动",c:"视频生成",t:["剪辑","自动字幕","配音","手机可剪","免费"],k:["剪辑","加字幕","配音","短视频","手机剪"],io:"素材进 → 成片出",cost:"免费",cn:"国内直连",lv:1,mob:1,f:"先自动识别字幕，再逐句改错；字幕不准是识别问题，不是你操作错",u:"https://www.capcut.cn"},
+{n:"Sora",o:"OpenAI",c:"视频生成",t:["画面质量高","时长长"],k:["AI视频","创意短片","广告片"],io:"一句话 → 短视频",cost:"订阅",cn:"需海外网络",lv:2,mob:1,f:"提示词写清镜头怎么动（推近/摇/固定），不写镜头它自己乱动",u:"https://openai.com/sora"},
+{n:"Runway",o:"Runway",c:"视频生成",t:["生成+剪辑","特效多"],k:["特效","AI视频","换背景"],io:"一句话/图 → 视频",cost:"订阅",cn:"需海外网络",lv:2,mob:0,f:"先做 4 秒素材，再拿去剪映拼；别指望一次生成完整片子",u:"https://runwayml.com"},
+
+{n:"edge-tts（开源）",o:"微软开源接口",c:"配音语音",t:["完全免费","批量配音","多语种","手机可跑"],k:["配音","朗读","旁白","批量","免费配音"],io:"文字进 → 语音文件出",cost:"免费",cn:"国内直连",lv:2,mob:1,f:"一次喂一段（几百字），跑完先听第一句，音色不对就换，别整篇跑完再后悔",u:"https://github.com/rany2/edge-tts"},
+{n:"ElevenLabs",o:"ElevenLabs",c:"配音语音",t:["最像真人","情绪强","多语种"],k:["配音","真人感","英文配音","有声书"],io:"文字进 → 语音出",cost:"订阅",cn:"需海外网络",lv:1,mob:1,f:"先用免费额度试同一段话的三个音色，选定再批量，别来回换",u:"https://elevenlabs.io"},
+{n:"讯飞智作",o:"科大讯飞",c:"配音语音",t:["中文配音","音色多","国内直连"],k:["中文配音","宣传片旁白","多音色"],io:"文字进 → 语音出",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"宣传片旁白先按「一句话一停顿」断好句，再喂进去，不停顿听着像念稿",u:"https://peiyin.xunfei.cn"},
+{n:"Suno",o:"Suno",c:"配音语音",t:["自动作曲","能唱中文","免费额度"],k:["背景音乐","写歌","配乐"],io:"一句话 → 歌曲",cost:"免费额度",cn:"需海外网络",lv:1,mob:1,f:"先定风格加情绪（如「温柔的钢琴，慢」），出来不满意就换风格词，别改歌词",u:"https://suno.com"},
+{n:"网易天音",o:"网易",c:"配音语音",t:["中文歌曲","编曲","国内直连"],k:["写歌","背景音乐","编曲"],io:"一句话 → 歌曲",cost:"免费额度",cn:"国内直连",lv:1,mob:0,f:"它偏编曲，人声演唱弱；要人声还是走 Suno",u:"https://tianyin.163.com"},
+
+{n:"HeyGen",o:"HeyGen",c:"数字人",t:["数字人","口型准","多语种"],k:["数字人","口播视频","虚拟主播","多语言视频"],io:"文稿+形象 → 口播视频",cost:"订阅",cn:"需海外网络",lv:2,mob:0,f:"先用现成形象出一条 30 秒，确认口型能接受再付钱",u:"https://www.heygen.com"},
+{n:"蝉镜",o:"蝉妈妈",c:"数字人",t:["数字人口播","中文","国内直连"],k:["数字人","口播","带货视频"],io:"文稿+形象 → 口播视频",cost:"免费额度",cn:"国内直连",lv:2,mob:1,f:"文稿按口语写（每句不超过 20 字），照书面稿念出来会很假",u:"https://www.chanjing.cc"},
+{n:"万兴播爆",o:"万兴科技",c:"数字人",t:["数字人","模板多","中文"],k:["数字人","模板视频","产品介绍"],io:"文稿 → 模板视频",cost:"订阅",cn:"国内直连",lv:2,mob:1,f:"套模板最快；要独特就得自己换素材，模板一眼能认出来",u:"https://virbo.wondershare.cn"},
+
+{n:"飞书智能伙伴",o:"飞书",c:"写作办公",t:["会议记录","团队协作","国内直连"],k:["会议记录","会议纪要","团队","周报"],io:"会议/文档进 → 纪要出",cost:"订阅",cn:"国内直连",lv:1,mob:1,f:"会前先开录音，会后让它出「结论/待办/负责人」三行，别要全文",u:"https://www.feishu.cn"},
+{n:"通义听悟",o:"阿里",c:"写作办公",t:["录音转写","标重点","国内直连"],k:["录音转文字","会议记录","采访整理"],io:"录音进 → 文字/摘要出",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"录音先剪掉空白和杂音，转写准度立刻上一个档",u:"https://tingwu.aliyun.com"},
+{n:"WPS AI",o:"金山",c:"写作办公",t:["文档","表格","PPT","国内直连"],k:["写周报","做表","做PPT","改文档"],io:"要求进 → 文档/表格出",cost:"订阅",cn:"国内直连",lv:1,mob:1,f:"先给它你的旧稿当样子，出来的格式才像你们公司的",u:"https://ai.wps.cn"},
+{n:"Gamma",o:"Gamma",c:"写作办公",t:["PPT 一键生成","排版好看","网页分享"],k:["做PPT","汇报","提案","幻灯"],io:"一句话/文档进 → 演示稿出",cost:"免费额度",cn:"需海外网络",lv:1,mob:1,f:"先给它一段大纲（三级标题），比给一句话好十倍；中文排版要自己再调",u:"https://gamma.app"},
+{n:"稿定AI",o:"稿定设计",c:"写作办公",t:["电商图","海报","批量","国内直连"],k:["海报","商品图","主图","批量做图"],io:"模板+素材 → 图片",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"先用模板改字改图，别从空白画布开始；批量就做一张母版再套",u:"https://www.gaoding.com"},
+{n:"Notion AI",o:"Notion",c:"写作办公",t:["知识库","写作","整理"],k:["整理笔记","写文档","知识库"],io:"笔记进 → 整理好的文档",cost:"订阅",cn:"需海外网络",lv:2,mob:1,f:"先建一个数据库再让它填，直接让它写会写成一锅粥",u:"https://www.notion.so"},
+
+{n:"Cursor",o:"Anysphere",c:"代码",t:["改代码","理解整个项目","IDE"],k:["写代码","改bug","做网站","小程序"],io:"需求进 → 代码改动出",cost:"订阅",cn:"需海外网络",lv:2,mob:0,f:"一次只让它改一个文件的一处，改完自己跑一次；让它「顺便优化」必翻车",u:"https://cursor.com"},
+{n:"Trae",o:"字节跳动",c:"代码",t:["免费IDE","中文","理解项目"],k:["写代码","改bug","做网页","新手写代码"],io:"需求进 → 代码出",cost:"免费额度",cn:"国内直连",lv:2,mob:0,f:"先把项目文件夹打开让它读一遍，再提需求；空着目录直接问，它只能瞎猜",u:"https://www.trae.ai"},
+{n:"Qoder",o:"阿里",c:"代码",t:["整项目理解","中文","国内直连"],k:["写代码","接手老项目","改bug"],io:"需求进 → 代码改动出",cost:"免费额度",cn:"国内直连",lv:2,mob:0,f:"接手老项目先让它出一份「这项目怎么跑起来」的说明，对不上就别让它改",u:"https://qoder.com"},
+{n:"GitHub Copilot",o:"GitHub",c:"代码",t:["补全最快","IDE 插件","生态成熟"],k:["写代码","补全","注释生成代码"],io:"写一半 → 补全",cost:"订阅",cn:"需海外网络",lv:1,mob:0,f:"把它当打字加速器，不当大脑；它补的每行你都要看懂再留",u:"https://github.com/features/copilot"},
+{n:"v0",o:"Vercel",c:"代码",t:["一句话出网页","界面好看","能直接预览"],k:["做网页","落地页","小工具","界面"],io:"一句话 → 网页",cost:"免费额度",cn:"需海外网络",lv:1,mob:1,f:"先描述「页面上有哪几块、每块放什么」，再说好不好看",u:"https://v0.dev"},
+
+{n:"Perplexity",o:"Perplexity",c:"搜索研究",t:["带出处","查资料快","能追问"],k:["查资料","调研","找数据","行业情况"],io:"问题进 → 带链接的答案",cost:"免费额度",cn:"需海外网络",lv:1,mob:1,f:"要它给链接，别只要结论；链接点开自己核一遍再用",u:"https://www.perplexity.ai"},
+{n:"秘塔AI搜索",o:"秘塔",c:"搜索研究",t:["中文","无广告","带出处","国内直连"],k:["查资料","调研","找报告","政策"],io:"问题进 → 带出处答案",cost:"免费",cn:"国内直连",lv:1,mob:1,f:"问的时候限定来源（只看政府网站/只看 2025 年以后），能少一半垃圾",u:"https://metaso.cn"},
+{n:"纳米AI搜索",o:"360",c:"搜索研究",t:["中文","多模型","免费"],k:["查资料","问点事","对比"],io:"问题进 → 答案/对比",cost:"免费",cn:"国内直连",lv:1,mob:1,f:"同一个问题让它同时给两个模型的答案，不一致的地方就是要自己核的地方",u:"https://www.n.cn"},
+
+{n:"whisper.cpp（开源）",o:"开源社区",c:"转写字幕",t:["离线","完全免费","手机可跑","字幕"],k:["字幕","录音转文字","会议记录","视频加字幕"],io:"音频进 → 字幕文件出",cost:"免费",cn:"装在自己设备",lv:3,mob:1,f:"先拿 1 分钟音频试，出来是一堆乱码就是模型选错了，别整段硬跑",u:"https://github.com/ggerganov/whisper.cpp"},
+{n:"讯飞听见",o:"科大讯飞",c:"转写字幕",t:["中文准","说话人区分","国内直连"],k:["录音转文字","采访整理","会议记录"],io:"录音进 → 文字稿出",cost:"按量付费",cn:"国内直连",lv:1,mob:1,f:"多人说话先让它分角色，整理稿子能省一半时间",u:"https://www.iflyrec.com"},
+
+{n:"Tripo3D",o:"VAST",c:"3D",t:["图生3D","出模型快","免费额度"],k:["3D模型","手办","建模","游戏素材"],io:"图片/一句话 → 3D 模型",cost:"免费额度",cn:"国内直连",lv:2,mob:0,f:"先用单物体、白底图生成；复杂场景出来的模型基本不能用",u:"https://www.tripo3d.ai"},
+{n:"Meshy",o:"Meshy",c:"3D",t:["3D","自动贴图","导出通用格式"],k:["3D模型","游戏道具","贴图"],io:"图片/文字 → 3D 模型",cost:"免费额度",cn:"需海外网络",lv:2,mob:0,f:"导出的模型面数很高，进引擎前要减面，不然卡",u:"https://www.meshy.ai"},
+
+{n:"Canva 可画",o:"Canva",c:"设计排版",t:["模板海量","手机可做","免费额度"],k:["海报","朋友圈图","简历","封面","简单设计"],io:"模板+素材 → 图片/文档",cost:"免费额度",cn:"国内直连",lv:1,mob:1,f:"先按尺寸选模板（朋友圈 1080×1080），尺寸选错后面全白干",u:"https://www.canva.cn"}
+];
+
+var SYN = {
+  "省钱":["免费"],"免费":["免费"],"不花钱":["免费"],"没预算":["免费"],"预算少":["免费"],"穷":["免费"],
+  "配音":["配音"],"旁白":["配音"],"朗读":["配音"],"声音":["配音"],"念稿":["配音"],"口播":["配音","数字人"],"有声书":["配音"],
+  "唱":["歌曲","音乐"],"歌":["歌曲"],"音乐":["音乐","歌曲"],"配乐":["背景音乐","音乐"],"背景音乐":["背景音乐"],
+  "数字人":["数字人"],"虚拟人":["数字人"],"虚拟主播":["数字人"],"数字分身":["数字人"],
+  "抠图":["抠图"],"去背":["去背景","抠图"],"去背景":["去背景"],"透明底":["透明底"],"白底":["白底图"],"换背景":["换背景"],
+  "老照片":["老照片"],"修复":["修复"],"糊":["图片模糊","放大"],"模糊":["图片模糊"],"清晰":["要清晰","放大"],"放大":["放大"],"翻新":["老照片"],
+  "海报":["海报"],"封面":["封面"],"配图":["配图"],"插画":["插画"],"头像":["头像"],"商品图":["商品图","主图"],"主图":["主图"],
+  "画画":["插画","艺术图"],"画个":["插画","配图"],"设计":["海报","模板"],
+  "视频":["视频","短视频"],"短片":["短视频"],"广告片":["广告片"],"动态":["动态图","图片动起来"],"剪":["剪辑"],"剪辑":["剪辑"],"字幕":["字幕"],
+  "文案":["写文案"],"写":["写文案","写作"],"标题":["起标题"],"小红书":["写文案"],"公众号":["公众号"],"周报":["写周报"],"总结":["总结"],"整理":["整理资料"],
+  "ppt":["PPT"],"演示":["PPT","演示稿"],"汇报":["汇报","PPT"],"提案":["提案"],"幻灯":["幻灯"],
+  "代码":["写代码"],"程序":["写代码"],"bug":["改bug"],"网站":["做网页","做网站"],"网页":["做网页"],"小程序":["小程序"],"落地页":["落地页"],"工具":["小工具"],
+  "翻译":["翻译"],"英文":["翻译","英文配音"],"外语":["翻译"],
+  "查":["查资料"],"资料":["查资料"],"调研":["调研"],"数据":["找数据"],"行业":["行业情况"],"政策":["政策"],"论文":["查资料"],
+  "录音":["录音转文字"],"会议":["会议记录"],"记录":["会议记录"],"采访":["采访整理"],"转写":["录音转文字"],"转文字":["录音转文字"],
+  "3d":["3D模型"],"模型":["3D模型"],"手办":["手办"],"建模":["建模"],
+  "批量":["批量"],"很多张":["批量"],"几十张":["批量"],
+  "手机":["手机可用"],"旧电脑":["可本地跑"],"不出网":["不出网"],"本地":["可本地跑"],
+  "稳":["画面稳"],"准":["中文准"]
+};
+
+var LV = {1:"5 分钟上手", 2:"半小时上手", 3:"要装环境，得有人带"};
+var W = {1:90, 2:70, 3:45};
+function norm(s){ return (s||"").toLowerCase().replace(/[\s\u3000，。、；：！？,\.;:!\?"'“”‘’（）()\[\]【】《》\-—…]/g,""); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function hasTerm(list, x){
+  for(var i=0;i<list.length;i++){ if(list[i].indexOf(x) >= 0) return true; }
+  return false;
+}
+
+function pick(q){
+  var s = norm(q);
+  if(!s) return {mode:"empty"};
+  var terms = {}, order = [];
+  Object.keys(SYN).forEach(function(key){
+    if(s.indexOf(norm(key)) >= 0){
+      SYN[key].forEach(function(x){ if(!terms[x]){ terms[x]=1; order.push(x); } });
+    }
+  });
+  var res = [];
+  DATA.forEach(function(e){
+    var hit = [], sc = 0;
+    order.forEach(function(x){
+      if(hasTerm(e.k, x)){ hit.push(x); sc += 3; }
+      else if(hasTerm(e.t, x)){ hit.push(x); sc += 2; }
+      else if(e.c.indexOf(x) >= 0){ hit.push(x); sc += 1; }
+    });
+    if(s.indexOf(norm(e.n)) >= 0){ sc += 10; hit.push("你直接点了它"); }
+    if(sc > 0){
+      if(/省钱|免费|不花钱|没预算|穷/.test(s) && e.t.indexOf("免费") >= 0) sc += 2;
+      if(e.cn === "国内直连") sc += 0.6;
+      if(e.mob) sc += 0.3;
+      res.push({e:e, sc:sc, hit:hit});
+    }
+  });
+  res.sort(function(a,b){
+    if(b.sc !== a.sc) return b.sc - a.sc;
+    var ca = a.e.cn === "国内直连" ? 0 : 1, cb = b.e.cn === "国内直连" ? 0 : 1;
+    if(ca !== cb) return ca - cb;
+    return a.e.lv - b.e.lv;
+  });
+  if(!res.length) return {mode:"none", words:order};
+  return {mode:"ok", res:res, words:order};
+}
+
+function badge(e){
+  var h = "";
+  h += '<span class="t ' + (e.cost.indexOf("免费")>=0 ? "free" : "") + '">' + esc(e.cost) + '</span>';
+  h += '<span class="t ' + (e.cn==="国内直连" ? "cn" : "out") + '">' + esc(e.cn) + '</span>';
+  h += '<span class="t ' + (e.mob ? "mob" : "hard") + '">' + (e.mob ? "手机能用" : "要电脑") + '</span>';
+  h += '<span class="t">' + esc(LV[e.lv]) + '</span>';
+  return '<div class="meta">' + h + '</div>';
+}
+
+function card(r, top){
+  var e = r.e;
+  var pct = Math.max(38, Math.round(100 * r.sc / top));
+  var h = '<div class="item">';
+  h += '<h3>' + esc(e.n) + ' <span class="t">' + esc(e.c) + '</span><span class="pct">匹配度 ' + pct + '%</span></h3>';
+  h += '<div class="why">因为你说到：' + esc(r.hit.slice(0,6).join(" / ")) + '</div>';
+  h += '<div class="item" style="border:0;padding:6px 0 0;margin:0"><div style="font-size:13.5px;color:#374151">特征：' + esc(e.t.join(" · ")) + '</div></div>';
+  h += badge(e);
+  h += '<div class="first"><b>第一步：</b>' + esc(e.f) + '</div>';
+  h += '<div class="first" style="border:0;padding-top:6px"><b>输入输出：</b>' + esc(e.io) + '</div>';
+  h += '<a href="' + esc(e.u) + '" target="_blank" rel="noopener">去官网看看 →</a>';
+  h += '</div>';
+  return h;
+}
+
+function guide(msg){
+  var h = '<div class="guide">';
+  h += '<h3>这句话还太模糊，硬推就是骗你</h3>';
+  h += '<p>' + msg + '</p>';
+  h += '<p>先点一个方向，范围立刻缩小一半；点完还能再改字。</p>';
+  h += '<div class="row">';
+  [["文字 · 写东西","写文案"],["图片 · 出图","配图"],["抠图 · 图片处理","抠图"],["视频 · 短片","视频"],
+   ["声音 · 配音","配音"],["代码 · 网页","写代码"],["资料 · 查证","查资料"],["转写 · 字幕","录音转文字"],["3D · 模型","3D模型"]]
+   .forEach(function(x){ h += '<button data-kw="' + x[1] + '">' + x[0] + '</button>'; });
+  h += '</div></div>';
+  return h;
+}
+
+var out = document.getElementById("out");
+var q = document.getElementById("q");
+
+function run(extra){
+  if(extra) q.value = extra;
+  var r = pick(q.value);
+  if(r.mode === "empty"){
+    out.innerHTML = guide("输入框还是空的。写「我想做点什么」都行，比如「给新品做个 15 秒短片」。");
+    bindGuide();
+    return;
+  }
+  if(r.mode === "none"){
+    out.innerHTML = guide("「" + esc(q.value.slice(0,40)) + "」这句话里没有一个词能和 AI 的特征对上。");
+    bindGuide();
+    return;
+  }
+  var top = r.res[0].sc;
+  var head = [], cnt = {};
+  r.res.forEach(function(x){
+    if(head.length >= 3) return;
+    if((cnt[x.e.c] || 0) >= 2) return;
+    head.push(x); cnt[x.e.c] = (cnt[x.e.c] || 0) + 1;
+  });
+  r.res.forEach(function(x){ if(head.length < 3 && head.indexOf(x) < 0) head.push(x); });
+  var rest2 = r.res.filter(function(x){ return head.indexOf(x) < 0; });
+  var h = '<div class="secttl">给你挑了 ' + head.length + ' 个（按匹配度排，同类最多两个）</div>';
+  head.forEach(function(x){ h += card(x, top); });
+  if(rest2.length){
+    h += '<button class="more" id="more">再看看别的 ' + rest2.length + ' 个</button>';
+    h += '<div id="rest" style="display:none">';
+    rest2.slice(0,6).forEach(function(x){ h += card(x, top); });
+    h += '</div>';
+  }
+  h += '<div class="guide" style="margin-top:12px"><h3>都不合适？两种可能</h3>';
+  h += '<p>一是词还不够准：把「做什么、给谁看、要多长」补进去，我再挑一次。<br>二是确实没现成的：那就不该花钱试错，直接找人做。</p>';
+  h += '<div class="row"><button id="again">改两个字再挑一次</button><a href="../services/" style="border:1px solid #d1d5db;border-radius:999px;padding:8px 14px;font-size:13.5px;text-decoration:none;color:#111827">找人做</a></div></div>';
+  out.innerHTML = h;
+  var m = document.getElementById("more");
+  if(m) m.onclick = function(){ document.getElementById("rest").style.display = "block"; m.style.display = "none"; };
+  var ag = document.getElementById("again");
+  if(ag) ag.onclick = function(){ q.focus(); window.scrollTo(0,0); };
+}
+
+function bindGuide(){
+  Array.prototype.forEach.call(out.querySelectorAll("button[data-kw]"), function(b){
+    b.onclick = function(){ run(b.getAttribute("data-kw")); };
+  });
+}
+
+document.getElementById("btn").onclick = function(){ run(); };
+document.getElementById("clr").onclick = function(){ q.value = ""; out.innerHTML = ""; q.focus(); };
+q.addEventListener("keydown", function(ev){ if(ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) run(); });
+
+var QUICK = ["我想做口播视频","老照片糊了","抠张白底图","做张海报","写小红书文案","录音转字幕","做个网页小工具","查行业资料","老板要 PPT","想配个旁白"];
+var qc = document.getElementById("quick");
+QUICK.forEach(function(t){
+  var b = document.createElement("button");
+  b.className = "chip"; b.textContent = t;
+  b.onclick = function(){ run(t); };
+  qc.appendChild(b);
+});
+
+var GOALS = [
+ {g:"一分钱不花做出短视频", d:"要免费、手机上能剪、今天就能发", req:["剪辑","短视频","字幕"], free:1, mob:1, easy:1},
+ {g:"老照片修复到能看", d:"糊的、褪色的、脸不清楚的", req:["老照片","修复","放大"], free:1},
+ {g:"有人念稿的口播视频", d:"不想露脸，要中文人声，口型能接受", req:["数字人","口播","配音"], easy:1},
+ {g:"一张能直接发的商品图", d:"白底、干净、手机上就能改", req:["商品图","主图","抠图","海报"], cn:1, mob:1, easy:1},
+ {g:"三小时交一份汇报 PPT", d:"中文、要能改、排版别丢人、别卡在网络上", req:["PPT","汇报","演示"], cn:1, easy:1},
+ {g:"把录音变成能用的文字", d:"会议、采访、课程，最好带字幕", req:["录音转文字","会议记录","字幕"], free:1},
+ {g:"写一篇能发的小红书文案", d:"要有标题、要像人说的话、要能改", req:["写文案","起标题"], free:1, easy:1},
+ {g:"接手别人写的烂代码", d:"先看懂项目再动手，别越改越坏", req:["写代码","接手老项目","改bug"], cn:1},
+ {g:"查行业数据要带出处", d:"能点开链接自己核，别给我编的", req:["查资料","调研","找数据","带出处"], free:1},
+ {g:"一百张图批量抠背景", d:"量大、要透明底、最好不花钱", req:["批量","抠图"], free:1}
+];
+
+function rankOf(goal){
+  var arr = [];
+  DATA.forEach(function(e){
+    var sc = 0, why = [];
+    goal.req.forEach(function(x, i){
+      var w = i === 0 ? 3 : 1.5;
+      if(hasTerm(e.t, x) || hasTerm(e.k, x)){ sc += w; why.push(x); }
+      else if(e.c.indexOf(x) >= 0){ sc += w / 2; why.push(x); }
+    });
+    if(goal.free && e.cost.indexOf("免费") >= 0){ sc += 1.5; why.push("不花钱"); }
+    if(goal.cn && e.cn === "国内直连"){ sc += 2; why.push("国内能直连"); }
+    if(goal.mob && e.mob){ sc += 1; why.push("手机能用"); }
+    if(goal.easy && e.lv === 1){ sc += 1; why.push("几分钟上手"); }
+    if(e.lv === 3) sc -= 0.5;
+    if(sc > 0) arr.push({e:e, sc:sc, why:why});
+  });
+  arr.sort(function(a,b){
+    if(b.sc !== a.sc) return b.sc - a.sc;
+    var ca = a.e.cn === "国内直连" ? 0 : 1, cb = b.e.cn === "国内直连" ? 0 : 1;
+    if(ca !== cb) return ca - cb;
+    return a.e.lv - b.e.lv;
+  });
+  return arr;
+}
+
+function board(gi){
+  var g = GOALS[gi], arr = rankOf(g);
+  var box = document.getElementById("board");
+  if(!arr.length){
+    box.innerHTML = '<div class="item"><h3>' + esc(g.g) + '</h3><div class="what">这个目的下暂时没有能对上的，先别硬推。</div></div>';
+    return;
+  }
+  var a = arr[0], h = "";
+  h += '<div class="item"><h3>' + esc(g.g) + '</h3><div class="what" style="font-size:13px;color:#6b7280">' + esc(g.d) + '</div></div>';
+  h += '<div class="item rank1">';
+  h += '<h3><span class="crown">这件事第一</span> ' + esc(a.e.n) + ' <span class="t">' + esc(a.e.c) + '</span></h3>';
+  h += '<div class="why">胜在：' + esc(a.why.slice(0,5).join(" / ")) + '；' + esc(a.e.cost) + '，' + esc(LV[a.e.lv]) + '，' + (a.e.mob ? "手机能用" : "要电脑") + '，' + esc(a.e.cn) + '</div>';
+  h += badge(a.e);
+  h += '<div class="first"><b>第一步：</b>' + esc(a.e.f) + '</div>';
+  h += '<a href="' + esc(a.e.u) + '" target="_blank" rel="noopener">去官网 →</a>';
+  h += '</div>';
+  if(arr.length > 1){
+    h += '<div class="item"><h3>往后排的 ' + Math.min(4, arr.length - 1) + ' 个（也都能用）</h3>';
+    arr.slice(1,5).forEach(function(x){
+      h += '<div class="row2"><b>' + esc(x.e.n) + '</b> <span class="t">' + esc(x.e.c) + '</span> · '
+        + esc(x.e.cost) + ' · ' + esc(LV[x.e.lv]) + ' · ' + esc(x.e.cn)
+        + '<div style="font-size:12.5px;color:#6b7280;margin-top:3px">胜在：' + esc(x.why.slice(0,4).join(" / ")) + '</div></div>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="goalnote">名次是按特征匹配算的，不是广告位，也不是第三方跑分；换个目的，第一名自己会变。</div>';
+  box.innerHTML = h;
+}
+
+var gc = document.getElementById("goals");
+GOALS.forEach(function(g, i){
+  var b = document.createElement("button");
+  b.className = "chip" + (i === 0 ? " on" : "");
+  b.textContent = g.g;
+  b.onclick = function(){
+    Array.prototype.forEach.call(gc.children, function(c){ c.className = "chip"; });
+    b.className = "chip on";
+    board(i);
+  };
+  gc.appendChild(b);
+});
+board(0);
+
+document.getElementById("copyBtn").onclick = function(){
+  var btn = this, text = document.getElementById("tpl").textContent;
+  function done(ok){
+    btn.textContent = ok ? "已复制，去贴吧" : "复制失败：长按上面模板手动选";
+    setTimeout(function(){ btn.textContent = "复制登记模板"; }, 1900);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ done(1); }, function(){ done(0); });
+    return;
+  }
+  var ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  var ok = false; try { ok = document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta); done(ok);
+};
+
+var cats = [], bycat = {};
+DATA.forEach(function(e){
+  if(!bycat[e.c]){ bycat[e.c] = []; cats.push(e.c); }
+  bycat[e.c].push(e);
+});
+var ah = "";
+cats.forEach(function(c){
+  ah += '<details><summary>' + esc(c) + '<span class="num">' + bycat[c].length + ' 个</span></summary>';
+  bycat[c].forEach(function(e){
+    ah += '<div class="row2"><b>' + esc(e.n) + '</b> · ' + esc(e.o) + ' · ' + esc(e.cost) + ' · ' + esc(e.cn) + ' · ' + esc(LV[e.lv]) + ' · ' + (e.mob ? "手机能用" : "要电脑");
+    ah += '<div class="tags">' + e.t.map(function(x){ return '<span class="t">' + esc(x) + '</span>'; }).join("") + '</div>';
+    ah += '<div style="margin-top:5px;color:#6b7280">' + esc(e.io) + '</div></div>';
+  });
+  ah += '</details>';
+});
+document.getElementById("all").innerHTML = ah;
+document.getElementById("allttl").textContent = "全部条目 · 共 " + DATA.length + " 个（按类别，点开看特征）";
+</script>
+</body>
+</html>

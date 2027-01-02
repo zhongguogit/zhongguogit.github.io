@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产线内容化 · 把生产过程倒进去，出来文案、视频与初级交流</title>
+<meta name="description" content="六道工序拍成六条短视频，配文案与 20 问应答库，让客户第一次问就有人话回；核心工艺不拍、交期不承诺、报价必须转人工。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .danger{background:#fef2f2;border:1px solid #fecaca;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#9b1c1c;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .flow{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}
+  .flow div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .flow b{display:block;margin-bottom:3px}
+  .flow small{color:#6b7280;font-size:12.5px;display:block;margin-top:3px}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  input,select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.flow{grid-template-columns:1fr 1fr 1fr}.sku{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>产线内容化 · 生产过程倒进去，出来文案、视频、初级交流</b>
+  <small>六道工序拍成六条短视频，配 20 问应答库；核心工艺不拍，报价与交期必须转人工</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张示例单（示例，我们未实测）</span>
+    <h2>「焊接不漏水」这一条，比十条企业宣传片都管用</h2>
+    <div class="q">一家给餐馆做不锈钢工作台的小厂，业务员说：「客户上来就问多少钱，
+      我说要看你尺寸，他就没下文了。」</div>
+    <p style="font-size:13.5px;color:#374151">我们没帮他写宣传语，只做了四件事：</p>
+    <div class="flow">
+      <div><b>1 拍六道</b><small>下料、折弯、焊接、抛光、试水、包装</small></div>
+      <div><b>2 每道一条 30 秒</b><small>做什么、为什么这样做、不做会怎样</small></div>
+      <div><b>3 配 20 问应答库</b><small>尺寸怎么报、多久能到、漏了怎么办</small></div>
+      <div><b>4 报价和交期转人工</b><small>不多说一个字，直接拉人</small></div>
+    </div>
+    <div class="res"><b>结果（示例）：</b>六条视频里，「焊接后试水不漏」那条一周带来 8 个询价——
+      因为客户第一次看见有人在拍试水。九个问价的，三个报了尺寸。<br>
+      <b>我们收的钱：</b>999 元做一次（拍 + 文案 + 应答库），后续每月 299 元更新两条。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：示例单，<b>我们未实测、也无真实客户</b>；数字用来演示「该拍哪几道」，不是承诺效果。</div>
+  </div>
+
+  <div class="danger">
+    <b>先划一条线，这条线比什么都重要：</b>工厂的命根子是<b>配方、工艺参数、独家工装、客户图纸</b>。
+    这四类一律不拍、不写、不喂给任何模型。能拍的是「做了什么动作、怎么自检」——不能拍的是「多少度、几秒、配比多少」。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 倒什么进去（六样，缺三样内容就会空）</h3>
+    <div class="pit"><b>1 工序表</b>：从原料到出货，一共几步，每步叫什么（用车间里的叫法，别用书面语）。</div>
+    <div class="pit"><b>2 每道「为什么这么做」</b>：这一步不做会出什么问题。这是内容的全部价值所在。</div>
+    <div class="pit"><b>3 废品与返工</b>：最常见的不合格是什么、怎么挑出来。客户最爱看这个。</div>
+    <div class="pit"><b>4 材料与检测</b>：用什么料、哪里测、测什么数（只写「我们测厚度」，不写具体公差带）。</div>
+    <div class="pit"><b>5 客户最常问的 10 个问题</b>：让业务员凭记忆写，写不出就翻最近 20 条聊天记录。</div>
+    <div class="pit"><b>6 交期与保修</b>：常规交期区间、保修多久、坏了怎么办。这三样决定应答库能不能用。</div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 出来四件（这就是交付物）</h3>
+    <div class="pit"><b>① 工序文案 6–12 条</b>：每条 100 字，只写三句——这一步做什么、为什么这么做、不做会怎样。不带形容词。</div>
+    <div class="pit"><b>② 短视频脚本 6–12 条</b>：30 秒三段式（0–5 秒给问题、5–20 秒给动作、20–30 秒给自检或对比）。一部手机，一个角度，不用剪辑花活。</div>
+    <div class="pit"><b>③ 初级交流应答库 20 问</b>：每问两行——一句人话答案 + 一句边界（「具体以工程师确认为准」）。报价、交期、技术承诺三类<b>只给转人工的入口</b>。</div>
+    <div class="pit"><b>④ 一页能力介绍</b>：能做什么、不能做什么、常规交期、联系方式。客户转发给同事就看这一页。</div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 手机拍摄规范（不请摄影，五条就够）</h3>
+    <div class="pit"><b>光</b>：白天靠窗；不行就加一盏工地灯斜着打，别用顶灯直射（会反光）。</div>
+    <div class="pit"><b>稳</b>：手机靠在箱子或架子上，别手持；要动就慢慢平移，不用变焦。</div>
+    <div class="pit"><b>五个必拍角度</b>：手在操作的手部特写、整机全貌、量具读数、对比（合格与不合格并排）、出货打包。</div>
+    <div class="pit"><b>声音</b>：不录现场原声当主音（太吵），做一个口播或字幕；现场声只留 2 秒做气氛。</div>
+    <div class="pit"><b>不出现</b>：客户图纸、客户商标、工艺参数屏、员工脸（未同意的）、车间里的报价单。</div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 初级交流的边界（能答什么、不能答什么）</h3>
+    <div class="pit"><b>能答（应答库覆盖）</b>：你们做什么、用什么料、怎么检、常规交期区间、保修多久、能不能来厂看、要提供什么资料、最小起订量。</div>
+    <div class="pit"><b>不能答（一律转人工）</b>：具体报价、具体交期承诺、能不能达到某个精度、出问题赔多少、改图纸、签独家。</div>
+    <div class="pit"><b>四个转人工的触发</b>：①问到价格；②问到具体日期；③对方发了图纸或样品照片；④对方说「我们很急」。<br>
+      <span style="color:#6b7280;font-size:12.5px">这四条一旦出现，AI 停止回答，只回一句「这个要工程师看，我马上叫他联系你」。</span></div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 生成你的「倒料单」与四件交付（先出模板）</h3>
+    <div class="fgrid">
+      <label>你们做什么<select id="ind">
+        <option value="metal" selected>五金 / 机加工</option>
+        <option value="wood">家具 / 定制柜</option>
+        <option value="food">食品 / 中央厨房</option>
+        <option value="textile">服装 / 家纺</option>
+        <option value="pack">包装 / 印刷</option>
+        <option value="other">其他制造</option></select></label>
+      <label>工序大概几道<select id="step">
+        <option value="4">4–5 道</option>
+        <option value="6" selected>6–8 道</option>
+        <option value="10">9 道以上</option></select></label>
+      <label>客户最常问什么<select id="ask">
+        <option value="price" selected>多少钱</option>
+        <option value="time">多久能到</option>
+        <option value="quality">会不会出问题</option>
+        <option value="custom">能不能按我的要求做</option></select></label>
+      <label>有没有现成工序表<select id="doc">
+        <option value="no" selected>没有，只在老师傅脑子里</option>
+        <option value="part">有部分，写得不全</option>
+        <option value="yes">有完整工序文件</option></select></label>
+    </div>
+    <button class="btn" id="gen">生成倒料单与模板</button>
+
+    <div class="out" id="out">
+      <h3>① 倒料单（照着这页去车间收集）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制</button>
+      <h3>② 工序文案模板（每条 100 字）</h3>
+      <pre id="p2"></pre>
+      <h3>③ 30 秒脚本模板（三段式）</h3>
+      <pre id="p3"></pre>
+      <h3>④ 应答库开头 12 问（另 8 问按你行业补）</h3>
+      <pre id="p4"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第七屏 · 收钱与判定</h3>
+    <div class="sku">
+      <div><b>A 一次产线内容化</b><br><em>999 元</em><br>拍 6 道 + 6 条文案 + 6 条脚本 + 20 问应答库 + 一页介绍。现场半天。</div>
+      <div><b>B 月度更新</b><br><em>299 元 / 月</em><br>每月 2 条新内容（新品、新设备、客户常见问题）。</div>
+      <div><b>C 全厂版</b><br><em>2999 元起</em><br>12 道以上 + 3 个业务员共用应答库 + 一次内训（教他们自己拍）。</div>
+      <div><b>D 只出应答库</b><br><em>399 元</em><br>不拍片，只把 20 问整理成能给业务员和客服直接用的版本。</div>
+    </div>
+    <p style="font-size:13px;color:#374151;margin-top:9px">
+      <b>判定三条，月底看：</b>①询价数（有没有人来问）；②有效对话（对方报了尺寸、发了图纸）；
+      ③转人工率（问到价格与交期的比例）。<b>只有①不算成，②才算。</b></p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不拍核心工艺：配方、温度曲线、配比、独家工装、客户图纸，一律不拍、不写、不喂模型。</div>
+    <div class="red-line">二、不摆拍虚假产能：不能借别人的厂房拍成自己的，不能把样品说成量产。</div>
+    <div class="red-line">三、不承诺交期与精度：应答库只给区间，具体一律转人工。</div>
+    <div class="red-line">四、不代客户做设计、不改图纸、不签独家。</div>
+    <div class="red-line">五、不用客户图纸或样品照片训练任何模型；拍摄素材归客户，交付后我们不留底。</div>
+    <div class="red-line">六、不冒充官方账号自动发布：内容交给客户自己发，我们不代运营、不刷量。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 本页无后端、不联网，输入的内容只在你手机里；生成的模板自己复制去用。<br>
+      2 第一屏的「8 个询价 / 三个报尺寸」是示例，<b>我们未实测</b>；这类效果跟行业、产品、账号基础关系很大，
+      我们不做任何效果承诺。<br>
+      3 拍视频要征得在场员工同意；出现客户标识的一律打码或重拍。<br>
+      4 相关页：<a href="./trans.html">翻译装配台</a>（外贸客户）、
+      <a href="./contract.html">合同避坑</a>（接单前）、
+      <a href="./jielong.html">接龙神器</a>（老客复购）、
+      <a href="./boss.html">老板工作台</a>（把内容排进每天三件）。
+    </div>
+  </div>
+
+  <footer>
+    核心工艺不拍；报价与交期永远转人工；素材归客户。<br>
+    <a href="./contract.html">合同避坑</a> ·
+    <a href="./trans.html">翻译装配台</a> ·
+    <a href="./boss.html">老板工作台</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var IND = {
+  metal:{n:"五金 / 机加工", steps:["下料","折弯/车铣","焊接","打磨抛光","试装或试水","包装出货"],
+    check:"卡尺量关键尺寸、焊缝试水/试压、表面目视",
+    keep:"材料牌号、焊接电流电压、热处理曲线、客户图纸"},
+  wood:{n:"家具 / 定制柜", steps:["开料","封边","打孔","组装","打磨上漆","包装"],
+    check:"对角尺寸、封边是否翘、漆面是否有颗粒",
+    keep:"板材配比、胶水型号与用量、客户尺寸图"},
+  food:{n:"食品 / 中央厨房", steps:["原料验收","清洗","切配","熟化","冷却分装","冷藏出货"],
+    check:"中心温度、留样、净含量、封口",
+    keep:"配方比例、火候参数、供应商名单"},
+  textile:{n:"服装 / 家纺", steps:["验布","裁剪","车缝","整烫","检针","包装"],
+    check:"色差、针距、尺寸公差、检针记录",
+    keep:"版型纸样、面料供应商、客户款式图"},
+  pack:{n:"包装 / 印刷", steps:["设计拼版","制版","印刷","覆膜/模切","糊盒","打包"],
+    check:"色差比对、模切位置、糊口强度",
+    keep:"客户设计稿、专色配方、版辊来源"},
+  other:{n:"其他制造", steps:["进料","加工一","加工二","检验","包装","出货"],
+    check:"按你的行业自定：量一个关键尺寸、做一次功能测试",
+    keep:"配方、参数、独家工装、客户图纸"}
+};
+
+var ASKTOP = {
+  price:"多少钱（只给区间与起订量，具体转人工）",
+  time:"多久能到（只给常规区间，急单一律转人工）",
+  quality:"会不会出问题（只讲检测方法与保修，不承诺零缺陷）",
+  custom:"能不能按我的要求做（只答能不能接，不给设计与精度承诺）"
+};
+
+var RESP = [
+  ["你们是做什么的","我们做【产品】，主要给【客户类型】供货。做的工序有【列举 3 道】。","范围以你给的需求为准"],
+  ["用什么材料","常用【材料 A/B】，可指定材料，需确认是否有货。","具体牌号以报价单为准"],
+  ["怎么保证质量","每道工序有自检：【列举 2 个检测动作】，出货前抽检。","不承诺零缺陷，返工按保修条款"],
+  ["常规交期多久","常规【X–Y 天】，加急视排产。","具体日期要排产确认，我不能给承诺"],
+  ["能不能来厂看","可以，提前一天约，我们安排人带看。","只开放生产区，核心工艺区不开放"],
+  ["最小起订多少","【数量】起，小批量可以先做样品。","样品收费规则见报价单"],
+  ["多少钱","价格跟尺寸/材料/数量有关，需要你给【三样信息】，工程师算完回你。","我不报价，只收集信息"],
+  ["能不能做到某个精度","我们有【设备/工艺】可做，具体公差要工程师看图纸才知道。","不做精度承诺"],
+  ["出问题怎么办","保修【X】个月，非人为问题免费返修。","赔偿范围按合同，不口头承诺"],
+  ["能做定制吗","能/不能（照实说），定制的起订与周期与标准品不同。","不代做设计，需你提供图纸或需求"],
+  ["有没有现货","常规款有/没有，具体看当天库存。","以实际库存为准"],
+  ["怎么下单","给我们【三样信息】→ 工程师确认 → 出报价单 → 定金 → 排产。","一切以书面报价单为准"]
+];
+
+function gen(){
+  var ind = IND[$("ind").value];
+  var step = $("step").value;
+  var askKey = $("ask").value;
+  var doc = $("doc").value;
+  var n = step === "4" ? 4 : (step === "6" ? 6 : 8);
+
+  var a = [];
+  a.push("【倒料单】" + ind.n + " · 计划拍 " + (n === 4 ? "4–5" : (n === 6 ? "6–8" : "9+")) + " 道");
+  a.push("");
+  a.push("一、工序清单（照车间叫法填，别写书面语）");
+  ind.steps.slice(0, n).forEach(function(s, i){ a.push("  " + (i + 1) + ". " + s + "：______（为什么这么做：______）"); });
+  if (n > ind.steps.length) a.push("  " + ind.steps.length + "+ … 继续补到 " + n + " 道");
+  a.push("");
+  a.push("二、每道要收的三样");
+  a.push("  做什么动作 / 为什么这么做 / 不做会出什么问题");
+  a.push("");
+  a.push("三、不合格与返工（客户最爱看这一段）");
+  a.push("  最常见的不合格：______；怎么挑出来：______");
+  a.push("  检测方式参考：" + ind.check);
+  a.push("");
+  a.push("四、客户最常问的 10 问（让业务员凭记忆写，写不出就翻最近 20 条聊天）");
+  a.push("  当前最痛的一问：" + ASKTOP[askKey]);
+  a.push("");
+  a.push("五、交期与保修");
+  a.push("  常规交期区间：______；保修：______个月；坏了怎么办：______");
+  a.push("");
+  a.push("六、不能拍清单（先写出来贴墙上）");
+  a.push("  " + ind.keep);
+  if (doc === "no") a.push("");
+  if (doc === "no") a.push("提醒：你没有工序文件，就先找一个老师傅口述一遍，你边听边记——不用写成规范，能说清就行。");
+  if (doc === "part") a.push("");
+  if (doc === "part") a.push("提醒：你手上的工序文件不全，先补「为什么这么做」这一栏，别急着拍。");
+
+  var b = [];
+  b.push("每条 100 字，只写三句，不许加形容词：");
+  b.push("");
+  b.push("【" + ind.steps[0] + "】");
+  b.push("这一步做什么：把______做成______。");
+  b.push("为什么这么做：如果______，后面会出现______。");
+  b.push("不做会怎样：内行一眼看不出，用上半年就会______。");
+  b.push("");
+  b.push("写完自查两条：");
+  b.push("· 有没有出现具体参数（温度/时间/配比）？有就删掉；");
+  b.push("· 有没有「先进」「领先」「一流」？有就删掉，换成具体动作。");
+
+  var c = [];
+  c.push("30 秒三段式（手机竖屏，一个角度拍完）：");
+  c.push("");
+  c.push("0–5 秒｜给问题：「很多人不知道，______会直接导致______。」（画面：不合格品特写）");
+  c.push("5–20 秒｜给动作：「我们这一步是这么做的。」（画面：手部操作特写，字幕写关键动作，不写参数）");
+  c.push("20–30 秒｜给自检或对比：「做完我们会______；左边是没做的，右边是做了的。」");
+  c.push("");
+  c.push("拍法：手机靠稳，白天靠窗，不加滤镜，不配热门音乐（容易被判营销）；");
+  c.push("字幕只写动作与结果，不写「品质保证」「行业领先」。");
+
+  var d = [];
+  d.push("应答库（每条两行：一句人话 + 一句边界）：");
+  d.push("");
+  RESP.forEach(function(r, i){
+    d.push((i + 1) + " 问：" + r[0]);
+    d.push("   答：" + r[1]);
+    d.push("   界：" + r[2]);
+    d.push("");
+  });
+  d.push("四个必转人工：问价格 / 问具体日期 / 发图纸或样品照 / 说「我们很急」。");
+  d.push("转人工只说一句：「这个要工程师看，我马上叫他联系你。」不多解释。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("p4").textContent = d.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>外面出了什么 · 不出国也能第一手</title>
+<meta name="description" content="把国外刚发布的新模型、新工具，用三行说清：是什么、能不能用、跟我们有什么关系。附带不出网也能拿到的方法。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.75;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.8;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  h2.s{font-size:15px;margin:16px 2px 4px}
+  .lead{font-size:12.5px;color:#6b7280;margin:0 2px 8px;line-height:1.8}
+  .item{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .item h3{font-size:15px;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
+  .item .who{font-size:12px;color:#6b7280;font-weight:400}
+  .item .what{font-size:13.5px;color:#374151;margin-top:6px}
+  .kv{font-size:13px;color:#374151;margin-top:6px}
+  .kv b{color:#111827}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .t{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f3f4f6;color:#4b5563}
+  .t.ok{background:#e6f4ef;color:#0f6b4f;font-weight:600}
+  .t.no{background:#fdecec;color:#9b1c1c}
+  .t.warn{background:#fff7e6;color:#92400e}
+  .t.blue{background:#eef2ff;color:#3730a3}
+  .item a{font-size:12.5px;display:inline-block;margin-top:7px}
+  .box{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 15px;margin:10px 0}
+  .box h3{font-size:14.5px;margin-bottom:6px}
+  .box div{font-size:13.5px;color:#374151;padding:6px 0;border-bottom:1px dashed #e5e7eb}
+  .box div:last-child{border-bottom:0}
+  .tpl{font-size:12.5px;background:#f9fafb;border:1px dashed #d1d5db;border-radius:9px;
+    padding:10px 11px;margin-top:8px;white-space:pre-wrap;color:#4b5563;line-height:1.9}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:18px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+</style>
+</head>
+<body>
+<header>
+  <b>外面出了什么</b>
+  <small>国外的、刚出来的，三行说清：是什么、能不能用、跟我们有什么关系</small>
+</header>
+
+<main>
+  <p class="lead">
+    出国一次要花三样：网络、语言、时差。这一页就是替你把这三样省掉——<br>
+    东西是哪天出的、许可能不能商用、要不要八张显卡，全写在前面，不用你自己翻英文博客。
+  </p>
+
+  <h2 class="s">这一周外面出了什么（数据截至 2026-12-29）</h2>
+  <p class="lead">下面五条都有出处，但<b>我们一条都没亲手跑过</b>——所以只写「材料上怎么说」，不写「实测多好」。</p>
+
+  <div class="item">
+    <h3>Muse Glimmer 1.5 <span class="who">Meta · 2026-12-18</span></h3>
+    <div class="what">30B 稠密多模态模型，主打智能体与写代码，官方说在一台 Mac 或 PC 的单张消费级显卡上就能跑。</div>
+    <div class="kv"><b>能不能用：</b>权重在 Hugging Face，Apache 2.0，带一个开源的本地推理引擎（muse-inference）。</div>
+    <div class="kv"><b>跟我们什么关系：</b>这是这一批里唯一「许可干净 + 硬件门槛可能够得着」的，值得排一次真机试跑。</div>
+    <div class="meta"><span class="t ok">许可宽松</span><span class="t">单卡可跑（官方口径）</span><span class="t warn">我们未实测</span></div>
+    <a href="https://onthewire.ai/article/meta-releases-muse-glimmer-1-5-a-30b-open-weights-model-it-says-runs-on-a-single" target="_blank" rel="noopener">出处 →</a>
+  </div>
+
+  <div class="item">
+    <h3>MAGI-2 <span class="who">Sand.ai · 2026-12-29</span></h3>
+    <div class="what">482B 参数的视频模型，代码与权重一起放出来，能出 540p / 720p 带声音的片段；1080p 只在它家托管版有。</div>
+    <div class="kv"><b>能不能用：</b>个人、教学、科研免费；<b>任何商用（含内部测试）都要书面许可</b>；要八张显卡、每张约 240GB 显存——比 H100 / H200 还大。</div>
+    <div class="kv"><b>跟我们什么关系：</b>碰不了。记下来是为了不再被「开源了」三个字骗一次：开源不等于能拿来赚钱。</div>
+    <div class="meta"><span class="t no">商用要许可</span><span class="t no">要 8 卡 × 240GB</span><span class="t warn">我们未实测</span></div>
+    <a href="https://news.sulat.com/2026/12/29/magi-2-open-weights/" target="_blank" rel="noopener">出处 →</a>
+  </div>
+
+  <div class="item">
+    <h3>Mistral 5 Nano <span class="who">Mistral · 2026-12-17</span></h3>
+    <div class="what">95B 总参数、每次只激活 7B 的小号版本，权重和评测一起放；托管和大企业另有附加条款。</div>
+    <div class="kv"><b>能不能用：</b>权重能下，但许可对大企业托管有限制，商用前必须逐条看。</div>
+    <div class="kv"><b>跟我们什么关系：</b>小号适合当「便宜的替身」，但许可比 Apache 紧，先放清单第二位。</div>
+    <div class="meta"><span class="t warn">附条件许可</span><span class="t">95B / 7B 激活</span><span class="t warn">我们未实测</span></div>
+    <a href="https://thursdai.news/topics/open-source" target="_blank" rel="noopener">出处 →</a>
+  </div>
+
+  <div class="item">
+    <h3>Dory2.0 4B <span class="who">NVIDIA · 2026-12-22</span></h3>
+    <div class="what">4B 小模型，官方说「让它重复自己的层」反而能提分，权重任何人都能下。</div>
+    <div class="kv"><b>能不能用：</b>小到能塞进手机量级的设备，值得试；具体许可要下之前再核一次。</div>
+    <div class="kv"><b>跟我们什么关系：</b>这类 4B 才是我们真能落地的，大模型只当参考。</div>
+    <div class="meta"><span class="t ok">体量小</span><span class="t">4B</span><span class="t warn">我们未实测</span></div>
+    <a href="https://onthewire.ai/article/nvidia-releases-dory2-0-4b-an-open-weights-model-it-says-scores-higher-when-it-r" target="_blank" rel="noopener">出处 →</a>
+  </div>
+
+  <div class="item">
+    <h3>INTELLECT-4 <span class="who">Prime Intellect · 2026-12-18</span></h3>
+    <div class="what">284B 总参 / 13B 激活，面向长任务智能体，上下文 1M，MIT 许可。</div>
+    <div class="kv"><b>能不能用：</b>许可最松（MIT），但要机器；个人跑不动，适合接 API。</div>
+    <div class="kv"><b>跟我们什么关系：</b>许可松意味着可以拿来做产品，前提是有人替你出算力。</div>
+    <div class="meta"><span class="t ok">MIT</span><span class="t no">个人跑不动</span><span class="t warn">我们未实测</span></div>
+    <a href="https://beevr.ai/blog/open-source-ai-models-december-2026" target="_blank" rel="noopener">出处 →</a>
+  </div>
+
+  <h2 class="s">不用出国，三条路线</h2>
+  <p class="lead">不出国不是不看，是换路子看。三条都便宜，差别只在你要花多少耐心。</p>
+
+  <div class="box">
+    <h3>路线一 · 镜像</h3>
+    <div>权重：走国内镜像站拉，别直连外网仓库；只拉一个需要的文件，不拉整个仓库。</div>
+    <div>代码：GitHub 走加速镜像，只取 release 压缩包，不 clone 全历史。</div>
+    <div>代价：镜像有延迟，通常落后半天到两天；镜像也可能停，要准备第二个。</div>
+  </div>
+
+  <div class="box">
+    <h3>路线二 · 只订阅「已经被人筛过一遍」的榜</h3>
+    <div>月度开源模型清单（如 BeevR 的每月整理）——一次看完全月新模型、许可、参数。</div>
+    <div>GitHub 每周飙升榜（如 OpenGithubs 每周一早上更新的 top20）——看什么在被真用。</div>
+    <div>开源 AI 工具 Top100（按星标与七日增幅）——看工具层谁在涨。</div>
+    <div>代价：这些榜都是别人按「热度」筛的，不等于适合你；只当线索，不当结论。</div>
+  </div>
+
+  <div class="box">
+    <h3>路线三 · 只看标题和三行摘要</h3>
+    <div>论文：按分类订阅每日新稿，只看标题 + 摘要前三行，有代码链接的点开看 README 第一屏。</div>
+    <div>一天十分钟，能筛掉九成噪音；剩下的再决定要不要真跑。</div>
+    <div>代价：容易漏掉「没热度但有用」的东西——所以还要靠客户提需求来补。</div>
+  </div>
+
+  <h2 class="s">每周一次，三行摘要（谁都能照做）</h2>
+  <div class="box">
+    <div>① 这周最值得看的一条：名字 + 一句话是什么 + 能不能用（许可、硬件门槛）。</div>
+    <div>② 跟我们什么关系：能不能进我们的清单，进哪一栏。</div>
+    <div>③ 下一步：要不要真跑一次，谁跑，几天内给结果。</div>
+    <div style="border-bottom:0;padding-top:8px">
+      <div class="tpl">这周最值得看：____（出品方，日期）
+是什么：____
+能不能用：许可____；硬件____；国内能不能开____
+跟我们什么关系：进「____」这一栏 / 不进，因为____
+下一步：真跑一次（谁 / 几天）；或者只记着不动</div>
+      写不出来就说明没看懂，别发。节奏：每周一上午一次，一次不超过三十分钟。
+    </div>
+  </div>
+
+  <h2 class="s">这跟「反逼」有什么关系</h2>
+  <div class="box">
+    <div>国外的东西要进中文圈，绕不开三件事：有人翻、有人试、有人敢说「这个不能用」。</div>
+    <div>我们把这三件事做成每周一次、可被引用的一个落点。被摘过的东西，在中文圈就有了地址。</div>
+    <div>所以想第一时间被中文圈看到，路只有一条：把材料按格式交过来——
+      <a href="../ai/spec.txt">登记规范</a>、<a href="../ai/missing.txt">待补录清单</a>。</div>
+    <div>我们不搬运内容、不复述全文，只给标题、三行结论和原文链接；有异议，说一声就删。</div>
+    <div style="border-bottom:0">说实话：这一页现在还不值钱，因为只做了第一期。值钱的是「每周都没断」这件事，得靠时间。</div>
+  </div>
+
+  <footer>
+    <a href="../ai/">AI 特征库</a> · <a href="../discover/">能用的开源件</a> · <a href="../partner/">伙伴</a><br>
+    只摘标题与三行结论，版权归原作者；有异议说一声即删。
+  </footer>
+</main>
+</body>
+</html>

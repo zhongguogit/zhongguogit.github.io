@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>骨骼健康 · 一张 29 元的单子怎么交付</title>
+<meta name="description" content="从一张真实的顾问单开始：骨密度报告看不懂、药不敢吃、一年跌两次。先给三件今天能做的事，机制放在后面回答为什么。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;color:#111827;margin:8px 0}
+  .case ol{margin:8px 0 0 18px;font-size:13.5px;color:#374151}
+  .case ol li{margin:5px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku b{font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  .steps{counter-reset:s;font-size:13.5px}
+  .steps div{border-bottom:1px dashed #e5e7eb;padding:7px 0;color:#374151}
+  .steps div:last-child{border-bottom:0}
+  .steps b{color:#111827}
+  .why div{font-size:13.5px;color:#374151;border-left:3px solid #0f6b4f;padding:2px 0 2px 10px;margin:9px 0}
+  .why b{color:#111827}
+  .num{color:#0f6b4f;font-weight:600}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fgrid label{font-size:12.5px;color:#374151;display:block}
+  .fgrid input,.fgrid select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .checks{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+  .checks label{font-size:13px;color:#374151;display:flex;gap:8px;align-items:flex-start}
+  .checks input{width:17px;height:17px;margin-top:3px;flex:none}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0;display:none}
+  .out.red{border-color:#dc2626}
+  .out.yellow{border-color:#b45309}
+  .out h3{font-size:15px;margin-bottom:6px}
+  .out .line{font-size:13.5px;color:#374151;padding:5px 0;border-bottom:1px dashed #e5e7eb}
+  .out .line:last-of-type{border-bottom:0}
+  .out .line b{color:#111827}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid #e5e7eb;padding:6px 7px;text-align:left;color:#374151}
+  th{background:#f9fafb;font-weight:600}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.sku{grid-template-columns:1fr 1fr 1fr}.fgrid{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>骨骼健康 · 一张 29 元的单子怎么交付</b>
+  <small>从一个具体的人开始，不从「骨代谢」这种大词开始；机制放最后，只用来回答「凭什么说这三件事有用」</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张真单子（示例）</span>
+    <h2>她 62 岁，T 值 -2.6，医生开了药，她不敢吃</h2>
+    <div class="q">「体检加了骨密度，报告上写 T 值 -2.6，医生说骨质疏松，开了钙片和骨化三醇。
+      邻居说吃了骨头会变脆，我不敢吃。我到底该不该吃？」</div>
+    <p style="font-size:13.5px;color:#374151">女儿在微信上问的。我们<b>没有回答「该不该吃药」</b>——那不归我们。
+      我们只做了三件事，收 29 元：</p>
+    <ol>
+      <li><b>把报告分成三类。</b>哪一行决定要不要吃药（T 值 + 有没有骨折过 + 激素用药史 + 家族史，这几项由医生判）；
+        哪几行跟吃药完全无关（体重、日照、蛋白、运动、家里地面）；哪几行只是焦虑（她背疼，背疼不等于骨松）。</li>
+      <li><b>给两件今天就能做、不花钱的事。</b>她几乎不喝奶，钙缺口约 300 mg——每天加 300 ml 奶就补平；
+        每周 4 天 × 10 分钟快走，加 2 次 × 20 分钟抗阻（坐站、提踵、靠墙俯卧撑）。</li>
+      <li><b>给一件必须马上做的事。</b>卫生间扶手 + 夜灯。她过去 12 个月跌了两次——
+        这个数字比 T 值更能预测她会不会骨折。</li>
+    </ol>
+    <div class="res"><b>28 天后回访：</b>跌倒 0 次；药按医生的说法吃上了（是复诊时医生定的，不是我们）；
+      坐站 5 次从 18 秒到 13 秒，能自己从椅子上起来不扶扶手。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：这是用来演示流程的示例单。文中数字取自公开研究与我们自己的记录习惯，
+      <b>我们未实测、也还没有真实客户</b>。真做的时候，每一栏都要有本人签字确认的原话。
+    </div>
+  </div>
+
+  <div class="warn">
+    <b>口径先说清：</b>这页不是诊断工具，不是养生课，也不是卖钙片的地方。
+    它只干一件事——把一份看不懂的报告，压成三件今天能做、七天后能查的事；
+    真有问题，第一时间让人带着这页去看医生。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 这一单凭什么能收钱</h3>
+    <p style="font-size:13.5px;color:#374151">卖的不是知识，知识网上免费。卖的是
+      <b>「把报告翻译成三件事」+「七天后有人问一句」</b>。子女给父母买体检套餐时最缺的就是这个。</p>
+    <div class="sku" style="margin-top:9px">
+      <div><b>A 报告解读</b><br><em>29 元</em> · 30 分钟<br>
+        交一张纸：三类分栏 + 三件事 + 什么情况必须立刻看医生。</div>
+      <div><b>B 家里防跌倒清单</b><br><em>99 元</em> · 上门或视频 40 分钟<br>
+        走一遍最常走的那 10 米，标 8 个点位，给改造清单与预算（扶手、夜灯、地垫、马桶增高、拖鞋）。</div>
+      <div><b>C 12 周跟进</b><br><em>199 元</em><br>
+        每周一次打卡、共 4 次通话，出一张趋势表：坐站 5 次、单腿站秒数、每周运动天数、跌倒次数。</div>
+    </div>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:9px">
+      成本：一张纸、一次通话、一张表——没有进货、没有库存、不压钱。
+      这三个价是我们自己定的，<b>不是市场调研价</b>，先用一个月看有没有人复购再调。
+      最容易买的人：给父母买体检套餐的子女、社区与养老机构、健身房 50 岁以上会员。</p>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 交付就五步（照着做，别加戏）</h3>
+    <div class="steps">
+      <div><b>1 收料：</b>报告照片（T 值、Z 值、测的哪个部位）、正在吃的药、过去 12 个月跌倒次数、身高有没有变矮。</div>
+      <div><b>2 分三类：</b>必须看医生的 / 自己能改的 / 纯属焦虑的。分错类，后面全错。</div>
+      <div><b>3 出三件事：</b>只给三件，按「今天能做 → 不花钱 → 能测」排序。给第五件，客户就一件也不做。</div>
+      <div><b>4 定复测：</b>骨密度 8 个月后再测（骨重建一轮 120–200 天，两周看不出变化）；功能每 4 周测一次（坐站 5 次、单腿站）。</div>
+      <div><b>5 存台账：</b>每次一页，下次来先看上一页。这一页是别人抄不走的。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 为什么这三件事有效（机制只讲到这里）</h3>
+    <div class="why">
+      <div><b>一、骨只对「超过日常的负荷」有反应。</b>日常走路对骨是常量，不加。
+        要的是冲击与负重：跳跃、快走、上台阶、抗阻。研究里是每周 2 次、30 分钟、5 组 × 5 次、
+        重量在「做 5 次就吃力」的水平，8 个月腰椎骨密度 <span class="num">+2.9%</span>，对照组 <span class="num">-1.2%</span>。</div>
+      <div><b>二、骨头是钙的银行，血钙永远优先。</b>吃不够，身体就从骨头取；补够了只是「不再取」，
+        不会自动变多。所以钙是止损，不是增长。成人每天 800 mg，一杯奶约 300 mg 钙。</div>
+      <div><b>三、让人骨折的常常是「摔」，不是「稀」。</b>运动把跌倒率降了 <span class="num">23%</span>；
+        平衡加功能训练 <span class="num">24%</span>；平衡加力量组合 <span class="num">28%</span>。
+        这个幅度比任何补剂都大——补剂那条，权威机构给的是「不建议常规补」。</div>
+      <div><b>四、时间尺度是「月」，不是「周」。</b>骨重建一轮 120–200 天：吸收约 3 周、反转约 5 周、形成 3–4 个月。
+        所以承诺「两周见效」的一定在骗人。</div>
+    </div>
+    <p style="font-size:12px;color:#6b7280;margin-top:8px">以上四条是别人的数据，我们未实测。</p>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 自己先算一遍（10 项，出三个缺口 + 一句话）</h3>
+    <div class="fgrid">
+      <label>性别<select id="sex"><option value="f">女</option><option value="m">男</option></select></label>
+      <label>年龄<input id="age" type="number" value="62" min="18" max="100"></label>
+      <label>身高 cm<input id="h" type="number" value="158" min="120" max="210"></label>
+      <label>体重 kg<input id="w" type="number" value="52" min="30" max="150"></label>
+      <label>每天奶/酸奶 ml<input id="milk" type="number" value="0" min="0" max="1500"></label>
+      <label>每天户外日照 分钟<input id="sun" type="number" value="10" min="0" max="600"></label>
+      <label>每周负重/冲击运动 天<input id="load" type="number" value="0" min="0" max="7"></label>
+      <label>每周抗阻训练 次<input id="res" type="number" value="0" min="0" max="7"></label>
+      <label>过去 12 个月跌倒 次<input id="falls" type="number" value="0" min="0" max="30"></label>
+      <label>每天蛋白<select id="pro">
+        <option value="0.7">很少（几乎不吃肉蛋奶）</option>
+        <option value="0.95" selected>一般（一天一两个蛋、有点肉）</option>
+        <option value="1.25">充足（每餐都有肉蛋奶豆）</option></select></label>
+    </div>
+    <div class="checks">
+      <label><input id="frac" type="checkbox">50 岁以后轻轻一摔就骨折过</label>
+      <label><input id="parent" type="checkbox">父母有过髋部骨折</label>
+      <label><input id="steroid" type="checkbox">连续用过糖皮质激素 3 个月以上</label>
+      <label><input id="early" type="checkbox">45 岁前绝经，或性激素长期偏低</label>
+      <label><input id="smoke" type="checkbox">现在吸烟</label>
+      <label><input id="alcohol" type="checkbox">每周饮酒 3 次以上</label>
+    </div>
+    <button class="btn" id="calc">算一下（不出诊断，只出缺口和该去看医生的理由）</button>
+  </div>
+
+  <div class="out" id="out">
+    <h3 id="outTitle"></h3>
+    <div class="line" id="l1"></div>
+    <div class="line" id="l2"></div>
+    <div class="line" id="l3"></div>
+    <div class="line" id="l4"></div>
+    <div class="line" id="l5"></div>
+    <div class="line" id="l6"></div>
+    <button class="btn" id="copy">复制这张小票</button>
+    <p style="font-size:12px;color:#6b7280;margin-top:8px">
+      这不是诊断，也不替代医生。上面只做两件事：把可改的数字列出来，把该检查的理由列出来。</p>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 12 周怎么排（打印出来贴冰箱）</h3>
+    <table>
+      <tr><th>周</th><th>运动</th><th>吃</th><th>记什么</th></tr>
+      <tr><td>1–2</td><td>快走 2 天 × 10 分钟</td><td>每天加 300 ml 奶</td><td>跌倒次数、哪天做了</td></tr>
+      <tr><td>3–4</td><td>快走 4 天 × 10 分钟 + 抗阻 1 次</td><td>每餐加一个蛋或一杯奶</td><td>坐站 5 次用时</td></tr>
+      <tr><td>5–8</td><td>快走 4 天 + 抗阻 2 次 × 20 分钟</td><td>蛋白到每公斤 1.1 克</td><td>单腿站秒数（扶墙算）</td></tr>
+      <tr><td>9–12</td><td>加冲击：原地跳 30 下 × 3 组（膝髋疼就停）</td><td>日照 15–20 分钟</td><td>四项汇总，交一张表</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:8px">有骨质疏松、关节置换、心脏病、跌倒史的人，
+      先让医生点头再跳；跳这一项永远可以换成快走。</p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不诊断、不出治疗方案、不荐药、不写剂量。发现红旗只做一件事：让他带着这页去看医生。</div>
+    <div class="red-line">二、不承诺骨密度上升，不承诺不骨折。能承诺的是：把可改的几项改掉，跌倒次数与肌力会有变化。</div>
+    <div class="red-line">三、不卖保健品、不代理钙片与维 D。收的只有解读与跟进的劳务费。</div>
+    <div class="red-line">四、不接「替医生改药」的单。客户说「医生让我停药，你看行不行」——不接，让他回去问医生。</div>
+    <div class="red-line">五、不夸大补剂。对社区 60 岁以上人群常规补维 D（含加钙）预防骨折与跌倒，权威机构给的结论是「不建议」。</div>
+    <div class="red-line">六、急事不接单：突然剧痛、摔倒后起不来、短期内身高缩 4 cm 以上，一律让他去急诊。</div>
+  </div>
+
+  <div class="card">
+    <h3>出处</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 LIFTMOR 随机对照试验（8 个月、每周 2 次、5 组 ×5 次、&gt;85% 1RM；腰椎 +2.9% vs -1.2%，股骨颈 +0.3% vs -1.9%）
+      <a href="https://onlinelibrary.wiley.com/doi/full/10.1002/jbmr.3284">JBMR 2018</a><br>
+      2 运动防跌倒：运动使跌倒率降 23%；平衡+功能 24%；平衡+力量组合 28%
+      <a href="https://cdn.who.int/media/docs/default-source/physical-activity/call-for-consultation/evidence-on-falls-prevention.pdf">Cochrane 更新摘要（WHO 文件）</a><br>
+      3 多因素运动跌倒率降 21–28%、风险降 22–27%（另有 31%、34% 两篇）
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12533762/">APTA 老年跌倒风险管理指南 2025</a><br>
+      4 中国居民膳食营养素参考摄入量（2023）：成人钙 800 mg/天，50 岁以上由 1000 降为 800
+      <a href="https://www.lifetimes.cn/article/4EgYoGLEoLG">报道与解读</a><br>
+      5 维生素 D 共识（2025 版）：推荐摄入 18–64 岁 400 IU、65 岁以上 600 IU，可耐受上限 2000 IU
+      <a href="https://www.ddzxhospital.com/library/up_f/file/20260616/202606161415482517.pdf">原文 PDF</a><br>
+      6 不建议社区 60 岁以上常规补维 D（含加钙）预防骨折，也不建议补维 D 预防跌倒（D 级，草案）
+      <a href="https://www.uspreventiveservicestaskforce.org/uspstf/draft-recommendation/vitamin-d-calcium-combined-supplementation-primary-prevention-falls-fractures-communitydwelling-adults">USPSTF</a><br>
+      7 筛查：65 岁以上女性建议筛骨密度；65 岁以下绝经后高危女性建议筛；男性证据不足（B 级）
+      <a href="https://www.uspreventiveservicestaskforce.org/uspstf/document/final-recommendation-statement/osteoporosis-screening">USPSTF 筛查建议</a><br>
+      8 骨重建周期：五期，皮质骨与松质骨 120–200 天；吸收约 3 周、反转约 5 周、形成 3–4 个月
+      <a href="https://journals.sagepub.com/doi/10.1177/0004563218759371">Ann Clin Biochem 2018</a>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4371744/">骨吸收与形成耦联综述</a><br>
+      9 蛋白每公斤 1.0–1.2 克/天是老年营养共识里的常见区间（ESCEO / PROT-AGE）——
+      <b>我们未核到原文，标待核</b>
+    </div>
+  </div>
+
+  <footer>
+    本页不构成医疗建议，不替代医生面诊与检查。<br>
+    示例单里的 28 天回访数据是我们未实测的演示值。<br>
+    <a href="./animal.txt">与动物交流尝试器</a> ·
+    <a href="./poultry.txt">给家禽建立文化能不能加快成长</a> ·
+    <a href="./kind.html">亲人类动物行为模拟器</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+function num(id, dflt){
+  var v = parseFloat($(id).value);
+  if (isNaN(v)) return dflt;
+  return v;
+}
+
+function calc(){
+  var sex = $("sex").value;
+  var age = num("age", 60);
+  var h = num("h", 165);
+  var w = num("w", 60);
+  var milk = num("milk", 0);
+  var sun = num("sun", 0);
+  var load = num("load", 0);
+  var res = num("res", 0);
+  var falls = num("falls", 0);
+  var pro = parseFloat($("pro").value);
+
+  var bmi = w / Math.pow(h / 100, 2);
+
+  var reds = [];
+  if (sex === "f" && age >= 65) reds.push("65 岁以上女性：指南建议做一次骨密度检查");
+  if (sex === "m" && age >= 70) reds.push("70 岁以上男性：国内多建议检查，国际证据不足");
+  if ($("frac").checked) reds.push("50 岁后有过脆性骨折：这是最强的信号之一");
+  if ($("parent").checked) reds.push("父母髋部骨折：家族史是独立危险因素");
+  if ($("steroid").checked) reds.push("长期用糖皮质激素：药物性骨丢失，必须由医生评估");
+  if (bmi < 19) reds.push("体重偏低（BMI " + bmi.toFixed(1) + "）：低体重本身就是危险因素");
+  if ($("early").checked) reds.push("早绝经或性激素长期偏低：雌激素是骨的守门人");
+  if ($("smoke").checked && $("alcohol").checked) reds.push("吸烟 + 常饮酒：两项叠加，风险不是相加");
+
+  var fallHigh = falls >= 2;
+
+  var caNow = 400 + milk * 1.2;
+  var caGap = Math.max(0, 800 - caNow);
+  var proTarget = w * (age >= 50 ? 1.1 : 0.9);
+  var proNow = w * pro;
+  var proGap = Math.max(0, proTarget - proNow);
+  var loadGap = Math.max(0, 4 - load);
+  var resGap = Math.max(0, 2 - res);
+
+  var acts = [];
+  if (falls >= 1) acts.push("先防摔：卫生间扶手 + 夜灯，7 天内走一遍家里最常走的那 10 米，找出绊脚的东西");
+  if (caGap > 80) acts.push("补钙缺口 " + Math.round(caGap) + " mg：每天加 300 ml 奶或等量豆制品/绿叶菜，分两次吃");
+  if (proGap > 10) acts.push("补蛋白缺口约 " + Math.round(proGap) + " g：每餐加一个蛋或一杯奶，把每餐做到 25–30 g");
+  if (loadGap > 0) acts.push("负重冲击差 " + loadGap + " 天：本周先做 2 天 × 10 分钟快走（要有点喘）");
+  if (resGap > 0) acts.push("抗阻差 " + resGap + " 次：坐站、提踵、靠墙俯卧撑、弹力带划船、单腿站，每次 20 分钟");
+  if (sun < 15) acts.push("日照不足：每天 15–20 分钟前臂与面部见太阳，不隔玻璃；不自行大剂量补维 D");
+  if (acts.length === 0) acts.push("四项都达标：维持，8 个月后复查一次就行");
+
+  var level = "green";
+  if (reds.length > 0) level = "red";
+  else if (fallHigh || falls === 1 || $("smoke").checked || $("alcohol").checked || bmi < 20) level = "yellow";
+
+  var box = $("out");
+  box.className = "out " + level;
+  box.style.display = "block";
+
+  var title = "结论：先不用急着买补剂，先把可改的四项改掉";
+  if (level === "red") title = "结论：先去看医生、做检查，不要先买钙片";
+  if (level === "yellow") title = "结论：处在「还没到病，但已经在滑坡」这一段";
+  $("outTitle").textContent = title;
+
+  var l1 = "① 钙：现在约 " + Math.round(caNow) + " mg/天，目标 800 mg" +
+    (caGap > 0 ? "，缺口 " + Math.round(caGap) + " mg" : "，已够");
+  var l2 = "② 蛋白：现在约 " + Math.round(proNow) + " g/天，目标 " + Math.round(proTarget) +
+    " g（每公斤 1.1 克）" + (proGap > 0 ? "，缺口 " + Math.round(proGap) + " g" : "，已够");
+  var l3 = "③ 运动：负重冲击 " + load + "/4 天，抗阻 " + res + "/2 次" +
+    (loadGap + resGap > 0 ? "，还没到量" : "，已够");
+  var l4 = "④ 体态与摔：BMI " + bmi.toFixed(1) + "，过去 12 个月跌倒 " + falls + " 次" +
+    (falls >= 1 ? "——这一个数字比骨密度更能预测骨折" : "");
+
+  $("l1").textContent = l1;
+  $("l2").textContent = l2;
+  $("l3").textContent = l3;
+  $("l4").textContent = l4;
+
+  if (reds.length > 0){
+    $("l5").innerHTML = "<b>该去看医生的理由（" + reds.length + " 条）：</b>" + reds.join("；") +
+      "。<br>去的时候要求两样：<b>DXA 双能 X 线骨密度</b>与<b>25(OH)D 血检</b>，并把正在吃的药列清楚。";
+  } else {
+    $("l5").innerHTML = "<b>暂时没有必须立刻检查的理由。</b>但 12 周后功能没进步（坐站 5 次没变快），再去查一次。";
+  }
+
+  $("l6").innerHTML = "<b>本周三件事：</b>" + acts.slice(0, 3).map(function(t, i){
+    return "<br>" + (i + 1) + ". " + t;
+  }).join("");
+
+  var text = "骨骼小票（" + new Date().toLocaleDateString("zh-CN") + "）\n" + title + "\n" +
+    l1 + "\n" + l2 + "\n" + l3 + "\n" + l4 + "\n" +
+    (reds.length ? "该去看医生的理由：" + reds.join("；") + "\n" : "暂无必须立刻检查的理由。\n") +
+    "本周三件事：\n" + acts.slice(0, 3).map(function(t, i){ return (i + 1) + ". " + t; }).join("\n") +
+    "\n\n这不是诊断，不替代医生。做与不做，先问医生。";
+  $("copy").onclick = function(){ copyText(text, $("copy")); };
+}
+
+function copyText(t, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done, function(){ fallback(t, done); });
+  } else {
+    fallback(t, done);
+  }
+}
+
+function fallback(t, done){
+  var ta = document.createElement("textarea");
+  ta.value = t;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("calc").onclick = calc;
+</script>
+</body>
+</html>

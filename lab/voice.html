@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把语音听成自己的话 · 大白话学习卡</title>
+<meta name="description" content="语音倒进去，出五张大白话学习卡：一句总结、三个词的生活比喻、今天能做的一个动作、还没懂的一个坑、讲给别人听的复述。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .kcard{border:1px solid #d1d5db;border-radius:11px;padding:10px 12px;margin:8px 0;font-size:13.5px}
+  .kcard b{display:block;margin-bottom:2px}
+  .kcard small{display:block;color:#6b7280;font-size:12.5px;margin-top:3px}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  select{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #1e3a8a;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid #e5e7eb;padding:6px 7px;text-align:left;color:#374151;vertical-align:top}
+  th{background:#f9fafb;font-weight:600}
+  .red{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#1e3a8a}
+</style>
+</head>
+<body>
+<header>
+  <b>把语音听成自己的话</b>
+  <small>转写不算学会；能用自己的话讲出来、当天做出一件事，才算</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张示例单（示例，我们未实测）</span>
+    <h2>听了两小时直播，一句没记住；改成五张卡，第三天改了一处货架</h2>
+    <div class="q">「行业直播我听了两小时，当时觉得句句有用。
+      第二天有人问我讲了什么，我只说得出『要重视私域』——这四个字我也会说。」</div>
+    <p style="font-size:13.5px;color:#374151">问题不在听，在<b>转写完是两万三千字，没人会看第二遍</b>。改法三步：</p>
+    <div class="pit"><b>一、只留 30 分钟。</b>把两小时压成 30 分钟的精听片段，其余丢开。</div>
+    <div class="pit"><b>二、每个术语翻成生活比喻。</b>不是「私域运营」，是「把来过的客人拉到你自己能直接说话的群里」。</div>
+    <div class="pit"><b>三、每场只取一个动作。</b>整场只准带走一件事，且必须当天能做。</div>
+    <div class="res"><b>结果（示例）：</b>5 张卡、每张四行。第 3 天她按卡里那句「把最常被问的三样放门口右手边」挪了货架，
+      一周后那三样多卖了 11 件。<b>两小时里真正有用的，就这一句。</b></div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：示例单，<b>我们未实测、无真实学员</b>；11 件为演示值，不是承诺。</div>
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 为什么转写完还是没学到</h3>
+    <div class="pit"><b>1 转写太长。</b>一小时语音约 1.2 万字，两小时两万多字。人不会看，AI 也只会给你摘要——摘要读起来顺，用不上。</div>
+    <div class="pit"><b>2 术语没落地。</b>「闭环」「赋能」「颗粒度」翻不成你手上的动作，就只是听过。</div>
+    <div class="pit"><b>3 只记结论，不记条件。</b>「要涨价」可能对，但没说「在什么情况下、对哪类客户」——照做就吃亏。</div>
+    <div class="pit"><b>4 没有复述。</b>能讲给别人听，才算进了脑子；讲不出来，一周就清零。</div>
+  </div>
+
+  <div class="warn">
+    <b>这页的唯一目标：</b>听完一段语音，你能用<b>三句自己的话</b>讲给别人听，并且当天做出一件事。
+    做不到，就是没学。
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 五张卡（固定格式，缺一行不算做完）</h3>
+    <div class="kcard"><b>卡一 · 一句话总结</b>
+      这一段到底在说什么？限 40 字，不许用行话。
+      <small>例：讲的是"来过的客人要留在自己能直接说话的群里，别都指望平台"。<br>验收：念给没听过的人，他点头说"懂了"。</small></div>
+    <div class="kcard"><b>卡二 · 三个新词的大白话</b>
+      挑三个你真不懂的词，每个给一个生活比喻 + 一句它对应的动作。
+      <small>例：私域＝自己家的微信群（动作：门口贴群二维码）；复购＝同一人再来（动作：记下谁买过两次）；<br>
+      GMV＝卖出去的总钱数（动作：别拿它当利润）。</small></div>
+    <div class="kcard"><b>卡三 · 今天能做的一个动作</b>
+      整段只准带一个动作，必须 10 分钟内能开始、当天能做完。
+      <small>例：把最常被问的三样挪到门口右手边。<br>验收：晚上能说"做完了"或"没做，因为____"。</small></div>
+    <div class="kcard"><b>卡四 · 我还没懂的一个坑</b>
+      写下你最没底的一句，以及"要去问谁"。
+      <small>例："他说涨价 15% 客户不会跑"——我店里那三类客户会不会跑？去问隔壁老王和两个老客。<br>
+      作用：把"听过"变成"知道哪里不能照做"。</small></div>
+    <div class="kcard"><b>卡五 · 讲给别人听的复述</b>
+      三句话，像跟邻居聊天那样讲。
+      <small>例："我听了个人讲私域，说白了就是把老客拉到自己群里；他说先别急着发广告，先把人攒够；<br>
+      我准备先把门口那块牌子改了。"</small></div>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:8px">
+      五张卡写完，用 5 分钟做一次<b>不看卡复述</b>——能讲出来才算过。</p>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 语音怎么倒进去（四条路，各有边界）</h3>
+    <table>
+      <tr><th>路</th><th>适合</th><th>边界（要知道的）</th></tr>
+      <tr><td>手机自带录音转文字</td><td>自己录的、短语音（≤10 分钟）</td><td>免费、最快；长音频会截断，杂音识别差</td></tr>
+      <tr><td>剪辑类 App 的字幕识别</td><td>讲座、直播回放</td><td>免费额度有限；导出前确认不强制上传到公开云</td></tr>
+      <tr><td>本地 Whisper 类（电脑上跑）</td><td>长音频、涉内部信息</td><td>不联网、较慢；模型与代码许可以各自项目页为准（我们未逐个核）</td></tr>
+      <tr><td>会议/妙记类工具</td><td>线上会议、多人说话</td><td>会区分发言人；<b>内容存在别人服务器上</b>，内部会议先问清能不能用</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:6px">
+      本页<b>不接任何转写接口、不存你的音频</b>：你自己转好，把文字粘给 AI。</p>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 生成「降维指令」和五张卡</h3>
+    <div class="fgrid">
+      <label>语音是什么<select id="src">
+        <option value="talk" selected>行业讲座 / 直播</option>
+        <option value="meet">公司会议 / 培训</option>
+        <option value="course">买的课 / 网课</option>
+        <option value="self">自己口述的想法</option></select></label>
+      <label>听的人是谁<select id="who">
+        <option value="me" selected>我自己（没基础）</option>
+        <option value="staff">我的员工 / 同事</option>
+        <option value="family">家里人或朋友</option></select></label>
+      <label>你大概能听多久<select id="len">
+        <option value="20">20 分钟</option>
+        <option value="30" selected>30 分钟</option>
+        <option value="60">60 分钟</option></select></label>
+      <label>你最想带走<select id="want">
+        <option value="act" selected>一个能做的动作</option>
+        <option value="word">几个术语的大白话</option>
+        <option value="warn">哪里不能照做</option></select></label>
+    </div>
+    <button class="btn" id="gen">生成指令与五张卡</button>
+
+    <div class="out" id="out">
+      <h3>① 降维指令（粘给任何 AI，后面接你的转写文字）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制指令</button>
+      <h3>② 五张卡模板（按这个顺序填，别多写）</h3>
+      <pre id="p2"></pre>
+      <button class="btn ghost" id="c2">复制模板</button>
+      <h3>③ 三天后的复盘三问</h3>
+      <pre id="p3"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 判定（三条，当场就能测）</h3>
+    <div class="pit"><b>1 能不能不看卡讲三句？</b>讲不出＝没进脑子，回去只看卡五。</div>
+    <div class="pit"><b>2 那个动作今天做了没有？</b>没做要写原因。连续三次没做，说明这段语音跟你眼下的事无关，可以丢掉。</div>
+    <div class="pit"><b>3 一个月后还记不记得那三个词？</b>记不住就说明这词你用不上——用不上的词不必背。</div>
+  </div>
+
+  <div class="card">
+    <h3>红线五条（写了就不改）</h3>
+    <div class="red">一、不录未经对方同意的人；开会录音先问一句，能不能录。</div>
+    <div class="red">二、不转卖他人课程音频与转写稿；自己听、自己整理可以，别拿去卖。</div>
+    <div class="red">三、涉密内容不上传第三方；内部会议优先用本地转写。</div>
+    <div class="red">四、不把语音里的结论当诊断、法律意见或投资建议；这类只记"要去问谁"。</div>
+    <div class="red">五、不补音频里没有的内容；AI 加的东西一律标记出来，防止把你的笔记变成别人的观点。</div>
+  </div>
+
+  <div class="card">
+    <h3>说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 本页无后端、不联网、不存音频；指令生成后自己复制。<br>
+      2 第一屏数字为示例，<b>我们未实测</b>；「一小时语音约 1.2 万字」为常见量级估算，实际随语速与停顿浮动。<br>
+      3 五张卡是我们整理的顺序，不是研究结论；它的用处是逼出"讲出来"和"做一个"，不是记住更多。<br>
+      4 相关页：<a href="./learn.html">学 AI 课件大全</a>（每天交一个东西）·
+      <a href="./ask.html">说不出问题的时候</a>（降维指令可配合用）·
+      <a href="./tech.html">卡脖子难题立等可查</a>（把一段专家访谈变成检索词）。
+    </div>
+  </div>
+
+  <footer>
+    一段语音，只带走五张卡；五张卡里，只做一个动作。<br>
+    <a href="./learn.html">课件大全</a> · <a href="./ask.html">说不出问题的时候</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var SRC = {
+  talk:{n:"行业讲座 / 直播", hint:"讲的人爱用行话、爱给结论却不说条件"},
+  meet:{n:"公司会议 / 培训", hint:"多是内部决定与分工，重点在「谁做什么、什么时候」"},
+  course:{n:"买的课 / 网课", hint:"结构最完整，但也最容易听完就忘"},
+  self:{n:"自己口述的想法", hint:"重点是把散乱的口头想法理成一条线"}
+};
+
+var WANT = {
+  act:{n:"一个能做的动作", rule:"只准给一个动作，10 分钟内能开始，当天能完"},
+  word:{n:"几个术语的大白话", rule:"每个术语必须给生活比喻＋对应动作，且这个词要用得上"},
+  warn:{n:"哪里不能照做", rule:"找出讲的人没说清的条件，标成「要问谁/要试什么」"}
+};
+
+function gen(){
+  var s = SRC[$("src").value];
+  var w = WANT[$("want").value];
+  var who = $("who").value === "me" ? "我自己（没有专业基础）"
+          : ($("who").value === "staff" ? "我的员工/同事（要能照着做）" : "家里人/朋友（完全不懂这行）");
+  var len = $("len").value;
+
+  var a = [];
+  a.push("下面是转写文字。请按以下要求处理，不要做别的：");
+  a.push("");
+  a.push("【背景】这是一段「" + s.n + "」的语音转写，特点是" + s.hint + "。");
+  a.push("【读者】" + who + "。TA 只有 " + len + " 分钟耐心。");
+  a.push("【这次最想带走】" + w.n + "。具体要求：" + w.rule + "。");
+  a.push("");
+  a.push("【输出五张卡，严格按顺序，每张不超过四行】");
+  a.push("卡一 一句话总结：40 字以内，不许出现行话。");
+  a.push("卡二 三个新词的大白话：每个词给「生活比喻 + 对应的一个动作」。只挑我真的用得上、且转写里真出现的词。");
+  a.push("卡三 今天能做的一个动作：只给一个，10 分钟内能开始、当天能做完，写清第一步怎么迈。");
+  a.push("卡四 我还没懂的一个坑：指出转写里「结论说得太满、但没说条件」的地方，写清要去问谁或怎么试。");
+  a.push("卡五 讲给别人听的三句话：像跟邻居聊天，不用术语。");
+  a.push("");
+  a.push("【四条硬禁令】");
+  a.push("1 不许用我没听过的词；必须用的，第一次出现就用大白话解释。");
+  a.push("2 不许出现转写里没有的内容、数字、案例。你补的每一句都要标（补）。");
+  a.push("3 不许替我给结论：涉及看病、法律、投资的部分，只写「该问谁」。");
+  a.push("4 不许写长。任何一张卡超过四行，就删到四行。");
+
+  var b = [];
+  b.push("【卡一 · 一句话总结】");
+  b.push("（40 字以内，不许行话）");
+  b.push("");
+  b.push("【卡二 · 三个新词的大白话】");
+  b.push("1 词：______ ｜ 生活比喻：______ ｜ 对应动作：______");
+  b.push("2 词：______ ｜ 生活比喻：______ ｜ 对应动作：______");
+  b.push("3 词：______ ｜ 生活比喻：______ ｜ 对应动作：______");
+  b.push("");
+  b.push("【卡三 · 今天能做的一个动作】");
+  b.push("做什么：______");
+  b.push("第一步（10 分钟内能开始）：______");
+  b.push("今天做完没有：做了 / 没做，因为______");
+  b.push("");
+  b.push("【卡四 · 我还没懂的一个坑】");
+  b.push("哪句话说得太满：______");
+  b.push("缺的条件可能是：______");
+  b.push("去问谁 / 怎么试：______");
+  b.push("");
+  b.push("【卡五 · 讲给别人听的三句话】");
+  b.push("1 ______");
+  b.push("2 ______");
+  b.push("3 ______");
+    b.push("");
+
+  var c = [];
+  c.push("三天后，只问这三句（各写一行，不许展开）：");
+  c.push("");
+  c.push("1 不看卡，我还能讲出那三句吗？  能 / 只能讲一句 / 全忘了");
+  c.push("2 那个动作做了吗？  做了，结果是______ / 没做，因为______");
+  c.push("3 那三个词里，有哪个我这三天真的用上了？  用上了：______ / 一个都没用上");
+  c.push("");
+  c.push("判定：第 1 题答「全忘了」＝这段语音跟你无关，丢掉；");
+  c.push("      第 2 题连三次「没做」＝这段语音在讲别人的事，别再听第二遍；");
+  c.push("      第 3 题「一个都没用上」＝这三个词不必背，留着查就行。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("p3").textContent = c.join("\n");
+  $("out").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("c2").onclick = function(){ copyText(b.join("\n"), $("c2")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

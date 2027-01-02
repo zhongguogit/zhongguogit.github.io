@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>花钱变赚钱 · 这笔钱是成本，还是能生钱的资产</title>
+<meta name="description" content="每笔支出先过三个问题：能不能重复用、能不能给别人用、能不能带来新客户或新价格。再看回本几个月，最坏怎么止损。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f7f8f9;color:#111827;line-height:1.72;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#111827;color:#fff;padding:16px}
+  header b{font-size:17px}
+  header small{display:block;font-size:12.5px;opacity:.82;margin-top:3px}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 50px}
+  .case{background:#fff;border:2px solid #111827;border-radius:13px;padding:14px 15px;margin:10px 0}
+  .case h2{font-size:15.5px;margin-bottom:6px}
+  .case .q{background:#f3f4f6;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+  .case ol{margin:8px 0 0 18px;font-size:13.5px;color:#374151}
+  .case ol li{margin:5px 0}
+  .case .res{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;
+    padding:9px 11px;font-size:13px;color:#065f46}
+  .tag{display:inline-block;font-size:11.5px;background:#111827;color:#fff;border-radius:999px;
+    padding:2px 9px;margin-bottom:7px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .card h3{font-size:14.5px;margin-bottom:8px}
+  .warn{background:#fff7e6;border:1px solid #fcd34d;border-radius:11px;padding:11px 12px;
+    font-size:13px;color:#92400e;margin:10px 0}
+  .pit{font-size:13.5px;color:#374151;border-bottom:1px dashed #e5e7eb;padding:9px 0}
+  .pit:last-child{border-bottom:0}
+  .pit b{color:#111827}
+  .q3{background:#f9fafb;border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;
+    font-size:13.5px;margin:8px 0;color:#374151}
+  .q3 b{color:#111827}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid #e5e7eb;padding:6px 7px;text-align:left;color:#374151;vertical-align:top}
+  th{background:#f9fafb;font-weight:600}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12.5px;color:#374151;display:block}
+  input,select,textarea{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-family:inherit;color:#111827;background:#fff;margin-top:3px}
+  textarea{min-height:60px;resize:vertical;line-height:1.6}
+  .btn{width:100%;background:#111827;color:#fff;border:0;border-radius:10px;padding:11px;
+    font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:11px}
+  .btn.ghost{background:#fff;color:#111827;border:1px solid #d1d5db}
+  .out{display:none;background:#fff;border:2px solid #0f6b4f;border-radius:13px;padding:13px 14px;margin:10px 0}
+  .out h3{font-size:15px;margin-bottom:6px}
+  pre{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:11px;font-size:12.5px;
+    line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:330px;overflow:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .sku{display:grid;grid-template-columns:1fr;gap:8px}
+  .sku div{border:1px solid #e5e7eb;border-radius:11px;padding:10px 12px;font-size:13.5px}
+  .sku em{font-style:normal;color:#0f6b4f;font-weight:600}
+  .red-line{font-size:13px;color:#9b1c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:10px;padding:9px 11px;margin:8px 0}
+  footer{text-align:center;font-size:12.5px;color:#6b7280;padding:16px 14px 40px;line-height:1.9}
+  a{color:#0f6b4f}
+  @media(min-width:560px){.sku{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>花钱变赚钱 · 这笔钱是成本，还是资产</b>
+  <small>三个问题过一遍，再算回本几个月，最后定一条止损线</small>
+</header>
+
+<main>
+
+  <div class="case">
+    <span class="tag">第一屏 · 一张真单子（示例）</span>
+    <h2>6,800 元买的拍摄设备，本来只是拍产品图</h2>
+    <div class="q">「我想把产品拍好看点，卖设备的说要灯、要架、要背景，一套 6,800。这钱花下去能回来吗？」</div>
+    <p style="font-size:13.5px;color:#374151">他没问「能不能便宜点」，问的是「能不能回来」。我们收 199 元，只做三件事：</p>
+    <ol>
+      <li><b>先分类。</b>这笔钱买的东西能不能重复用（能，一天拍十条都行）、能不能给别人用（能，同城同行也要拍）、
+        能不能带来新客户或新价格（能，图好看了能涨价，也能接同行的活）。三条都答「能」，这笔钱就不是成本，是工具。</li>
+      <li><b>再算回本。</b>投入 6,800；多出来的现金从哪来：自己省外包（一条 400，一年 12 条 = 4,800）＋
+        接同行的活（300 元/条）。保底按每月 1 条算，就是 300/月，24 个月回本——太慢，所以必须加第二条腿。</li>
+      <li><b>最后定止损线。</b>先只花 10%（灯＋架，约 700 元）试拍一周，发出三条，看有没有人来问「能不能帮我拍」。
+        没人问，就不买剩下的；有人问，再补齐。</li>
+    </ol>
+    <div class="res"><b>结果（示例）：</b>三个月接了 18 条同行的活，5,400 元；自己一年省下 12 条外包 4,800 元。
+      合计 10,200 元，第 5 个月回本，之后是净的。<br>
+      <b>我们收的钱：</b>199 元 · 一张支出转资产表 + 一条止损线。</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:8px">
+      说明：示例单，<b>我们未实测、也无真实客户</b>。金额是为了让算法看得见，
+      真做时每一行都要换成你自己的报价与自己的客户数。</div>
+  </div>
+
+  <div class="warn">
+    <b>口径：</b>这页不是教人投资，也不做收益承诺。它只做一件事——把「要不要花这笔钱」
+    从感觉变成一个能算的数：回本几个月、最坏亏多少、先花多少试。
+  </div>
+
+  <div class="card">
+    <h3>第二屏 · 三个问题，决定这笔钱算什么</h3>
+    <div class="q3"><b>问题一：这东西能重复用吗？</b><br>
+      只用一次的（请客、一次性广告位、一次性布展）＝纯成本，别按资产算。<br>
+      能用一年的（设备、网站、素材、装修）＝可以摊到每个月。</div>
+    <div class="q3"><b>问题二：能给别人用吗？</b><br>
+      能出租、能接单、能共享的（设备、场地、拍摄能力、资质）＝有第二条现金流。<br>
+      只服务自己的（自己的包装设计）＝只能靠提价或省成本回本。</div>
+    <div class="q3"><b>问题三：能带来新客户或新价格吗？</b><br>
+      能带来询盘的（内容、门头、展厅、评价）＝获客资产；能让同样东西卖更贵的（认证、检测、设计）＝提价资产。<br>
+      三条都答「不能」，就老实当成本，别自我安慰。</div>
+    <div class="q3"><b>回本公式（就一条）：</b><br>
+      回本月数 ＝ 投入 ÷ 每月因为它多出来的现金。<br>
+      「多出来的现金」只算两样：省下的外包费、新进来的收入。<b>不算「可能涨的销量」</b>。<br>
+      超过 24 个月，就要么砍投入、要么加第二条腿，要么别买。</div>
+  </div>
+
+  <div class="card">
+    <h3>第三屏 · 五类支出怎么从成本变成钱</h3>
+    <table>
+      <tr><th>花在</th><th>怎么转成收入</th><th>需要什么条件</th><th>常见失败</th><th>回本量级</th></tr>
+      <tr><td>设备</td><td>接单、出租、自己用省外包</td><td>你会用；有稳定客源；损耗可控</td><td>买了不用；型号过剩；没人知道你接这活</td><td>3–24 个月</td></tr>
+      <tr><td>空间</td><td>分租、办活动、做展厅引流</td><td>位置有人流；能合规办活动</td><td>装修完才发现没人来</td><td>6–36 个月</td></tr>
+      <tr><td>内容</td><td>素材库反复用、账号获客、分发给同行</td><td>能持续更新；有人维护</td><td>拍一次就停；素材散在手机里找不到</td><td>1–12 个月</td></tr>
+      <tr><td>人</td><td>培训后提价、一人多能接更多品类</td><td>有考核；学会的人留得住</td><td>培训完人就走了</td><td>3–18 个月</td></tr>
+      <tr><td>资质认证</td><td>进门槛：能投标、能上架、能进商超</td><td>确实有客户要求这张证</td><td>办完发现客户不认这张</td><td>看订单，先问客户</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:#6b7280;margin-top:8px">
+      这张表是经验归类，不是研究结论；回本量级是我们见过的常见区间，<b>没有统计依据</b>。</p>
+  </div>
+
+  <div class="card">
+    <h3>第四屏 · 算一遍（填三个数，出回本与止损线）</h3>
+    <div class="fgrid">
+      <label>这笔钱花在<select id="kind">
+        <option value="equip" selected>设备（相机、机器、工具）</option>
+        <option value="space">空间（装修、门面、场地）</option>
+        <option value="content">内容（拍摄、设计、网站、素材）</option>
+        <option value="people">人（培训、招人、外包）</option>
+        <option value="cert">资质认证（检测、许可、认证）</option></select></label>
+      <label>金额（元）<input id="amt" type="number" value="6800" min="0"></label>
+      <label>每月能省下（元）<input id="save" type="number" value="400" min="0"></label>
+      <label>每月能多赚（元）<input id="earn" type="number" value="300" min="0"></label>
+      <label>能不能给别人用<select id="share">
+        <option value="yes" selected>能（可接单/出租/共享）</option>
+        <option value="no">不能，只服务自己</option></select></label>
+      <label>先花多少试（%）<select id="tryp">
+        <option value="10" selected>10%</option>
+        <option value="20">20%</option>
+        <option value="30">30%</option></select></label>
+    </div>
+    <button class="btn" id="calc">算回本与止损线</button>
+    <div class="out" id="out">
+      <h3 id="ttl"></h3>
+      <div id="lines" style="font-size:13.5px;color:#374151"></div>
+      <button class="btn" id="copy">复制这张测算</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第五屏 · 让 AI 出三档方案（复制这两段话）</h3>
+    <div class="fgrid">
+      <label>要办的事<textarea id="task" placeholder="例：拍 12 条产品短视频，用于详情页和同城投放"></textarea></label>
+      <label>预算上限（元）<input id="budget" type="number" value="3000"></label>
+    </div>
+    <button class="btn ghost" id="gen">生成方案指令与拆价指令</button>
+    <div class="out" id="out2">
+      <h3>① 三档方案指令（复制给任何 AI）</h3>
+      <pre id="p1"></pre>
+      <button class="btn ghost" id="c1">复制</button>
+      <h3>② 拆价与谈判指令（拿到报价单以后发这段）</h3>
+      <pre id="p2"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>第六屏 · 三条别自欺（这三条最常把成本算成资产）</h3>
+    <div class="pit"><b>1 把一次性消费当资产。</b>请客、一次性广告、一次性布展，花完就没了，别记在「投入」里自我安慰。</div>
+    <div class="pit"><b>2 把「可能有人买」当需求。</b>先有人付过钱，再算收入；没人付过，收入按 0 算，回本按最慢算。</div>
+    <div class="pit"><b>3 把借钱买的设备当收入。</b>贷款买的东西，每月要还的钱是固定支出，不是回本，是加压。
+      现金流断了，设备就是废铁。</div>
+  </div>
+
+  <div class="card">
+    <h3>第七屏 · 收钱与验收</h3>
+    <div class="sku">
+      <div><b>A 一张测算</b><br><em>29 元</em><br>回本月数 + 止损线 + 先花多少试。</div>
+      <div><b>B 支出转资产表</b><br><em>199 元</em><br>逐行分类（成本/可复用/可出租/可获客/可提价）+ 三档方案 + 30 分钟通话。</div>
+      <div><b>C 季度复盘</b><br><em>999 元 / 季</em><br>每季度把大额支出过一遍，出「继续/止损/转给别人用」三种结论。</div>
+    </div>
+    <p style="font-size:13px;color:#374151;margin-top:9px">
+      <b>验收四条：</b>① 回本表必须有数、有假设（假设单列，不许藏在结论里）；
+      ② 必须有止损线（亏到多少停）；③ 必须有「先花多少试」；④ 必须写出这条支出属于哪一类，不许模棱两可。</p>
+  </div>
+
+  <div class="card">
+    <h3>红线六条（写了就不改）</h3>
+    <div class="red-line">一、不承诺收益、不承诺回本。算的是账，不是保证。</div>
+    <div class="red-line">二、不编市场数据与同行案例；查不到就写「查不到」。</div>
+    <div class="red-line">三、不做投资建议（股票、基金、理财、虚拟币一律不接），不劝人借钱、加杠杆。</div>
+    <div class="red-line">四、不建议在安全、消防、合规、发票上省钱；这四样省下的钱，后面要加倍还。</div>
+    <div class="red-line">五、不教骗补、刷单、虚开发票、套现；发现这类需求直接退单。</div>
+    <div class="red-line">六、不推荐具体商家与具体型号，只给「怎么比、问什么、砍哪一行」。</div>
+  </div>
+
+  <div class="card">
+    <h3>出处与说明</h3>
+    <div style="font-size:12.5px;color:#374151;line-height:1.95">
+      1 本页的回本算法是算术，不是研究结论：回本月数＝投入÷每月多出来的现金，现金只算「省下的外包」与「新进来的收入」两样。<br>
+      2 五类支出的转化路径与回本量级来自常见经营经验，<b>没有统计抽样支撑</b>，请按自己的账替换。<br>
+      3 第一屏金额与结果均为示例，<b>我们未实测</b>。<br>
+      4 与省钱的区别：省钱的问法是「能不能少花」，这页的问法是「花出去能不能生钱」。
+      该花的钱省掉，等于把机会也省掉了——<a href="./biz.html">商人漏洞自查</a>里有一条就是「该留的证据没留」。
+    </div>
+  </div>
+
+  <footer>
+    本页不构成投资建议，不承诺收益。<br>
+    <a href="./biz.html">商人漏洞自查 30 项</a> ·
+    <a href="./contract.html">合同避坑 24 条</a> ·
+    <a href="./tech.html">卡脖子难题 · 立等可查</a>
+  </footer>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+
+var KIND = {
+  equip:"设备", space:"空间", content:"内容", people:"人", cert:"资质认证"
+};
+
+function calc(){
+  var amt = parseFloat($("amt").value) || 0;
+  var save = parseFloat($("save").value) || 0;
+  var earn = parseFloat($("earn").value) || 0;
+  var share = $("share").value;
+  var tryp = parseFloat($("tryp").value) || 10;
+  var kind = KIND[$("kind").value];
+
+  var monthly = save + earn;
+  var months = monthly > 0 ? amt / monthly : Infinity;
+
+  var judged = [];
+  judged.push("能重复用：" + (amt > 0 ? "是（摊到每月约 " + Math.round(amt / 12) + " 元）" : "—"));
+  judged.push("能给别人用：" + (share === "yes" ? "能，有第二条现金流" : "不能，只能靠自己用"));
+  judged.push("能带来新客户或新价格：" + (earn > 0 ? "能（每月约 " + earn + " 元）" : "不能，先按 0 算"));
+
+  var title = "", advice = "";
+  if (monthly <= 0){
+    title = "结论：这笔钱先当纯成本，别按资产算";
+    advice = "没有可算的「多出来的现金」，回本无从谈起。要么先找到愿付钱的人，要么砍投入。";
+  } else if (months <= 12){
+    title = "结论：能花，回本 " + months.toFixed(1) + " 个月";
+    advice = "一年内回来，属于可做。但仍要按下面那条止损线先小试。";
+  } else if (months <= 24){
+    title = "结论：偏慢，回本 " + months.toFixed(1) + " 个月";
+    advice = "两年才回来，必须加第二条腿（接单/出租/提价），否则砍投入或改方案。";
+  } else {
+    title = "结论：先别买（回本 " + (isFinite(months) ? months.toFixed(1) : "—") + " 个月）";
+    advice = "超过两年，等于用现金换一堆折旧。先花小钱试出需求，再谈买。";
+  }
+
+  $("ttl").textContent = title;
+
+  var rows = [];
+  rows.push("【花在】" + kind + "　金额 " + amt + " 元");
+  rows.push("【三个问题】" + judged.join("；"));
+  rows.push("【每月多出来的现金】省下 " + save + " ＋ 多赚 " + earn + " ＝ " + monthly + " 元/月");
+  rows.push("【回本月数】" + (monthly > 0 ? months.toFixed(1) + " 个月" : "算不出来（没有现金流）"));
+  rows.push("【先花多少试】" + Math.round(amt * tryp / 100) + " 元（" + tryp + "%）——先验证有没有人付钱");
+  rows.push("【止损线】试的那部分花完，如果三个月内没有一个人付钱，就停；不再追加");
+  rows.push("【判断】" + advice);
+
+  $("lines").innerHTML = rows.map(function(r){
+    return '<div style="padding:5px 0;border-bottom:1px dashed #e5e7eb">' + r + "</div>";
+  }).join("");
+  $("out").style.display = "block";
+
+  var text = "支出转资产测算（" + new Date().toLocaleDateString("zh-CN") + "）\n" + title + "\n" +
+    rows.join("\n") + "\n\n假设（自己核）：设备能用 3 年、每月省与赚按上面的数、不借钱。\n" +
+    "这不是投资建议，也不承诺收益。";
+  $("copy").onclick = function(){ copyText(text, $("copy")); };
+  $("out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function gen(){
+  var task = $("task").value.trim() || "（还没写清要办什么事）";
+  var budget = parseFloat($("budget").value) || 3000;
+
+  var a = [];
+  a.push("你是小生意顾问，不是销售，也不推销任何服务。");
+  a.push("我要办的事：" + task + "；预算上限：" + budget + " 元。");
+  a.push("");
+  a.push("硬性禁令：");
+  a.push("1. 不报任何具体商家、品牌、型号，不给实时市场价——你给的价格一定是过期的或编的。");
+  a.push("2. 不说「找专业团队」「看预算」「性价比很高」这类空话。");
+  a.push("3. 不承诺效果、不承诺省钱比例。");
+  a.push("4. 不建议在安全、消防、合规、发票上省钱。");
+  a.push("");
+  a.push("给我三档方案：极省档、平衡档、效果优先档。每档必须包含：");
+  a.push("① 逐行预算表：项目 / 单价 / 数量 / 小计 / 合计（合计必须低于 " + budget + " 元或在超支时明确写出超多少）；");
+  a.push("② 这一档省掉的是什么，失去的是什么；");
+  a.push("③ 风险：最可能在哪一步翻车；");
+  a.push("④ 交付周期：几天能出成果；");
+  a.push("⑤ 今天就能做的第一步：30 分钟内能开始、不花钱。");
+  a.push("");
+  a.push("最后单独一行：这三档里，如果只能选一个，你选哪个，理由一句话（不许含糊）。");
+
+  var b = [];
+  b.push("下面是一份商家报价单（我贴在下一条）。请帮我做三件事：");
+  b.push("1. 把报价拆成行，标出哪些是必须的、哪些是打包塞进来的；");
+  b.push("2. 每一行给一个判断：自己做 / 租 / 换代 / 砍掉 / 保留，并写清「砍了会失去什么」；");
+  b.push("3. 给三句可以直接发过去的谈判话，要求是：先确认范围，再谈去掉哪几项，最后才谈价。");
+  b.push("");
+  b.push("注意：不许替我猜对方的成本，不许说「这个价格不合理」——你只做拆解与提问。");
+
+  $("p1").textContent = a.join("\n");
+  $("p2").textContent = b.join("\n");
+  $("out2").style.display = "block";
+  $("c1").onclick = function(){ copyText(a.join("\n"), $("c1")); };
+  $("out2").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "已复制";
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else {
+    fallback(text, done);
+  }
+}
+
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+$("calc").onclick = calc;
+$("gen").onclick = gen;
+</script>
+</body>
+</html>

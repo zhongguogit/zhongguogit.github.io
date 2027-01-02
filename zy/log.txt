@@ -558,3 +558,11 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 做法：一、新建 partner/join.html：今日卡住的活四条（whisper 字幕／rembg 抠图／Real-ESRGAN 清晰化／kokoro 离线配音）、认领三步、我们给什么（署名／贡献值／真实经验／长期位置）并明写「现在没有收益可分」、联系与验收口径。二、新建站点根密钥文件 a22229d5d2725158bb51e32a7cf5db05.txt 与 partner/tools/indexnow.py，脚本读 sitemap 后提交 IndexNow。三、伙伴首页加「今天的活 · 我要加入」入口。
 验证：本机执行 indexnow.py 提交 13 条，HTTP 202（已接受）；precheck 15 项全过；待线上核对 join.html 200、key 文件 200、伙伴首页入口。
 边界：只新增文件并在伙伴首页追加一处入口；老页面、下单页、agent.py、后端均未动。
+
+@2027-01-02|tool|todo|把 AI 记忆最高星的开源件拷进伙伴并做拆解（欠条）
+起因：本人要求搜「解决 AI 记忆问题最高分那个」并拷进伙伴。
+检索结论：截至 2026-12-31，AI 记忆类最高星为 Hindsight（hindsightai/hindsight，77,289 星，MIT）；第二为 Mem0（mem0ai/mem0，71,193 星，Apache-2.0）。
+要做什么：一、把 Hindsight fork 到 zhongguogit 名下。二、按拆解五写在 partner/memory.txt 写清它解决什么、输入输出、依赖、关键参数、许可证与「对手机端是否可行」的判断。三、伙伴首页加入口。
+边界：只新增文件与 fork 上游仓库；不改老页面、不碰下单页与 agent.py、不引入任何依赖。
+验收：fork 返回 full_name=zhongguogit/hindsight；memory.txt 线上 200；伙伴首页入口存在。
+状态：欠条。

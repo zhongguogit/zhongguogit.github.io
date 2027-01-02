@@ -19,3 +19,6 @@ tmp/
 trae_deploy/
 local_docs/
 *.local.html
+
+# AI 特征库的数据源，公开供他人抓取，不受 *.json 限制
+!ai/list.json

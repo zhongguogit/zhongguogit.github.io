@@ -741,3 +741,8 @@ repair=R1–R8 症状/诊断/根因/修法/验证/历史；旧修法不删，移
 边界：只动 .gitignore 一行、zy/precheck.py 白名单一项、zy/log.txt；不碰老页面、下单页、agent.py。
 验收：git check-ignore 对 ai/list.json 无输出；线上 ai/list.json 200 且能解析出 52 条。
 状态：欠条。
+
+@2027-01-02|tool|done|list.json 线上 404 已修：给 .gitignore 加例外
+  做法：.gitignore 末尾加 `!ai/list.json`（附一行说明：数据源要公开），zy/precheck.py 白名单加 ".gitignore" 一项，然后 git add 将 ai/list.json 入库。
+  验证：git add 后状态为 A（新增）；precheck 15 项全过；待线上核对 200。教训记下：加文件不能只看本地存在，要 git ls-files 确认入过库。
+  边界：只动 .gitignore 一行、precheck 白名单一项、log。
